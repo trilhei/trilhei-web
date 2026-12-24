@@ -34,6 +34,7 @@ Uma autorização vale só para o que foi pedido naquele momento.
 - `git push --force`, `git reset --hard`, `git clean` ou reescrever o histórico já enviado;
 - alterar outro repositório;
 - commitar segredo, dado pessoal ou arquivo não rastreado que não é da tarefa (ex.: `MUDANCAS.md`);
+- escrever em arquivo, commit ou PR algo sobre a vida, o trabalho ou o contato de alguém: o repositório é público;
 - apagar, pular ou afrouxar teste para passar;
 - dizer que testou o que não testou. Falha e verificação pulada são informadas.
 
@@ -92,6 +93,7 @@ estiver errado, sem escolher em silêncio.
 - PR com título no mesmo padrão e descrição com: descrição do problema, tipo de mudança, o que foi feito, como
   testar, resultado dos testes, checklist e observações. Item não feito fica desmarcado.
 - Nunca commite `.env`, tokens ou senhas.
+- O e-mail dos commits é o endereço privado do GitHub (`git config user.email` termina em `users.noreply.github.com`).
 
 ## Comandos
 npm install · npm run dev · npm test · npm run test:e2e · npm run lint · npm run build · npm run preview (Node 22: `nvm use`)
