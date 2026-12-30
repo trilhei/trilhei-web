@@ -1,19 +1,19 @@
-name: Erro
-description: Algo não funcionou como deveria
-title: "Erro: "
+name: Bug
+description: Something did not work as it should
+title: "Bug: "
 body:
   - type: markdown
     attributes:
-      value: Esta página é pública. Não escreva senha, contato nem outro dado pessoal.
+      value: This page is public. Do not write passwords, contacts or other personal data.
   - type: textarea
-    id: passos
+    id: steps
     attributes:
-      label: O que aconteceu?
-      description: Liste os passos e diga o que você esperava ver.
+      label: What happened?
+      description: List the steps and say what you expected to see.
     validations:
       required: true
   - type: input
-    id: aparelho
+    id: device
     attributes:
-      label: Aparelho e navegador
-      placeholder: "Ex.: Android, Chrome"
+      label: Device and browser
+      placeholder: "E.g. Android, Chrome"
