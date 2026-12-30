@@ -26,16 +26,15 @@ Os dados ficam presos a um aparelho. Quem usa o celular e o computador precisa e
 | Dividir em vários serviços | Um servidor só atende, e é mais fácil de entender e manter |
 | Cartões de revisão | Entram com a [especificação 7](07-review-cards.md), usando esta mesma base |
 
-## Princípios que mudam
+## Princípio que muda
 
-A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita também estes textos:
+A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita também este texto. O princípio 6 muda antes, com a [especificação 13](13-trilhei-api.md#princípio-que-muda):
 
 | Princípio | Hoje | Proposta |
 | --------- | ---- | -------- |
 | 3. Os dados são da pessoa | Ficam no aparelho. O app não envia, não mede uso e não carrega nada de outros sites | Sem entrar na conta, nada sai do aparelho. Com a conta, os dados vão só para o servidor do próprio app, e a pessoa pode exportar e excluir tudo. O app não mede uso e não carrega nada de outros sites |
-| 6. Simples de manter | Sem servidor e sem biblioteca nova que não tenha sido explicada e aprovada | Um servidor só, e nenhuma biblioteca nova sem explicação e aprovação |
 
-A pergunta 4 do [plano](../roadmap.md) acompanha a mudança: "Funciona sem enviar dado para fora do aparelho, a não ser para a conta da própria pessoa?".
+A pergunta 7 do [plano](../roadmap.md) acompanha a mudança: "Funciona sem enviar dado para fora do aparelho, a não ser para a conta da própria pessoa?".
 
 ## Entregas
 

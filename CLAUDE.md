@@ -71,7 +71,7 @@ estiver errado, sem escolher em silêncio.
 - "True or false" com frases próprias (decisão 53): publicado em 30/12/2026.
 - 30 cartões de lógica e matemática (especificação 7, parte 6): publicados em 30/12/2026.
 - O que falta dos sons e das metas (especificações 5 e 9): a ordem e a situação ficam em `docs/roadmap.md`.
-- Dois repositórios (`trilhei-web` e `trilhei-api`): rascunhos em `docs/specs/12-trilhei-web.md` e `docs/specs/13-trilhei-api.md`, à espera de aprovação. Este
+- Dois repositórios (`trilhei-web` e `trilhei-api`): rascunhos nas especificações 12 (app), 13 (servidor) e 14 (regras comuns), à espera de aprovação. Este
   repositório e o site continuam no ar até o fim da convivência (decisão 64).
 - Etapa 7, conta e sincronização: adiada, sem data (decisão 42). O rascunho fica em `docs/specs/08-account-and-sync.md`, com servidor em Python e FastAPI.
   Nome, repositórios e padrão do servidor já escolhidos (decisões 57 a 59). Na tela, o nome só muda junto com o endereço.

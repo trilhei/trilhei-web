@@ -1,7 +1,7 @@
 # Trilhei API: a base do servidor
 
 **Situação:** rascunho
-**Aprovação:** pendente. Já foram escolhidos Python com FastAPI (decisão 29), os repositórios (58), o padrão do servidor (59), a Lambda na AWS (60), o Neon (61) e a verificação automática (63)
+**Aprovação:** pendente. Já foram escolhidos Python com FastAPI (decisão 29), os repositórios (58), o padrão do servidor (59), a Lambda na AWS (60), o Neon (61) e a verificação automática (63). As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
 
 ## Problema
 
@@ -26,6 +26,68 @@ A conta e a sincronização precisam de um servidor. Escrever login, banco e pub
 | Caddy | É um proxy reverso, que recebe o pedido e o repassa à API com HTTPS. A Vercel já faz isso, e no computador o Vite pode repassar `/api`. Volta se o servidor for para uma máquina própria |
 | Mudança para a AWS | Tem especificação própria. Aqui entra só o que evita reescrever depois |
 
+## Princípio que muda
+
+A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita também este texto:
+
+| Princípio | Hoje | Proposta |
+| --------- | ---- | -------- |
+| 6. Simples de manter | Sem servidor e sem biblioteca nova que não tenha sido explicada e aprovada | Um servidor só, e nenhuma biblioteca nova sem explicação e aprovação |
+
+O princípio 3, dos dados da pessoa, só muda com a [especificação 8](08-account-and-sync.md). Esta base não recebe dado nenhum.
+
+## Quem participa
+
+| Quem | O que faz |
+| ---- | --------- |
+| App `trilhei-web` | É o único cliente da API |
+| Pessoa responsável | Guarda os segredos, cria as contas nos serviços, aprova cada parte e pede cada merge |
+| Agente | Escreve testes, código, migrações e documentos dentro do plano aprovado. Não vê segredo de produção |
+| Hospedagem | Chama `/api/health` para saber se o servidor responde |
+
+## Casos de uso
+
+### UC-01: Subir o servidor em um computador novo
+
+- **Quem:** pessoa responsável ou agente
+- **Começa quando:** o repositório acaba de ser copiado
+- **Caminho principal:** 1. Copia o arquivo de exemplo da configuração. 2. Roda `poe up`. 3. Abre `/api/health`
+- **Se falta uma configuração:** o servidor para e diz o nome do que falta
+- **Se a porta está em uso:** a pessoa troca a porta na configuração, sem mexer no código
+- **Termina quando:** a resposta é 200
+
+### UC-02: Criar um módulo
+
+- **Quem:** agente
+- **Começa quando:** a especificação de um domínio tem aceite
+- **Caminho principal:** 1. Roda `poe create-module --module <nome>`. 2. Escreve os testes. 3. Preenche os arquivos. 4. Cria a migração, se houver tabela
+- **Se o módulo já existe:** o comando recusa e nada muda
+- **Termina quando:** os testes passam e o `openapi.json` está atualizado
+
+### UC-03: Mudar o formato do banco
+
+- **Quem:** agente, com aceite da pessoa responsável
+- **Começa quando:** um plano aprovado pede uma tabela ou uma coluna
+- **Caminho principal:** 1. Cria a migração. 2. A verificação a roda do zero e a partir da versão anterior. 3. Ela roda em produção antes do código novo
+- **Se a coluna vai sair ou mudar de nome:** são duas entregas. A primeira acrescenta o novo e mantém o antigo, e a segunda remove o antigo
+- **Se a migração falha em produção:** nada fica pela metade, e a versão anterior continua no ar
+- **Termina quando:** o código novo está no ar com o formato novo
+
+### UC-04: Mudar um endereço que o app usa
+
+- **Quem:** agente
+- **Começa quando:** um plano aprovado muda o contrato
+- **Caminho principal:** 1. O servidor passa a aceitar o formato antigo e o novo. 2. O app passa a usar o novo. 3. O servidor deixa de aceitar o antigo
+- **Se o app instalado ainda é o antigo:** o passo 3 espera, porque a pessoa decide quando atualizar o app
+- **Termina quando:** só o formato novo existe
+
+### UC-05: Descobrir por que um pedido falhou
+
+- **Quem:** pessoa responsável
+- **Começa quando:** o app mostra um erro
+- **Caminho principal:** 1. Pega o código do pedido, que vem na resposta. 2. Procura por ele nos registros. 3. Vê a rota, o resultado e a duração
+- **Termina quando:** a causa é achada sem que o registro tenha mostrado dado da pessoa
+
 ## Entregas
 
 | Parte | O que entra | Dados reais? |
@@ -48,6 +110,11 @@ A parte 1 pode andar junto com o TypeScript do [app](12-trilhei-web.md), porque 
 | Publicação na Vercel | Pelo `Dockerfile`, que ela [aceita em beta](https://vercel.com/changelog/deploy-a-container-from-a-plain-dockerfile) | É a mesma imagem que vai para a Lambda. Se o beta falhar, a Vercel também roda FastAPI sem contêiner | n |
 | Endereço para o app | O app repassa `/api` ao servidor | O navegador vê um endereço só, e o cookie de login não precisa de regra mais frouxa | n |
 | Primeiro módulo | `health` fica em `src/`, sem pasta de domínio | Ele não tem regra nem tabela. O primeiro domínio de verdade é a conta | n |
+| Versão do Python | A estável mais nova que todas as bibliotecas aceitam, fixada no projeto | Evita trocar logo depois de começar | n |
+| Nomes no contrato | Inglês, com a conversão no app | A API segue o padrão em inglês, e os dados do aparelho não mudam de formato | n |
+| Campos do JSON em `camelCase` | Sim | Os campos da tarefa já são assim no app | n |
+| Formato dos erros | RFC 9457, com `code` e `requestId` | É um padrão aberto, e o app decide pelo código, não pelo texto | n |
+| Quando a migração roda | Um passo próprio, antes do código novo e com aceite | Uma função que sobe várias vezes ao mesmo tempo rodaria a migração mais de uma vez | n |
 | Licença do código | Nenhuma por enquanto | Dá para ler, e reutilizar pede permissão. Vale para os dois repositórios | n |
 
 As linhas com `n` são perguntadas uma por vez antes da aprovação.
@@ -90,27 +157,87 @@ tests/               mesma divisão de src/
 - **Contêineres:** o Docker Compose sobe a API e o PostgreSQL no computador, com `poe up`. A imagem da API é construída do `Dockerfile`, e a do banco vem pronta
 - **Desde o primeiro commit:** ruff, mypy e pytest configurados, e um teste passando
 
-## Verificação automática
+## Camadas
 
-Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada linha é um job separado, para o erro aparecer pelo nome.
+| Arquivo | Pode chamar | Não pode |
+| ------- | ----------- | -------- |
+| `router.py` | `service.py` e `dependencies.py` do próprio módulo | Consultar o banco ou decidir uma regra |
+| `service.py` | `models.py`, `utils.py` e o `service.py` de outro módulo | Conhecer HTTP, como código de resposta ou cabeçalho |
+| `models.py` | `src/models.py` | Conhecer `schemas.py` ou `service.py` |
+| `schemas.py` | Constantes do módulo | Devolver um modelo do banco direto |
+| Qualquer módulo | O `service.py` de outro | Importar `models.py` ou `router.py` de outro |
 
-| Job | `trilhei-web` | `trilhei-api` |
-| --- | ------------- | ------------- |
-| Lint | `oxlint` | `ruff check` |
-| Formatação | A escolher | `ruff format --check` |
-| Tipos | `tsc --noEmit`, com o TypeScript | `mypy` |
-| Testes | Vitest | pytest, com um PostgreSQL de verdade |
-| Navegador | Playwright, em computador, Android e iPhone (WebKit) | Não se aplica |
-| Build | `vite build` | Imagem do `Dockerfile` |
-| Segurança | Alerta de biblioteca vulnerável | `pip-audit` e o mesmo alerta |
-| Contrato | Tipos gerados do OpenAPI, quando o servidor existir | Aviso se o OpenAPI mudar |
+- **Regra pura separada:** uma decisão sem banco, como qual versão vale, fica em uma função que recebe valores e devolve valores. Ela é testada sem contêiner
+- **Uma sessão por pedido:** o pedido termina com tudo gravado ou com nada gravado
+- **Conferido por teste:** um teste lê os imports e recusa os proibidos
 
-- No app, os jobs de tipos e de formatação entram junto com o TypeScript. Lint, testes, navegador e build estão em `.github/workflows/ci.yml`
-- Os dois repositórios são públicos, então a falha de um job impede o merge também no plano gratuito
+## Convenções da API
 
-## Documentos nos dois repositórios
+| Assunto | Regra |
+| ------- | ----- |
+| Endereço | Plural e em inglês, como `/api/v1/tasks/{task_id}` |
+| Campo no JSON | Inglês, em `camelCase`. No Python, `snake_case`, com a troca feita pelo Pydantic |
+| Valor fixo | Inglês, em `snake_case`. O app converte de `alta` para `high` em um lugar só, na entrada e na saída |
+| Identificador | UUID criado no aparelho, para funcionar sem internet |
+| Data e hora | ISO 8601 em UTC, com `Z`. Um dia sem hora é `AAAA-MM-DD`, no fuso do aparelho |
+| Gravar | `PUT` com o id, para o mesmo envio poder chegar duas vezes |
+| Lista | Até 100 itens por página, com um cursor para a próxima |
+| Campo desconhecido na entrada | Recusado com 422, fora os casos da [especificação 8](08-account-and-sync.md#casos-de-borda) |
+| Tamanho | Corpo de até 1 MB. Acima disso, 413 |
+| Versão | Uma quebra cria `/api/v2`. Enquanto o app for o único cliente, os três passos do UC-04 evitam isso |
 
-`trilhei-api` nasce com `README.md`, `CLAUDE.md` e a mesma pasta `docs/`: constituição, produto, plano, arquitetura, padrões, decisões, especificações e planos. O que vale para os dois, como o contrato da API, é escrito no repositório do servidor e citado no do app.
+### Erros
+
+Todos seguem o [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), com `type`, `title`, `status` e mais dois campos: `code`, que o app usa para decidir, e `requestId`, que acha o registro.
+
+```json
+{ "type": "about:blank", "title": "Task not found", "status": 404, "code": "task_not_found", "requestId": "0198..." }
+```
+
+| Situação | Resposta |
+| -------- | -------- |
+| Sem sessão válida | 401 |
+| Pedido que não veio pelo app | 403 |
+| Não existe, ou é de outra conta | 404, com o mesmo texto nos dois casos |
+| Conflito de versão | 409 |
+| Formato errado | 422, com o nome do campo e sem repetir o valor |
+| Excesso de pedidos | 429, com o tempo de espera |
+| Erro inesperado | 500, sem detalhe interno |
+| Banco fora | 503 |
+
+## Configuração e ambientes
+
+| Ambiente | Banco | Segredos | Quem usa |
+| -------- | ----- | -------- | -------- |
+| Computador | PostgreSQL do Compose | Arquivo local, fora do Git | Pessoa responsável e agente |
+| Teste | PostgreSQL novo a cada execução | Valores falsos, criados na hora | Verificação |
+| Pré-visualização | Banco separado no Neon, sem dado real | Próprios, na hospedagem | Conferência de um PR |
+| Produção | Banco de produção no Neon | Próprios, na hospedagem | O app |
+
+- Um segredo não passa de um ambiente para outro
+- O usuário do banco usado pela API não é o dono das tabelas: ele lê e grava, e só a migração muda o formato
+
+## Requisitos de qualidade
+
+| Qualidade | Limite | Como conferir |
+| --------- | ------ | ------------- |
+| Tempo de resposta | `/api/health` em até 300 ms em 95% das vezes, com tudo acordado | Medição na parte 2 |
+| Primeiro pedido depois de parado | Medido e escrito na parte 2. O app não espera por ele | Medição na parte 2 |
+| Banco que não responde | Desistir em até 10 segundos, com 503 | Teste com o banco parado |
+| Registro | Uma linha em JSON por pedido: horário, código do pedido, rota, resultado e duração | Teste que procura corpo, cookie e cabeçalho de acesso no registro e não acha |
+| Cabeçalhos | `X-Content-Type-Options`, `Cache-Control: no-store` nas respostas da API e nenhum cabeçalho com a versão do servidor | Teste |
+
+## Testes
+
+| Tipo | O que confere | Banco |
+| ---- | ------------- | ----- |
+| Unidade | Funções puras | Não usa |
+| Integração | Rota, serviço e banco juntos, com uma transação desfeita em cada teste | PostgreSQL de verdade |
+| Contrato | O `openapi.json` acompanha o código e não quebra o app | Não usa |
+| Migração | Do zero e da versão anterior | PostgreSQL de verdade |
+| Imagem | O contêiner sobe e `/api/health` responde | PostgreSQL de verdade |
+
+O banco não é trocado por um falso, e a cobertura aparece no PR como informação.
 
 ## Preparação para a AWS
 
@@ -124,6 +251,18 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 - Se a função for aberta só para o CloudFront, um envio com corpo [precisa levar o hash dele](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html). A forma de ligar os dois é decidida na especificação da mudança
 - A mudança tem especificação própria
 
+## A investigar no plano
+
+São fatos sobre os serviços, e não escolhas da pessoa. Cada um é testado com um exemplo pequeno antes de virar código.
+
+| Dúvida | Por que importa | Se não funcionar |
+| ------ | --------------- | ---------------- |
+| O cookie passa pelo repasse da Vercel nos dois sentidos? | O login depende disso | Um domínio próprio, com o app e a API abaixo dele |
+| O `Dockerfile` na Vercel, em beta, serve para o FastAPI assíncrono? | É a mesma imagem que vai para a Lambda | O modo sem contêiner da Vercel, com a imagem só na AWS |
+| Como o servidor recusa quem não veio pelo app? | Critério 6 do contrato | Um segredo entre os dois projetos, trocável sem parar o app |
+| A conexão agrupada do Neon funciona com o asyncpg e o SQLAlchemy? | Cada função abre a própria conexão, e o banco tem limite | Conexão direta, com poucas por função |
+| Quanto demora o primeiro pedido com tudo parado? | Define o tempo que o app espera antes de desistir | O app tenta de novo depois, sem mostrar erro |
+
 ## Histórias de usuário
 
 ### P1: Base que sobe com um comando
@@ -135,10 +274,9 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 1. QUANDO `poe up` roda em uma cópia nova o sistema DEVE subir a API e o PostgreSQL, sem passo manual além de copiar o arquivo de exemplo da configuração
 2. QUANDO `poe create-module --module <nome>` roda o sistema DEVE criar os nove arquivos do módulo e um teste que passa
 3. SE o módulo já existe o sistema DEVE recusar o comando, sem alterar nenhum arquivo
-4. QUANDO um PR é aberto o sistema DEVE rodar lint, formatação, tipos, testes, build e segurança
-5. SE um dos jobs falha o sistema DEVE impedir o merge na `main`
-6. SE um segredo aparece em um commit o sistema DEVE recusar o push
-7. O sistema DEVE ter no repositório só um arquivo de exemplo da configuração, sem nenhum valor real
+4. O sistema DEVE cumprir as regras da [verificação automática](14-engineering-rules.md#verificação-automática), com todos os jobs da coluna `trilhei-api`
+5. SE um módulo importa `models.py` ou `router.py` de outro o sistema DEVE falhar na verificação
+6. O sistema DEVE ter no repositório só um arquivo de exemplo da configuração, sem nenhum valor real
 
 **Teste independente**: em uma cópia nova, `poe up` seguido de `/api/health` responde 200.
 
@@ -152,7 +290,9 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 2. O sistema DEVE manter bancos separados para testes, pré-visualização e produção
 3. O sistema DEVE mudar o formato do banco só por migração versionada, testada do zero e a partir da versão anterior
 4. SE falta uma configuração obrigatória o sistema DEVE falhar ao iniciar, com o nome do que falta e sem mostrar valores
-5. ENQUANTO está em produção o sistema DEVE manter fechada a página automática de documentação da API
+5. QUANDO um pedido termina o sistema DEVE devolver o código dele no cabeçalho `X-Request-Id` e gravar o mesmo código no registro
+6. SE acontece um erro inesperado o sistema DEVE responder 500 no formato de erro, sem detalhe interno
+7. ENQUANTO está em produção o sistema DEVE manter fechada a página automática de documentação da API
 
 **Teste independente**: com o banco desligado, `/api/health` responde 503 e o app continua abrindo.
 
@@ -191,7 +331,33 @@ Os testes usam um PostgreSQL de verdade, em contêiner, porque um banco diferent
 - SE o banco está dormindo o sistema DEVE esperar por ele até um limite de tempo, em vez de responder erro na primeira tentativa
 - SE uma migração falha o sistema DEVE manter a versão anterior no ar
 - SE dois PRs criam uma migração ao mesmo tempo o sistema DEVE falhar na verificação do segundo, até ele ser refeito sobre o primeiro
+- SE a API recebe um campo com valor fora da lista conhecida o sistema DEVE responder 422 com o nome do campo
+- SE o servidor é encerrado no meio de um pedido o sistema DEVE deixar o banco como estava antes dele
 - SE a porta do PostgreSQL já está em uso no computador o sistema DEVE permitir trocá-la pela configuração
+
+## Varredura do que costuma ficar implícito
+
+| Dimensão | Resposta |
+| -------- | -------- |
+| Validação da entrada | Pydantic, com campos e tamanhos fixos (convenções da API) |
+| Falha no meio | Uma sessão por pedido: grava tudo ou nada |
+| Repetir a mesma ação | `PUT` com id criado no aparelho |
+| Acesso e limites | A base só tem `/api/health`, sem dado. Conta e limite por conta ficam na [especificação 8](08-account-and-sync.md) |
+| Vários pedidos juntos | Conflito responde 409. A regra de quem vence fica na especificação 8 |
+| Ciclo de vida dos dados | Não se aplica: a base não guarda dado da pessoa |
+| Registros e medição | Uma linha por pedido, sem conteúdo |
+| Serviço de fora | Banco fora responde 503, e o app continua funcionando no aparelho |
+| Mudança de estado | Só a do banco, por migração versionada |
+| Dados pessoais | Nenhum nesta base. O endereço de internet do pedido não vai para o registro do servidor, e o que a hospedagem guarda é conferido na parte 2 |
+
+## Riscos
+
+| Risco | O que reduz |
+| ----- | ----------- |
+| O recurso em beta da Vercel muda ou acaba | O servidor não depende dele: a imagem roda em qualquer lugar com contêiner |
+| A base cresce sem uso | Só entra o que a tabela de entregas pede. Módulo de domínio espera especificação |
+| Segredo em repositório público | Recusa no push, arquivo de exemplo sem valor real e segredos separados por ambiente |
+| O plano gratuito muda | Banco e servidor trocam de lugar por configuração |
 
 ## Rastreio dos requisitos
 
