@@ -164,7 +164,7 @@ Cada linha é um PR, em uma branch criada a partir da anterior. Os merges seguem
 
 - [x] Um par de commits por grupo: `goals/`, `review/` e os outros
 - [x] Props em um `type` ao lado do componente
-- [ ] Imagens das telas, antes e depois, são iguais
+- [x] Imagens das telas, antes e depois, são iguais
 
 ### Tarefa 7: páginas e rotas
 

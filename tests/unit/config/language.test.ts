@@ -24,7 +24,7 @@ const OLD_FIELDS =
   alternativas texto certa motivo afirmacao revisoes passo proxima ultima vezes erros respostas cartao certo formato
   preferencias quantidade escondidos niveis ativa porTarefa rodando fimEm restanteMs focosConcluidos pausaCurta
   pausaLonga temas conceitos trilhas ajudam versao exportadoEm carregar salvar guardar normalizar montar criar juntar
-  acrescentar registrar situacao`.split(/\s+/)
+  acrescentar registrar situacao aberta completar`.split(/\s+/)
 
 const OLD_VALUES = `alta media baixa diaria uteis semanal mensal semana mes ano iniciante intermediario avancado
   verdadeiro-falso aberta foco pausaCurta pausaLonga nenhum rosa branco marrom padrao claro escuro focos metas

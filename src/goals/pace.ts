@@ -17,7 +17,7 @@ function withStatus(goal: Goal, tasks: Task[], today: string) {
   const byId = new Map(tasks.map((task) => [task.id, task]))
   return pendingOf(goal).map((step) => {
     const task = byId.get(stepTaskId(step.id))
-    return { step, aberta: task !== undefined, inToday: task !== undefined && isInToday(task, today) }
+    return { step, hasTask: task !== undefined, inToday: task !== undefined && isInToday(task, today) }
   })
 }
 
@@ -33,8 +33,8 @@ export function dailySteps(goal: Goal, tasks: Task[], today: string) {
   const pending = withStatus(goal, tasks, today)
   return [
     ...pending.filter(({ inToday }) => inToday),
-    ...pending.filter(({ aberta, inToday }) => aberta && !inToday),
-    ...pending.filter(({ aberta }) => !aberta),
+    ...pending.filter(({ hasTask, inToday }) => hasTask && !inToday),
+    ...pending.filter(({ hasTask }) => !hasTask),
   ]
     .slice(0, slots)
     .map(({ step }) => step)
