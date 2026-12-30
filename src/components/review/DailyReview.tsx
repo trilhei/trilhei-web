@@ -2,17 +2,17 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import PageHeader from '../PageHeader'
 import { dailyCards, buildSession, fitsFormat } from '../../cards/session'
-import { loadReviews } from '../../cards/storage'
+import { useReviews } from '../../cards/useReviews'
 import { localDay } from '../../lib/dates'
 import ReviewFocus from './ReviewFocus'
 import CardSession from './CardSession'
 import type { Card, ReviewPreferences } from '../../cards/model'
+import type { CardReviews } from '../../cards/schedule'
 
-type BuildProps = { storage: Storage; cards: Card[]; preferences: ReviewPreferences }
+type BuildProps = { cardReviews: CardReviews; cards: Card[]; preferences: ReviewPreferences }
 
-function build({ storage, cards, preferences }: BuildProps) {
+function build({ cardReviews, cards, preferences }: BuildProps) {
   const today = localDay(Date.now())
-  const cardReviews = loadReviews(storage)
   const ofDay = dailyCards(cards, { cardReviews, hidden: preferences.hidden, today })
   // Every card works as a flashcard. Without this change, the ones that do not fit the format would never leave the daily list
   const format = ofDay.some((card) => fitsFormat(preferences.format, card)) ? preferences.format : 'flashcards'
@@ -29,13 +29,14 @@ type DailyReviewProps = {
 
 export default function DailyReview({ storage, cards, preferences, onPreferencesChange }: DailyReviewProps) {
   const navigate = useNavigate()
+  const { readReviews } = useReviews(storage)
   const [{ items, format, number }, setSession] = useState(() => ({
-    ...build({ storage, cards, preferences }),
+    ...build({ cardReviews: readReviews(), cards, preferences }),
     number: 0,
   }))
 
   function follow() {
-    setSession({ ...build({ storage, cards, preferences }), number: number + 1 })
+    setSession({ ...build({ cardReviews: readReviews(), cards, preferences }), number: number + 1 })
   }
 
   if (items.length === 0) return <Navigate to="/review" replace />

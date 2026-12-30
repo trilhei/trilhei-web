@@ -30,28 +30,8 @@ const STORAGE = [
   'pwa/update',
 ]
 
-// This list only goes down. The last one stays: undoing needs a dialog
-const EXCEPTIONS = [
-  'backup/backup -> cards/storage',
-  'cards/import -> cards/storage',
-  'components/NewVersionNotice -> pwa/update',
-  'components/ColorPicker -> theme/theme',
-  'components/YourData -> backup/importEvent',
-  'components/YourData -> cards/storage',
-  'components/YourData -> focuses/storage',
-  'components/YourData -> goals/storage',
-  'components/YourData -> tasks/storage',
-  'components/BackgroundNoise -> sounds/preference',
-  'components/review/TopicStudy -> cards/storage',
-  'components/review/ImportCards -> cards/storage',
-  'components/review/DailyReview -> cards/storage',
-  'components/review/CardSession -> cards/storage',
-  'pages/CardsPage -> cards/storage',
-  'pages/PathPage -> cards/storage',
-  'pages/ReviewPage -> cards/storage',
-  'pages/SummaryPage -> focuses/storage',
-  'tasks/UndoProvider -> components/ReviewDialog',
-]
+// Undoing needs a dialog. No other file may join this list
+const EXCEPTIONS = ['tasks/UndoProvider -> components/ReviewDialog']
 
 const files = readdirSync('src', { recursive: true })
   .map(String)
@@ -65,7 +45,7 @@ function layerOf({ name, text }: { text: string; name: string }) {
   if (name.startsWith('pages/') || PAGES.includes(name)) return 'page'
   if (name.startsWith('components/')) return 'component'
   if (STORAGE.includes(name)) return 'storage'
-  return /from 'react'/.test(text) ? 'state' : 'rule'
+  return /from 'react'/.test(text) || /\/use[A-Z]/.test(name) ? 'state' : 'rule'
 }
 
 function importsOf({ name, text }: { text: string; name: string }) {

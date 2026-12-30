@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
-import type { FocusSound } from '@/sounds/preference'
+import type { FocusSound } from '@/sounds/focusSound'
 import type { Mock } from 'vitest'
 
 const fakePlayer = () => ({

@@ -1,4 +1,4 @@
-import { DEFAULT_SOUND, gainOf } from './preference'
+import { DEFAULT_SOUND, gainOf } from './focusSound'
 import { generateNoise } from './noise'
 import type { NoiseType } from './noise'
 

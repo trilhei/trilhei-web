@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_SOUND, loadSound, gainOf, normalizeSound, saveSound } from '@/sounds/preference'
+import { DEFAULT_SOUND, gainOf, normalizeSound } from '@/sounds/focusSound'
+import { loadSound, saveSound } from '@/sounds/preference'
 
 describe('preferência de som', () => {
   beforeEach(() => localStorage.clear())

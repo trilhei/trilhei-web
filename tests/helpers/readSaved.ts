@@ -4,7 +4,7 @@ import type { CardReviews } from '@/cards/schedule'
 import type { FocusSession } from '@/focuses/focuses'
 import type { Goal } from '@/goals/model'
 import type { Timers } from '@/pomodoro/timers'
-import type { FocusSound } from '@/sounds/preference'
+import type { FocusSound } from '@/sounds/focusSound'
 import type { Task } from '@/tasks/model'
 
 // What the app keeps on the device, by key

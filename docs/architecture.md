@@ -8,18 +8,20 @@ A single-page app, with no server. Rules live in pure functions, and components 
 | ------ | -------------- |
 | `src/tasks/` | Tasks: `model.ts` (format and `normalizeTask()`), `tasksReducer.ts` (every change), `TasksContext.tsx` (`useTasks`), `today.ts`, `planning.ts` (moving between Today and Later), `dueDate.ts`, `repetition.ts`, `review.ts` (when to review a study task), `storage.ts`, `UndoProvider.tsx` (notice with Undo and the review question) |
 | `src/pomodoro/` | Timer: `pomodoro.ts` (one timer), `timers.ts` (one per task), `PomodoroProvider.tsx`, `alerts.ts` (sound, notification, vibration), `notices.ts` (notification and status texts), `messages.ts` (focus and break line) |
-| `src/sounds/` | Background noise: `noise.ts` (generates the samples), `preference.ts` (choice and volume), `player.ts` (turns the browser audio on and off), `SoundProvider.tsx` (decides when to play) |
-| `src/theme/` | App colors: `theme.ts` (list and saved choice), `ThemeProvider.tsx` (applies it in `data-theme`). `public/theme.js` does the same before the first paint, so the screen does not flash |
-| `src/focuses/` | Focus history, weekly summary math and `reviewFocus.ts` (the fixed item that receives review focuses) |
-| `src/cards/` | Review: `ready/` (one JSON per topic), `catalog.ts` (names and loading), `model.ts` (format), `schedule.ts` (intervals), `level.ts` (current level per topic), `paths.json` and `paths.ts` (suggested order between themes and the status of each), `session.ts` (filter and build), `progress.ts` (numbers per theme or topic), `useDailyCards.ts` (count for the line in Today), `sessionProgress.ts` (session queue), `useCountdown.ts` (time per question), `import.ts` (reads the person's file), `storage.ts`, `introduction.json` (short explanation of each topic and theme) |
+| `src/sounds/` | Background noise: `noise.ts` (generates the samples), `focusSound.ts` (choices and volume), `preference.ts` (saves them), `player.ts` (turns the browser audio on and off), `SoundProvider.tsx` (decides when to play) |
+| `src/theme/` | App colors: `colorThemes.ts` (list), `theme.ts` (saves and applies the choice), `ThemeProvider.tsx` (applies it in `data-theme`). `public/theme.js` does the same before the first paint, so the screen does not flash |
+| `src/focuses/` | Focus history, `useFocuses.ts` (reads it for the screens), weekly summary math and `reviewFocus.ts` (the fixed item that receives review focuses) |
+| `src/cards/` | Review: `ready/` (one JSON per topic), `catalog.ts` (names and loading), `model.ts` (format), `schedule.ts` (intervals), `level.ts` (current level per topic), `paths.json` and `paths.ts` (suggested order between themes and the status of each), `session.ts` (filter and build), `progress.ts` (numbers per theme or topic), `useDailyCards.ts` (count for the line in Today), `sessionProgress.ts` (session queue), `useCountdown.ts` (time per question), `import.ts` (reads the person's file), `storage.ts`, `useReviews.ts`, `usePreferences.ts` and `useOwnCards.ts` (deliver to the screens what is saved), `introduction.json` (short explanation of each topic and theme) |
 | `src/goals/` | Goals: `model.ts` (format), `stepList.ts` (reads the pasted list), `goalsReducer.ts` (every change), `pace.ts` (steps of the day and forecast), `taskLink.ts` (step and task), `calendar.ts` (days of the month), `storage.ts`, `GoalsProvider.tsx` and `goalsContext.ts` (`useGoals`) |
-| `src/backup/` | Builds and reads the backup file, converts the files of the previous app (`legacy.ts`), and tells the screen when one is imported (`importEvent.ts`) |
-| `src/pwa/` and `pwa/` | New version notice in the app, and generation of `sw.js` in the build |
+| `src/backup/` | Builds and reads the backup file, `useBackup.ts` (exports and imports in the screen), converts the files of the previous app (`legacy.ts`), and tells the screen when one is imported (`importEvent.ts`) |
+| `src/pwa/` and `pwa/` | `update.ts` and `useNewVersion.ts` (new version notice in the app), and generation of `sw.js` in the build |
 | `src/lib/` | Dates, `arrayMove` and `isOneOf` |
 | `src/hooks/` | `useNow` (screen clock) and `useOtherTab` (`storage` event) |
 | `src/components/`, `src/pages/` | Interface. Colors are in `tailwind.config.ts`, and repeated styles are in `sheet.ts`, `menuItem.ts` and `Button.tsx` (`variant`). Routes are in `src/router.tsx` |
 
-Order of the providers, in `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Tests use the same setup through `tests/helpers/renderApp.jsx`.
+Order of the providers, in `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Tests use the same setup through `tests/helpers/renderApp.tsx`.
+
+A screen never reads localStorage by itself: a hook of the area does it. `tests/unit/config/layers.test.ts` checks who may import what, and has one exception, `UndoProvider`, which needs a dialog.
 
 `TestSiteNotice.tsx` only appears when the build receives `VITE_TEST_SITE=true`. The notice and the `X-Robots-Tag: noindex` header in `vercel.json` leave together with the test address, in part 4 of [spec 12](specs/12-trilhei-web.md).
 

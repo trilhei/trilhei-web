@@ -5,7 +5,7 @@ import Title from '../components/Title'
 import { ICON_BUTTON, SHEET } from '../components/sheet'
 import { weekDays, formatMinutes, weekRows, minutesPerDay } from '../focuses/summary'
 import type { WeekRow } from '../focuses/summary'
-import { loadFocuses } from '../focuses/storage'
+import { useFocuses } from '../focuses/useFocuses'
 import { useNow } from '../hooks/useNow'
 import { localDay, monthAndDay } from '../lib/dates'
 import { useTasks } from '../tasks/TasksContext'
@@ -24,11 +24,12 @@ function status({ deleted, times }: WeekRow) {
 
 export default function SummaryPage({ storage = window.localStorage }: { storage?: Storage }) {
   const { tasks } = useTasks()
+  const { readFocuses } = useFocuses(storage)
   const today = localDay(useNow())
   const [offset, setOffset] = useState(0)
 
   const days = weekDays(today, offset)
-  const focusSessions = loadFocuses(storage)
+  const focusSessions = readFocuses()
   const minutes = minutesPerDay(focusSessions, days)
   const total = minutes.reduce((sum, n) => sum + n, 0)
   const largest = Math.max(...minutes, 1)
