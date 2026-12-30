@@ -20,9 +20,9 @@ import { useTasks } from '../tasks/TasksContext'
 import type { Concept } from '../cards/paths'
 import type { Task } from '../tasks/model'
 
-const cartao = `${SHEET} p-4 sm:p-5`
+const CARD = `${SHEET} p-4 sm:p-5`
 
-function Detalhes({ task }: { task: Task }) {
+function Details({ task }: { task: Task }) {
   const navigate = useNavigate()
   const {
     setTitle,
@@ -38,29 +38,29 @@ function Detalhes({ task }: { task: Task }) {
     removeSubtask,
     moveSubtask,
   } = useTasks()
-  const { remove: excluirTarefa } = useActionsWithUndo()
+  const { remove: removeTask } = useActionsWithUndo()
   const { metas } = useGoals()
-  const [editando, setEditando] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const concept = conceptById(stepOfTask(metas, task.stepId)?.conceitoId ?? '')
-  const estudar = (chosen: Concept) => navigate(conceptAddress(chosen, goalOfStep(metas, task.stepId)?.trilhaId))
+  const study = (chosen: Concept) => navigate(conceptAddress(chosen, goalOfStep(metas, task.stepId)?.trilhaId))
 
   function remove() {
     navigate('/')
-    excluirTarefa(task.id)
+    removeTask(task.id)
   }
 
   return (
     <>
       <PageHeader
         action={
-          !editando && (
+          !editing && (
             <Button
               variant="subtle"
               className="-mr-2 px-0 hover:bg-apagado"
               aria-label="Edit title"
               title="Edit title"
-              onClick={() => setEditando(true)}
+              onClick={() => setEditing(true)}
             >
               <PencilIcon className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -70,21 +70,21 @@ function Detalhes({ task }: { task: Task }) {
         {task.title}
       </PageHeader>
 
-      {editando && (
-        <div className={cartao}>
+      {editing && (
+        <div className={CARD}>
           <TitleEditor
             title={task.title}
             onSave={(title) => {
               setTitle(task.id, title)
-              setEditando(false)
+              setEditing(false)
             }}
-            onCancel={() => setEditando(false)}
+            onCancel={() => setEditing(false)}
           />
         </div>
       )}
 
       {concept !== undefined && (
-        <Button variant="primary" className="w-full" onClick={() => estudar(concept)}>
+        <Button variant="primary" className="w-full" onClick={() => study(concept)}>
           Study this topic
         </Button>
       )}
@@ -94,11 +94,11 @@ function Detalhes({ task }: { task: Task }) {
         onChange={(description) => setDescription(task.id, description)}
       />
 
-      <div className={cartao}>
+      <div className={CARD}>
         <PomodoroTimer task={task} onMinutesChange={(minutes) => setFocusMinutes(task.id, minutes)} />
       </div>
 
-      <div className={cartao}>
+      <div className={CARD}>
         <SubtaskList
           subtasks={task.subtasks}
           onAdd={(title) => addSubtask(task.id, title)}
@@ -108,7 +108,7 @@ function Detalhes({ task }: { task: Task }) {
         />
       </div>
 
-      <div className={`${cartao} space-y-4`}>
+      <div className={`${CARD} space-y-4`}>
         <DueDateField
           dueDate={task.dueDate}
           repeat={task.repeat}
@@ -127,13 +127,13 @@ function Detalhes({ task }: { task: Task }) {
           <input
             type="checkbox"
             className="h-5 w-5 shrink-0 accent-folha"
-            aria-describedby="sobre-estudo"
+            aria-describedby="about-study"
             checked={task.study}
             onChange={() => setStudy(task.id, !task.study)}
           />
           Study task
         </label>
-        <p id="sobre-estudo" className="!mt-0 text-sm text-tinta-fraca">
+        <p id="about-study" className="!mt-0 text-sm text-tinta-fraca">
           Helps you recall after each focus and review it later.
         </p>
       </div>
@@ -159,7 +159,7 @@ export default function TaskPage() {
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
         {task ? (
-          <Detalhes key={task.id} task={task} />
+          <Details key={task.id} task={task} />
         ) : (
           <>
             <PageHeader>Task not found</PageHeader>

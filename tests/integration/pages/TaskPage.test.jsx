@@ -94,7 +94,7 @@ describe('TaskPage', () => {
       localStorage.setItem('metas', JSON.stringify(metas))
       localStorage.setItem('tasks', JSON.stringify([{ id: 'step-e1', stepId: 'e1', title: 'Transações', ...extra }]))
     }
-    const estudar = () => screen.queryByRole('button', { name: 'Study this topic' })
+    const study = () => screen.queryByRole('button', { name: 'Study this topic' })
 
     it.each([
       ['com os nomes originais', [goal()], {}],
@@ -102,7 +102,7 @@ describe('TaskPage', () => {
     ])('%s, abre o tema certo e volta para a trilha', async (_, metas, extra) => {
       keep(metas, extra)
       const { router } = renderApp('/task/step-e1')
-      await userEvent.click(estudar())
+      await userEvent.click(study())
       expect(router.state.location.pathname + router.state.location.search).toBe(
         '/review/banco?concept=bd-transacoes&path=concorrencia',
       )
@@ -120,13 +120,13 @@ describe('TaskPage', () => {
       keep(metas, extra)
       renderApp('/task/step-e1')
       expect(screen.getByRole('heading', { name: 'Transações' })).toBeInTheDocument()
-      expect(estudar()).toBeNull()
+      expect(study()).toBeNull()
     })
 
     it('acertar todos os cartões não conclui a tarefa nem a etapa', async () => {
       keep([goal()])
       renderApp('/task/step-e1')
-      await userEvent.click(estudar())
+      await userEvent.click(study())
       await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
       for (let i = 0; i < 6; i += 1) {
         await userEvent.click(screen.getByRole('button', { name: 'Show answer' }))

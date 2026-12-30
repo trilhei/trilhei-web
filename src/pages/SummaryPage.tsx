@@ -11,7 +11,7 @@ import { localDay, monthAndDay } from '../lib/dates'
 import { useTasks } from '../tasks/TasksContext'
 
 const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const cartao = `${SHEET} space-y-4 p-4 sm:p-5`
+const CARD = `${SHEET} space-y-4 p-4 sm:p-5`
 const arrow = `${ICON_BUTTON} disabled:opacity-30 disabled:hover:bg-transparent`
 
 const passed = ({ deleted, review, estimated, doneCount }: WeekRow) => !deleted && !review && doneCount > estimated
@@ -25,15 +25,15 @@ function status({ deleted, vezes }: WeekRow) {
 export default function SummaryPage({ storage = window.localStorage }: { storage?: Storage }) {
   const { tasks } = useTasks()
   const today = localDay(useNow())
-  const [offset, setDeslocamento] = useState(0)
+  const [offset, setOffset] = useState(0)
 
   const dias = weekDays(today, offset)
   const focos = loadFocuses(storage)
   const minutos = minutesPerDay(focos, dias)
   const total = minutos.reduce((sum, n) => sum + n, 0)
-  const maior = Math.max(...minutos, 1)
-  const linhas = weekRows(tasks, focos, dias)
-  const concluidas = linhas.reduce((sum, { vezes }) => sum + vezes, 0)
+  const largest = Math.max(...minutos, 1)
+  const rows = weekRows(tasks, focos, dias)
+  const completedItems = rows.reduce((sum, { vezes }) => sum + vezes, 0)
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
@@ -41,14 +41,9 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
         <AppBar />
         <Title>Weekly summary</Title>
 
-        <div className={cartao}>
+        <div className={CARD}>
           <div className="flex items-center justify-between">
-            <button
-              type="button"
-              aria-label="Previous week"
-              className={arrow}
-              onClick={() => setDeslocamento(offset - 1)}
-            >
+            <button type="button" aria-label="Previous week" className={arrow} onClick={() => setOffset(offset - 1)}>
               <ChevronLeftIcon aria-hidden="true" />
             </button>
             <h2 aria-live="polite" className="font-semibold">
@@ -59,13 +54,13 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
               aria-label="Next week"
               disabled={offset === 0}
               className={arrow}
-              onClick={() => setDeslocamento(offset + 1)}
+              onClick={() => setOffset(offset + 1)}
             >
               <ChevronRightIcon aria-hidden="true" />
             </button>
           </div>
 
-          {linhas.length === 0 ? (
+          {rows.length === 0 ? (
             <p className="text-tinta-fraca">Nothing recorded this week.</p>
           ) : (
             <>
@@ -76,9 +71,9 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
                 </div>
                 <div className="flex flex-col-reverse">
                   <dt className="text-sm text-tinta-fraca">
-                    {concluidas === 1 ? 'Task completed' : 'Tasks completed'}
+                    {completedItems === 1 ? 'Task completed' : 'Tasks completed'}
                   </dt>
-                  <dd className="text-2xl font-semibold">{concluidas}</dd>
+                  <dd className="text-2xl font-semibold">{completedItems}</dd>
                 </div>
               </dl>
               <ul aria-label="Focus time per day" className="space-y-2">
@@ -93,7 +88,7 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
                       <span aria-hidden="true" className="h-3 flex-1">
                         <span
                           className="block h-3 rounded-r bg-tomate"
-                          style={{ width: `${(minutos / maior) * 100}%` }}
+                          style={{ width: `${(minutos / largest) * 100}%` }}
                         />
                       </span>
                       <span className="w-20 text-right tabular-nums">{formatMinutes(minutos)}</span>
@@ -104,11 +99,11 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
           )}
         </div>
 
-        {linhas.length > 0 && (
-          <div className={cartao}>
+        {rows.length > 0 && (
+          <div className={CARD}>
             <h2 className="font-semibold">What you did</h2>
             <ul aria-label="What you did" className="space-y-3">
-              {linhas.map((row) => (
+              {rows.map((row) => (
                 <li key={`${row.review}:${row.title}`} className="flex items-baseline justify-between gap-4">
                   <div className="min-w-0">
                     <p className="break-words font-medium">{row.title}</p>

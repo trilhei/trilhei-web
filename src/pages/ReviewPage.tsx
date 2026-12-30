@@ -16,23 +16,23 @@ import { localDay } from '../lib/dates'
 import type { Card, ReviewPreferences } from '../cards/model'
 import type { Concept } from '../cards/paths'
 
-const CATALOGO = '/review'
+const CATALOG = '/review'
 
 type Props = { storage?: Storage; load?: () => Promise<Card[]> }
 
 export default function ReviewPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
   const { assunto } = useParams()
   const [choice] = useSearchParams()
-  const { key: visita } = useLocation()
+  const { key: visit } = useLocation()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const { cartoes, failed, retry } = useCards(load, storage)
-  const [preferencias, setPreferencias] = useState(() => loadPreferences(storage))
+  const [preferencias, setPreferences] = useState(() => loadPreferences(storage))
   const { escondidos } = preferencias
 
-  function mudarPreferencias(change: Partial<ReviewPreferences>) {
+  function changePreferences(change: Partial<ReviewPreferences>) {
     const newItems = { ...preferencias, ...change }
-    setPreferencias(newItems)
+    setPreferences(newItems)
     savePreferences(storage, newItems)
   }
 
@@ -43,46 +43,46 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
           storage={storage}
           cartoes={cartoes}
           preferencias={preferencias}
-          onPreferencesChange={mudarPreferencias}
+          onPreferencesChange={changePreferences}
         />
       )
     }
-    const todos = assunto === ALL_TOPICS
+    const everyTopic = assunto === ALL_TOPICS
     const concept = conceptById(choice.get('concept') ?? '')
     const ofTopic = concept?.assunto === assunto ? concept : undefined
     const path = pathById(choice.get('path'))
-    // Esconder organiza o catálogo. Quem chega pela trilha escolheu estudar este conceito
-    const escondido = escondidos.includes(assunto)
-    const liberado = !escondido || (ofTopic !== undefined && path !== undefined)
-    const existe = todos || (liberado && cartoes.some((cartao) => cartao.assunto === assunto))
-    // Um assunto escondido só abre por uma trilha, então a base dele leva à trilha em que está
+    // Hiding tidies the catalog. Whoever comes from a path chose to study this concept
+    const isHidden = escondidos.includes(assunto)
+    const available = !isHidden || (ofTopic !== undefined && path !== undefined)
+    const exists = everyTopic || (available && cartoes.some((cartao) => cartao.assunto === assunto))
+    // A hidden topic only opens through a path, so its basics lead to the path they are in
     const addressOfBasic = (base: Concept) =>
       conceptAddress(base, (path ?? (escondidos.includes(base.assunto) ? pathOfConcept(base) : undefined))?.id)
-    function esconder() {
-      mudarPreferencias({ escondidos: [...escondidos, assunto] })
-      navigate(CATALOGO)
+    function hide() {
+      changePreferences({ escondidos: [...escondidos, assunto] })
+      navigate(CATALOG)
     }
-    if (!existe) return <Navigate to={CATALOGO} replace />
+    if (!exists) return <Navigate to={CATALOG} replace />
     return (
       <TopicStudy
-        key={visita}
+        key={visit}
         storage={storage}
         cartoes={cartoes}
-        assunto={todos ? null : assunto}
+        assunto={everyTopic ? null : assunto}
         initialTheme={ofTopic?.tema ?? null}
-        backTo={path === undefined ? CATALOGO : pathAddress(path)}
+        backTo={path === undefined ? CATALOG : pathAddress(path)}
         preferencias={
-          escondido ? { ...preferencias, escondidos: escondidos.filter((id) => id !== assunto) } : preferencias
+          isHidden ? { ...preferencias, escondidos: escondidos.filter((id) => id !== assunto) } : preferencias
         }
         today={today}
         addressOfBasic={addressOfBasic}
-        onPreferencesChange={mudarPreferencias}
-        onHide={escondido ? undefined : esconder}
+        onPreferencesChange={changePreferences}
+        onHide={isHidden ? undefined : hide}
       />
     )
   }
 
-  function catalogo() {
+  function catalog() {
     return (
       <>
         <AppBar />
@@ -95,7 +95,7 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
             revisoes={loadReviews(storage)}
             escondidos={escondidos}
             today={today}
-            onShow={(id) => mudarPreferencias({ escondidos: escondidos.filter((other) => other !== id) })}
+            onShow={(id) => changePreferences({ escondidos: escondidos.filter((other) => other !== id) })}
           />
         )}
       </>
@@ -105,7 +105,7 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        {assunto !== undefined && cartoes !== null ? study(assunto, cartoes) : catalogo()}
+        {assunto !== undefined && cartoes !== null ? study(assunto, cartoes) : catalog()}
       </div>
     </div>
   )

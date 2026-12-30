@@ -6,7 +6,7 @@ const TODAY = '2026-12-29'
 const record = (extra) => ({ passo: 1, proxima: TODAY, ultima: '2026-12-26', vezes: 4, erros: 1, ...extra })
 const pessoal = (id, tema, assunto = 'Culinaria') => ({ id, assunto, tema, pergunta: `Pergunta ${id}`, resposta: 'R' })
 const save = (data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
-const linhas = () => within(screen.getByRole('list', { name: 'Your progress' })).getAllByRole('listitem')
+const rows = () => within(screen.getByRole('list', { name: 'Your progress' })).getAllByRole('listitem')
 
 async function abrir(path) {
   const app = renderApp(path)
@@ -29,7 +29,7 @@ describe('progresso por tema', () => {
   it('com a mesma quantidade vencida, sugere o tema de menor acerto e mostra os números', async () => {
     await abrir('/review/Culinaria')
     expect(screen.getByText('Your progress').closest('details')).not.toHaveAttribute('open')
-    const [primeira, monday, terceira] = linhas()
+    const [primeira, monday, terceira] = rows()
     expect(primeira).toHaveTextContent('Molhos')
     expect(primeira).toHaveTextContent('Review first')
     expect(primeira).toHaveTextContent('1 for today, next Jan 28, 2027, 50% right')
@@ -41,15 +41,15 @@ describe('progresso por tema', () => {
 
   it('tocar em um tema o escolhe para a sessão', async () => {
     await abrir('/review/Culinaria')
-    fireEvent.click(within(linhas()[0]).getByRole('button', { name: 'Molhos' }))
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Molhos' }))
     expect(screen.getByRole('radio', { name: 'Molhos' })).toBeChecked()
     expect(screen.getByText('2 cards, 1 to review today')).toBeInTheDocument()
   })
 
   it('em All topics, mostra uma linha por assunto já começado, que leva até ele', async () => {
     const { router } = await abrir('/review/all')
-    expect(linhas()).toHaveLength(1)
-    fireEvent.click(within(linhas()[0]).getByRole('link', { name: 'Culinaria' }))
+    expect(rows()).toHaveLength(1)
+    fireEvent.click(within(rows()[0]).getByRole('link', { name: 'Culinaria' }))
     expect(router.state.location.pathname).toBe('/review/Culinaria')
   })
 
