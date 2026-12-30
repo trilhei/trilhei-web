@@ -74,7 +74,7 @@ No fim, o código inteiro está em TypeScript: o app, os testes e a configuraç�
 | TypeScript | Estrito, em todo o código e em etapas, começando pela base | Decisão 62 | s |
 | Ponto de partida | O código atual, com o histórico de commits | Traz os 993 testes e os 187 de navegador, que mostram se algo mudou | s |
 | Autoria no histórico novo | Só o e-mail privado do GitHub | O repositório nasce público | s |
-| Funções novas durante a construção | Esperam a parte 3 | Mantém os dois apps comparáveis | n |
+| Funções novas durante a construção | Esperam a parte 3 | Mantém os dois apps comparáveis | s |
 | TypeScript antes da troca de endereço | Sim | Um erro da conversão aparece sem afetar os dados em uso | n |
 | Endereço definitivo | Domínio próprio | Os dados ficam presos ao endereço, e um `vercel.app` [não vai para o CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html). Assim eles são levados uma vez só | n |
 | Tempo de convivência depois da troca | 30 dias de uso sem problema | Cobre um ciclo de metas e de revisões longas | n |

@@ -16,7 +16,7 @@ O app começou como um gerenciador de tarefas. Ele passa a cuidar de três momen
 
 ## Ordem das entregas
 
-Uma entrega por vez, cada uma com branch própria. As da revisão e das metas foram publicadas juntas em 30/12/2026 (decisão 40).
+Uma entrega por vez, cada uma com branch própria. Função nova espera o Trilhei estar no endereço definitivo, e até lá o app atual só recebe correção de erro grave (decisão 64). As da revisão e das metas foram publicadas juntas em 30/12/2026 (decisão 40).
 
 | Nº | Entrega | Especificação | Situação |
 | -- | ------- | ------------- | -------- |
