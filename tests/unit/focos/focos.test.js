@@ -7,7 +7,13 @@ const foco = (taskId = 'a', instante = AGORA) => criarFoco({ taskId, title: 'Tar
 
 describe('focos', () => {
   it('o id depende só da tarefa e do horário', () => {
-    expect(foco()).toEqual({ id: `a:${AGORA}`, taskId: 'a', title: 'Tarefa', em: '2026-12-23T12:00:00.000Z', minutos: 10 })
+    expect(foco()).toEqual({
+      id: `a:${AGORA}`,
+      taskId: 'a',
+      title: 'Tarefa',
+      em: '2026-12-23T12:00:00.000Z',
+      minutos: 10,
+    })
   })
 
   it('juntar não repete ids e devolve a mesma lista se nada mudou', () => {
@@ -18,7 +24,9 @@ describe('focos', () => {
 
   it('normalizar descarta só os registros inválidos', () => {
     const bom = foco()
-    expect(normalizarFocos([bom, null, 3, { ...bom, em: 'ontem' }, { ...bom, id: '' }, { ...bom, taskId: 7 }])).toEqual([bom])
+    expect(normalizarFocos([bom, null, 3, { ...bom, em: 'ontem' }, { ...bom, id: '' }, { ...bom, taskId: 7 }])).toEqual(
+      [bom],
+    )
     expect(normalizarFocos({})).toEqual([])
   })
 
@@ -43,7 +51,12 @@ describe('armazenamento dos focos', () => {
 
   it('sem espaço para gravar, o foco ainda conta', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const cheio = { getItem: () => null, setItem: () => { throw new Error('Quota') } }
+    const cheio = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('Quota')
+      },
+    }
     expect(registrarFoco(cheio, foco())).toBe(true)
     vi.restoreAllMocks()
   })

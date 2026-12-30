@@ -17,17 +17,24 @@ describe('cartões prontos', () => {
     expect([...new Set(cartoes.map(({ assunto }) => assunto))].sort()).toEqual(ASSUNTOS.map(({ id }) => id).sort())
   })
 
-  it.each(['redes', 'engenharia', 'nuvem', 'banco', 'estruturas', 'sistemas', 'seguranca', 'matematica'])('%s tem 10 cartões em cada nível', (id) => {
-    const doAssunto = cartoes.filter(({ assunto }) => assunto === id)
-    expect(NIVEIS.map((nivel) => doAssunto.filter((c) => c.nivel === nivel).length)).toEqual([10, 10, 10])
-  })
+  it.each(['redes', 'engenharia', 'nuvem', 'banco', 'estruturas', 'sistemas', 'seguranca', 'matematica'])(
+    '%s tem 10 cartões em cada nível',
+    (id) => {
+      const doAssunto = cartoes.filter(({ assunto }) => assunto === id)
+      expect(NIVEIS.map((nivel) => doAssunto.filter((c) => c.nivel === nivel).length)).toEqual([10, 10, 10])
+    },
+  )
 
-  it.each(['engenharia', 'nuvem', 'banco', 'estruturas', 'sistemas', 'seguranca', 'matematica'])('em %s, o tamanho da alternativa certa não entrega a resposta', (id) => {
-    const tamanho = ({ texto }) => texto.length
-    const entrega = ({ alternativas }) =>
-      tamanho(alternativas.find(({ certa }) => certa)) > 3 + Math.max(...alternativas.filter(({ certa }) => !certa).map(tamanho))
-    expect(cartoes.filter((c) => c.assunto === id && entrega(c)).length).toBeLessThanOrEqual(3)
-  })
+  it.each(['engenharia', 'nuvem', 'banco', 'estruturas', 'sistemas', 'seguranca', 'matematica'])(
+    'em %s, o tamanho da alternativa certa não entrega a resposta',
+    (id) => {
+      const tamanho = ({ texto }) => texto.length
+      const entrega = ({ alternativas }) =>
+        tamanho(alternativas.find(({ certa }) => certa)) >
+        3 + Math.max(...alternativas.filter(({ certa }) => !certa).map(tamanho))
+      expect(cartoes.filter((c) => c.assunto === id && entrega(c)).length).toBeLessThanOrEqual(3)
+    },
+  )
 
   it('Docker cobre Networks e Compose, com 10 cartões cada e os três níveis', () => {
     for (const tema of ['Networks', 'Compose']) {
@@ -39,7 +46,13 @@ describe('cartões prontos', () => {
   it('CARTAO-08: Logic and math tem cinco temas, com dois cartões de cada nível', () => {
     const doAssunto = cartoes.filter(({ assunto }) => assunto === 'matematica')
     const porTema = Object.groupBy(doAssunto, ({ tema }) => tema)
-    expect(Object.keys(porTema).sort()).toEqual(['Conjuntos e relações', 'Contagem e probabilidade', 'Grafos', 'Lógica', 'Recursão e indução'])
+    expect(Object.keys(porTema).sort()).toEqual([
+      'Conjuntos e relações',
+      'Contagem e probabilidade',
+      'Grafos',
+      'Lógica',
+      'Recursão e indução',
+    ])
     for (const doTema of Object.values(porTema)) {
       expect(NIVEIS.map((nivel) => doTema.filter((c) => c.nivel === nivel).length)).toEqual([2, 2, 2])
     }
@@ -51,16 +64,23 @@ describe('cartões prontos', () => {
 
   it('todo assunto e todo tema têm uma explicação breve, e nenhuma sobra', () => {
     const temas = Object.fromEntries(
-      ASSUNTOS.map(({ id }) => [id, [...new Set(cartoes.filter((c) => c.assunto === id).map(({ tema }) => tema))].sort()]),
+      ASSUNTOS.map(({ id }) => [
+        id,
+        [...new Set(cartoes.filter((c) => c.assunto === id).map(({ tema }) => tema))].sort(),
+      ]),
     )
-    const explicados = Object.fromEntries(Object.entries(apresentacao).map(([id, item]) => [id, Object.keys(item.temas).sort()]))
+    const explicados = Object.fromEntries(
+      Object.entries(apresentacao).map(([id, item]) => [id, Object.keys(item.temas).sort()]),
+    )
     expect(explicados).toEqual(temas)
     const textos = Object.values(apresentacao).flatMap((item) => [item.texto, ...Object.values(item.temas)])
     expect(textos.filter((texto) => texto.length < 40 || texto.length > 200)).toEqual([])
   })
 
   it('todos têm nível, tema e fonte https', () => {
-    expect(problemas((c) => !NIVEIS.includes(c.nivel) || c.tema === 'Geral' || !c.fonte?.url.startsWith('https://'))).toEqual([])
+    expect(
+      problemas((c) => !NIVEIS.includes(c.nivel) || c.tema === 'Geral' || !c.fonte?.url.startsWith('https://')),
+    ).toEqual([])
   })
 
   it('os que têm alternativas trazem quatro, diferentes, com uma certa e todas com motivo', () => {
@@ -77,10 +97,16 @@ describe('cartões prontos', () => {
 
   describe('afirmações de verdadeiro ou falso', () => {
     const escritas = ({ alternativas }) => alternativas.filter(({ afirmacao }) => afirmacao !== '')
-    const afirmacoes = () => cartoes.flatMap((cartao) => escritas(cartao).map(({ certa, afirmacao }) => ({ id: cartao.id, certa, afirmacao })))
+    const afirmacoes = () =>
+      cartoes.flatMap((cartao) => escritas(cartao).map(({ certa, afirmacao }) => ({ id: cartao.id, certa, afirmacao })))
 
     it('todo cartão com alternativas traz uma verdadeira e uma falsa', () => {
-      const falha = (c) => c.tipo === 'alternativas' && escritas(c).map(({ certa }) => certa).sort().join() !== 'false,true'
+      const falha = (c) =>
+        c.tipo === 'alternativas' &&
+        escritas(c)
+          .map(({ certa }) => certa)
+          .sort()
+          .join() !== 'false,true'
       expect(problemas(falha)).toEqual([])
     })
 

@@ -1,7 +1,7 @@
-import { Link } from "react-router-dom";
-import { ChevronRightIcon, GraduationCapIcon } from "lucide-react";
-import { FOLHA } from "../folha";
-import { REVISAO_DO_DIA, contarCartoes } from "./rotulos";
+import { Link } from 'react-router-dom'
+import { ChevronRightIcon, GraduationCapIcon } from 'lucide-react'
+import { FOLHA } from '../folha'
+import { REVISAO_DO_DIA, contarCartoes } from './rotulos'
 
 export default function LinhaDaRevisao({ total }) {
   return (
@@ -13,5 +13,5 @@ export default function LinhaDaRevisao({ total }) {
       <span className="flex-1">Review {contarCartoes(total)}</span>
       <ChevronRightIcon className="h-5 w-5 shrink-0 text-tinta-fraca" aria-hidden="true" />
     </Link>
-  );
+  )
 }

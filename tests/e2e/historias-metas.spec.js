@@ -78,7 +78,9 @@ test.describe('META-01: metas, módulos e etapas', () => {
     await expect(page.getByText('0 of 6 steps')).toBeVisible()
   })
 
-  test('8: a meta com o período encerrado vai para "Not finished", e um período novo a traz de volta', async ({ page }) => {
+  test('8: a meta com o período encerrado vai para "Not finished", e um período novo a traz de volta', async ({
+    page,
+  }) => {
     const url = await criarMeta(page, { periodo: 'Week' })
     await page.clock.fastForward(20 * DIA)
     await page.goto('/goals')
@@ -140,7 +142,9 @@ test.describe('META-02: ritmo diário', () => {
     ])
   })
 
-  test('4: concluir e reabrir vale nos dois sentidos, da tarefa para a etapa e da etapa para a tarefa', async ({ page }) => {
+  test('4: concluir e reabrir vale nos dois sentidos, da tarefa para a etapa e da etapa para a tarefa', async ({
+    page,
+  }) => {
     const url = await criarMeta(page)
     await page.goto('/')
     await botao(page, 'Done: JSX').click()

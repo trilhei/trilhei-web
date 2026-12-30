@@ -1,6 +1,6 @@
 name: Suggestion
 description: Propose an improvement or a new feature
-title: "Suggestion: "
+title: 'Suggestion: '
 body:
   - type: markdown
     attributes:

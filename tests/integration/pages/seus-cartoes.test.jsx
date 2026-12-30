@@ -7,9 +7,22 @@ import { renderApp } from '../../helpers/renderApp'
 
 const ler = (chave) => JSON.parse(localStorage.getItem(chave))
 const botao = (name) => screen.getByRole('button', { name })
-const cartao = (id, extra) => ({ id, assunto: 'Inglês', tema: 'Verbos', pergunta: `Pergunta ${id}`, resposta: 'Resposta', ...extra })
+const cartao = (id, extra) => ({
+  id,
+  assunto: 'Inglês',
+  tema: 'Verbos',
+  pergunta: `Pergunta ${id}`,
+  resposta: 'Resposta',
+  ...extra,
+})
 const ARQUIVO = {
-  cartoes: [cartao('a'), cartao('b'), cartao('c', { assunto: 'docker' }), cartao('d01', { assunto: 'docker' }), { id: 'z' }],
+  cartoes: [
+    cartao('a'),
+    cartao('b'),
+    cartao('c', { assunto: 'docker' }),
+    cartao('d01', { assunto: 'docker' }),
+    { id: 'z' },
+  ],
   revisoes: { a: { passo: 2, proxima: '2099-01-05', ultima: '2026-12-29', vezes: 2, erros: 0 } },
 }
 
@@ -78,7 +91,9 @@ describe('seus cartões', () => {
     })
     renderApp('/cards')
     await importar(ARQUIVO)
-    expect(await screen.findByText('There is not enough space in this browser. Nothing was changed.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('There is not enough space in this browser. Nothing was changed.'),
+    ).toBeInTheDocument()
     expect(localStorage.getItem('revisoes')).toBeNull()
     espiao.mockRestore()
     console.error.mockRestore()
@@ -99,7 +114,10 @@ describe('seus cartões', () => {
   })
 
   it('no catálogo, o assunto conhecido junta os cartões e o novo ganha um bloco', async () => {
-    localStorage.setItem('cartoes', JSON.stringify([cartao('a'), cartao('c', { assunto: 'docker' }), cartao('d01', { assunto: 'docker' })]))
+    localStorage.setItem(
+      'cartoes',
+      JSON.stringify([cartao('a'), cartao('c', { assunto: 'docker' }), cartao('d01', { assunto: 'docker' })]),
+    )
     const { router } = renderApp('/review')
     const topicos = await screen.findByRole('list', { name: 'Topics' })
     expect(within(topicos).getByRole('link', { name: /^Docker76 cards/ })).toBeInTheDocument()
@@ -113,8 +131,14 @@ describe('seus cartões', () => {
   })
 
   it('a dica aparece no flashcard, e não na múltipla escolha, onde entregaria a resposta', async () => {
-    const alternativas = [{ texto: 'build', certa: true, motivo: 'm' }, { texto: 'buy', certa: false, motivo: 'm' }]
-    localStorage.setItem('cartoes', JSON.stringify([cartao('w', { pergunta: 'We _____ it.', dica: 'construir', alternativas })]))
+    const alternativas = [
+      { texto: 'build', certa: true, motivo: 'm' },
+      { texto: 'buy', certa: false, motivo: 'm' },
+    ]
+    localStorage.setItem(
+      'cartoes',
+      JSON.stringify([cartao('w', { pergunta: 'We _____ it.', dica: 'construir', alternativas })]),
+    )
     renderApp('/review/Ingl%C3%AAs')
     await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
     expect(screen.getByText('construir')).toBeInTheDocument()

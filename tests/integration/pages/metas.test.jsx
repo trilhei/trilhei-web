@@ -31,13 +31,24 @@ describe('lista de metas', () => {
   })
 
   it('separa por período, e a que passou do prazo vai para "Not finished"', () => {
-    const meta = (id, periodo, fimDoPeriodo) => metaDeTeste({ id, nome: id, periodo, fimDoPeriodo, ritmo: null, modulos: [] })
+    const meta = (id, periodo, fimDoPeriodo) =>
+      metaDeTeste({ id, nome: id, periodo, fimDoPeriodo, ritmo: null, modulos: [] })
     abrir('/goals', [
-      meta('Y', 'ano', '2026-12-31'), meta('M', 'mes', '2026-12-31'), meta('W', 'semana', '2027-01-03'),
-      meta('Old', 'mes', '2026-11-30'), { ...meta('Done', 'mes', '2026-11-30'), concluidaEm: '2026-11-20T12:00:00.000Z' },
+      meta('Y', 'ano', '2026-12-31'),
+      meta('M', 'mes', '2026-12-31'),
+      meta('W', 'semana', '2027-01-03'),
+      meta('Old', 'mes', '2026-11-30'),
+      { ...meta('Done', 'mes', '2026-11-30'), concluidaEm: '2026-11-20T12:00:00.000Z' },
     ])
-    const regioes = screen.getAllByRole('region').map((r) => [r.querySelector('h2').textContent, within(r).getByRole('link').querySelector('span').textContent])
-    expect(regioes).toEqual([['Not finished', 'Old'], ['Week', 'W'], ['Month', 'M'], ['Year', 'Y']])
+    const regioes = screen
+      .getAllByRole('region')
+      .map((r) => [r.querySelector('h2').textContent, within(r).getByRole('link').querySelector('span').textContent])
+    expect(regioes).toEqual([
+      ['Not finished', 'Old'],
+      ['Week', 'W'],
+      ['Month', 'M'],
+      ['Year', 'Y'],
+    ])
     expect(screen.getByText('Completed (1)')).toBeInTheDocument()
   })
 
@@ -70,7 +81,11 @@ describe('nova meta', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'React course' })).toBeInTheDocument()
     expect(progresso()).toHaveAttribute('aria-valuemax', '6')
     expect(screen.getByText('0 of 6 steps')).toBeInTheDocument()
-    expect(ler('metas')[0]).toMatchObject({ periodo: 'ano', fimDoPeriodo: '2027-12-31', ritmo: { porDia: 1, dias: [1, 2, 3, 4, 5] } })
+    expect(ler('metas')[0]).toMatchObject({
+      periodo: 'ano',
+      fimDoPeriodo: '2027-12-31',
+      ritmo: { porDia: 1, dias: [1, 2, 3, 4, 5] },
+    })
     expect(ler('tasks').map(({ title }) => title)).toEqual(['JSX'])
   })
 
@@ -211,7 +226,10 @@ describe('detalhe da meta', () => {
     escolher('2 steps')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sun' }))
     clicar('Save')
-    expect(ler('metas')[0]).toMatchObject({ fimDoPeriodo: '2027-01-31', ritmo: { porDia: 2, dias: [0, 1, 2, 3, 4, 5] } })
+    expect(ler('metas')[0]).toMatchObject({
+      fimDoPeriodo: '2027-01-31',
+      ritmo: { porDia: 2, dias: [0, 1, 2, 3, 4, 5] },
+    })
     expect(ler('tasks')).toHaveLength(2)
   })
 

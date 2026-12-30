@@ -1,17 +1,17 @@
-import { Volume2Icon } from "lucide-react";
-import { temSom } from "../sons/preferencia";
-import { useSom } from "../sons/somContexto";
-import OpcoesEmLinha from "./OpcoesEmLinha";
+import { Volume2Icon } from 'lucide-react'
+import { temSom } from '../sons/preferencia'
+import { useSom } from '../sons/somContexto'
+import OpcoesEmLinha from './OpcoesEmLinha'
 
 const OPCOES = [
-  { valor: "nenhum", rotulo: "Off" },
-  { valor: "rosa", rotulo: "Pink" },
-  { valor: "branco", rotulo: "White" },
-  { valor: "marrom", rotulo: "Brown" },
-];
+  { valor: 'nenhum', rotulo: 'Off' },
+  { valor: 'rosa', rotulo: 'Pink' },
+  { valor: 'branco', rotulo: 'White' },
+  { valor: 'marrom', rotulo: 'Brown' },
+]
 
 export default function SomDoFoco() {
-  const { som, mudarSom } = useSom();
+  const { som, mudarSom } = useSom()
 
   return (
     <fieldset className="mt-4 min-w-0 border-t border-apagado pt-4 text-sm">
@@ -35,5 +35,5 @@ export default function SomDoFoco() {
         </label>
       )}
     </fieldset>
-  );
+  )
 }

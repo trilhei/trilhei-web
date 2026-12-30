@@ -1,35 +1,35 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import BarraDoApp from "../components/BarraDoApp";
-import Button from "../components/Button";
-import Title from "../components/Title";
-import { FOLHA } from "../components/folha";
-import CartaoDaMeta from "../components/goals/CartaoDaMeta";
-import FormularioDaMeta from "../components/goals/FormularioDaMeta";
-import { useAgora } from "../hooks/useAgora";
-import { diaLocal } from "../lib/datas";
-import { useMetas } from "../metas/metasContexto";
-import { etapasDe } from "../metas/model";
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import BarraDoApp from '../components/BarraDoApp'
+import Button from '../components/Button'
+import Title from '../components/Title'
+import { FOLHA } from '../components/folha'
+import CartaoDaMeta from '../components/goals/CartaoDaMeta'
+import FormularioDaMeta from '../components/goals/FormularioDaMeta'
+import { useAgora } from '../hooks/useAgora'
+import { diaLocal } from '../lib/datas'
+import { useMetas } from '../metas/metasContexto'
+import { etapasDe } from '../metas/model'
 
-const aberta = ({ concluidaEm }) => concluidaEm === null;
+const aberta = ({ concluidaEm }) => concluidaEm === null
 
 function secoesDas(metas, hoje) {
-  const abertas = metas.filter(aberta);
-  const noPrazo = abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo >= hoje);
+  const abertas = metas.filter(aberta)
+  const noPrazo = abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo >= hoje)
   return [
-    ["Not finished", abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo < hoje)],
-    ["Week", noPrazo.filter(({ periodo }) => periodo === "semana")],
-    ["Month", noPrazo.filter(({ periodo }) => periodo === "mes")],
-    ["Year", noPrazo.filter(({ periodo }) => periodo === "ano")],
-  ].filter(([, itens]) => itens.length > 0);
+    ['Not finished', abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo < hoje)],
+    ['Week', noPrazo.filter(({ periodo }) => periodo === 'semana')],
+    ['Month', noPrazo.filter(({ periodo }) => periodo === 'mes')],
+    ['Year', noPrazo.filter(({ periodo }) => periodo === 'ano')],
+  ].filter(([, itens]) => itens.length > 0)
 }
 
 export default function GoalsPage() {
-  const { metas, corrompidas, criar, concluir, reabrir } = useMetas();
-  const navigate = useNavigate();
-  const hoje = diaLocal(useAgora());
-  const [criando, setCriando] = useState(false);
-  const concluidas = metas.filter((meta) => !aberta(meta));
+  const { metas, corrompidas, criar, concluir, reabrir } = useMetas()
+  const navigate = useNavigate()
+  const hoje = diaLocal(useAgora())
+  const [criando, setCriando] = useState(false)
+  const concluidas = metas.filter((meta) => !aberta(meta))
 
   const listar = (itens) => (
     <ul className={`${FOLHA} px-1 py-1`}>
@@ -42,7 +42,7 @@ export default function GoalsPage() {
         />
       ))}
     </ul>
-  );
+  )
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
@@ -104,5 +104,5 @@ export default function GoalsPage() {
         )}
       </div>
     </div>
-  );
+  )
 }

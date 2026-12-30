@@ -177,8 +177,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
         }
         noInstante((atual, instante) => iniciarTimer(atual, id, instante, minutosDe(id)))
       },
-      pausar: (id) =>
-        noInstante((atual, instante) => alterarTimer(atual, id, (estado) => pausar(estado, instante))),
+      pausar: (id) => noInstante((atual, instante) => alterarTimer(atual, id, (estado) => pausar(estado, instante))),
       reiniciar: (id) => definir(reiniciarTimer(timersRef.current, id)),
       pular: (id) => {
         const { timers: novo, focoConcluido, minutos } = pularTimer(timersRef.current, id, minutosDe(id))

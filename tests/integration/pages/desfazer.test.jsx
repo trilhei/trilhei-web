@@ -23,7 +23,13 @@ describe('desfazer exclusão', () => {
       'tasks',
       JSON.stringify([
         { id: 'a', title: 'A' },
-        { id: 'b', title: 'B', priority: 'alta', pomodorosDone: 2, subtasks: [{ id: 's', title: 'Passo', done: true }] },
+        {
+          id: 'b',
+          title: 'B',
+          priority: 'alta',
+          pomodorosDone: 2,
+          subtasks: [{ id: 's', title: 'Passo', done: true }],
+        },
         { id: 'c', title: 'C' },
       ]),
     )

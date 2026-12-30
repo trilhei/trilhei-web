@@ -5,7 +5,8 @@ import { tasksReducer } from '@/tasks/tasksReducer'
 const HOJE = '2026-12-23'
 const NOW = new Date(2026, 11, 23, 10, 0).toISOString()
 const t = (id, extra) => Object.freeze({ ...criarTarefa(id, '', NOW, id, extra), ...extra })
-const planejar = (tasks, id, secao, vizinhos) => tasksReducer(Object.freeze(tasks), { type: 'plan', id, secao, hoje: HOJE, ...vizinhos })
+const planejar = (tasks, id, secao, vizinhos) =>
+  tasksReducer(Object.freeze(tasks), { type: 'plan', id, secao, hoje: HOJE, ...vizinhos })
 const ids = (tasks) => tasks.map(({ id }) => id)
 const achar = (tasks, id) => tasks.find((task) => task.id === id)
 
@@ -22,7 +23,10 @@ describe('planejar o dia', () => {
     expect(nova).toMatchObject({ todaySince: null, dueDate })
   })
 
-  it.each([['vence hoje', HOJE], ['está atrasada', '2026-12-01']])('de Today para Later quando %s: prazo amanhã', (_, dueDate) => {
+  it.each([
+    ['vence hoje', HOJE],
+    ['está atrasada', '2026-12-01'],
+  ])('de Today para Later quando %s: prazo amanhã', (_, dueDate) => {
     const nova = planejar([t('a', { todaySince: HOJE, dueDate, repeat: 'diaria' })], 'a', 'depois')
     expect(nova).toHaveLength(1)
     expect(nova[0]).toMatchObject({ todaySince: null, dueDate: '2026-12-24', repeat: 'diaria' })
@@ -44,7 +48,10 @@ describe('planejar o dia', () => {
 
   it('desfazer devolve seção, posição e prazo, e mantém o que mudou depois', () => {
     const lista = [t('a', { todaySince: HOJE, dueDate: HOJE }), t('b')]
-    const adiada = planejar(lista, 'a', 'depois', { depoisDe: 'b' }).map((task) => ({ ...task, title: `${task.title}!` }))
+    const adiada = planejar(lista, 'a', 'depois', { depoisDe: 'b' }).map((task) => ({
+      ...task,
+      title: `${task.title}!`,
+    }))
     const voltar = { type: 'unplan', id: 'a', todaySince: HOJE, dueDate: HOJE, index: 0 }
     const nova = tasksReducer(adiada, voltar)
     expect(ids(nova)).toEqual(['a', 'b'])

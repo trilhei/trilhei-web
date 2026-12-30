@@ -1,16 +1,24 @@
-import OpcoesEmLinha from "../OpcoesEmLinha";
+import OpcoesEmLinha from '../OpcoesEmLinha'
 
-const DIAS = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"]];
+const DIAS = [
+  [1, 'Mon'],
+  [2, 'Tue'],
+  [3, 'Wed'],
+  [4, 'Thu'],
+  [5, 'Fri'],
+  [6, 'Sat'],
+  [0, 'Sun'],
+]
 const QUANTIDADES = [
-  { valor: 0, rotulo: "None", descricao: "No daily pace" },
-  { valor: 1, rotulo: 1, descricao: "1 step" },
-  { valor: 2, rotulo: 2, descricao: "2 steps" },
-  { valor: 3, rotulo: 3, descricao: "3 steps" },
-];
+  { valor: 0, rotulo: 'None', descricao: 'No daily pace' },
+  { valor: 1, rotulo: 1, descricao: '1 step' },
+  { valor: 2, rotulo: 2, descricao: '2 steps' },
+  { valor: 3, rotulo: 3, descricao: '3 steps' },
+]
 
 export default function EscolhaDoRitmo({ porDia, dias, onChange }) {
   const trocarDia = (dia) =>
-    onChange({ porDia, dias: dias.includes(dia) ? dias.filter((outro) => outro !== dia) : [...dias, dia] });
+    onChange({ porDia, dias: dias.includes(dia) ? dias.filter((outro) => outro !== dia) : [...dias, dia] })
 
   return (
     <div className="space-y-3 text-sm">
@@ -46,9 +54,9 @@ export default function EscolhaDoRitmo({ porDia, dias, onChange }) {
       )}
       <p aria-live="polite" className="text-tinta-fraca">
         {porDia > 0 && dias.length > 0
-          ? "The next step goes to Today on these days."
-          : "Steps will not go to Today by themselves."}
+          ? 'The next step goes to Today on these days.'
+          : 'Steps will not go to Today by themselves.'}
       </p>
     </div>
-  );
+  )
 }

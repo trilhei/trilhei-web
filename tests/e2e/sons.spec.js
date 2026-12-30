@@ -51,7 +51,10 @@ test.describe('ruído durante o foco', () => {
     expect(await page.evaluate(() => window.__fontes)).toBe(0)
   })
 
-  test('toca no foco, cala no Pause e volta no Resume, com os três ruídos e sem internet', async ({ page, context }) => {
+  test('toca no foco, cala no Pause e volta no Resume, com os três ruídos e sem internet', async ({
+    page,
+    context,
+  }) => {
     await abrir(page)
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
     await context.setOffline(true)

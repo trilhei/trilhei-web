@@ -1,34 +1,36 @@
-import { Link } from "react-router-dom";
-import { LibraryIcon, NotebookPenIcon, RouteIcon } from "lucide-react";
-import Button from "../Button";
-import { FOLHA } from "../folha";
-import { ASSUNTOS, nomeDoAssunto } from "../../cards/catalogo";
-import { situacao } from "../../cards/revisao";
-import { TRILHAS, enderecoDaTrilha } from "../../cards/trilhas";
-import { ICONES_DOS_ASSUNTOS } from "./icones";
-import { TODOS_OS_ASSUNTOS, contarCartoes } from "./rotulos";
+import { Link } from 'react-router-dom'
+import { LibraryIcon, NotebookPenIcon, RouteIcon } from 'lucide-react'
+import Button from '../Button'
+import { FOLHA } from '../folha'
+import { ASSUNTOS, nomeDoAssunto } from '../../cards/catalogo'
+import { situacao } from '../../cards/revisao'
+import { TRILHAS, enderecoDaTrilha } from '../../cards/trilhas'
+import { ICONES_DOS_ASSUNTOS } from './icones'
+import { TODOS_OS_ASSUNTOS, contarCartoes } from './rotulos'
 
-const BLOCO = `${FOLHA} flex transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta`;
+const BLOCO = `${FOLHA} flex transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta`
 
 function Contagem({ cartoes, revisoes, hoje }) {
-  const paraHoje = cartoes.filter(({ id }) => situacao(revisoes[id], hoje) === "vencido").length;
+  const paraHoje = cartoes.filter(({ id }) => situacao(revisoes[id], hoje) === 'vencido').length
   return (
     <>
       <span className="block text-sm text-tinta-fraca">{contarCartoes(cartoes.length)}</span>
       {paraHoje > 0 && <span className="block text-sm font-medium text-tomate-escuro">{paraHoje} to review</span>}
     </>
-  );
+  )
 }
 
 export default function Catalogo({ cartoes, revisoes, escondidos, hoje, onMostrar }) {
-  const visiveis = cartoes.filter(({ assunto }) => !escondidos.includes(assunto));
-  const ids = new Set([...ASSUNTOS.map(({ id }) => id), ...visiveis.map(({ assunto }) => assunto)]);
-  const blocos = [...ids].map((id) => ({
-    id,
-    nome: nomeDoAssunto(id),
-    Icone: ICONES_DOS_ASSUNTOS[id] ?? NotebookPenIcon,
-    doAssunto: visiveis.filter(({ assunto }) => assunto === id),
-  })).filter(({ doAssunto }) => doAssunto.length > 0);
+  const visiveis = cartoes.filter(({ assunto }) => !escondidos.includes(assunto))
+  const ids = new Set([...ASSUNTOS.map(({ id }) => id), ...visiveis.map(({ assunto }) => assunto)])
+  const blocos = [...ids]
+    .map((id) => ({
+      id,
+      nome: nomeDoAssunto(id),
+      Icone: ICONES_DOS_ASSUNTOS[id] ?? NotebookPenIcon,
+      doAssunto: visiveis.filter(({ assunto }) => assunto === id),
+    }))
+    .filter(({ doAssunto }) => doAssunto.length > 0)
 
   return (
     <div className="space-y-3">
@@ -51,7 +53,10 @@ export default function Catalogo({ cartoes, revisoes, escondidos, hoje, onMostra
       <ul aria-label="Topics" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {blocos.map(({ id, nome, Icone, doAssunto }) => (
           <li key={id}>
-            <Link to={`/review/${encodeURIComponent(id)}`} className={`${BLOCO} h-full min-h-32 flex-col justify-between gap-3 p-4`}>
+            <Link
+              to={`/review/${encodeURIComponent(id)}`}
+              className={`${BLOCO} h-full min-h-32 flex-col justify-between gap-3 p-4`}
+            >
               <Icone className="h-6 w-6" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block break-words font-semibold leading-tight">{nome}</span>
@@ -90,5 +95,5 @@ export default function Catalogo({ cartoes, revisoes, escondidos, hoje, onMostra
         </details>
       )}
     </div>
-  );
+  )
 }

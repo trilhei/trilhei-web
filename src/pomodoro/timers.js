@@ -27,10 +27,7 @@ export function alterarTimer(timers, id, mudar, minutos) {
 
 export function iniciarTimer(timers, id, agora, minutos) {
   const pausados = Object.fromEntries(
-    Object.entries(timers.porTarefa).map(([outra, estado]) => [
-      outra,
-      outra === id ? estado : pausar(estado, agora),
-    ]),
+    Object.entries(timers.porTarefa).map(([outra, estado]) => [outra, outra === id ? estado : pausar(estado, agora)]),
   )
   const comPausados = { ...timers, porTarefa: pausados }
   return { ...alterarTimer(comPausados, id, (estado) => iniciar(estado, agora), minutos), ativa: id }

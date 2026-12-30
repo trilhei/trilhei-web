@@ -1,25 +1,25 @@
-import { useState } from "react";
-import { DndContext, DragOverlay } from "@dnd-kit/core";
-import { GripVerticalIcon } from "lucide-react";
-import SecaoDoDia from "./SecaoDoDia";
-import LinhaDaRevisao from "./review/LinhaDaRevisao";
-import TaskCard from "./TaskCard";
-import { colisaoEntreSecoes, coordenadasEntreSecoes, destinoDoArraste, useSensoresDeArraste } from "./arraste";
-import { BOTAO_DE_ICONE, FOLHA } from "./folha";
-import { useAgora } from "../hooks/useAgora";
-import { diaLocal } from "../lib/datas";
-import { concluidaAntesDe, concluidasPorDia, estaEmHoje, progressoDeHoje, seloDeHoje } from "../tasks/hoje";
+import { useState } from 'react'
+import { DndContext, DragOverlay } from '@dnd-kit/core'
+import { GripVerticalIcon } from 'lucide-react'
+import SecaoDoDia from './SecaoDoDia'
+import LinhaDaRevisao from './review/LinhaDaRevisao'
+import TaskCard from './TaskCard'
+import { colisaoEntreSecoes, coordenadasEntreSecoes, destinoDoArraste, useSensoresDeArraste } from './arraste'
+import { BOTAO_DE_ICONE, FOLHA } from './folha'
+import { useAgora } from '../hooks/useAgora'
+import { diaLocal } from '../lib/datas'
+import { concluidaAntesDe, concluidasPorDia, estaEmHoje, progressoDeHoje, seloDeHoje } from '../tasks/hoje'
 
-const mesmoAlvo = (a, b) => a?.secao === b?.secao && a?.antesDe === b?.antesDe && a?.depoisDe === b?.depoisDe;
+const mesmoAlvo = (a, b) => a?.secao === b?.secao && a?.antesDe === b?.antesDe && a?.depoisDe === b?.depoisDe
 
 function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPlan }) {
-  const agora = useAgora();
-  const sensors = useSensoresDeArraste(coordenadasEntreSecoes);
-  const [verConcluidas, setVerConcluidas] = useState(false);
-  const [arrastada, setArrastada] = useState(null);
-  const [alvo, setAlvo] = useState(null);
+  const agora = useAgora()
+  const sensors = useSensoresDeArraste(coordenadasEntreSecoes)
+  const [verConcluidas, setVerConcluidas] = useState(false)
+  const [arrastada, setArrastada] = useState(null)
+  const [alvo, setAlvo] = useState(null)
 
-  const revisao = paraRevisar > 0 && <LinhaDaRevisao total={paraRevisar} />;
+  const revisao = paraRevisar > 0 && <LinhaDaRevisao total={paraRevisar} />
 
   if (tasks.length === 0) {
     return (
@@ -34,41 +34,41 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
           </section>
         )}
       </div>
-    );
+    )
   }
 
-  const hoje = diaLocal(agora);
-  const deHoje = tasks.filter((task) => estaEmHoje(task, hoje));
-  const antigas = tasks.filter((task) => concluidaAntesDe(task, hoje));
-  const outras = tasks.filter((task) => !estaEmHoje(task, hoje) && !concluidaAntesDe(task, hoje));
-  const secoes = { hoje: deHoje.map(({ id }) => id), depois: outras.map(({ id }) => id) };
-  const emArraste = tasks.find((task) => task.id === arrastada);
-  const arrastandoAberta = emArraste !== undefined && !emArraste.iscompleted;
-  const temOutrasAbertas = arrastandoAberta || outras.some((task) => !task.iscompleted);
+  const hoje = diaLocal(agora)
+  const deHoje = tasks.filter((task) => estaEmHoje(task, hoje))
+  const antigas = tasks.filter((task) => concluidaAntesDe(task, hoje))
+  const outras = tasks.filter((task) => !estaEmHoje(task, hoje) && !concluidaAntesDe(task, hoje))
+  const secoes = { hoje: deHoje.map(({ id }) => id), depois: outras.map(({ id }) => id) }
+  const emArraste = tasks.find((task) => task.id === arrastada)
+  const arrastandoAberta = emArraste !== undefined && !emArraste.iscompleted
+  const temOutrasAbertas = arrastandoAberta || outras.some((task) => !task.iscompleted)
 
   function destino(evento) {
-    const encontrado = destinoDoArraste(evento, secoes);
-    if (encontrado === null) return null;
-    const mudaDeSecao = !secoes[encontrado.secao].includes(evento.active.id);
-    const concluida = tasks.some((task) => task.id === evento.active.id && task.iscompleted);
-    return mudaDeSecao && concluida ? null : { ...encontrado, mudaDeSecao };
+    const encontrado = destinoDoArraste(evento, secoes)
+    if (encontrado === null) return null
+    const mudaDeSecao = !secoes[encontrado.secao].includes(evento.active.id)
+    const concluida = tasks.some((task) => task.id === evento.active.id && task.iscompleted)
+    return mudaDeSecao && concluida ? null : { ...encontrado, mudaDeSecao }
   }
 
   function mostrarAlvo(evento) {
-    const novo = destino(evento);
-    const visivel = novo?.mudaDeSecao ? novo : null;
-    setAlvo((atual) => (mesmoAlvo(atual, visivel) ? atual : visivel));
+    const novo = destino(evento)
+    const visivel = novo?.mudaDeSecao ? novo : null
+    setAlvo((atual) => (mesmoAlvo(atual, visivel) ? atual : visivel))
   }
 
   function terminar() {
-    setArrastada(null);
-    setAlvo(null);
+    setArrastada(null)
+    setAlvo(null)
   }
 
   function soltar(evento) {
-    const novo = destino(evento);
-    if (novo !== null) onPlan(evento.active.id, novo.secao, novo);
-    terminar();
+    const novo = destino(evento)
+    if (novo !== null) onPlan(evento.active.id, novo.secao, novo)
+    terminar()
   }
 
   function cartao(task) {
@@ -83,10 +83,10 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         onToggle={onTaskClick}
         onPlan={onPlan}
       />
-    );
+    )
   }
 
-  const alvoEm = (secao) => (alvo?.secao === secao ? alvo : null);
+  const alvoEm = (secao) => (alvo?.secao === secao ? alvo : null)
 
   return (
     <div className="flex flex-col gap-5">
@@ -104,9 +104,9 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
             secao="hoje"
             titulo="Today"
             resumo={deHoje.length > 0 ? progressoDeHoje(deHoje) : null}
-            convite={temOutrasAbertas ? "Drag a task here, or tap its sun, to do it today." : null}
+            convite={temOutrasAbertas ? 'Drag a task here, or tap its sun, to do it today.' : null}
             tasks={deHoje}
-            alvo={alvoEm("hoje")}
+            alvo={alvoEm('hoje')}
             renderTask={cartao}
           >
             {revisao}
@@ -116,10 +116,10 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         {(outras.length > 0 || arrastandoAberta) && (
           <SecaoDoDia
             secao="depois"
-            titulo={temOutrasAbertas ? "Later" : "Done today"}
+            titulo={temOutrasAbertas ? 'Later' : 'Done today'}
             convite="Drop here to do it later."
             tasks={outras}
-            alvo={alvoEm("depois")}
+            alvo={alvoEm('depois')}
             renderTask={cartao}
           />
         )}
@@ -160,7 +160,7 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         </details>
       )}
     </div>
-  );
+  )
 }
 
-export default Tasks;
+export default Tasks

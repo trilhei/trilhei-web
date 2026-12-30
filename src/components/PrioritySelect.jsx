@@ -1,8 +1,8 @@
 const OPCOES = [
-  { valor: "baixa", rotulo: "Low", cor: "peer-checked:bg-ceu-escuro", ponto: "bg-ceu" },
-  { valor: "media", rotulo: "Medium", cor: "peer-checked:bg-ambar-escuro", ponto: "bg-ambar" },
-  { valor: "alta", rotulo: "High", cor: "peer-checked:bg-tomate", ponto: "bg-tomate" },
-];
+  { valor: 'baixa', rotulo: 'Low', cor: 'peer-checked:bg-ceu-escuro', ponto: 'bg-ceu' },
+  { valor: 'media', rotulo: 'Medium', cor: 'peer-checked:bg-ambar-escuro', ponto: 'bg-ambar' },
+  { valor: 'alta', rotulo: 'High', cor: 'peer-checked:bg-tomate', ponto: 'bg-tomate' },
+]
 
 export default function PrioritySelect({ priority, onChange }) {
   return (
@@ -29,5 +29,5 @@ export default function PrioritySelect({ priority, onChange }) {
         ))}
       </div>
     </fieldset>
-  );
+  )
 }

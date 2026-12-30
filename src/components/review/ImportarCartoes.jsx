@@ -1,81 +1,81 @@
-import { useState } from "react";
-import { UploadIcon } from "lucide-react";
-import Button from "../Button";
-import { FOLHA } from "../folha";
-import { LIMITE_BYTES } from "../../backup/backup";
-import { comparar, lerArquivoDeCartoes } from "../../cards/importar";
-import { juntarCartoes } from "../../cards/model";
-import { acrescentarRevisoes, carregarCartoes, salvarCartoes } from "../../cards/storage";
-import { contarCartoes } from "./rotulos";
+import { useState } from 'react'
+import { UploadIcon } from 'lucide-react'
+import Button from '../Button'
+import { FOLHA } from '../folha'
+import { LIMITE_BYTES } from '../../backup/backup'
+import { comparar, lerArquivoDeCartoes } from '../../cards/importar'
+import { juntarCartoes } from '../../cards/model'
+import { acrescentarRevisoes, carregarCartoes, salvarCartoes } from '../../cards/storage'
+import { contarCartoes } from './rotulos'
 
 function Previa({ previa: { total, revisoes, incompletos, semMotivo } }) {
-  const datas = Object.keys(revisoes).length;
+  const datas = Object.keys(revisoes).length
   const frases = [
     `${total.novos} new, ${total.alterados} changed, ${total.iguais} repeated.`,
     total.noApp > 0 &&
       (total.noApp === 1
-        ? "1 already comes with the app and stays as it is."
+        ? '1 already comes with the app and stays as it is.'
         : `${total.noApp} already come with the app and stay as they are.`),
-    incompletos > 0 && `${incompletos} ${incompletos === 1 ? "was" : "were"} left out, with no question or no answer.`,
+    incompletos > 0 && `${incompletos} ${incompletos === 1 ? 'was' : 'were'} left out, with no question or no answer.`,
     semMotivo > 0 && `${contarCartoes(semMotivo)} with an answer that has no explanation.`,
     datas > 0 && `It also has the review dates of ${contarCartoes(datas)}.`,
-  ].filter(Boolean);
+  ].filter(Boolean)
   return (
     <ul className="space-y-1">
       {frases.map((frase, i) => (
-        <li key={frase} className={i === 0 ? "font-medium" : ""}>
+        <li key={frase} className={i === 0 ? 'font-medium' : ''}>
           {frase}
         </li>
       ))}
     </ul>
-  );
+  )
 }
 
 export default function ImportarCartoes({ storage, carregarProntos, onImportar }) {
-  const [previa, setPrevia] = useState(null);
-  const [mensagem, setMensagem] = useState("");
+  const [previa, setPrevia] = useState(null)
+  const [mensagem, setMensagem] = useState('')
 
-  function limpar(texto = "") {
-    setPrevia(null);
-    setMensagem(texto);
+  function limpar(texto = '') {
+    setPrevia(null)
+    setMensagem(texto)
   }
 
   async function lerArquivo(arquivo) {
-    if (arquivo.size > LIMITE_BYTES) throw new Error("The file is larger than 5 MB.");
-    const lido = lerArquivoDeCartoes(await arquivo.text());
+    if (arquivo.size > LIMITE_BYTES) throw new Error('The file is larger than 5 MB.')
+    const lido = lerArquivoDeCartoes(await arquivo.text())
     const prontos = await carregarProntos().catch(() => {
-      throw new Error("Could not load the cards of the app. Try again.");
-    });
-    const idsProntos = new Set(prontos.map(({ id }) => id));
+      throw new Error('Could not load the cards of the app. Try again.')
+    })
+    const idsProntos = new Set(prontos.map(({ id }) => id))
     return {
       ...lido,
       total: comparar({ atuais: carregarCartoes(storage), novos: lido.cartoes, prontos }),
       cartoes: lido.cartoes.filter(({ id }) => !idsProntos.has(id)),
-    };
+    }
   }
 
   async function escolher(evento) {
-    const campo = evento.target;
-    const arquivo = campo.files[0];
-    if (!arquivo) return;
-    limpar();
+    const campo = evento.target
+    const arquivo = campo.files[0]
+    if (!arquivo) return
+    limpar()
     try {
-      setPrevia(await lerArquivo(arquivo));
+      setPrevia(await lerArquivo(arquivo))
     } catch (erro) {
-      setMensagem(erro.message);
+      setMensagem(erro.message)
     }
     // Sem isto, escolher o mesmo arquivo de novo não avisa a tela
-    campo.value = "";
+    campo.value = ''
   }
 
   function importar() {
     if (!salvarCartoes(storage, juntarCartoes(carregarCartoes(storage), previa.cartoes))) {
-      limpar("There is not enough space in this browser. Nothing was changed.");
-      return;
+      limpar('There is not enough space in this browser. Nothing was changed.')
+      return
     }
-    const comDatas = acrescentarRevisoes(storage, previa.revisoes);
-    limpar(comDatas ? "Cards imported." : "Cards imported, but there was no space for the review dates.");
-    onImportar();
+    const comDatas = acrescentarRevisoes(storage, previa.revisoes)
+    limpar(comDatas ? 'Cards imported.' : 'Cards imported, but there was no space for the review dates.')
+    onImportar()
   }
 
   return (
@@ -110,5 +110,5 @@ export default function ImportarCartoes({ storage, carregarProntos, onImportar }
         </div>
       )}
     </div>
-  );
+  )
 }

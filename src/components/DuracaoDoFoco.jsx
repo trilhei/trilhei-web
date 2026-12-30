@@ -1,11 +1,11 @@
-import { MINUTOS_DE_FOCO } from "../pomodoro/pomodoro";
-import OpcoesEmLinha from "./OpcoesEmLinha";
+import { MINUTOS_DE_FOCO } from '../pomodoro/pomodoro'
+import OpcoesEmLinha from './OpcoesEmLinha'
 
 const OPCOES = MINUTOS_DE_FOCO.map((minutos) => ({
   valor: minutos,
   rotulo: minutos,
   descricao: `${minutos} minutes`,
-}));
+}))
 
 export default function DuracaoDoFoco({ minutos, onChange }) {
   return (
@@ -13,5 +13,5 @@ export default function DuracaoDoFoco({ minutos, onChange }) {
       <legend className="sr-only">Focus minutes</legend>
       <OpcoesEmLinha nome="duracao" opcoes={OPCOES} valor={minutos} onChange={onChange} />
     </fieldset>
-  );
+  )
 }

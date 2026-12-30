@@ -1,25 +1,25 @@
-import { useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-import Button from "../components/Button";
-import PageHeader from "../components/PageHeader";
-import CargaDosCartoes from "../components/review/CargaDosCartoes";
-import ConceitosDaTrilha from "../components/review/ConceitosDaTrilha";
-import SeguirTrilha from "../components/review/SeguirTrilha";
-import { carregarProntos } from "../cards/catalogo";
-import { carregarRevisoes } from "../cards/storage";
-import { trilhaPorId } from "../cards/trilhas";
-import { useCartoes } from "../cards/useCartoes";
-import { useAgora } from "../hooks/useAgora";
-import { diaLocal } from "../lib/datas";
-import { metaDaTrilha } from "../metas/ligacao";
-import { useMetas } from "../metas/metasContexto";
+import { useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import Button from '../components/Button'
+import PageHeader from '../components/PageHeader'
+import CargaDosCartoes from '../components/review/CargaDosCartoes'
+import ConceitosDaTrilha from '../components/review/ConceitosDaTrilha'
+import SeguirTrilha from '../components/review/SeguirTrilha'
+import { carregarProntos } from '../cards/catalogo'
+import { carregarRevisoes } from '../cards/storage'
+import { trilhaPorId } from '../cards/trilhas'
+import { useCartoes } from '../cards/useCartoes'
+import { useAgora } from '../hooks/useAgora'
+import { diaLocal } from '../lib/datas'
+import { metaDaTrilha } from '../metas/ligacao'
+import { useMetas } from '../metas/metasContexto'
 
 function Conteudo({ trilha, cartoes, revisoes }) {
-  const { metas, criar } = useMetas();
-  const navigate = useNavigate();
-  const hoje = diaLocal(useAgora());
-  const [escolhendo, setEscolhendo] = useState(false);
-  const meta = metaDaTrilha(metas, trilha.id);
+  const { metas, criar } = useMetas()
+  const navigate = useNavigate()
+  const hoje = diaLocal(useAgora())
+  const [escolhendo, setEscolhendo] = useState(false)
+  const meta = metaDaTrilha(metas, trilha.id)
 
   if (escolhendo && meta === undefined) {
     return (
@@ -31,7 +31,7 @@ function Conteudo({ trilha, cartoes, revisoes }) {
         onSalvar={(dados) => navigate(`/goals/${criar(dados)}`)}
         onCancelar={() => setEscolhendo(false)}
       />
-    );
+    )
   }
 
   return (
@@ -48,15 +48,15 @@ function Conteudo({ trilha, cartoes, revisoes }) {
         </Button>
       )}
     </>
-  );
+  )
 }
 
 export default function PathPage({ storage = window.localStorage, carregar = carregarProntos }) {
-  const { trilhaId } = useParams();
-  const { cartoes, falhou, tentarDeNovo } = useCartoes(carregar, storage);
-  const trilha = trilhaPorId(trilhaId);
+  const { trilhaId } = useParams()
+  const { cartoes, falhou, tentarDeNovo } = useCartoes(carregar, storage)
+  const trilha = trilhaPorId(trilhaId)
 
-  if (trilha === undefined) return <Navigate to="/review" replace />;
+  if (trilha === undefined) return <Navigate to="/review" replace />
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
@@ -69,5 +69,5 @@ export default function PathPage({ storage = window.localStorage, carregar = car
         )}
       </div>
     </div>
-  );
+  )
 }

@@ -19,7 +19,14 @@ function abrir(caminho, tasks, outros = {}) {
   Object.entries(outros).forEach(([chave, valor]) => localStorage.setItem(chave, JSON.stringify(valor)))
   return renderApp(caminho, { alertas: alertasFalsos() })
 }
-const redes = (extra) => ({ id: 'a', title: 'Redes', description: 'capítulo 2', study: true, todaySince: HOJE, ...extra })
+const redes = (extra) => ({
+  id: 'a',
+  title: 'Redes',
+  description: 'capítulo 2',
+  study: true,
+  todaySince: HOJE,
+  ...extra,
+})
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -54,12 +61,21 @@ describe('Review it again?', () => {
   it('ao concluir, sugere amanhã, cria a revisão e a leva para Today no dia', () => {
     abrir('/', [redes()])
     fireEvent.click(botao('Done: Redes'))
-    expect(within(pergunta()).getAllByRole('button').map((b) => b.textContent)).toEqual(['Tomorrow', 'In 3 days', 'No review'])
+    expect(
+      within(pergunta())
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Tomorrow', 'In 3 days', 'No review'])
     escolher('Tomorrow')
     expect(pergunta()).toBeNull()
     expect(screen.getByText('Review set for tomorrow')).toBeInTheDocument()
     expect(lerTasks()[1]).toMatchObject({
-      title: 'Review: Redes', description: 'capítulo 2', dueDate: '2026-12-31', repeat: null, study: true, reviewDays: 1,
+      title: 'Review: Redes',
+      description: 'capítulo 2',
+      dueDate: '2026-12-31',
+      repeat: null,
+      study: true,
+      reviewDays: 1,
     })
     vi.setSystemTime(new Date(2026, 11, 31, 9))
     passar(60_000)
@@ -75,19 +91,29 @@ describe('Review it again?', () => {
       const { id, dueDate } = lerTasks().at(-1)
       vi.setSystemTime(new Date(`${dueDate}T09:00:00`))
       passar(60_000)
-      fireEvent.click(within(document.querySelector(`[href="/task/${id}"]`).closest('li')).getByRole('button', { name: /^Done:/ }))
+      fireEvent.click(
+        within(document.querySelector(`[href="/task/${id}"]`).closest('li')).getByRole('button', { name: /^Done:/ }),
+      )
     }
     expect(pergunta()).toBeNull()
     expect(lerTasks().map(({ reviewDays }) => reviewDays)).toEqual([null, 1, 3, 7, 15, 30, 60])
-    expect(new Set(lerTasks().slice(1).map(({ title }) => title))).toEqual(new Set(['Review: Redes']))
+    expect(
+      new Set(
+        lerTasks()
+          .slice(1)
+          .map(({ title }) => title),
+      ),
+    ).toEqual(new Set(['Review: Redes']))
   })
 
   it('"Tomorrow" em uma revisão recomeça a sequência', () => {
     abrir('/', [redes({ title: 'Review: Redes', reviewDays: 7 })])
     fireEvent.click(botao('Done: Review: Redes'))
-    expect(within(pergunta()).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'In 15 days', 'Tomorrow', 'In 30 days', 'No review',
-    ])
+    expect(
+      within(pergunta())
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['In 15 days', 'Tomorrow', 'In 30 days', 'No review'])
     escolher('Tomorrow')
     expect(lerTasks()[1]).toMatchObject({ title: 'Review: Redes', reviewDays: 1, dueDate: '2026-12-31' })
   })
@@ -138,12 +164,20 @@ describe('Review it again?', () => {
     escolher('Tomorrow')
     fireEvent.click(botao('Done: Redes'))
     expect(pergunta()).toBeNull()
-    expect(lerTasks().map(({ title, iscompleted }) => [title, iscompleted])).toEqual([['Redes', false], ['Review: Redes', false]])
+    expect(lerTasks().map(({ title, iscompleted }) => [title, iscompleted])).toEqual([
+      ['Redes', false],
+      ['Review: Redes', false],
+    ])
   })
 
   it('também pergunta quando a conclusão vem do painel do foco', () => {
     abrir('/', [redes()], {
-      pomodoro: { ativa: 'a', porTarefa: { a: { periodo: 'foco', rodando: false, fimEm: null, restanteMs: 60_000, focosConcluidos: 0, minutos: 25 } } },
+      pomodoro: {
+        ativa: 'a',
+        porTarefa: {
+          a: { periodo: 'foco', rodando: false, fimEm: null, restanteMs: 60_000, focosConcluidos: 0, minutos: 25 },
+        },
+      },
     })
     fireEvent.click(botao('Complete task'))
     expect(pergunta()).not.toBeNull()
@@ -156,6 +190,9 @@ describe('Review it again?', () => {
     abrir(`/goals/${meta.id}`, [tarefa], { metas: [meta] })
     fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${etapa.titulo}` }))
     escolher('Tomorrow')
-    expect(lerTasks().find(({ title }) => title === `Review: ${etapa.titulo}`)).toMatchObject({ stepId: null, reviewDays: 1 })
+    expect(lerTasks().find(({ title }) => title === `Review: ${etapa.titulo}`)).toMatchObject({
+      stepId: null,
+      reviewDays: 1,
+    })
   })
 })

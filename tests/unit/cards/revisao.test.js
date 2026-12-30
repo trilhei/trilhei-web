@@ -59,7 +59,13 @@ describe('responder', () => {
 
 describe('esgotarTempo', () => {
   it('vencido mantém o passo e os contadores, e volta amanhã', () => {
-    expect(esgotarTempo(vencido(4), HOJE)).toEqual({ passo: 4, proxima: '2026-12-30', ultima: HOJE, vezes: 3, erros: 1 })
+    expect(esgotarTempo(vencido(4), HOJE)).toEqual({
+      passo: 4,
+      proxima: '2026-12-30',
+      ultima: HOJE,
+      vezes: 3,
+      erros: 1,
+    })
   })
 
   it('certo no dia seguinte, avança a partir do passo mantido', () => {

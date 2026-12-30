@@ -19,7 +19,8 @@ afterEach(() => vi.restoreAllMocks())
 const ler = (chave) => JSON.parse(localStorage.getItem(chave))
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
-const preferir = (extra) => localStorage.setItem('revisao_preferencias', JSON.stringify({ ...PREFERENCIAS_PADRAO, ...extra }))
+const preferir = (extra) =>
+  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...PREFERENCIAS_PADRAO, ...extra }))
 const pergunta = () => screen.getByRole('heading', { level: 2 })
 const sem = (texto) => texto.replaceAll('`', '')
 const naTela = (texto) => sem(texto) === pergunta().textContent
@@ -93,7 +94,10 @@ describe('início da revisão', () => {
     expect(screen.queryByRole('button', { name: 'Hide this topic' })).toBeNull()
   })
 
-  it.each([['que não existe', 'cobol', []], ['escondido', 'git', ['git']]])('o endereço de um assunto %s volta ao catálogo', async (_, assunto, escondidos) => {
+  it.each([
+    ['que não existe', 'cobol', []],
+    ['escondido', 'git', ['git']],
+  ])('o endereço de um assunto %s volta ao catálogo', async (_, assunto, escondidos) => {
     preferir({ escondidos })
     const { router } = renderApp(`/review/${assunto}`)
     await screen.findByRole('link', { name: /^All topics/ })
@@ -112,7 +116,12 @@ describe('início da revisão', () => {
     await abrir('redes')
     const temas = within(screen.getByRole('group', { name: 'Theme' }))
     expect(temas.getAllByRole('radio').map((el) => el.closest('label').textContent)).toEqual([
-      'All themes30', 'Camadas4', 'IP e sub-redes7', 'TCP e UDP6', 'DNS5', 'HTTP e HTTPS8',
+      'All themes30',
+      'Camadas4',
+      'IP e sub-redes7',
+      'TCP e UDP6',
+      'DNS5',
+      'HTTP e HTTPS8',
     ])
     expect(opcao('All themes')).toBeChecked()
   })
@@ -260,23 +269,25 @@ describe('tema pelo endereço', () => {
     expect(cartaoDaTela().tema).toBe('Transações')
   })
 
-  it.each([['da trilha', PELA_TRILHA, '/review/path/concorrencia'], ['de Review', 'banco?concept=bd-transacoes', '/review'], ['de uma trilha que não existe', 'banco?concept=bd-transacoes&path=outra', '/review']])(
-    'quem veio %s volta para lá',
-    async (_, endereco, destino) => {
-      const { router } = await abrir(endereco)
-      await userEvent.click(botao('Back'))
-      expect(router.state.location.pathname).toBe(destino)
-    },
-  )
+  it.each([
+    ['da trilha', PELA_TRILHA, '/review/path/concorrencia'],
+    ['de Review', 'banco?concept=bd-transacoes', '/review'],
+    ['de uma trilha que não existe', 'banco?concept=bd-transacoes&path=outra', '/review'],
+  ])('quem veio %s volta para lá', async (_, endereco, destino) => {
+    const { router } = await abrir(endereco)
+    await userEvent.click(botao('Back'))
+    expect(router.state.location.pathname).toBe(destino)
+  })
 
-  it.each([['não existe', 'banco?concept=nada'], ['é de outro assunto', 'banco?concept=so-memoria'], ['vem com todos os assuntos', 'all?concept=so-memoria']])(
-    'um conceito que %s é ignorado',
-    async (_, endereco) => {
-      await abrir(endereco)
-      expect(screen.queryByRole('radio', { name: 'All themes' })?.checked ?? true).toBe(true)
-      expect(screen.getByText(endereco.startsWith('all') ? '665 cards' : '30 cards')).toBeInTheDocument()
-    },
-  )
+  it.each([
+    ['não existe', 'banco?concept=nada'],
+    ['é de outro assunto', 'banco?concept=so-memoria'],
+    ['vem com todos os assuntos', 'all?concept=so-memoria'],
+  ])('um conceito que %s é ignorado', async (_, endereco) => {
+    await abrir(endereco)
+    expect(screen.queryByRole('radio', { name: 'All themes' })?.checked ?? true).toBe(true)
+    expect(screen.getByText(endereco.startsWith('all') ? '665 cards' : '30 cards')).toBeInTheDocument()
+  })
 
   it('pela trilha, um assunto escondido abre para estudar e continua escondido', async () => {
     preferir({ escondidos: ['banco'] })
@@ -302,7 +313,10 @@ describe('base que ajuda', () => {
   const base = (name) => screen.getByRole('link', { name })
   const firmar = (tema) => {
     const registro = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
-    localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, registro]))))
+    localStorage.setItem(
+      'revisoes',
+      JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, registro]))),
+    )
   }
   async function terminar(certas) {
     await userEvent.click(botao('Start'))

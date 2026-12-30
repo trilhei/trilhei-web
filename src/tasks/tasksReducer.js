@@ -16,8 +16,7 @@ function atualizarPassos(tasks, id, mudar) {
   return atualizar(tasks, id, (task) => ({ ...task, subtasks: mudar(task.subtasks) }))
 }
 
-const limitarEstimativa = (valor) =>
-  Math.min(LIMITES.pomodorosMax, Math.max(LIMITES.pomodorosMin, Math.round(valor)))
+const limitarEstimativa = (valor) => Math.min(LIMITES.pomodorosMax, Math.max(LIMITES.pomodorosMin, Math.round(valor)))
 
 function colocarEtapas(tasks, { etapas, hoje, now }) {
   const existentes = new Map(tasks.map((task) => [task.id, task]))
@@ -83,7 +82,12 @@ export function tasksReducer(tasks, action) {
 
     case 'setDue':
       if (action.day === null) {
-        return atualizar(tasks, action.id, (task) => ({ ...task, dueDate: null, repeat: null, ...diaDaRotina(null, null) }))
+        return atualizar(tasks, action.id, (task) => ({
+          ...task,
+          dueDate: null,
+          repeat: null,
+          ...diaDaRotina(null, null),
+        }))
       }
       if (!ehDiaValido(action.day)) return tasks
       return atualizar(tasks, action.id, (task) => ({
@@ -95,9 +99,7 @@ export function tasksReducer(tasks, action) {
     case 'setRepeat':
       if (action.repeat !== null && !ehRepeticao(action.repeat)) return tasks
       return atualizar(tasks, action.id, (task) =>
-        task.dueDate === null
-          ? task
-          : { ...task, repeat: action.repeat, ...diaDaRotina(action.repeat, task.dueDate) },
+        task.dueDate === null ? task : { ...task, repeat: action.repeat, ...diaDaRotina(action.repeat, task.dueDate) },
       )
 
     case 'setPriority':
@@ -128,10 +130,7 @@ export function tasksReducer(tasks, action) {
     case 'addSubtask': {
       const title = action.title.trim()
       if (title === '') return tasks
-      return atualizarPassos(tasks, action.id, (subtasks) => [
-        ...subtasks,
-        criarSubtarefa(title, action.subId),
-      ])
+      return atualizarPassos(tasks, action.id, (subtasks) => [...subtasks, criarSubtarefa(title, action.subId)])
     }
 
     case 'toggleSubtask':
@@ -140,14 +139,10 @@ export function tasksReducer(tasks, action) {
       )
 
     case 'removeSubtask':
-      return atualizarPassos(tasks, action.id, (subtasks) =>
-        subtasks.filter((sub) => sub.id !== action.subId),
-      )
+      return atualizarPassos(tasks, action.id, (subtasks) => subtasks.filter((sub) => sub.id !== action.subId))
 
     case 'moveSubtask':
-      return atualizarPassos(tasks, action.id, (subtasks) =>
-        arrayMove(subtasks, action.from, action.to),
-      )
+      return atualizarPassos(tasks, action.id, (subtasks) => arrayMove(subtasks, action.from, action.to))
 
     case 'incrementPomodoro':
       return atualizar(tasks, action.id, (task) => ({

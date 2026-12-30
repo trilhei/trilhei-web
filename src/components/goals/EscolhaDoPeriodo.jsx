@@ -1,13 +1,13 @@
-import OpcoesEmLinha from "../OpcoesEmLinha";
-import { fimDoPeriodo } from "../../metas/model";
-import { dataCurta } from "./rotulos";
+import OpcoesEmLinha from '../OpcoesEmLinha'
+import { fimDoPeriodo } from '../../metas/model'
+import { dataCurta } from './rotulos'
 
 const PERIODOS = [
-  { valor: "semana", rotulo: "Week" },
-  { valor: "mes", rotulo: "Month" },
-  { valor: "ano", rotulo: "Year" },
-];
-const NOMES = { semana: "week", mes: "month", ano: "year" };
+  { valor: 'semana', rotulo: 'Week' },
+  { valor: 'mes', rotulo: 'Month' },
+  { valor: 'ano', rotulo: 'Year' },
+]
+const NOMES = { semana: 'week', mes: 'month', ano: 'year' }
 
 function opcoesDeFim(periodo, fim, hoje) {
   const opcoes = [
@@ -22,11 +22,11 @@ function opcoesDeFim(periodo, fim, hoje) {
         <span className="block text-xs font-normal">until {dataCurta(valor, hoje)}</span>
       </span>
     ),
-  }));
+  }))
   // O período que já passou continua à vista, para uma edição do nome não o trocar sem querer
-  if (opcoes.some(({ valor }) => valor === fim)) return opcoes;
-  const anterior = `Until ${dataCurta(fim, hoje)}`;
-  return [{ valor: fim, rotulo: anterior, descricao: anterior }, ...opcoes];
+  if (opcoes.some(({ valor }) => valor === fim)) return opcoes
+  const anterior = `Until ${dataCurta(fim, hoje)}`
+  return [{ valor: fim, rotulo: anterior, descricao: anterior }, ...opcoes]
 }
 
 export default function EscolhaDoPeriodo({ periodo, fim, hoje, onChange }) {
@@ -46,5 +46,5 @@ export default function EscolhaDoPeriodo({ periodo, fim, hoje, onChange }) {
         onChange={(novo) => onChange({ periodo, fim: novo })}
       />
     </fieldset>
-  );
+  )
 }

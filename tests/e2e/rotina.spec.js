@@ -29,7 +29,9 @@ test('UC-07: digitar o título e Enter cria a tarefa de hoje que se repete todo 
   await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(2)
 })
 
-test('UC-08: na manhã seguinte, o que ficou aberto está em Today, e o que foi feito, em Yesterday', async ({ page }) => {
+test('UC-08: na manhã seguinte, o que ficou aberto está em Today, e o que foi feito, em Yesterday', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date(2026, 11, 22, 9, 0) })
   await page.goto('/')
   for (const titulo of ['Read', 'Duolingo', 'Walk']) {
@@ -80,8 +82,14 @@ test('tocar no prazo do formulário abre o calendário, e limpar a data tira a r
 })
 
 test('excluir a tarefa aberta encerra a rotina, e as tarefas antigas mantêm o que tinham', async ({ page }) => {
-  await comTarefas(page, [{ id: 'v', title: 'Old one' }, { id: 'd', title: 'Daily', dueDate: '2026-12-01', repeat: 'diaria' }])
-  expect(await tarefasSalvas(page)).toMatchObject([{ dueDate: null, repeat: null }, { dueDate: '2026-12-01', repeat: 'diaria' }])
+  await comTarefas(page, [
+    { id: 'v', title: 'Old one' },
+    { id: 'd', title: 'Daily', dueDate: '2026-12-01', repeat: 'diaria' },
+  ])
+  expect(await tarefasSalvas(page)).toMatchObject([
+    { dueDate: null, repeat: null },
+    { dueDate: '2026-12-01', repeat: 'diaria' },
+  ])
   await cartao(page, 'Daily').getByRole('link').click()
   await page.getByRole('button', { name: 'Delete task' }).click()
   await page.reload()

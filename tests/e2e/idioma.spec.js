@@ -32,7 +32,14 @@ test('UC-13: nenhuma tela mostra português, e o texto da pessoa fica como ela e
   await expect(page.getByText('Enter a task title.')).toBeVisible()
 
   await comTarefas(page, [
-    { id: 'a', title: 'Read', priority: 'alta', dueDate: '2026-12-22', repeat: 'semanal', subtasks: [{ id: '1', title: 'Chapter 1' }] },
+    {
+      id: 'a',
+      title: 'Read',
+      priority: 'alta',
+      dueDate: '2026-12-22',
+      repeat: 'semanal',
+      subtasks: [{ id: '1', title: 'Chapter 1' }],
+    },
     { id: 'b', title: 'Run', priority: 'baixa', todaySince: '2026-12-20', repeat: 'mensal', dueDate: '2027-01-10' },
     { id: 'c', title: 'Cook', createdAt: '2026-12-20T12:00:00.000Z' },
     { id: 'd', title: 'Walk', iscompleted: true, completedAt: '2026-12-22T12:00:00.000Z' },

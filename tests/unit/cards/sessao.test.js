@@ -2,11 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { cartoesDoDia, filtrar, montarSessao } from '@/cards/sessao'
 
 const HOJE = '2026-12-29'
-const aberta = (id, extra) => ({ id, assunto: 'git', tema: 'Merge', nivel: 'iniciante', tipo: 'aberta', alternativas: [], ...extra })
+const aberta = (id, extra) => ({
+  id,
+  assunto: 'git',
+  tema: 'Merge',
+  nivel: 'iniciante',
+  tipo: 'aberta',
+  alternativas: [],
+  ...extra,
+})
 const fechada = (id, extra) => ({
   ...aberta(id, extra),
   tipo: 'alternativas',
-  alternativas: [0, 1, 2, 3].map((n) => ({ texto: `${id}${n}`, certa: n === 0, motivo: 'm', afirmacao: n < 2 ? `Afirmo ${n}.` : '' })),
+  alternativas: [0, 1, 2, 3].map((n) => ({
+    texto: `${id}${n}`,
+    certa: n === 0,
+    motivo: 'm',
+    afirmacao: n < 2 ? `Afirmo ${n}.` : '',
+  })),
 })
 const semAfirmacoes = (id) => {
   const cartao = fechada(id)
@@ -15,7 +28,8 @@ const semAfirmacoes = (id) => {
 const lista = (n, criar = fechada) => Array.from({ length: n }, (_, i) => criar(`c${i}`))
 const TUDO = { assunto: null, tema: null, nivel: null, escondidos: [], niveis: {} }
 const ids = (cartoes) => cartoes.map(({ id }) => id)
-const montar = (extra) => montarSessao({ revisoes: {}, formato: 'flashcards', quantidade: 0, hoje: HOJE, sorteio: Math.random, ...extra })
+const montar = (extra) =>
+  montarSessao({ revisoes: {}, formato: 'flashcards', quantidade: 0, hoje: HOJE, sorteio: Math.random, ...extra })
 const registro = (proxima) => ({ passo: 1, proxima, ultima: '2026-12-01', vezes: 1, erros: 0 })
 
 describe('filtrar', () => {
@@ -103,25 +117,32 @@ describe('montarSessao', () => {
 
   it('verdadeiro ou falso só mostra as alternativas que têm uma afirmação escrita', () => {
     const vistas = new Set(
-      Array.from({ length: 200 }, () => montar({ cartoes: lista(10), formato: 'verdadeiro-falso' }).itens.map((i) => i.mostrada)).flat(),
+      Array.from({ length: 200 }, () =>
+        montar({ cartoes: lista(10), formato: 'verdadeiro-falso' }).itens.map((i) => i.mostrada),
+      ).flat(),
     )
     expect([...vistas].sort()).toEqual([0, 1])
   })
 
   it('em múltipla escolha, a certa aparece nas quatro posições', () => {
     const posicoes = new Set(
-      Array.from({ length: 200 }, () => montar({ cartoes: lista(1), formato: 'alternativas' }).itens[0].ordem.indexOf(0)),
+      Array.from({ length: 200 }, () =>
+        montar({ cartoes: lista(1), formato: 'alternativas' }).itens[0].ordem.indexOf(0),
+      ),
     )
     expect([...posicoes].sort()).toEqual([0, 1, 2, 3])
   })
 
-  it.each(['alternativas', 'verdadeiro-falso'])('perguntas abertas ficam fora de %s, e a sessão diz quantas', (formato) => {
-    const cartoes = [fechada('x'), aberta('y'), aberta('z')]
-    const { itens, deFora } = montar({ cartoes, formato })
-    expect(itens.map(({ cartao }) => cartao.id)).toEqual(['x'])
-    expect(deFora).toBe(2)
-    expect(montar({ cartoes }).deFora).toBe(0)
-  })
+  it.each(['alternativas', 'verdadeiro-falso'])(
+    'perguntas abertas ficam fora de %s, e a sessão diz quantas',
+    (formato) => {
+      const cartoes = [fechada('x'), aberta('y'), aberta('z')]
+      const { itens, deFora } = montar({ cartoes, formato })
+      expect(itens.map(({ cartao }) => cartao.id)).toEqual(['x'])
+      expect(deFora).toBe(2)
+      expect(montar({ cartoes }).deFora).toBe(0)
+    },
+  )
 
   it('sem uma afirmação verdadeira e uma falsa, o cartão fica fora só de verdadeiro ou falso', () => {
     const soVerdadeira = fechada('z')

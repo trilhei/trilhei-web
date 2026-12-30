@@ -29,7 +29,9 @@ test.describe('página de detalhes', () => {
     await expect(page.getByRole('radio', { name: 'High' })).toBeChecked()
   })
 
-  test('roteiro: adicionar, marcar e excluir passos, com o "Agora" seguindo o primeiro passo aberto', async ({ page }) => {
+  test('roteiro: adicionar, marcar e excluir passos, com o "Agora" seguindo o primeiro passo aberto', async ({
+    page,
+  }) => {
     await comTarefas(page, [conta])
     await page.goto('/task/luz')
     await expect(page.getByText('Now: Pagar conta de luz')).toBeVisible()
@@ -58,7 +60,15 @@ test.describe('página de detalhes', () => {
   })
 
   test('roteiro: arrastar um passo com o mouse muda a ordem', async ({ page }) => {
-    await comTarefas(page, [{ ...conta, subtasks: [{ id: 's1', title: 'Passo A' }, { id: 's2', title: 'Passo B' }] }])
+    await comTarefas(page, [
+      {
+        ...conta,
+        subtasks: [
+          { id: 's1', title: 'Passo A' },
+          { id: 's2', title: 'Passo B' },
+        ],
+      },
+    ])
     await page.goto('/task/luz')
     await arrastarComMouse(
       page,
@@ -128,7 +138,9 @@ test.describe('Pomodoro', () => {
 })
 
 test.describe('editar tarefa', () => {
-  test('editar título e descrição nos detalhes grava, e o título aparece na lista depois de recarregar', async ({ page }) => {
+  test('editar título e descrição nos detalhes grava, e o título aparece na lista depois de recarregar', async ({
+    page,
+  }) => {
     await comTarefas(page, [conta])
     await page.goto('/task/luz')
     await page.getByRole('button', { name: 'Edit title' }).click()

@@ -5,7 +5,8 @@ import { renderApp } from '../../helpers/renderApp'
 const HOJE = '2026-12-29'
 const registro = (extra) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 4, erros: 1, ...extra })
 const pessoal = (id, tema, assunto = 'Culinaria') => ({ id, assunto, tema, pergunta: `Pergunta ${id}`, resposta: 'R' })
-const salvar = (dados) => Object.entries(dados).forEach(([chave, valor]) => localStorage.setItem(chave, JSON.stringify(valor)))
+const salvar = (dados) =>
+  Object.entries(dados).forEach(([chave, valor]) => localStorage.setItem(chave, JSON.stringify(valor)))
 const linhas = () => within(screen.getByRole('list', { name: 'Your progress' })).getAllByRole('listitem')
 
 async function abrir(caminho) {

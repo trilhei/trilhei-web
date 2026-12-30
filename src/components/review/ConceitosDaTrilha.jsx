@@ -1,16 +1,16 @@
-import { Link } from "react-router-dom";
-import { FOLHA } from "../folha";
-import { nomeDoAssunto } from "../../cards/catalogo";
-import { conceitoSugerido, enderecoDoConceito, situacaoDoConceito } from "../../cards/trilhas";
-import { NOMES_DAS_SITUACOES } from "./rotulos";
+import { Link } from 'react-router-dom'
+import { FOLHA } from '../folha'
+import { nomeDoAssunto } from '../../cards/catalogo'
+import { conceitoSugerido, enderecoDoConceito, situacaoDoConceito } from '../../cards/trilhas'
+import { NOMES_DAS_SITUACOES } from './rotulos'
 
 export default function ConceitosDaTrilha({ trilha, cartoes, revisoes, meta }) {
-  const sugerido = conceitoSugerido(trilha, { cartoes, revisoes, meta });
+  const sugerido = conceitoSugerido(trilha, { cartoes, revisoes, meta })
 
   return (
     <ol aria-label="Topics in this path" className={`${FOLHA} divide-y divide-apagado overflow-hidden`}>
       {trilha.conceitos.map((conceito, indice) => {
-        const situacao = NOMES_DAS_SITUACOES[situacaoDoConceito(conceito, cartoes, revisoes)];
+        const situacao = NOMES_DAS_SITUACOES[situacaoDoConceito(conceito, cartoes, revisoes)]
         return (
           <li key={conceito.id}>
             <Link
@@ -28,8 +28,8 @@ export default function ConceitosDaTrilha({ trilha, cartoes, revisoes, meta }) {
               {situacao && <span className="shrink-0 text-sm text-tinta-fraca">{situacao}</span>}
             </Link>
           </li>
-        );
+        )
       })}
     </ol>
-  );
+  )
 }

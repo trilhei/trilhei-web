@@ -39,15 +39,16 @@ describe('duas abas', () => {
     expect(screen.getByRole('complementary', { name: 'In progress' })).toHaveTextContent('Tarefa A')
   })
 
-  it.each([['texto quebrado', '{x'], ['objeto no lugar da lista', { a: 1 }], ['chave apagada', null]])(
-    'ignora valor inválido de outra aba: %s',
-    (_, valor) => {
-      renderApp('/', { alertas })
-      outraAbaGrava('tasks', valor)
-      expect(screen.getByText('Tarefa A')).toBeInTheDocument()
-      expect(localStorage.getItem('tasks_backup')).toBeNull()
-    },
-  )
+  it.each([
+    ['texto quebrado', '{x'],
+    ['objeto no lugar da lista', { a: 1 }],
+    ['chave apagada', null],
+  ])('ignora valor inválido de outra aba: %s', (_, valor) => {
+    renderApp('/', { alertas })
+    outraAbaGrava('tasks', valor)
+    expect(screen.getByText('Tarefa A')).toBeInTheDocument()
+    expect(localStorage.getItem('tasks_backup')).toBeNull()
+  })
 
   it('receber da outra aba não muda o texto salvo, então as abas não ficam respondendo uma à outra', () => {
     renderApp('/', { alertas })

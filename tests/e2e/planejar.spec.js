@@ -18,7 +18,9 @@ test.beforeEach(async ({ page }) => {
   await comTarefas(page, lista)
 })
 
-test('UC-11: arrastar de Later para o topo de Today, com o mesmo prazo, e reencontrar depois de recarregar', async ({ page }) => {
+test('UC-11: arrastar de Later para o topo de Today, com o mesmo prazo, e reencontrar depois de recarregar', async ({
+  page,
+}) => {
   await pegar(page, 'Gamma')
   await levarAte(page, cartao(page, 'Alpha'), 0.2)
   await page.mouse.up()
@@ -56,7 +58,9 @@ test('soltar entre duas tarefas ou depois da última respeita a posição', asyn
   await expect(itens(page, 'Today')).toHaveText([/Alpha/, /Delta/, /Beta/, /Gamma/])
 })
 
-test('UC-11: arrastar para Later a que vence hoje adia para amanhã, e Undo devolve seção, posição e prazo', async ({ page }) => {
+test('UC-11: arrastar para Later a que vence hoje adia para amanhã, e Undo devolve seção, posição e prazo', async ({
+  page,
+}) => {
   const antes = await tarefasSalvas(page)
   await pegar(page, 'Alpha')
   await levarAte(page, cartao(page, 'Delta'), 0.9)
@@ -131,10 +135,19 @@ test('se outra aba muda a lista durante o arraste, a tarefa certa é movida', as
   await outra.goto('/')
   await outra.evaluate(() => {
     const [a, b, c, d] = JSON.parse(localStorage.getItem('tasks'))
-    localStorage.setItem('tasks', JSON.stringify([{ ...d, id: 'z', title: 'Zeta' }, b, c, d, { ...a, title: 'Alpha 2' }]))
+    localStorage.setItem(
+      'tasks',
+      JSON.stringify([{ ...d, id: 'z', title: 'Zeta' }, b, c, d, { ...a, title: 'Alpha 2' }]),
+    )
   })
   await expect(cartao(page, 'Zeta')).toBeVisible()
   await page.mouse.up()
   await expect(itens(page, 'Today').filter({ hasText: 'Gamma' })).toHaveCount(1)
-  expect((await tarefasSalvas(page)).map(({ title }) => title).sort()).toEqual(['Alpha 2', 'Beta', 'Delta', 'Gamma', 'Zeta'])
+  expect((await tarefasSalvas(page)).map(({ title }) => title).sort()).toEqual([
+    'Alpha 2',
+    'Beta',
+    'Delta',
+    'Gamma',
+    'Zeta',
+  ])
 })

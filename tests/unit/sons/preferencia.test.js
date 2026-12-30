@@ -21,17 +21,33 @@ describe('preferência de som', () => {
   it.each([
     [null, SOM_PADRAO],
     [[], SOM_PADRAO],
-    [{ tipo: 'chuva', volume: 40 }, { tipo: 'nenhum', volume: 40 }],
-    [{ tipo: 'branco', volume: 500 }, { tipo: 'branco', volume: 100 }],
-    [{ tipo: 'marrom', volume: -3 }, { tipo: 'marrom', volume: 0 }],
-    [{ tipo: 'rosa', volume: 'alto' }, { tipo: 'rosa', volume: 30 }],
+    [
+      { tipo: 'chuva', volume: 40 },
+      { tipo: 'nenhum', volume: 40 },
+    ],
+    [
+      { tipo: 'branco', volume: 500 },
+      { tipo: 'branco', volume: 100 },
+    ],
+    [
+      { tipo: 'marrom', volume: -3 },
+      { tipo: 'marrom', volume: 0 },
+    ],
+    [
+      { tipo: 'rosa', volume: 'alto' },
+      { tipo: 'rosa', volume: 30 },
+    ],
   ])('normaliza %j', (valor, esperado) => {
     expect(normalizarSom(valor)).toEqual(esperado)
   })
 
   it('armazenamento cheio não derruba o app', () => {
     const erro = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const cheio = { setItem: () => { throw new Error('cheio') } }
+    const cheio = {
+      setItem: () => {
+        throw new Error('cheio')
+      },
+    }
     expect(salvarSom(cheio, SOM_PADRAO)).toBe(false)
     expect(erro).toHaveBeenCalled()
     erro.mockRestore()

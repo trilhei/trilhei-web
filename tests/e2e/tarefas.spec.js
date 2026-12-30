@@ -7,7 +7,9 @@ test.describe('lista de tarefas', () => {
     await expect(page.getByText('No tasks yet. Add your first one above!')).toBeVisible()
   })
 
-  test('criar uma tarefa mostra o título na lista e a data nos detalhes, e sobrevive ao recarregar', async ({ page }) => {
+  test('criar uma tarefa mostra o título na lista e a data nos detalhes, e sobrevive ao recarregar', async ({
+    page,
+  }) => {
     await page.goto('/')
     await page.getByLabel('Task title').fill('Comprar pão')
     await page.getByRole('button', { name: 'Add' }).click()

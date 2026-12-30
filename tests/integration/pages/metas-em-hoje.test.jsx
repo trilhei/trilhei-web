@@ -12,7 +12,11 @@ const abrir = (caminho = '/') => renderApp(caminho, { alertas })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 const secao = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>
-  secao(nome) ? within(secao(nome)).getAllByRole('link').map((link) => link.querySelector('span').textContent) : []
+  secao(nome)
+    ? within(secao(nome))
+        .getAllByRole('link')
+        .map((link) => link.querySelector('span').textContent)
+    : []
 
 describe('etapa do dia em Today', () => {
   beforeEach(() => {
@@ -75,7 +79,9 @@ describe('etapa do dia em Today', () => {
     }
     expect(titulos('Today')).toEqual(['JSX'])
     act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: 'metas', newValue: '{"a":1}', storageArea: localStorage }))
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'metas', newValue: '{"a":1}', storageArea: localStorage }),
+      )
     })
     expect(ler('metas')).toHaveLength(1)
   })

@@ -1,5 +1,5 @@
-import { TEMAS } from "../tema/tema";
-import { useTema } from "../tema/temaContexto";
+import { TEMAS } from '../tema/tema'
+import { useTema } from '../tema/temaContexto'
 
 function Amostra({ tema }) {
   return (
@@ -18,11 +18,11 @@ function Amostra({ tema }) {
         </span>
       </span>
     </span>
-  );
+  )
 }
 
 export default function EscolhaDeCores() {
-  const { tema, mudarTema } = useTema();
+  const { tema, mudarTema } = useTema()
 
   return (
     <fieldset className="min-w-0 px-2 pb-2 pt-1">
@@ -44,5 +44,5 @@ export default function EscolhaDeCores() {
         ))}
       </div>
     </fieldset>
-  );
+  )
 }

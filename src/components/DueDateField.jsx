@@ -1,7 +1,7 @@
-import { REPETICOES } from "../tasks/prazo";
+import { REPETICOES } from '../tasks/prazo'
 
 const campo =
-  "min-h-10 w-full rounded-xl border border-borda bg-cartao px-3 text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta";
+  'min-h-10 w-full rounded-xl border border-borda bg-cartao px-3 text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta'
 
 export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatChange }) {
   return (
@@ -25,7 +25,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
           id="prazo"
           type="date"
           max="9999-12-31"
-          value={dueDate ?? ""}
+          value={dueDate ?? ''}
           onChange={(evento) => onDueChange(evento.target.value || null)}
           className={campo}
         />
@@ -38,7 +38,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
           </label>
           <select
             id="repetir"
-            value={repeat ?? ""}
+            value={repeat ?? ''}
             onChange={(evento) => onRepeatChange(evento.target.value || null)}
             className={campo}
           >
@@ -52,5 +52,5 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
         </div>
       )}
     </div>
-  );
+  )
 }

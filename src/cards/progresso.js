@@ -32,6 +32,13 @@ function resumir(nome, cartoes, revisoes, hoje) {
 export function progressoPor(chave, cartoes, revisoes, hoje) {
   const nomes = [...new Set(cartoes.map((cartao) => cartao[chave]))]
   return nomes
-    .map((nome) => resumir(nome, cartoes.filter((cartao) => cartao[chave] === nome), revisoes, hoje))
+    .map((nome) =>
+      resumir(
+        nome,
+        cartoes.filter((cartao) => cartao[chave] === nome),
+        revisoes,
+        hoje,
+      ),
+    )
     .sort((a, b) => b.paraHoje - a.paraHoje || (a.paraHoje > 0 ? a.acerto - b.acerto : 0))
 }

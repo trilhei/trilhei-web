@@ -1,19 +1,19 @@
-import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import Button from "../Button";
-import { FOLHA } from "../folha";
-import TextoComCodigo from "./TextoComCodigo";
+import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import Button from '../Button'
+import { FOLHA } from '../folha'
+import TextoComCodigo from './TextoComCodigo'
 
 function respostaDe({ tipo, alternativas, resposta }) {
-  if (tipo === "aberta") return { texto: resposta, motivo: "" };
-  return alternativas.find(({ certa }) => certa);
+  if (tipo === 'aberta') return { texto: resposta, motivo: '' }
+  return alternativas.find(({ certa }) => certa)
 }
 
 export default function FimDaSessao({ sessao: { total, errados }, bases, onNova }) {
-  const navigate = useNavigate();
-  const titulo = useRef(null);
+  const navigate = useNavigate()
+  const titulo = useRef(null)
 
-  useEffect(() => titulo.current.focus(), []);
+  useEffect(() => titulo.current.focus(), [])
 
   return (
     <div className={`${FOLHA} space-y-4 p-4 sm:p-5`}>
@@ -36,7 +36,7 @@ export default function FimDaSessao({ sessao: { total, errados }, bases, onNova 
           </h3>
           <ul aria-labelledby="reler" lang="pt-BR" className="divide-y divide-apagado text-sm">
             {errados.map((cartao) => {
-              const { texto, motivo } = respostaDe(cartao);
+              const { texto, motivo } = respostaDe(cartao)
               return (
                 <li key={cartao.id} className="space-y-1 break-words py-3">
                   <p className="font-medium">
@@ -45,24 +45,24 @@ export default function FimDaSessao({ sessao: { total, errados }, bases, onNova 
                   <p>
                     <TextoComCodigo texto={texto} />
                   </p>
-                  {motivo !== "" && (
+                  {motivo !== '' && (
                     <p className="text-tinta-fraca">
                       <TextoComCodigo texto={motivo} />
                     </p>
                   )}
                 </li>
-              );
+              )
             })}
           </ul>
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Button onClick={() => navigate("/")}>Back to tasks</Button>
+        <Button onClick={() => navigate('/')}>Back to tasks</Button>
         <Button variante="principal" onClick={onNova}>
           New session
         </Button>
       </div>
     </div>
-  );
+  )
 }

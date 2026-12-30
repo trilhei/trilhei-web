@@ -1,10 +1,10 @@
-export default function OpcoesEmLinha({ nome, opcoes, valor, onChange, disposicao = "flex" }) {
+export default function OpcoesEmLinha({ nome, opcoes, valor, onChange, disposicao = 'flex' }) {
   return (
     <div className={`${disposicao} rounded-xl bg-fundo p-1`}>
       {opcoes.map((opcao) => (
         <label
           key={opcao.valor}
-          className={`relative flex-1 ${opcao.desligada ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
+          className={`relative flex-1 ${opcao.desligada ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
         >
           <input
             type="radio"
@@ -22,5 +22,5 @@ export default function OpcoesEmLinha({ nome, opcoes, valor, onChange, disposica
         </label>
       ))}
     </div>
-  );
+  )
 }

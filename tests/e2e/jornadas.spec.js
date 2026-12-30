@@ -37,7 +37,14 @@ test('UC-01: do app aberto ao timer rodando em até 5 cliques, com as vencidas j
 test('UC-02 alternativo: o foco que acaba no meio da etapa conta 1 e mantém a mesma etapa', async ({ page }) => {
   await page.clock.install({ time: MANHA })
   await comTarefas(page, [
-    { id: 'a', title: 'Relatório', subtasks: [{ id: '1', title: 'Rascunho' }, { id: '2', title: 'Revisão' }] },
+    {
+      id: 'a',
+      title: 'Relatório',
+      subtasks: [
+        { id: '1', title: 'Rascunho' },
+        { id: '2', title: 'Revisão' },
+      ],
+    },
   ])
   await iniciarFoco(page, 'Relatório')
   await page.clock.fastForward(25 * 60_000 + 1000)
@@ -62,12 +69,19 @@ test('concluir pelo painel uma tarefa atrasada que se repete cria uma só, sem h
   const [feita, proxima, ...outras] = await tarefasSalvas(page)
   expect(outras).toEqual([])
   expect(feita).toMatchObject({ id: 'a', iscompleted: true, subtasks: [{ done: true }] })
-  expect(proxima).toMatchObject({ iscompleted: false, dueDate: '2026-12-29', pomodorosDone: 0, subtasks: [{ done: false }] })
+  expect(proxima).toMatchObject({
+    iscompleted: false,
+    dueDate: '2026-12-29',
+    pomodorosDone: 0,
+    subtasks: [{ done: false }],
+  })
   const timers = await page.evaluate(() => JSON.parse(localStorage.getItem('pomodoro')))
   expect(timers).toEqual({ ativa: null, porTarefa: {} })
 })
 
-test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, prazo, repetição e focos', async ({ page }) => {
+test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, prazo, repetição e focos', async ({
+  page,
+}) => {
   await page.clock.install({ time: MANHA })
   await comTarefas(page, [
     { id: 'a', title: 'Aluguel', dueDate: '2027-01-31', repeat: 'mensal', repeatDay: 31, priority: 'alta' },

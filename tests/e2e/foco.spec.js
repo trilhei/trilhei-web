@@ -6,7 +6,10 @@ const NOITE = new Date(2026, 11, 23, 23, 58)
 
 test('UC-01: escolher o dia, sem limite de tarefas, e reencontrar tudo no dia seguinte', async ({ page }) => {
   await page.clock.install({ time: NOITE })
-  await comTarefas(page, ['A1', 'B2', 'C3', 'D4', 'E5'].map((title) => ({ id: title, title, priority: 'alta' })))
+  await comTarefas(
+    page,
+    ['A1', 'B2', 'C3', 'D4', 'E5'].map((title) => ({ id: title, title, priority: 'alta' })),
+  )
   await expect(secao(page, 'Today')).toContainText('Drag a task here, or tap its sun, to do it today.')
 
   for (const titulo of ['A1', 'B2', 'C3']) await cartao(page, titulo).getByRole('button', { name: 'Do today' }).click()
@@ -19,13 +22,26 @@ test('UC-01: escolher o dia, sem limite de tarefas, e reencontrar tudo no dia se
   await expect(secao(page, 'Today').getByText('From yesterday')).toHaveCount(3)
   await page.reload()
   await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(3)
-  expect((await tarefasSalvas(page)).map((t) => t.todaySince)).toEqual(['2026-12-23', '2026-12-23', '2026-12-23', null, null])
+  expect((await tarefasSalvas(page)).map((t) => t.todaySince)).toEqual([
+    '2026-12-23',
+    '2026-12-23',
+    '2026-12-23',
+    null,
+    null,
+  ])
 })
 
 test('UC-02: concluir as etapas e a tarefa pelo painel, sem sair da lista', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 23, 9, 0) })
   await comTarefas(page, [
-    { id: 'a', title: 'Relatório', subtasks: [{ id: '1', title: 'Rascunho' }, { id: '2', title: 'Revisão' }] },
+    {
+      id: 'a',
+      title: 'Relatório',
+      subtasks: [
+        { id: '1', title: 'Rascunho' },
+        { id: '2', title: 'Revisão' },
+      ],
+    },
   ])
   await page.getByRole('listitem').getByRole('link').click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
@@ -39,5 +55,8 @@ test('UC-02: concluir as etapas e a tarefa pelo painel, sem sair da lista', asyn
   await painel.getByRole('button', { name: 'Complete task' }).click()
   await expect(painel).toHaveCount(0)
   await expect(page).toHaveURL('/')
-  expect((await tarefasSalvas(page))[0]).toMatchObject({ iscompleted: true, subtasks: [{ done: true }, { done: true }] })
+  expect((await tarefasSalvas(page))[0]).toMatchObject({
+    iscompleted: true,
+    subtasks: [{ done: true }, { done: true }],
+  })
 })

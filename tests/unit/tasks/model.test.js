@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  LIMITES,
-  PRIORIDADES,
-  criarSubtarefa,
-  criarTarefa,
-  normalizar,
-  normalizarLista,
-} from '@/tasks/model'
+import { LIMITES, PRIORIDADES, criarSubtarefa, criarTarefa, normalizar, normalizarLista } from '@/tasks/model'
 
 const NOW = '2026-12-18T12:00:00.000Z'
 

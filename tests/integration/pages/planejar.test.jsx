@@ -4,8 +4,16 @@ import { renderApp } from '../../helpers/renderApp'
 
 const HOJE = '2026-12-23'
 const secao = (name) => screen.queryByRole('region', { name })
-const titulos = (nome) => (secao(nome) ? within(secao(nome)).queryAllByRole('listitem').map((li) => li.querySelector('.font-medium').textContent) : [])
-const acao = (titulo, name) => fireEvent.click(within(screen.getByRole('button', { name: `Drag: ${titulo}` }).closest('li')).getByRole('button', { name }))
+const titulos = (nome) =>
+  secao(nome)
+    ? within(secao(nome))
+        .queryAllByRole('listitem')
+        .map((li) => li.querySelector('.font-medium').textContent)
+    : []
+const acao = (titulo, name) =>
+  fireEvent.click(
+    within(screen.getByRole('button', { name: `Drag: ${titulo}` }).closest('li')).getByRole('button', { name }),
+  )
 const aviso = () => screen.queryByText('Moved to tomorrow')
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 
@@ -14,11 +22,14 @@ describe('planejar pelos botões', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
     localStorage.clear()
-    localStorage.setItem('tasks', JSON.stringify([
-      { id: 'a', title: 'A', dueDate: '2026-12-20', repeat: 'semanal' },
-      { id: 'b', title: 'B', todaySince: HOJE },
-      { id: 'c', title: 'C' },
-    ]))
+    localStorage.setItem(
+      'tasks',
+      JSON.stringify([
+        { id: 'a', title: 'A', dueDate: '2026-12-20', repeat: 'semanal' },
+        { id: 'b', title: 'B', todaySince: HOJE },
+        { id: 'c', title: 'C' },
+      ]),
+    )
   })
   afterEach(() => vi.useRealTimers())
 

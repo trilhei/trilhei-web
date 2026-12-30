@@ -45,11 +45,18 @@ test.describe('segurança', () => {
       window.__violacoes = []
       document.addEventListener('securitypolicyviolation', (e) => window.__violacoes.push(e.violatedDirective))
     })
-    await comTarefas(page, [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }])
+    await comTarefas(page, [
+      { id: 'a', title: 'A' },
+      { id: 'b', title: 'B' },
+    ])
     await page.getByLabel('Task title').fill('C')
     await page.getByLabel('Due date').fill('')
     await page.getByRole('button', { name: 'Add' }).click()
-    await arrastarComMouse(page, page.getByRole('button', { name: 'Drag: C' }), page.getByRole('button', { name: 'Drag: A' }))
+    await arrastarComMouse(
+      page,
+      page.getByRole('button', { name: 'Drag: C' }),
+      page.getByRole('button', { name: 'Drag: A' }),
+    )
     await cartao(page, 'B').getByRole('link').click()
     await expect(page.getByRole('heading', { name: 'B' })).toBeVisible()
 
@@ -72,5 +79,4 @@ test.describe('segurança', () => {
     expect(await page.evaluate(() => window.__xss)).toBeUndefined()
     expect(await page.locator('img[src="x"]').count()).toBe(0)
   })
-
 })

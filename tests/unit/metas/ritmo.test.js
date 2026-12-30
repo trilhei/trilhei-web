@@ -12,13 +12,31 @@ const SABADO = '2027-01-02'
 
 function meta(total, { feitas = {}, porDia = 1, dias = UTEIS, ...resto } = {}) {
   return normalizarMeta({
-    id: 'm', nome: 'Curso', periodo: 'ano', fimDoPeriodo: '2027-12-31', criadaEm: '2026-12-01T12:00:00.000Z',
+    id: 'm',
+    nome: 'Curso',
+    periodo: 'ano',
+    fimDoPeriodo: '2027-12-31',
+    criadaEm: '2026-12-01T12:00:00.000Z',
     ritmo: { porDia, dias },
-    modulos: [{ id: 'x', nome: '', etapas: Array.from({ length: total }, (_, i) => ({ id: `e${i + 1}`, titulo: `E${i + 1}`, feitaEm: feitas[`e${i + 1}`] ?? null })) }],
+    modulos: [
+      {
+        id: 'x',
+        nome: '',
+        etapas: Array.from({ length: total }, (_, i) => ({
+          id: `e${i + 1}`,
+          titulo: `E${i + 1}`,
+          feitaEm: feitas[`e${i + 1}`] ?? null,
+        })),
+      },
+    ],
     ...resto,
   })
 }
-const tarefa = (etapa, extra = {}) => normalizar({ id: idDaTarefa(etapa), title: etapa, stepId: etapa, todaySince: '2026-12-28', ...extra }, '2026-12-28T12:00:00.000Z')
+const tarefa = (etapa, extra = {}) =>
+  normalizar(
+    { id: idDaTarefa(etapa), title: etapa, stepId: etapa, todaySince: '2026-12-28', ...extra },
+    '2026-12-28T12:00:00.000Z',
+  )
 const ids = (etapas) => etapas.map(({ id }) => id)
 
 describe('etapasDoDia', () => {
@@ -68,7 +86,14 @@ describe('proximaEtapa', () => {
 
 describe('previsão', () => {
   it('6 etapas a partir de uma quinta terminam na quinta seguinte', () => {
-    expect([...prever(meta(6), '2026-12-31').values()]).toEqual(['2026-12-31', '2027-01-01', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'])
+    expect([...prever(meta(6), '2026-12-31').values()]).toEqual([
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-04',
+      '2027-01-05',
+      '2027-01-06',
+      '2027-01-07',
+    ])
   })
 
   it('28 etapas a partir de terça, 01/06/2027, terminam em 08/07/2027', () => {
@@ -82,7 +107,12 @@ describe('previsão', () => {
   })
 
   it('em pausa, concluída, sem ritmo ou sem etapas, não há previsão', () => {
-    for (const m of [meta(3, { pausada: true }), meta(3, { ritmo: null }), meta(0), meta(3, { concluidaEm: '2026-12-28T12:00:00.000Z' })]) {
+    for (const m of [
+      meta(3, { pausada: true }),
+      meta(3, { ritmo: null }),
+      meta(0),
+      meta(3, { concluidaEm: '2026-12-28T12:00:00.000Z' }),
+    ]) {
       expect(prever(m, TERCA).size).toBe(0)
       expect(resumoDoRitmo(m, TERCA)).toBeNull()
     }
@@ -118,12 +148,24 @@ describe('ligação entre etapa e tarefa', () => {
 })
 
 describe('placeSteps', () => {
-  const acao = { type: 'placeSteps', etapas: [{ id: 'e1', titulo: 'JSX' }], hoje: TERCA, now: '2026-12-29T12:00:00.000Z' }
+  const acao = {
+    type: 'placeSteps',
+    etapas: [{ id: 'e1', titulo: 'JSX' }],
+    hoje: TERCA,
+    now: '2026-12-29T12:00:00.000Z',
+  }
 
   it('cria a tarefa em Today, sem prazo nem repetição, e repetir não duplica', () => {
     const tasks = tasksReducer([], acao)
     expect(tasks).toHaveLength(1)
-    expect(tasks[0]).toMatchObject({ id: 'step-e1', title: 'JSX', stepId: 'e1', todaySince: TERCA, dueDate: null, repeat: null })
+    expect(tasks[0]).toMatchObject({
+      id: 'step-e1',
+      title: 'JSX',
+      stepId: 'e1',
+      todaySince: TERCA,
+      dueDate: null,
+      repeat: null,
+    })
     expect(tasksReducer(tasks, acao)).toBe(tasks)
   })
 
@@ -160,7 +202,10 @@ describe('montarMes', () => {
   })
 
   it('uma etapa atrasada empurra as previstas, e trocar o ritmo não muda as feitas', () => {
-    const em = (m, hoje, dia) => montarMes([m], '2026-12', hoje).flat().find((d) => d.dia === dia)
+    const em = (m, hoje, dia) =>
+      montarMes([m], '2026-12', hoje)
+        .flat()
+        .find((d) => d.dia === dia)
     expect(em(meta(2), '2026-12-30', TERCA).previstas).toEqual([])
     expect(em(meta(2), '2026-12-30', '2026-12-30').previstas.map(({ id }) => id)).toEqual(['e1'])
     expect(em(meta(2, { feitas: { e1: '2026-12-27' }, dias: [3] }), TERCA, '2026-12-27').feitas).toHaveLength(1)

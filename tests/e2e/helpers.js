@@ -86,14 +86,19 @@ export async function prepararRevisao(page, { tema = '', formato }) {
   await page.goto('/review')
   await page.evaluate((valor) => localStorage.setItem('revisao_preferencias', JSON.stringify(valor)), { formato })
   await page.goto('/review/redes')
-  await page.getByRole('group', { name: 'Theme' }).getByText(tema || 'All themes', { exact: true }).click()
+  await page
+    .getByRole('group', { name: 'Theme' })
+    .getByText(tema || 'All themes', { exact: true })
+    .click()
   return REDES.filter((cartao) => tema === '' || cartao.tema === tema).length
 }
 
 export async function cartaoDaTela(page) {
   const naTela = await page.getByRole('heading', { level: 2 }).textContent()
   const igual = (texto) => texto !== undefined && semCrases(texto) === naTela
-  return REDES.find(({ pergunta, alternativas }) => igual(pergunta) || alternativas.some(({ afirmacao }) => igual(afirmacao)))
+  return REDES.find(
+    ({ pergunta, alternativas }) => igual(pergunta) || alternativas.some(({ afirmacao }) => igual(afirmacao)),
+  )
 }
 
 export async function respostaCerta(page, formato) {

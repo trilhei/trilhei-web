@@ -17,7 +17,13 @@ describe('duração do foco por tarefa', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
     localStorage.clear()
-    localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Duolingo', dueDate: '2026-12-23', repeat: 'diaria' }, { id: 'b', title: 'B' }]))
+    localStorage.setItem(
+      'tasks',
+      JSON.stringify([
+        { id: 'a', title: 'Duolingo', dueDate: '2026-12-23', repeat: 'diaria' },
+        { id: 'b', title: 'B' },
+      ]),
+    )
   })
   afterEach(() => vi.useRealTimers())
 

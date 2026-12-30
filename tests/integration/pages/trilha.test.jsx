@@ -68,9 +68,19 @@ describe('trilha', () => {
     acertar('Processos e threads', 'Transações')
     const revisoes = JSON.parse(localStorage.getItem('revisoes'))
     const umDeMemoria = cartoes.find(({ tema }) => tema === 'Memória').id
-    localStorage.setItem('revisoes', JSON.stringify({ ...revisoes, [umDeMemoria]: { ...Object.values(revisoes)[0], passo: 0, erros: 1 } }))
+    localStorage.setItem(
+      'revisoes',
+      JSON.stringify({ ...revisoes, [umDeMemoria]: { ...Object.values(revisoes)[0], passo: 0, erros: 1 } }),
+    )
     const { itens } = await abrir()
-    expect(itens.map((item) => item.textContent.match(/Solid|Learning/)?.[0])).toEqual(['Solid', 'Learning', undefined, undefined, 'Solid', undefined])
+    expect(itens.map((item) => item.textContent.match(/Solid|Learning/)?.[0])).toEqual([
+      'Solid',
+      'Learning',
+      undefined,
+      undefined,
+      'Solid',
+      undefined,
+    ])
     expect(itens.filter((item) => item.textContent.includes('Suggested next'))).toEqual([itens[1]])
   })
 
@@ -132,7 +142,8 @@ describe('seguir a trilha', () => {
   it('sugere o mês, uma etapa por dia útil e só o que ainda não está firme', async () => {
     acertar('Processos e threads', 'Transações')
     await abrirFormulario()
-    for (const nome of ['Month', 'This month, until Dec 31', '1 step']) expect(screen.getByRole('radio', { name: nome })).toBeChecked()
+    for (const nome of ['Month', 'This month, until Dec 31', '1 step'])
+      expect(screen.getByRole('radio', { name: nome })).toBeChecked()
     for (const dia of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) expect(topico(dia)).toBeChecked()
     for (const dia of ['Sat', 'Sun']) expect(topico(dia)).not.toBeChecked()
     const topicos = within(screen.getByRole('group', { name: 'Topics' })).getAllByRole('checkbox')
@@ -151,12 +162,18 @@ describe('seguir a trilha', () => {
     const [meta, ...outras] = ler('metas')
     expect(outras).toEqual([])
     expect(meta).toMatchObject({
-      nome: 'Concurrency in practice', trilhaId: 'concorrencia', periodo: 'mes', fimDoPeriodo: '2027-01-31',
+      nome: 'Concurrency in practice',
+      trilhaId: 'concorrencia',
+      periodo: 'mes',
+      fimDoPeriodo: '2027-01-31',
       ritmo: { porDia: 1, dias: [1, 2, 3, 4] },
     })
     expect(meta.modulos.map(({ nome }) => nome)).toEqual([''])
     expect(meta.modulos[0].etapas.map(({ titulo, conceitoId }) => [titulo, conceitoId])).toEqual([
-      ['Memória', 'so-memoria'], ['Concorrência', 'so-concorrencia'], ['Tarefas ao mesmo tempo', 'py-tarefas'], ['Falhas entre serviços', 'eng-falhas'],
+      ['Memória', 'so-memoria'],
+      ['Concorrência', 'so-concorrencia'],
+      ['Tarefas ao mesmo tempo', 'py-tarefas'],
+      ['Falhas entre serviços', 'eng-falhas'],
     ])
     expect(router.state.location.pathname).toBe(`/goals/${meta.id}`)
     expect(ler('tasks').map(({ title }) => title)).toEqual(['Memória'])

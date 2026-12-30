@@ -119,7 +119,14 @@ test('a meta não passa de 500 etapas, somando as que já existem', async ({ pag
   await page.goto('/goals')
   await page.evaluate(() => {
     const etapas = Array.from({ length: 499 }, (_, i) => ({ id: `e${i}`, titulo: `Step ${i}`, feitaEm: null }))
-    const meta = { id: 'm', nome: 'Big', periodo: 'ano', fimDoPeriodo: '2099-12-31', ritmo: null, modulos: [{ id: 'x', nome: '', etapas }] }
+    const meta = {
+      id: 'm',
+      nome: 'Big',
+      periodo: 'ano',
+      fimDoPeriodo: '2099-12-31',
+      ritmo: null,
+      modulos: [{ id: 'x', nome: '', etapas }],
+    }
     localStorage.setItem('metas', JSON.stringify([meta]))
   })
   const total = () => page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.length)

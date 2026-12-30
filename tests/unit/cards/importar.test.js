@@ -7,7 +7,14 @@ const alternativas = [
   { texto: 'Bridge', certa: true, motivo: 'É a padrão.' },
   { texto: 'Host', certa: false, motivo: 'Precisa ser pedida.' },
 ]
-const cartao = (extra) => ({ id: 'meu-1', assunto: 'docker', tema: 'Networks', pergunta: 'Qual é a rede padrão?', alternativas, ...extra })
+const cartao = (extra) => ({
+  id: 'meu-1',
+  assunto: 'docker',
+  tema: 'Networks',
+  pergunta: 'Qual é a rede padrão?',
+  alternativas,
+  ...extra,
+})
 
 describe('lerArquivoDeCartoes, no formato do app', () => {
   it('lê os cartões e o progresso', () => {
@@ -28,7 +35,9 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
   })
 
   it('deixa de fora e conta o que não tem pergunta ou resposta', () => {
-    const lido = ler({ cartoes: [cartao(), cartao({ id: 'x', pergunta: '' }), cartao({ id: 'y', alternativas: [] }), null] })
+    const lido = ler({
+      cartoes: [cartao(), cartao({ id: 'x', pergunta: '' }), cartao({ id: 'y', alternativas: [] }), null],
+    })
     expect(lido.cartoes).toHaveLength(1)
     expect(lido.incompletos).toBe(3)
   })
@@ -65,11 +74,28 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
   const pagina = {
     nomes: { docker: 'Docker', ingles: 'Inglês' },
     docker: [
-      { id: 'q1', t: 'Imagens', q: 'O que é?', o: ['Certa', 'E1', 'E2', 'E3'], e: 'Porque sim.', x: ['m1', 'm2', 'm3'] },
+      {
+        id: 'q1',
+        t: 'Imagens',
+        q: 'O que é?',
+        o: ['Certa', 'E1', 'E2', 'E3'],
+        e: 'Porque sim.',
+        x: ['m1', 'm2', 'm3'],
+      },
       { id: 'q2', t: 'Imagens', f: 'Explique.', b: 'Assim.' },
     ],
     ingles: [
-      { id: 'i1', t: 'Verbos', w: 'build', p: 'construir', s: 'We build the image.', tr: 'Nós construímos a imagem.', m: ['buy', 'bring', 'break'], x: ['comprar', 'trazer', 'quebrar'], n: 'Passado: built.' },
+      {
+        id: 'i1',
+        t: 'Verbos',
+        w: 'build',
+        p: 'construir',
+        s: 'We build the image.',
+        tr: 'Nós construímos a imagem.',
+        m: ['buy', 'bring', 'break'],
+        x: ['comprar', 'trazer', 'quebrar'],
+        n: 'Passado: built.',
+      },
     ],
     progresso: { q1: { lv: 2, due: '2027-01-05', n: 3, miss: 1, last: '2026-12-29' }, q2: { lv: 'x' } },
   }
@@ -102,11 +128,16 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
   })
 
   it('converte o progresso e descarta o que está quebrado', () => {
-    expect(ler(pagina).revisoes).toEqual({ q1: { passo: 2, proxima: '2027-01-05', ultima: '2026-12-29', vezes: 3, erros: 1 } })
+    expect(ler(pagina).revisoes).toEqual({
+      q1: { passo: 2, proxima: '2027-01-05', ultima: '2026-12-29', vezes: 3, erros: 1 },
+    })
   })
 
   it('um cartão quebrado conta como incompleto, sem derrubar os outros', () => {
-    const lido = ler({ ...pagina, docker: [...pagina.docker, null, { id: 'z', q: 'Sem opções?' }, { id: 'w', w: 'only' }] })
+    const lido = ler({
+      ...pagina,
+      docker: [...pagina.docker, null, { id: 'z', q: 'Sem opções?' }, { id: 'w', w: 'only' }],
+    })
     expect(lido.cartoes).toHaveLength(3)
     expect(lido.incompletos).toBe(3)
   })

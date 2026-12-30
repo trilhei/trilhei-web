@@ -87,7 +87,10 @@ test.describe('avisos do Pomodoro', () => {
       .toEqual([{ titulo: 'Break is over!', corpo: 'Time to focus again for 25 minutes.' }])
   })
 
-  test('tocar na notificação a fecha e traz o app aberto para a frente, sem abrir outra janela', async ({ page, context }) => {
+  test('tocar na notificação a fecha e traz o app aberto para a frente, sem abrir outra janela', async ({
+    page,
+    context,
+  }) => {
     await context.grantPermissions(['notifications'])
     await page.goto('/task/luz')
     await page.getByRole('button', { name: 'Start', exact: true }).click()

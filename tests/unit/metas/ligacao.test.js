@@ -3,7 +3,8 @@ import { etapaDaTarefa, metaDaTrilha } from '@/metas/ligacao'
 import { normalizarMetas } from '@/metas/model'
 import { metaDeTeste } from '../../helpers/metas'
 
-const lista = (...extras) => normalizarMetas(extras.map((extra, i) => metaDeTeste({ id: `m${i}`, trilhaId: 't', ...extra })))
+const lista = (...extras) =>
+  normalizarMetas(extras.map((extra, i) => metaDeTeste({ id: `m${i}`, trilhaId: 't', ...extra })))
 
 describe('metaDaTrilha', () => {
   it('é a primeira meta aberta daquela trilha', () => {

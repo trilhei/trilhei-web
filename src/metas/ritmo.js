@@ -36,8 +36,7 @@ export function etapasDoDia(meta, tasks, hoje) {
     .map(({ etapa }) => etapa)
 }
 
-export const proximaEtapa = (meta, tasks, hoje) =>
-  comSituacao(meta, tasks, hoje).find(({ emHoje }) => !emHoje)?.etapa
+export const proximaEtapa = (meta, tasks, hoje) => comSituacao(meta, tasks, hoje).find(({ emHoje }) => !emHoje)?.etapa
 
 export function prever(meta, hoje) {
   const previsao = new Map()

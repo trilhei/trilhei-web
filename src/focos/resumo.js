@@ -18,7 +18,12 @@ const concluidaEm = (task, dias) =>
   task.iscompleted && task.completedAt !== null && dias.includes(diaLocal(Date.parse(task.completedAt)))
 
 export function minutosPorDia(focos, dias) {
-  return dias.map((dia) => somar(focos.filter((foco) => diaDoFoco(foco) === dia), ({ minutos }) => minutos))
+  return dias.map((dia) =>
+    somar(
+      focos.filter((foco) => diaDoFoco(foco) === dia),
+      ({ minutos }) => minutos,
+    ),
+  )
 }
 
 function linha({ title, revisao, tasks, focos }, dias) {

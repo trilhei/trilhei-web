@@ -24,7 +24,14 @@ describe('painel In progress', () => {
     localStorage.setItem(
       'tasks',
       JSON.stringify([
-        { id: 'a', title: 'Tarefa A', subtasks: [{ id: '1', title: 'Rascunho', done: true }, { id: '2', title: 'Revisão' }] },
+        {
+          id: 'a',
+          title: 'Tarefa A',
+          subtasks: [
+            { id: '1', title: 'Rascunho', done: true },
+            { id: '2', title: 'Revisão' },
+          ],
+        },
         { id: 'b', title: 'Tarefa B' },
       ]),
     )
@@ -93,7 +100,16 @@ describe('painel In progress', () => {
   it('Complete step marca a etapa atual e mantém o timer; na última, oferece Complete task', async () => {
     localStorage.setItem(
       'tasks',
-      JSON.stringify([{ id: 'a', title: 'Tarefa A', subtasks: [{ id: '1', title: 'Rascunho' }, { id: '2', title: 'Revisão' }] }]),
+      JSON.stringify([
+        {
+          id: 'a',
+          title: 'Tarefa A',
+          subtasks: [
+            { id: '1', title: 'Rascunho' },
+            { id: '2', title: 'Revisão' },
+          ],
+        },
+      ]),
     )
     await iniciarEVoltar()
     act(() => vi.advanceTimersByTime(MIN))
@@ -107,7 +123,10 @@ describe('painel In progress', () => {
     expect(JSON.parse(localStorage.getItem('tasks'))[0]).toMatchObject({ iscompleted: false })
     fireEvent.click(botao('Complete task'))
     expect(painel()).toBeNull()
-    expect(JSON.parse(localStorage.getItem('tasks'))[0]).toMatchObject({ iscompleted: true, subtasks: [{ done: true }, { done: true }] })
+    expect(JSON.parse(localStorage.getItem('tasks'))[0]).toMatchObject({
+      iscompleted: true,
+      subtasks: [{ done: true }, { done: true }],
+    })
   })
 
   it('tarefa sem etapas oferece direto Complete task', async () => {

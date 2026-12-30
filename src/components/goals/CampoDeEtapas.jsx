@@ -1,12 +1,12 @@
-import { useId } from "react";
-import { contar } from "./rotulos";
+import { useId } from 'react'
+import { contar } from './rotulos'
 
-const ERROS_VISIVEIS = 3;
+const ERROS_VISIVEIS = 3
 
 export default function CampoDeEtapas({ rotulo, valor, lista, onChange }) {
-  const id = useId();
-  const modulos = lista.modulos.filter(({ nome }) => nome !== "").length;
-  const previa = [modulos > 0 && contar(modulos, "module"), contar(lista.etapas, "step")].filter(Boolean).join(", ");
+  const id = useId()
+  const modulos = lista.modulos.filter(({ nome }) => nome !== '').length
+  const previa = [modulos > 0 && contar(modulos, 'module'), contar(lista.etapas, 'step')].filter(Boolean).join(', ')
 
   return (
     <div>
@@ -17,7 +17,7 @@ export default function CampoDeEtapas({ rotulo, valor, lista, onChange }) {
         id={id}
         rows={5}
         value={valor}
-        placeholder={"# Module 1\nFirst step\nSecond step"}
+        placeholder={'# Module 1\nFirst step\nSecond step'}
         onChange={(evento) => onChange(evento.target.value)}
         className="mt-1 block w-full rounded-xl border border-borda bg-cartao px-3 py-2 text-tinta placeholder:text-tinta-fraca outline-none focus:border-tinta focus:ring-2 focus:ring-apagado"
       />
@@ -31,5 +31,5 @@ export default function CampoDeEtapas({ rotulo, valor, lista, onChange }) {
         ))}
       </div>
     </div>
-  );
+  )
 }

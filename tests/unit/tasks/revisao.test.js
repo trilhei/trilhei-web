@@ -14,9 +14,18 @@ describe('campos de estudo', () => {
   })
 
   it.each([
-    [{ study: 'sim', reviewDays: 7 }, { study: false, reviewDays: 7 }],
-    [{ study: true, reviewDays: 8 }, { study: true, reviewDays: null }],
-    [{ study: true, reviewDays: '7' }, { study: true, reviewDays: null }],
+    [
+      { study: 'sim', reviewDays: 7 },
+      { study: false, reviewDays: 7 },
+    ],
+    [
+      { study: true, reviewDays: 8 },
+      { study: true, reviewDays: null },
+    ],
+    [
+      { study: true, reviewDays: '7' },
+      { study: true, reviewDays: null },
+    ],
   ])('valores inválidos de %j viram o padrão', (raw, esperado) => {
     expect(normalizar({ id: 'a', ...raw }, AGORA)).toMatchObject(esperado)
   })
@@ -47,8 +56,16 @@ describe('criarRevisao', () => {
   it('cria uma tarefa de estudo com prazo no dia, sem repetição e com a mesma descrição', () => {
     const task = estudo({ dueDate: HOJE, repeat: 'diaria', iscompleted: true, completedAt: AGORA, pomodorosDone: 3 })
     expect(revisar(task, 3)).toMatchObject({
-      id: 'r', title: 'Review: Redes', description: 'capítulo 2', dueDate: '2027-01-02', repeat: null,
-      study: true, reviewDays: 3, iscompleted: false, completedAt: null, pomodorosDone: 0,
+      id: 'r',
+      title: 'Review: Redes',
+      description: 'capítulo 2',
+      dueDate: '2027-01-02',
+      repeat: null,
+      study: true,
+      reviewDays: 3,
+      iscompleted: false,
+      completedAt: null,
+      pomodorosDone: 0,
     })
   })
 

@@ -65,21 +65,30 @@ describe('tempo por questão', () => {
     expect(ler('revisao_preferencias').tempo).toBe(true)
   })
 
-  it.each([['verdadeiro-falso', 15], ['alternativas', 30]])('em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo', async (formato, segundos) => {
-    await comecar({ formato })
-    expect(screen.getByText(`${segundos} s`)).toBeInTheDocument()
-    passar(segundos - 1)
-    expect(ler('revisoes')).toBeNull()
-    passar(1)
-    expect(resultado()).toHaveTextContent('Time is up')
-    expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
-    expect(screen.queryByText('Your answer')).toBeNull()
-    expect(ler('revisoes')).toBeNull()
-    passar(60)
-    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
-  })
+  it.each([
+    ['verdadeiro-falso', 15],
+    ['alternativas', 30],
+  ])(
+    'em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo',
+    async (formato, segundos) => {
+      await comecar({ formato })
+      expect(screen.getByText(`${segundos} s`)).toBeInTheDocument()
+      passar(segundos - 1)
+      expect(ler('revisoes')).toBeNull()
+      passar(1)
+      expect(resultado()).toHaveTextContent('Time is up')
+      expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
+      expect(screen.queryByText('Your answer')).toBeNull()
+      expect(ler('revisoes')).toBeNull()
+      passar(60)
+      expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
+    },
+  )
 
-  it.each([['verdadeiro-falso', 15], ['alternativas', 30]])('em %s, o cartão vencido mantém o passo, volta amanhã e se repete na sessão', async (formato, segundos) => {
+  it.each([
+    ['verdadeiro-falso', 15],
+    ['alternativas', 30],
+  ])('em %s, o cartão vencido mantém o passo, volta amanhã e se repete na sessão', async (formato, segundos) => {
     vi.setSystemTime(new Date(2027, 2, 10, 9, 0))
     const vencido = { passo: 4, proxima: '2027-03-10', ultima: '2027-02-08', vezes: 6, erros: 1 }
     cartoes = cartoes.slice(0, 1)

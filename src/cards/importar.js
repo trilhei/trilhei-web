@@ -67,7 +67,13 @@ function progressoDaPagina(progresso) {
   return Object.fromEntries(
     Object.entries(progresso).map(([id, registro]) => [
       id,
-      { passo: registro?.lv, proxima: registro?.due, ultima: registro?.last, vezes: registro?.n, erros: registro?.miss },
+      {
+        passo: registro?.lv,
+        proxima: registro?.due,
+        ultima: registro?.last,
+        vezes: registro?.n,
+        erros: registro?.miss,
+      },
     ]),
   )
 }

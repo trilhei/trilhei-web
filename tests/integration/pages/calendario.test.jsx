@@ -10,10 +10,17 @@ const abrir = (metas) => {
   return renderApp('/goals/calendar', { alertas })
 }
 const dia = (name) => screen.getByRole('button', { name })
-const doDia = () => within(screen.getByRole('region', { name: /, / })).getAllByRole('listitem').map((item) => item.textContent)
+const doDia = () =>
+  within(screen.getByRole('region', { name: /, / }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
 const teclar = (key) => fireEvent.keyDown(document.activeElement, { key })
 const metas = () => [
-  metaDeTeste({ modulos: [{ id: 'x', nome: '', etapas: [etapa('a', 'JSX', '2026-12-28'), etapa('b', 'Props'), etapa('c', 'State')] }] }),
+  metaDeTeste({
+    modulos: [
+      { id: 'x', nome: '', etapas: [etapa('a', 'JSX', '2026-12-28'), etapa('b', 'Props'), etapa('c', 'State')] },
+    ],
+  }),
   metaDeTeste({ id: 'n', nome: 'Docker', modulos: [{ id: 'z', nome: '', etapas: [etapa('d', 'Images')] }] }),
 ]
 

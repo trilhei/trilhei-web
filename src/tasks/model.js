@@ -69,8 +69,7 @@ export function normalizar(raw, nowIso) {
     pomodorosEstimated: Number.isInteger(raw.pomodorosEstimated)
       ? limitar(raw.pomodorosEstimated, LIMITES.pomodorosMin, LIMITES.pomodorosMax)
       : 1,
-    pomodorosDone:
-      Number.isInteger(raw.pomodorosDone) && raw.pomodorosDone >= 0 ? raw.pomodorosDone : 0,
+    pomodorosDone: Number.isInteger(raw.pomodorosDone) && raw.pomodorosDone >= 0 ? raw.pomodorosDone : 0,
     focusMinutes: minutosDeFoco(raw.focusMinutes),
     todaySince: ehDiaValido(raw.todaySince) ? raw.todaySince : null,
     ...normalizarPrazo(raw),

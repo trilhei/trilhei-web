@@ -1,6 +1,6 @@
 name: Bug
 description: Something did not work as it should
-title: "Bug: "
+title: 'Bug: '
 body:
   - type: markdown
     attributes:
@@ -16,4 +16,4 @@ body:
     id: device
     attributes:
       label: Device and browser
-      placeholder: "E.g. Android, Chrome"
+      placeholder: 'E.g. Android, Chrome'

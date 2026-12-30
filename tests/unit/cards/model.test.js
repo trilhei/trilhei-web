@@ -27,7 +27,10 @@ describe('normalizarCartao', () => {
     ['sem id', { ...valido, id: '' }],
     ['sem assunto', { ...valido, assunto: undefined }],
     ['sem pergunta', { ...valido, pergunta: '  ' }],
-    ['sem alternativa certa e sem resposta', { ...valido, alternativas: alternativas.map((a) => ({ ...a, certa: false })) }],
+    [
+      'sem alternativa certa e sem resposta',
+      { ...valido, alternativas: alternativas.map((a) => ({ ...a, certa: false })) },
+    ],
     ['com duas alternativas certas', { ...valido, alternativas: alternativas.map((a) => ({ ...a, certa: true })) }],
     ['que não é objeto', 5],
     ['nulo', null],

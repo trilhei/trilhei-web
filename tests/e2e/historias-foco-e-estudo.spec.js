@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, exportarCopia, importarCopia, lerDoNavegador, salvarNoNavegador, tarefasSalvas } from './helpers'
+import {
+  cartao,
+  comTarefas,
+  exportarCopia,
+  importarCopia,
+  lerDoNavegador,
+  salvarNoNavegador,
+  tarefasSalvas,
+} from './helpers'
 
 // Os testes seguem as histórias das especificações 5, 6 e 7. O número é o do critério de aceite
 const QUARTA = new Date(2026, 11, 30, 9, 0)
@@ -7,7 +15,14 @@ const HOJE = '2026-12-30'
 const MIN = 60_000
 const registro = (dados) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-27', vezes: 1, erros: 0, ...dados })
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
-const estudo = (extra) => ({ id: 'a', title: 'Networks', description: 'Chapter 2', study: true, todaySince: HOJE, ...extra })
+const estudo = (extra) => ({
+  id: 'a',
+  title: 'Networks',
+  description: 'Chapter 2',
+  study: true,
+  todaySince: HOJE,
+  ...extra,
+})
 const pergunta = (page) => page.getByRole('group', { name: 'Review it again?' })
 
 // Guarda a frequência de cada tom que sai pelos avisos
@@ -26,10 +41,17 @@ test.beforeEach(({ context }) => context.clock.install({ time: QUARTA }))
 test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
   const CARTAO = 'redes-roteador-olha'
 
-  test('1 a 4: a linha abre a sessão com os vencidos, some ao terminar e conta como foco da semana', async ({ page }) => {
+  test('1 a 4: a linha abre a sessão com os vencidos, some ao terminar e conta como foco da semana', async ({
+    page,
+  }) => {
     await salvarNoNavegador(page, {
       tasks: [{ id: 'a', title: 'Read', todaySince: HOJE }],
-      cartoes: ['x', 'y', 'z'].map((id) => ({ id, assunto: 'Cooking', pergunta: `Question ${id}`, resposta: `Answer ${id}` })),
+      cartoes: ['x', 'y', 'z'].map((id) => ({
+        id,
+        assunto: 'Cooking',
+        pergunta: `Question ${id}`,
+        resposta: `Answer ${id}`,
+      })),
       revisoes: { x: registro(), y: registro(), z: registro() },
     })
     await page.goto('/')
@@ -76,8 +98,14 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
 })
 
 test('CARTAO-06: o tema com mais erros vem sugerido, e tocar nele o escolhe', async ({ page }) => {
-  const cartoes = [['a', 'Pasta'], ['b', 'Sauce']].map(([id, tema]) => ({ id, assunto: 'Cooking', tema, pergunta: id, resposta: 'R' }))
-  await salvarNoNavegador(page, { cartoes, revisoes: { a: registro({ vezes: 4, erros: 1 }), b: registro({ vezes: 4, erros: 3 }) } })
+  const cartoes = [
+    ['a', 'Pasta'],
+    ['b', 'Sauce'],
+  ].map(([id, tema]) => ({ id, assunto: 'Cooking', tema, pergunta: id, resposta: 'R' }))
+  await salvarNoNavegador(page, {
+    cartoes,
+    revisoes: { a: registro({ vezes: 4, erros: 1 }), b: registro({ vezes: 4, erros: 3 }) },
+  })
   await page.goto('/review/Cooking')
   await page.getByText('Your progress').click()
   const linhas = page.getByRole('list', { name: 'Your progress' }).getByRole('listitem')
@@ -169,7 +197,12 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
     ]) {
       await expect(pergunta(page).getByRole('button').first()).toHaveText(nome)
       await botao(page, nome).click()
-      expect((await tarefasSalvas(page)).at(-1)).toMatchObject({ title: 'Review: Networks', description: 'Chapter 2', dueDate: dia, repeat: null })
+      expect((await tarefasSalvas(page)).at(-1)).toMatchObject({
+        title: 'Review: Networks',
+        description: 'Chapter 2',
+        dueDate: dia,
+        repeat: null,
+      })
       await page.clock.setFixedTime(new Date(`${dia}T09:00:00`))
       await page.reload()
       const naTela = page.getByRole('region', { name: 'Today' }).getByRole('listitem').filter({ hasText: 'Due today' })

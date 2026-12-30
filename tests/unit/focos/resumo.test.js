@@ -31,9 +31,21 @@ describe('minutosPorDia', () => {
 
 describe('linhasDaSemana', () => {
   const t = (id, title, dia, extra) => ({
-    id, title, iscompleted: dia !== null, completedAt: dia && em(2026, 11, dia, 10), pomodorosEstimated: 1, pomodorosDone: 1, ...extra,
+    id,
+    title,
+    iscompleted: dia !== null,
+    completedAt: dia && em(2026, 11, dia, 10),
+    pomodorosEstimated: 1,
+    pomodorosDone: 1,
+    ...extra,
   })
-  const f = (taskId, title, dia, minutos = 10) => ({ id: `${taskId}:${dia}`, taskId, title, em: em(2026, 11, dia, 9), minutos })
+  const f = (taskId, title, dia, minutos = 10) => ({
+    id: `${taskId}:${dia}`,
+    taskId,
+    title,
+    em: em(2026, 11, dia, 9),
+    minutos,
+  })
 
   it('reúne a rotina de mesmo título: "Duolingo, 5 vezes, 50 min"', () => {
     const dias = [21, 22, 23, 24, 25]
@@ -80,6 +92,11 @@ describe('linhasDaSemana', () => {
   })
 })
 
-it.each([[0, '0 min'], [10, '10 min'], [60, '1 h'], [75, '1 h 15 min']])('%i minutos viram "%s"', (total, texto) => {
+it.each([
+  [0, '0 min'],
+  [10, '10 min'],
+  [60, '1 h'],
+  [75, '1 h 15 min'],
+])('%i minutos viram "%s"', (total, texto) => {
   expect(formatarMinutos(total)).toBe(texto)
 })

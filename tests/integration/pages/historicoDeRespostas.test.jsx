@@ -8,7 +8,9 @@ import ReviewPage from '@/pages/ReviewPage'
 
 let cartoes
 beforeAll(async () => {
-  cartoes = (await carregarProntos()).filter(({ assunto, tipo }) => assunto === 'redes' && tipo === 'alternativas').slice(0, 10)
+  cartoes = (await carregarProntos())
+    .filter(({ assunto, tipo }) => assunto === 'redes' && tipo === 'alternativas')
+    .slice(0, 10)
 })
 beforeEach(() => {
   localStorage.clear()
@@ -23,7 +25,8 @@ const sem = (texto) => texto.replaceAll('`', '')
 const respostas = () => JSON.parse(localStorage.getItem('respostas')) ?? []
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (segundos) => act(() => vi.advanceTimersByTime(segundos * 1000))
-const cartaoDaTela = () => cartoes.find(({ pergunta }) => sem(pergunta) === screen.getByRole('heading', { level: 2 }).textContent)
+const cartaoDaTela = () =>
+  cartoes.find(({ pergunta }) => sem(pergunta) === screen.getByRole('heading', { level: 2 }).textContent)
 const responder = (acertar) => clicar(sem(cartaoDaTela().alternativas.find(({ certa }) => certa === acertar).texto))
 
 async function comecar(preferencias) {

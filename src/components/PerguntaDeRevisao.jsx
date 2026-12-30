@@ -1,21 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react'
 
 const botao =
-  "min-h-10 rounded-xl px-3 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto";
+  'min-h-10 rounded-xl px-3 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto'
 
-const rotuloDe = (dias) => (dias === 1 ? "Tomorrow" : `In ${dias} days`);
+const rotuloDe = (dias) => (dias === 1 ? 'Tomorrow' : `In ${dias} days`)
 
 export default function PerguntaDeRevisao({ opcoes, onEscolher, onFechar }) {
-  const caixa = useRef(null);
+  const caixa = useRef(null)
 
   // Na captura, a pergunta fecha antes de o toque chegar ao botão, que pode abrir a pergunta de outra tarefa
   useEffect(() => {
     const aoTocar = ({ target }) => {
-      if (!caixa.current?.contains(target)) onFechar();
-    };
-    document.addEventListener("click", aoTocar, true);
-    return () => document.removeEventListener("click", aoTocar, true);
-  }, [onFechar]);
+      if (!caixa.current?.contains(target)) onFechar()
+    }
+    document.addEventListener('click', aoTocar, true)
+    return () => document.removeEventListener('click', aoTocar, true)
+  }, [onFechar])
 
   return (
     <div
@@ -35,8 +35,8 @@ export default function PerguntaDeRevisao({ opcoes, onEscolher, onFechar }) {
             onClick={() => onEscolher(dias)}
             className={`${botao} ${
               indice === 0
-                ? "bg-painel-texto text-painel hover:bg-painel-fraco"
-                : "bg-painel-texto/10 hover:bg-painel-texto/20"
+                ? 'bg-painel-texto text-painel hover:bg-painel-fraco'
+                : 'bg-painel-texto/10 hover:bg-painel-texto/20'
             }`}
           >
             {rotuloDe(dias)}
@@ -47,5 +47,5 @@ export default function PerguntaDeRevisao({ opcoes, onEscolher, onFechar }) {
         </button>
       </div>
     </div>
-  );
+  )
 }

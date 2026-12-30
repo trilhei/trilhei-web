@@ -11,7 +11,9 @@ const mudarAba = (valor) =>
   })
 const usar = (extra) => {
   const aoAcabar = vi.fn()
-  const hook = renderHook((props) => useTempo({ ligado: true, segundos: 15, aoAcabar, ...props }), { initialProps: extra })
+  const hook = renderHook((props) => useTempo({ ligado: true, segundos: 15, aoAcabar, ...props }), {
+    initialProps: extra,
+  })
   return { ...hook, aoAcabar }
 }
 

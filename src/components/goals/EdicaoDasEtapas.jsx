@@ -1,24 +1,24 @@
-import { useState } from "react";
-import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from "lucide-react";
-import Button from "../Button";
-import Input from "../Input";
-import SortableList from "../SortableList";
-import { BOTAO_DE_ICONE, FOLHA } from "../folha";
-import { lerLista } from "../../metas/lista";
-import { useMetas } from "../../metas/metasContexto";
-import { LIMITES_DA_META, etapasDe } from "../../metas/model";
-import { useAcoesComDesfazer } from "../../tasks/desfazerContexto";
-import CampoDeEtapas from "./CampoDeEtapas";
+import { useState } from 'react'
+import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from 'lucide-react'
+import Button from '../Button'
+import Input from '../Input'
+import SortableList from '../SortableList'
+import { BOTAO_DE_ICONE, FOLHA } from '../folha'
+import { lerLista } from '../../metas/lista'
+import { useMetas } from '../../metas/metasContexto'
+import { LIMITES_DA_META, etapasDe } from '../../metas/model'
+import { useAcoesComDesfazer } from '../../tasks/desfazerContexto'
+import CampoDeEtapas from './CampoDeEtapas'
 
-const ICONE = `${BOTAO_DE_ICONE} disabled:opacity-30 disabled:hover:bg-transparent`;
+const ICONE = `${BOTAO_DE_ICONE} disabled:opacity-30 disabled:hover:bg-transparent`
 
-function CampoDeNome({ rotulo, valor, onSalvar, className = "" }) {
-  const [texto, setTexto] = useState(valor);
+function CampoDeNome({ rotulo, valor, onSalvar, className = '' }) {
+  const [texto, setTexto] = useState(valor)
 
   function sair() {
-    const novo = texto.trim();
-    setTexto(novo === "" ? valor : novo);
-    if (novo !== "" && novo !== valor) onSalvar(novo);
+    const novo = texto.trim()
+    setTexto(novo === '' ? valor : novo)
+    if (novo !== '' && novo !== valor) onSalvar(novo)
   }
 
   return (
@@ -30,21 +30,21 @@ function CampoDeNome({ rotulo, valor, onSalvar, className = "" }) {
       className={className}
       onChange={(evento) => setTexto(evento.target.value)}
       onBlur={sair}
-      onKeyDown={(evento) => evento.key === "Enter" && evento.currentTarget.blur()}
+      onKeyDown={(evento) => evento.key === 'Enter' && evento.currentTarget.blur()}
     />
-  );
+  )
 }
 
 function NovasEtapas({ meta }) {
-  const { acrescentar } = useMetas();
-  const [texto, setTexto] = useState("");
-  const lista = lerLista(texto, etapasDe(meta).length);
+  const { acrescentar } = useMetas()
+  const [texto, setTexto] = useState('')
+  const lista = lerLista(texto, etapasDe(meta).length)
 
   function salvar(evento) {
-    evento.preventDefault();
-    if (lista.erros.length > 0 || lista.modulos.length === 0) return;
-    acrescentar(meta.id, lista.modulos);
-    setTexto("");
+    evento.preventDefault()
+    if (lista.erros.length > 0 || lista.modulos.length === 0) return
+    acrescentar(meta.id, lista.modulos)
+    setTexto('')
   }
 
   return (
@@ -54,22 +54,23 @@ function NovasEtapas({ meta }) {
         Add steps
       </Button>
     </form>
-  );
+  )
 }
 
 export default function EdicaoDasEtapas({ meta }) {
-  const { renomearModulo, moverModulo, removerModulo, renomearEtapa, moverEtapa, removerEtapa, trocarModulos } = useMetas();
-  const { oferecerDesfazer } = useAcoesComDesfazer();
+  const { renomearModulo, moverModulo, removerModulo, renomearEtapa, moverEtapa, removerEtapa, trocarModulos } =
+    useMetas()
+  const { oferecerDesfazer } = useAcoesComDesfazer()
   const comDesfazer = (texto, remover) => {
-    oferecerDesfazer(texto, () => trocarModulos(meta.id, meta.modulos));
-    remover();
-  };
+    oferecerDesfazer(texto, () => trocarModulos(meta.id, meta.modulos))
+    remover()
+  }
 
   return (
     <>
       {meta.modulos.map((modulo, indice) => (
-        <section key={modulo.id} aria-label={modulo.nome || "Steps"} className={`${FOLHA} space-y-2 p-3`}>
-          {modulo.nome !== "" && (
+        <section key={modulo.id} aria-label={modulo.nome || 'Steps'} className={`${FOLHA} space-y-2 p-3`}>
+          {modulo.nome !== '' && (
             <div className="flex items-center">
               <CampoDeNome
                 key={modulo.nome}
@@ -100,7 +101,7 @@ export default function EdicaoDasEtapas({ meta }) {
                 type="button"
                 aria-label={`Delete module: ${modulo.nome}`}
                 className={ICONE}
-                onClick={() => comDesfazer("Module deleted", () => removerModulo(meta.id, modulo.id))}
+                onClick={() => comDesfazer('Module deleted', () => removerModulo(meta.id, modulo.id))}
               >
                 <TrashIcon className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -123,7 +124,7 @@ export default function EdicaoDasEtapas({ meta }) {
                   type="button"
                   aria-label={`Delete step: ${etapa.titulo}`}
                   className={ICONE}
-                  onClick={() => comDesfazer("Step deleted", () => removerEtapa(meta.id, etapa.id))}
+                  onClick={() => comDesfazer('Step deleted', () => removerEtapa(meta.id, etapa.id))}
                 >
                   <TrashIcon className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -134,5 +135,5 @@ export default function EdicaoDasEtapas({ meta }) {
       ))}
       <NovasEtapas meta={meta} />
     </>
-  );
+  )
 }

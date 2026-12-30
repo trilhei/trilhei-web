@@ -4,7 +4,12 @@ import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
 import { renderApp } from '../../helpers/renderApp'
 
 const secao = (name) => screen.queryByRole('region', { name })
-const titulos = (nome) => (secao(nome) ? within(secao(nome)).queryAllByRole('listitem').map((li) => li.querySelector('.font-medium').textContent) : [])
+const titulos = (nome) =>
+  secao(nome)
+    ? within(secao(nome))
+        .queryAllByRole('listitem')
+        .map((li) => li.querySelector('.font-medium').textContent)
+    : []
 const card = (titulo) => screen.getByText(titulo).closest('li')
 const acao = (titulo, name) => fireEvent.click(within(card(titulo)).getByRole('button', { name }))
 const salvar = (lista) => localStorage.setItem('tasks', JSON.stringify(lista))

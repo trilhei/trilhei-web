@@ -25,9 +25,12 @@ describe('campo todaySince', () => {
     expect(normalizar({ id: 'v', title: 'Antiga' }, NOW).todaySince).toBeNull()
   })
 
-  it.each([['23/12/2026'], ['2026-13-40'], ['2026-02-30'], [5], [''], ['2026-12-23T10:00:00Z']])('valor inválido %j vira null', (valor) => {
-    expect(normalizar({ id: 'v', title: 'A', todaySince: valor }, NOW).todaySince).toBeNull()
-  })
+  it.each([['23/12/2026'], ['2026-13-40'], ['2026-02-30'], [5], [''], ['2026-12-23T10:00:00Z']])(
+    'valor inválido %j vira null',
+    (valor) => {
+      expect(normalizar({ id: 'v', title: 'A', todaySince: valor }, NOW).todaySince).toBeNull()
+    },
+  )
 
   it('dia válido é mantido', () => {
     expect(normalizar({ id: 'v', title: 'A', todaySince: '2026-12-23' }, NOW).todaySince).toBe('2026-12-23')
@@ -85,11 +88,18 @@ describe('progresso de hoje', () => {
 })
 
 describe('concluídas por dia', () => {
-  const feita = (id, ...data) => tarefa({ id, iscompleted: true, completedAt: data.length ? new Date(...data).toISOString() : null })
+  const feita = (id, ...data) =>
+    tarefa({ id, iscompleted: true, completedAt: data.length ? new Date(...data).toISOString() : null })
 
   it('agrupa do dia mais recente ao mais antigo, com as sem data no fim', () => {
     const grupos = concluidasPorDia(
-      [feita('sem'), feita('seg', 2026, 11, 21, 9), feita('ontem1', 2026, 11, 22, 0, 5), feita('ontem2', 2026, 11, 22, 23, 50), feita('ano', 2025, 11, 31, 9)],
+      [
+        feita('sem'),
+        feita('seg', 2026, 11, 21, 9),
+        feita('ontem1', 2026, 11, 22, 0, 5),
+        feita('ontem2', 2026, 11, 22, 23, 50),
+        feita('ano', 2025, 11, 31, 9),
+      ],
       '2026-12-23',
     )
     expect(grupos.map(({ rotulo, itens }) => [rotulo, itens.map(({ id }) => id)])).toEqual([

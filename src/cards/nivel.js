@@ -23,7 +23,13 @@ export function nivelAtual(cartoesDoAssunto, revisoes, niveis) {
 export function prioridadePorNivel(cartoes, revisoes, niveis) {
   const assuntos = [...new Set(cartoes.map(({ assunto }) => assunto))]
   const posicaoAtual = (id) =>
-    NIVEIS.indexOf(nivelAtual(cartoes.filter(({ assunto }) => assunto === id), revisoes, niveis))
+    NIVEIS.indexOf(
+      nivelAtual(
+        cartoes.filter(({ assunto }) => assunto === id),
+        revisoes,
+        niveis,
+      ),
+    )
   const atuais = Object.fromEntries(assuntos.map((id) => [id, posicaoAtual(id)]))
   return (cartao) => {
     const posicao = NIVEIS.indexOf(nivelDe(cartao, niveis))

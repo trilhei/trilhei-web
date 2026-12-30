@@ -37,8 +37,12 @@ function janelaFalsa({ locks, estado = 'running' } = {}) {
   class AudioContextFalso {
     constructor() {
       Object.assign(this, { state: estado, currentTime: 0, sampleRate: 8_000, destination: {}, fontes: [], ganhos: [] })
-      this.resume = vi.fn(async () => { this.state = 'running' })
-      this.suspend = vi.fn(async () => { this.state = 'suspended' })
+      this.resume = vi.fn(async () => {
+        this.state = 'running'
+      })
+      this.suspend = vi.fn(async () => {
+        this.state = 'suspended'
+      })
       contextos.push(this)
     }
     createBuffer(_canais, tamanho) {
@@ -50,7 +54,13 @@ function janelaFalsa({ locks, estado = 'running' } = {}) {
       return fonte
     }
     createGain() {
-      const gain = { value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() }
+      const gain = {
+        value: 1,
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+        cancelScheduledValues: vi.fn(),
+        setTargetAtTime: vi.fn(),
+      }
       const no = { gain, connect: vi.fn((destino) => destino) }
       this.ganhos.push(no)
       return no
@@ -59,7 +69,8 @@ function janelaFalsa({ locks, estado = 'running' } = {}) {
   return { janela: { AudioContext: AudioContextFalso, navigator: locks ? { locks } : {} }, contextos }
 }
 
-const tocando = (contexto) => contexto.fontes.filter((f) => f.start.mock.calls.length > 0 && f.stop.mock.calls.length === 0)
+const tocando = (contexto) =>
+  contexto.fontes.filter((f) => f.start.mock.calls.length > 0 && f.stop.mock.calls.length === 0)
 
 describe('criarTocador', () => {
   beforeEach(() => vi.useFakeTimers())
@@ -173,9 +184,21 @@ describe('criarTocador', () => {
 
   it('sem suporte a áudio, ou com erro ao criar, nada quebra', () => {
     const semAudio = criarTocador({ navigator: {} })
-    const comErro = criarTocador({ navigator: {}, AudioContext: class { constructor() { throw new Error('sem placa') } } })
+    const comErro = criarTocador({
+      navigator: {},
+      AudioContext: class {
+        constructor() {
+          throw new Error('sem placa')
+        }
+      },
+    })
     for (const tocador of [semAudio, comErro]) {
-      expect(() => { tocador.mudarVolume(50); tocador.tocar('rosa'); tocador.acordar(); tocador.parar() }).not.toThrow()
+      expect(() => {
+        tocador.mudarVolume(50)
+        tocador.tocar('rosa')
+        tocador.acordar()
+        tocador.parar()
+      }).not.toThrow()
     }
   })
 

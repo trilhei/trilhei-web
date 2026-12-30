@@ -2,7 +2,17 @@ import { expect, test } from '@playwright/test'
 import { cartao, comTarefas } from './helpers'
 
 const TAREFAS = [
-  { id: 'a', title: 'Study React for the project and write down every question that comes up', priority: 'alta', dueDate: '2026-12-21', repeat: 'uteis', subtasks: [{ id: '1', title: 'Read', done: true }, { id: '2', title: 'Practice' }] },
+  {
+    id: 'a',
+    title: 'Study React for the project and write down every question that comes up',
+    priority: 'alta',
+    dueDate: '2026-12-21',
+    repeat: 'uteis',
+    subtasks: [
+      { id: '1', title: 'Read', done: true },
+      { id: '2', title: 'Practice' },
+    ],
+  },
   { id: 'b', title: 'x'.repeat(200), todaySince: '2026-12-20', description: 'y'.repeat(300) },
   { id: 'c', title: 'Read', iscompleted: true, completedAt: '2026-12-23T11:00:00.000Z' },
   { id: 'd', title: 'Buy bread', createdAt: '2026-12-20T12:00:00.000Z' },
@@ -27,14 +37,17 @@ const medir = (page) =>
       return fundo.a === 1 ? fundo : misturar(fundo, fundoDe(el.parentElement))
     }
     const luz = ({ r, g, b }) => {
-      const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+      const [x, y, z] = [r, g, b].map((v) =>
+        v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+      )
       return 0.2126 * x + 0.7152 * y + 0.0722 * z
     }
     const visivel = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1
     const desativado = (el) => el.closest(':disabled') !== null
 
     const textos = [...document.querySelectorAll('body *')].filter(
-      (el) => visivel(el) && !desativado(el) && [...el.childNodes].some((no) => no.nodeType === 3 && no.data.trim() !== ''),
+      (el) =>
+        visivel(el) && !desativado(el) && [...el.childNodes].some((no) => no.nodeType === 3 && no.data.trim() !== ''),
     )
     const poucoContraste = textos.flatMap((el) => {
       const fundo = fundoDe(el)
@@ -66,7 +79,8 @@ async function conferirRevisao(page) {
   await conferir(page)
   await page.getByRole('button', { name: 'Follow this path' }).click()
   await conferir(page)
-  for (const topico of await page.getByRole('group', { name: 'Topics' }).getByRole('checkbox').all()) await topico.uncheck()
+  for (const topico of await page.getByRole('group', { name: 'Topics' }).getByRole('checkbox').all())
+    await topico.uncheck()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
   await conferir(page)
@@ -80,11 +94,17 @@ async function conferirRevisao(page) {
   await page.getByRole('link', { name: /^React/ }).click()
   await page.getByText('On', { exact: true }).click()
   await conferir(page)
-  for (const [formato, resposta] of [['Flashcards', 'Show answer'], ['True or false', 'True'], ['Multiple choice', null]]) {
+  for (const [formato, resposta] of [
+    ['Flashcards', 'Show answer'],
+    ['True or false', 'True'],
+    ['Multiple choice', null],
+  ]) {
     await page.getByText(formato, { exact: true }).click()
     await page.getByRole('button', { name: 'Start' }).click()
     await conferir(page)
-    const botoes = resposta ? page.getByRole('button', { name: resposta }) : page.getByRole('listitem').getByRole('button').first()
+    const botoes = resposta
+      ? page.getByRole('button', { name: resposta })
+      : page.getByRole('listitem').getByRole('button').first()
     await botoes.click()
     await conferir(page)
     await page.getByRole('button', { name: 'End session' }).click()
@@ -94,8 +114,17 @@ async function conferirRevisao(page) {
 async function conferirCartoes(page) {
   await page.goto('/cards')
   await conferir(page)
-  const cartoes = ['x'.repeat(200), 'Qual é a rede padrão?'].map((pergunta, i) => ({ id: `${i}`, assunto: 'y'.repeat(60), pergunta, resposta: 'R' }))
-  const arquivo = { name: 'cards.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ cartoes: [...cartoes, {}] })) }
+  const cartoes = ['x'.repeat(200), 'Qual é a rede padrão?'].map((pergunta, i) => ({
+    id: `${i}`,
+    assunto: 'y'.repeat(60),
+    pergunta,
+    resposta: 'R',
+  }))
+  const arquivo = {
+    name: 'cards.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ cartoes: [...cartoes, {}] })),
+  }
   await page.getByLabel('Choose file').setInputFiles(arquivo)
   await expect(page.getByText('2 new, 0 changed, 0 repeated.')).toBeVisible()
   await conferir(page)
@@ -114,7 +143,9 @@ async function conferirMetas(page) {
   await page.getByLabel('Name').fill('Learn everything about React and write it down with my own words')
   await page.getByLabel('Steps', { exact: true }).fill(`# Basics\n${'x'.repeat(200)}\nProps\n${'y'.repeat(201)}`)
   await conferir(page)
-  await page.getByLabel('Steps', { exact: true }).fill(`# Basics\n${'x'.repeat(200)}\nProps\n# ${'z'.repeat(200)}\nState`)
+  await page
+    .getByLabel('Steps', { exact: true })
+    .fill(`# Basics\n${'x'.repeat(200)}\nProps\n# ${'z'.repeat(200)}\nState`)
   await conferir(page)
   await page.getByRole('button', { name: 'Save' }).click()
   await page.getByRole('checkbox').first().check()
@@ -166,7 +197,9 @@ const CASOS = [
 ]
 
 for (const { largura, tema } of CASOS) {
-  test(`em ${largura} px, no tema ${tema}, nada transborda, os textos têm contraste e os botões têm 40 px`, async ({ page }) => {
+  test(`em ${largura} px, no tema ${tema}, nada transborda, os textos têm contraste e os botões têm 40 px`, async ({
+    page,
+  }) => {
     await page.addInitScript((valor) => localStorage.setItem('tema', JSON.stringify(valor)), tema)
     await page.setViewportSize({ width: largura, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -215,7 +248,11 @@ test('iniciar um foco não desloca a lista no computador', async ({ page }) => {
 test('os traços do foco só têm transição para quem não pediu menos movimento', async ({ page }) => {
   await comTarefas(page, [{ id: 'a', title: 'A' }])
   await page.goto('/task/a')
-  const duracao = () => page.locator('[data-traco]').first().evaluate((el) => getComputedStyle(el).transitionDuration)
+  const duracao = () =>
+    page
+      .locator('[data-traco]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration)
   expect(await duracao()).not.toBe('0s')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   expect(await duracao()).toBe('0s')
@@ -225,13 +262,25 @@ test('quem pede menos movimento não vê nenhuma transição nem animação', as
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await comTarefas(page, TAREFAS)
   const animados = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('body *')].filter((el) => {
-        const { transitionDuration, animationName } = getComputedStyle(el)
-        return animationName !== 'none' || transitionDuration.split(',').some((valor) => parseFloat(valor) > 0)
-      }).length,
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll('body *')].filter((el) => {
+          const { transitionDuration, animationName } = getComputedStyle(el)
+          return animationName !== 'none' || transitionDuration.split(',').some((valor) => parseFloat(valor) > 0)
+        }).length,
     )
-  for (const rota of ['/', '/task/a', '/resumo', '/sobre', '/goals', '/goals/calendar', '/review', '/review/redes', '/review/path/concorrencia', '/cards']) {
+  for (const rota of [
+    '/',
+    '/task/a',
+    '/resumo',
+    '/sobre',
+    '/goals',
+    '/goals/calendar',
+    '/review',
+    '/review/redes',
+    '/review/path/concorrencia',
+    '/cards',
+  ]) {
     await page.goto(rota)
     await expect(page.getByRole('heading').first()).toBeVisible()
     expect(await animados(), rota).toBe(0)

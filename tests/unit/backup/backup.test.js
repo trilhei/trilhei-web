@@ -7,7 +7,10 @@ import { criarTarefa } from '@/tasks/model'
 import { metaDeTeste } from '../../helpers/metas'
 
 const NOW = '2026-12-23T12:00:00.000Z'
-const tasks = [{ ...criarTarefa('Um', 'desc', NOW, 'a'), priority: 'alta', pomodorosDone: 3 }, criarTarefa('Dois', '', NOW, 'b')]
+const tasks = [
+  { ...criarTarefa('Um', 'desc', NOW, 'a'), priority: 'alta', pomodorosDone: 3 },
+  criarTarefa('Dois', '', NOW, 'b'),
+]
 const focos = [criarFoco({ minutos: 10, taskId: 'a', title: 'Um', instante: Date.parse(NOW) })]
 const copia = () => criarCopia({ tasks, focos, nowIso: NOW })
 
@@ -25,8 +28,16 @@ describe('cópia das tarefas', () => {
     ['texto que não é JSON', 'oi', 'This file is not a Task Manager backup.'],
     ['JSON de outro app', '{"tasks":[]}', 'This file is not a Task Manager backup.'],
     ['null', 'null', 'This file is not a Task Manager backup.'],
-    ['sem lista de tarefas', JSON.stringify({ app: 'gerenciador-de-tarefas', versao: 1 }), 'This file is not a Task Manager backup.'],
-    ['versão futura', JSON.stringify({ app: 'gerenciador-de-tarefas', versao: 2, tasks: [] }), 'This file is from a newer version of the app.'],
+    [
+      'sem lista de tarefas',
+      JSON.stringify({ app: 'gerenciador-de-tarefas', versao: 1 }),
+      'This file is not a Task Manager backup.',
+    ],
+    [
+      'versão futura',
+      JSON.stringify({ app: 'gerenciador-de-tarefas', versao: 2, tasks: [] }),
+      'This file is from a newer version of the app.',
+    ],
   ])('recusa %s com uma mensagem clara', (_, texto, mensagem) => {
     expect(() => lerCopia(texto, NOW)).toThrow(mensagem)
   })
@@ -89,7 +100,12 @@ describe('cópia das tarefas', () => {
 
     it('um ano com 30 respostas por dia cabe no limite do arquivo', () => {
       const respostas = Array.from({ length: 365 * 30 }, (_, i) => ({
-        cartao: 'redes-encapsulamento', em: new Date(Date.parse(NOW) - i * 1000).toISOString(), certo: false, formato: 'verdadeiro-falso', dias: 60, ms: 30000,
+        cartao: 'redes-encapsulamento',
+        em: new Date(Date.parse(NOW) - i * 1000).toISOString(),
+        certo: false,
+        formato: 'verdadeiro-falso',
+        dias: 60,
+        ms: 30000,
       }))
       expect(criarCopia({ tasks, focos, respostas, nowIso: NOW }).length).toBeLessThan(LIMITE_BYTES / 2)
     })

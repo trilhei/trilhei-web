@@ -11,7 +11,10 @@ const ler = (chave) => JSON.parse(localStorage.getItem(chave))
 const titulos = () => ler('tasks').map((t) => t.title)
 const foco = criarFoco({ minutos: 10, taskId: 'b', title: 'Nova', instante: Date.parse(NOW) })
 const botao = (name) => screen.getByRole('button', { name })
-const doArquivo = [{ id: 'a', title: 'Do arquivo' }, { id: 'b', title: 'Nova' }]
+const doArquivo = [
+  { id: 'a', title: 'Do arquivo' },
+  { id: 'b', title: 'Nova' },
+]
 const arquivo = (texto = criarCopia({ tasks: doArquivo, focos: [foco], nowIso: NOW })) =>
   new File([texto], 'tarefas.json', { type: 'application/json' })
 
@@ -36,7 +39,7 @@ describe('Seus dados', () => {
     const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     renderApp('/')
     fireEvent.click(botao('Settings'))
-      fireEvent.click(botao('Export'))
+    fireEvent.click(botao('Export'))
     expect(clique).toHaveBeenCalledTimes(1)
     expect(clique.mock.contexts[0].download).toMatch(/^tasks-\d{4}-\d\d-\d\d\.json$/)
     const conteudo = JSON.parse(await blob.text())
@@ -103,9 +106,13 @@ describe('Seus dados', () => {
 
   describe('cartões da pessoa', () => {
     const cartao = (id, pergunta) => ({ id, assunto: 'git', pergunta, resposta: 'R' })
-    const comCartoes = arquivo(criarCopia({ tasks: doArquivo, focos: [], cartoes: [cartao('x', 'Da cópia'), cartao('y', 'Nova')], nowIso: NOW }))
+    const comCartoes = arquivo(
+      criarCopia({ tasks: doArquivo, focos: [], cartoes: [cartao('x', 'Da cópia'), cartao('y', 'Nova')], nowIso: NOW }),
+    )
     const perguntas = () => ler('cartoes').map(({ pergunta }) => pergunta)
-    beforeEach(() => localStorage.setItem('cartoes', JSON.stringify([cartao('w', 'Só aqui'), cartao('x', 'Do aparelho')])))
+    beforeEach(() =>
+      localStorage.setItem('cartoes', JSON.stringify([cartao('w', 'Só aqui'), cartao('x', 'Do aparelho')])),
+    )
 
     it('Merge mantém os do aparelho e acrescenta os novos', async () => {
       await escolher(comCartoes)

@@ -9,8 +9,18 @@ export function mesEDia(dia) {
 }
 
 const MESES_POR_EXTENSO = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
 export function mesPorExtenso(dia) {

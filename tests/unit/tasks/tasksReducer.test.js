@@ -25,7 +25,13 @@ describe('tasksReducer', () => {
 
   it('add grava o prazo e a repetição escolhidos, com o dia do mês na mensal', () => {
     const [, nova] = tasksReducer(congelar([a]), {
-      type: 'add', title: 'Contas', description: '', now: DEPOIS, id: 'n1', dueDate: '2027-01-08', repeat: 'mensal',
+      type: 'add',
+      title: 'Contas',
+      description: '',
+      now: DEPOIS,
+      id: 'n1',
+      dueDate: '2027-01-08',
+      repeat: 'mensal',
     })
     expect(nova).toMatchObject({ dueDate: '2027-01-08', repeat: 'mensal', repeatDay: 8, todaySince: null })
   })
@@ -41,7 +47,13 @@ describe('tasksReducer', () => {
 
   it('add sem prazo descarta a repetição', () => {
     const [, nova] = tasksReducer(congelar([a]), {
-      type: 'add', title: 'X', description: '', now: DEPOIS, id: 'n1', dueDate: null, repeat: 'diaria',
+      type: 'add',
+      title: 'X',
+      description: '',
+      now: DEPOIS,
+      id: 'n1',
+      dueDate: null,
+      repeat: 'diaria',
     })
     expect(nova).toMatchObject({ dueDate: null, repeat: null })
   })
@@ -70,7 +82,13 @@ describe('tasksReducer', () => {
 
   it('plan na mesma seção muda só a posição e mantém todos os campos de todas as tarefas', () => {
     const c = criarTarefa('C', 'desc C', NOW, 'c')
-    const estado = tasksReducer(congelar([a, b, c]), { type: 'plan', id: 'c', secao: 'depois', antesDe: 'a', hoje: '2026-12-23' })
+    const estado = tasksReducer(congelar([a, b, c]), {
+      type: 'plan',
+      id: 'c',
+      secao: 'depois',
+      antesDe: 'a',
+      hoje: '2026-12-23',
+    })
     expect(estado).toEqual([c, a, b])
   })
 
@@ -153,7 +171,13 @@ describe('tasksReducer', () => {
   })
 
   describe('setTitle e setDescription', () => {
-    const completa = { ...a, priority: 'alta', subtasks: [{ id: 's1', title: 'Passo', done: true }], pomodorosDone: 2, description: 'antiga' }
+    const completa = {
+      ...a,
+      priority: 'alta',
+      subtasks: [{ id: 's1', title: 'Passo', done: true }],
+      pomodorosDone: 2,
+      description: 'antiga',
+    }
 
     it('setTitle troca só o título, sem espaços nas pontas', () => {
       const [tarefa] = tasksReducer(congelar([completa]), { type: 'setTitle', id: 'a', title: '  Novo título ' })
@@ -166,7 +190,11 @@ describe('tasksReducer', () => {
     })
 
     it('setDescription troca só a descrição, mantém as quebras de linha e tira os espaços das pontas', () => {
-      const [tarefa] = tasksReducer(congelar([completa]), { type: 'setDescription', id: 'a', description: ' linha 1\nlinha 2  ' })
+      const [tarefa] = tasksReducer(congelar([completa]), {
+        type: 'setDescription',
+        id: 'a',
+        description: ' linha 1\nlinha 2  ',
+      })
       expect(tarefa).toEqual({ ...completa, description: 'linha 1\nlinha 2' })
     })
 
@@ -187,7 +215,6 @@ describe('tasksReducer', () => {
   })
 })
 
-
 describe('restore', () => {
   const lista = [{ id: 'a' }, { id: 'c' }]
 
@@ -197,18 +224,28 @@ describe('restore', () => {
   })
 
   it('posição além do fim coloca por último, e id já presente não duplica', () => {
-    expect(tasksReducer(lista, { type: 'restore', task: { id: 'b' }, index: 9 }).map((t) => t.id)).toEqual(['a', 'c', 'b'])
+    expect(tasksReducer(lista, { type: 'restore', task: { id: 'b' }, index: 9 }).map((t) => t.id)).toEqual([
+      'a',
+      'c',
+      'b',
+    ])
     expect(tasksReducer(lista, { type: 'restore', task: { id: 'a' }, index: 0 })).toBe(lista)
   })
 })
 
 describe('import', () => {
   const atuais = [{ id: 'a', title: 'Minha' }]
-  const doArquivo = [{ id: 'a', title: 'Do arquivo' }, { id: 'b', title: 'Nova' }]
+  const doArquivo = [
+    { id: 'a', title: 'Do arquivo' },
+    { id: 'b', title: 'Nova' },
+  ]
 
   it('juntar acrescenta só as novas e não toca na que já existe', () => {
     const r = tasksReducer(atuais, { type: 'import', modo: 'juntar', tasks: doArquivo })
-    expect(r).toEqual([{ id: 'a', title: 'Minha' }, { id: 'b', title: 'Nova' }])
+    expect(r).toEqual([
+      { id: 'a', title: 'Minha' },
+      { id: 'b', title: 'Nova' },
+    ])
     expect(r[0]).toBe(atuais[0])
   })
 

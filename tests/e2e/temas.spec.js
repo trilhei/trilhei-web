@@ -19,7 +19,9 @@ test('escolher um tema muda as cores na hora e vale ao recarregar', async ({ pag
 test('no tema escuro, os campos ficam na cor do cartão, sem o cinza do navegador', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tema', '"escuro"'))
   await page.goto('/')
-  expect(await page.getByLabel('Task title').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
+  expect(await page.getByLabel('Task title').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    'rgba(0, 0, 0, 0)',
+  )
 })
 
 test('pelo teclado, as setas trocam o tema', async ({ page }) => {
