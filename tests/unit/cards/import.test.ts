@@ -72,7 +72,7 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
 
 describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
   const page = {
-    names: { docker: 'Docker', english: 'Inglês' },
+    nomes: { docker: 'Docker', ingles: 'Inglês' },
     docker: [
       {
         id: 'q1',
@@ -84,7 +84,7 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
       },
       { id: 'q2', t: 'Imagens', f: 'Explique.', b: 'Assim.' },
     ],
-    english: [
+    ingles: [
       {
         id: 'i1',
         t: 'Verbos',
@@ -97,7 +97,7 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
         n: 'Passado: built.',
       },
     ],
-    progressOf: { q1: { lv: 2, due: '2027-01-05', n: 3, miss: 1, last: '2026-12-29' }, q2: { lv: 'x' } },
+    progresso: { q1: { lv: 2, due: '2027-01-05', n: 3, miss: 1, last: '2026-12-29' }, q2: { lv: 'x' } },
   }
 
   it('lê múltipla escolha, com a primeira alternativa como a certa', () => {

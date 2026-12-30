@@ -89,7 +89,7 @@ describe('conceptStatus', () => {
   it('conta os cartões da pessoa no mesmo tema, e não os de outros', () => {
     const { topic, theme } = conceptById('so-processos')!
     const hers = { id: 'dela', topic, theme }
-    expect(status('so-processos', { hers: { stage: 1 } as CardReview }, [...cards, like(hers)])).toBe('learning')
+    expect(status('so-processos', { dela: { stage: 1 } as CardReview }, [...cards, like(hers)])).toBe('learning')
     expect(status('so-processos', answeredItems('so-memoria', 6))).toBe('new')
   })
 })

@@ -25,7 +25,7 @@ async function serveBuild() {
       'Content-Type': CONTENT_TYPES[extname(file)] ?? 'text/plain',
       'Cache-Control': 'no-cache',
     })
-    if (file === '/sw.js') answer.end(content!.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${suffix}\``))
+    if (file === '/sw.js') answer.end(content!.toString().replace(/`\$\{PREFIX\}(\w+)`/, `\`\${PREFIX}$1${suffix}\``))
     else if (file === '/index.html') answer.end(content!.toString().replace('</title>', `${suffix}</title>`))
     else answer.end(content ?? '')
   })

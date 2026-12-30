@@ -8,12 +8,13 @@ const NOT_OURS = ['node_modules', 'dist', 'playwright-report', 'test-results', '
 // The browser reads these three as they are, without the build
 const PLAIN_JAVASCRIPT = ['postcss.config.js', 'public/theme.js', 'pwa/sw.js']
 
-// Colors keep their names in this file, and the other three read what the previous app saved
+// Colors keep their names in this file, and the others read what the previous app saved
 const MAY_USE_OLD_NAMES = [
   'tailwind.config.ts',
   'src/backup/legacy.ts',
   'tests/unit/backup/legacy.test.ts',
   'tests/unit/backup/samples.test.ts',
+  'tests/unit/cards/import.test.ts',
   'tests/unit/config/language.test.ts',
 ]
 
