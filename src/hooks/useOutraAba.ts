@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export function useOutraAba(storage, chave, aoMudar) {
+export function useOutraAba(storage: Storage, chave: string, aoMudar: (valor: unknown) => void) {
   const aoMudarRef = useRef(aoMudar)
 
   useEffect(() => {
@@ -8,7 +8,7 @@ export function useOutraAba(storage, chave, aoMudar) {
   }, [aoMudar])
 
   useEffect(() => {
-    function ouvir(evento) {
+    function ouvir(evento: StorageEvent) {
       if (evento.storageArea !== storage || evento.key !== chave || evento.newValue === null) return
       try {
         aoMudarRef.current(JSON.parse(evento.newValue))
