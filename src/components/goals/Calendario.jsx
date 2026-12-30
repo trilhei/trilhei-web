@@ -32,8 +32,8 @@ const TECLAS = {
 // Cheia para feita e vazada para prevista: a forma diz o mesmo que a cor
 function Marca({ done, emDestaque = false }) {
   const cor = emDestaque ? 'border-sobre' : done ? 'border-folha' : 'border-borda'
-  const fundo = done ? (emDestaque ? 'bg-sobre' : 'bg-folha') : ''
-  return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full border-2 ${cor} ${fundo}`} />
+  const background = done ? (emDestaque ? 'bg-sobre' : 'bg-folha') : ''
+  return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full border-2 ${cor} ${background}`} />
 }
 
 function nomeDoDia({ day, doneItems, planned }) {

@@ -13,7 +13,7 @@ export default function PrioritySelect({ priority, onChange }) {
           <label key={value} className="relative flex-1 cursor-pointer">
             <input
               type="radio"
-              name="prioridade"
+              name="priority"
               value={value}
               checked={priority === value}
               onChange={() => onChange(value)}

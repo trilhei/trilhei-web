@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test'
 import { comTarefas } from './helpers'
 
-const fundo = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 const barraDoCelular = (page) => page.locator('meta[name="theme-color"]').getAttribute('content')
 
 test('escolher um tema muda as cores na hora e vale ao recarregar', async ({ page }) => {
   await comTarefas(page, [{ id: 'a', title: 'Read' }])
-  expect(await fundo(page)).toBe('rgb(233, 237, 244)')
+  expect(await background(page)).toBe('rgb(233, 237, 244)')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByText('Dracula', { exact: true }).click()
-  expect(await fundo(page)).toBe('rgb(40, 42, 54)')
+  expect(await background(page)).toBe('rgb(40, 42, 54)')
   expect(await barraDoCelular(page)).toBe('rgb(40, 42, 54)')
   await page.reload()
   await expect(page.getByRole('link', { name: 'Read' })).toBeVisible()
-  expect(await fundo(page)).toBe('rgb(40, 42, 54)')
+  expect(await background(page)).toBe('rgb(40, 42, 54)')
 })
 
 test('no tema escuro, os campos ficam na cor do cartão, sem o cinza do navegador', async ({ page }) => {
@@ -44,5 +44,5 @@ test('o tema salvo já vale antes de o app carregar, sem piscar nas cores padrã
   })
   await page.reload()
   await expect(page.locator('#root')).toBeEmpty()
-  expect(await fundo(page)).toBe('rgb(15, 20, 29)')
+  expect(await background(page)).toBe('rgb(15, 20, 29)')
 })

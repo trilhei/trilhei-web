@@ -6,7 +6,7 @@ import { alertasFalsos } from '../../helpers/alertas'
 
 const DIA = 24 * 60 * 60 * 1000
 const alertas = alertasFalsos()
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const write = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
@@ -35,8 +35,8 @@ describe('etapa do dia em Today', () => {
     abrir()
     expect(titulos('Today')).toEqual(['JSX'])
     expect(within(section('Today')).getByRole('link')).toHaveTextContent('React course')
-    expect(ler('tasks').map(({ id }) => id)).toEqual(['step-a'])
-    expect(ler('metas')[0].ultimoDia).toBe('2026-12-29')
+    expect(read('tasks').map(({ id }) => id)).toEqual(['step-a'])
+    expect(read('metas')[0].ultimoDia).toBe('2026-12-29')
   })
 
   it('sem concluir, amanhã continua uma. Concluída, amanhã vem a próxima, sem recarregar', () => {
@@ -44,7 +44,7 @@ describe('etapa do dia em Today', () => {
     passar(DIA)
     expect(titulos('Today')).toEqual(['JSX'])
     fireEvent.click(screen.getByRole('button', { name: 'Done: JSX' }))
-    expect(ler('metas')[0].modulos[0].etapas[0].feitaEm).toBe('2026-12-30')
+    expect(read('metas')[0].modulos[0].etapas[0].feitaEm).toBe('2026-12-30')
     expect(titulos('Today')).toEqual(['JSX'])
     passar(DIA)
     expect(titulos('Today')).toEqual(['Props'])
@@ -63,7 +63,7 @@ describe('etapa do dia em Today', () => {
   it('no sábado nada entra, e semanas sem abrir trazem só uma etapa', () => {
     vi.setSystemTime(new Date(2027, 0, 2, 9, 0))
     abrir().unmount()
-    expect(ler('tasks')).toEqual([])
+    expect(read('tasks')).toEqual([])
     vi.setSystemTime(new Date(2027, 0, 25, 9, 0))
     abrir()
     expect(titulos('Today')).toEqual(['JSX'])
@@ -83,7 +83,7 @@ describe('etapa do dia em Today', () => {
         new StorageEvent('storage', { key: 'metas', newValue: '{"a":1}', storageArea: localStorage }),
       )
     })
-    expect(ler('metas')).toHaveLength(1)
+    expect(read('metas')).toHaveLength(1)
   })
 
   it('se as metas não couberem no navegador, mostra o mesmo aviso das tarefas', () => {
@@ -103,6 +103,6 @@ describe('etapa do dia em Today', () => {
     abrir('/goals')
     expect(screen.getByText(/Your goals could not be opened/)).toBeInTheDocument()
     expect(localStorage.getItem('metas_backup')).toBe('{quebrado')
-    expect(ler('tasks').map(({ title }) => title)).toEqual(['Read'])
+    expect(read('tasks').map(({ title }) => title)).toEqual(['Read'])
   })
 })

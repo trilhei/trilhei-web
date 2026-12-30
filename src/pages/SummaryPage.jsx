@@ -15,7 +15,7 @@ const seta = `${BOTAO_DE_ICONE} disabled:opacity-30 disabled:hover:bg-transparen
 
 const passed = ({ deleted, review, estimated, doneCount }) => !deleted && !review && doneCount > estimated
 
-function situacao({ deleted, vezes }) {
+function status({ deleted, vezes }) {
   if (deleted) return 'Deleted'
   if (vezes === 0) return 'Not completed'
   return vezes === 1 ? 'Completed' : `${vezes} times`
@@ -29,10 +29,10 @@ export default function SummaryPage({ storage = window.localStorage }) {
   const dias = weekDays(today, offset)
   const focos = loadFocuses(storage)
   const minutos = minutesPerDay(focos, dias)
-  const total = minutos.reduce((soma, n) => soma + n, 0)
+  const total = minutos.reduce((sum, n) => sum + n, 0)
   const maior = Math.max(...minutos, 1)
   const linhas = weekRows(tasks, focos, dias)
-  const concluidas = linhas.reduce((soma, { vezes }) => soma + vezes, 0)
+  const concluidas = linhas.reduce((sum, { vezes }) => sum + vezes, 0)
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
@@ -110,7 +110,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
                   <div className="min-w-0">
                     <p className="break-words font-medium">{row.title}</p>
                     <p className="text-sm text-tinta-fraca">
-                      {!row.review && `${situacao(row)}, `}
+                      {!row.review && `${status(row)}, `}
                       {!row.review && !row.deleted && `estimated ${row.estimated}, `}
                       <span className={`whitespace-nowrap ${passed(row) ? 'font-semibold text-tomate-escuro' : ''}`}>
                         {row.review ? 'Did' : 'did'} {row.doneCount}

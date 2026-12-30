@@ -48,9 +48,9 @@ test.describe('reordenar com o dedo (celular)', () => {
       page.getByRole('button', { name: 'Drag: Three' }),
       page.getByRole('button', { name: 'Drag: One' }),
     )
-    const ordem = () =>
+    const order = () =>
       page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.map(({ id }) => id))
-    await expect.poll(ordem).toEqual(['Three', 'One', 'Two'])
+    await expect.poll(order).toEqual(['Three', 'One', 'Two'])
   })
 
   test('UC-11: segurar e arrastar leva a tarefa de Later para Today', async ({ page }) => {

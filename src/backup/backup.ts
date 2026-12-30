@@ -1,11 +1,11 @@
-import { normalizarRespostas } from '../cards/respostas'
-import { normalizarCartoes, normalizarPreferencias, normalizarRevisoes } from '../cards/storage'
+import { normalizeAnswers } from '../cards/answers'
+import { normalizeCards, normalizePreferences, normalizeReviews } from '../cards/storage'
 import { normalizeFocuses } from '../focuses/focuses'
 import { normalizeGoals } from '../goals/model'
 import { normalizeTasks } from '../tasks/model'
 import type { Card, ReviewPreferences } from '../cards/model'
-import type { AnswerRecord } from '../cards/respostas'
-import type { CardReviews } from '../cards/revisao'
+import type { AnswerRecord } from '../cards/answers'
+import type { CardReviews } from '../cards/schedule'
 import type { FocusSession } from '../focuses/focuses'
 import type { Goal } from '../goals/model'
 import type { Task } from '../tasks/model'
@@ -26,19 +26,19 @@ export type ReadBackup = Pick<AppData, 'tasks' | 'focos'> & {
 }
 
 const APP = 'gerenciador-de-tarefas'
-const VERSAO = 1
+const VERSION = 1
 
-export const LIMITE_BYTES = 5 * 1024 * 1024
+export const MAX_BYTES = 5 * 1024 * 1024
 
-const NAO_E_COPIA = 'This file is not a Task Manager backup.'
+const NOT_A_BACKUP = 'This file is not a Task Manager backup.'
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
-export function nomeDoArquivo(data: Date) {
+export function fileName(data: Date) {
   return `tasks-${data.getFullYear()}-${twoDigits(data.getMonth() + 1)}-${twoDigits(data.getDate())}.json`
 }
 
-export function criarCopia({
+export function createBackup({
   tasks,
   focos,
   metas,
@@ -51,7 +51,7 @@ export function criarCopia({
   return JSON.stringify(
     {
       app: APP,
-      versao: VERSAO,
+      versao: VERSION,
       exportadoEm: nowIso,
       tasks,
       focos,
@@ -76,24 +76,24 @@ function parseJson(texto: string): unknown {
   }
 }
 
-function semRepetir(tasks: Task[]) {
+function withoutDuplicates(tasks: Task[]) {
   const seen = new Set<string>()
   return tasks.filter(({ id }) => !seen.has(id) && seen.add(id))
 }
 
-export function lerCopia(texto: string, nowIso: string): ReadBackup {
+export function readBackup(texto: string, nowIso: string): ReadBackup {
   const raw = parseJson(texto)
-  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.versao)) throw new Error(NAO_E_COPIA)
-  if (Number(raw.versao) > VERSAO) throw new Error('This file is from a newer version of the app.')
-  if (!Array.isArray(raw.tasks)) throw new Error(NAO_E_COPIA)
+  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.versao)) throw new Error(NOT_A_BACKUP)
+  if (Number(raw.versao) > VERSION) throw new Error('This file is from a newer version of the app.')
+  if (!Array.isArray(raw.tasks)) throw new Error(NOT_A_BACKUP)
   return {
-    tasks: semRepetir(normalizeTasks(raw.tasks, nowIso)),
+    tasks: withoutDuplicates(normalizeTasks(raw.tasks, nowIso)),
     focos: normalizeFocuses(raw.focos),
-    // Cópia mais antiga pode não trazer estes campos: indefinido diz "sem dados", e não "apagar"
+    // An older backup may not have these fields: undefined means "no data", and not "delete"
     metas: raw.metas === undefined ? undefined : normalizeGoals(raw.metas),
-    cartoes: raw.cartoes === undefined ? undefined : normalizarCartoes(raw.cartoes),
-    revisoes: raw.revisoes === undefined ? undefined : normalizarRevisoes(raw.revisoes),
-    respostas: raw.respostas === undefined ? undefined : normalizarRespostas(raw.respostas),
-    preferencias: raw.revisaoPreferencias === undefined ? undefined : normalizarPreferencias(raw.revisaoPreferencias),
+    cartoes: raw.cartoes === undefined ? undefined : normalizeCards(raw.cartoes),
+    revisoes: raw.revisoes === undefined ? undefined : normalizeReviews(raw.revisoes),
+    respostas: raw.respostas === undefined ? undefined : normalizeAnswers(raw.respostas),
+    preferencias: raw.revisaoPreferencias === undefined ? undefined : normalizePreferences(raw.revisaoPreferencias),
   }
 }

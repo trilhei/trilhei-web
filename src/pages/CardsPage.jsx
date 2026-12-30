@@ -5,9 +5,9 @@ import { BOTAO_DE_ICONE, FOLHA } from '../components/folha'
 import ImportarCartoes from '../components/review/ImportarCartoes'
 import TextoComCodigo from '../components/review/TextoComCodigo'
 import { contarCartoes } from '../components/review/rotulos'
-import { carregarProntos, nomeDoAssunto } from '../cards/catalogo'
-import { juntarCartoes } from '../cards/model'
-import { carregarCartoes, salvarCartoes } from '../cards/storage'
+import { loadReadyCards, topicName } from '../cards/catalog'
+import { mergeCards } from '../cards/model'
+import { loadCards, saveCards } from '../cards/storage'
 import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
 
 function BotaoExcluir({ nome, onClick }) {
@@ -19,14 +19,14 @@ function BotaoExcluir({ nome, onClick }) {
 }
 
 export default function CardsPage({ storage = window.localStorage }) {
-  const [cartoes, setCartoes] = useState(() => carregarCartoes(storage))
+  const [cartoes, setCards] = useState(() => loadCards(storage))
   const { oferecerDesfazer } = useAcoesComDesfazer()
-  const update = () => setCartoes(carregarCartoes(storage))
+  const update = () => setCards(loadCards(storage))
 
   function excluir(texto, sai) {
-    const before = carregarCartoes(storage)
+    const before = loadCards(storage)
     if (
-      !salvarCartoes(
+      !saveCards(
         storage,
         before.filter((cartao) => !sai(cartao)),
       )
@@ -35,29 +35,29 @@ export default function CardsPage({ storage = window.localStorage }) {
     update()
     oferecerDesfazer(texto, () => {
       // Junta com o que entrou depois da exclusão, em vez de trocar a lista toda
-      salvarCartoes(storage, juntarCartoes(before, carregarCartoes(storage)))
+      saveCards(storage, mergeCards(before, loadCards(storage)))
       update()
     })
   }
 
-  const assuntos = [...new Set(cartoes.map(({ assunto }) => assunto))]
+  const topics = [...new Set(cartoes.map(({ assunto }) => assunto))]
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
         <PageHeader voltarPara="/review">Your cards</PageHeader>
-        <ImportarCartoes storage={storage} carregarProntos={carregarProntos} onImportar={update} />
-        {assuntos.map((assunto) => {
+        <ImportarCartoes storage={storage} loadReadyCards={loadReadyCards} onImportar={update} />
+        {topics.map((assunto) => {
           const doAssunto = cartoes.filter((cartao) => cartao.assunto === assunto)
           return (
-            <section key={assunto} aria-label={nomeDoAssunto(assunto)} className={`${FOLHA} p-4 sm:p-5`}>
+            <section key={assunto} aria-label={topicName(assunto)} className={`${FOLHA} p-4 sm:p-5`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 py-1">
-                  <h2 className="break-words font-semibold">{nomeDoAssunto(assunto)}</h2>
+                  <h2 className="break-words font-semibold">{topicName(assunto)}</h2>
                   <p className="text-sm text-tinta-fraca">{contarCartoes(doAssunto.length)}</p>
                 </div>
                 <BotaoExcluir
-                  nome={`Delete topic: ${nomeDoAssunto(assunto)}`}
+                  nome={`Delete topic: ${topicName(assunto)}`}
                   onClick={() => excluir('Topic deleted', (cartao) => cartao.assunto === assunto)}
                 />
               </div>

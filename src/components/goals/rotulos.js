@@ -2,11 +2,11 @@ import { yearIfDifferent, monthAndDay } from '../../lib/dates'
 import { countDone } from '../../goals/model'
 import { paceSummary } from '../../goals/pace'
 
-export const contar = (total, nome) => `${total} ${nome}${total === 1 ? '' : 's'}`
+export const count = (total, nome) => `${total} ${nome}${total === 1 ? '' : 's'}`
 
 export const dataCurta = (day, today) => `${monthAndDay(day)}${yearIfDifferent(day, today)}`
 
-export const progresso = (etapas) => `${countDone(etapas)} of ${contar(etapas.length, 'step')}`
+export const progress = (etapas) => `${countDone(etapas)} of ${count(etapas.length, 'step')}`
 
 export function previsao(goal, today) {
   if (goal.concluidaEm !== null) return 'Completed'

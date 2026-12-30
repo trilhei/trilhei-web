@@ -7,7 +7,7 @@ const MIN = 60_000
 const INICIO = new Date(2026, 11, 23, 9, 0).getTime()
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const alertas = alertasFalsos()
 
 describe('histórico de focos', () => {
@@ -29,7 +29,7 @@ describe('histórico de focos', () => {
     passar(25 * MIN + 1_000)
     clicar('Start')
     passar(5 * MIN + 1_000)
-    expect(ler('focos')).toEqual([
+    expect(read('focos')).toEqual([
       {
         id: `a:${INICIO + 25 * MIN}`,
         taskId: 'a',
@@ -45,8 +45,8 @@ describe('histórico de focos', () => {
     clicar('Start')
     passar(10 * MIN)
     clicar('Skip to break')
-    expect(ler('focos')).toHaveLength(1)
-    expect(ler('tasks')[0].pomodorosDone).toBe(1)
+    expect(read('focos')).toHaveLength(1)
+    expect(read('tasks')[0].pomodorosDone).toBe(1)
   })
 
   it('se outra aba já registrou o mesmo foco, o pomodoro não é somado de novo', () => {
@@ -59,8 +59,8 @@ describe('histórico de focos', () => {
       ]),
     )
     passar(25 * MIN + 1_000)
-    expect(ler('focos')).toHaveLength(1)
-    expect(ler('tasks')[0].pomodorosDone).toBe(0)
+    expect(read('focos')).toHaveLength(1)
+    expect(read('tasks')[0].pomodorosDone).toBe(0)
   })
 
   it('com navigator.locks, a contagem acontece dentro da trava', async () => {
@@ -69,14 +69,14 @@ describe('histórico de focos', () => {
     renderApp('/task/a', { alertas })
     await act(async () => clicar('Skip to break'))
     expect(request).toHaveBeenCalledExactlyOnceWith('pomodoro-focos', expect.any(Function))
-    expect(ler('tasks')[0].pomodorosDone).toBe(1)
+    expect(read('tasks')[0].pomodorosDone).toBe(1)
   })
 
   it('excluir a tarefa mantém os focos registrados', async () => {
     renderApp('/task/a', { alertas })
     clicar('Skip to break')
     await act(async () => clicar('Delete task'))
-    expect(ler('tasks')).toEqual([])
-    expect(ler('focos')).toHaveLength(1)
+    expect(read('tasks')).toEqual([])
+    expect(read('focos')).toHaveLength(1)
   })
 })

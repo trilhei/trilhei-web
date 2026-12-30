@@ -33,8 +33,8 @@ const medir = (page) =>
     })
     const fundoDe = (el) => {
       if (el === null) return { r: 255, g: 255, b: 255, a: 1 }
-      const fundo = cor(getComputedStyle(el).backgroundColor)
-      return fundo.a === 1 ? fundo : misturar(fundo, fundoDe(el.parentElement))
+      const background = cor(getComputedStyle(el).backgroundColor)
+      return background.a === 1 ? background : misturar(background, fundoDe(el.parentElement))
     }
     const luz = ({ r, g, b }) => {
       const [x, y, z] = [r, g, b].map((v) =>
@@ -50,8 +50,10 @@ const medir = (page) =>
         visivel(el) && !desativado(el) && [...el.childNodes].some((no) => no.nodeType === 3 && no.data.trim() !== ''),
     )
     const poucoContraste = textos.flatMap((el) => {
-      const fundo = fundoDe(el)
-      const [clara, escura] = [luz(misturar(cor(getComputedStyle(el).color), fundo)), luz(fundo)].sort((x, y) => y - x)
+      const background = fundoDe(el)
+      const [clara, escura] = [luz(misturar(cor(getComputedStyle(el).color), background)), luz(background)].sort(
+        (x, y) => y - x,
+      )
       const razao = (clara + 0.05) / (escura + 0.05)
       return razao < 4.5 ? [`${el.textContent.trim().slice(0, 30)}: ${razao.toFixed(2)}`] : []
     })
@@ -236,13 +238,13 @@ for (const { largura, tema } of CASOS) {
 
 test('iniciar um foco não desloca a lista no computador', async ({ page }) => {
   await comTarefas(page, TAREFAS)
-  const posicao = () => page.getByRole('region', { name: 'Today' }).evaluate((el) => el.getBoundingClientRect().left)
-  const before = await posicao()
+  const position = () => page.getByRole('region', { name: 'Today' }).evaluate((el) => el.getBoundingClientRect().left)
+  const before = await position()
   await page.goto('/task/a')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(page.getByRole('complementary', { name: 'In progress' })).toBeVisible()
-  expect(await posicao()).toBe(before)
+  expect(await position()).toBe(before)
 })
 
 test('os traços do foco só têm transição para quem não pediu menos movimento', async ({ page }) => {

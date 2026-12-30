@@ -15,7 +15,7 @@ const HOJE = '2026-12-29'
 const TOMORROW = '2026-12-30'
 const CARTAO = 'redes-roteador-olha'
 
-const record = (dados) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 1, erros: 0, ...dados })
+const record = (data) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 1, erros: 0, ...data })
 const opcao = (page, group, nome) => page.getByRole('group', { name: group }).getByText(nome, { exact: true })
 const comecar = (page) => page.getByRole('button', { name: 'Start' }).click()
 const next = (page) => page.getByRole('button', { name: 'Next' }).click()
@@ -77,13 +77,13 @@ test.describe('CARTAO-01: cartões prontos no app', () => {
     await salvarNoNavegador(page, { revisoes: { a: newItem, b: antigo } })
     const copy = await exportarCopia(page)
 
-    const contexto = await browser.newContext({ baseURL })
-    const other = await contexto.newPage()
+    const context = await browser.newContext({ baseURL })
+    const other = await context.newPage()
     await other.clock.install({ time: TERCA })
     await salvarNoNavegador(other, { revisoes: { a: antigo, b: newItem } })
     await importarCopia(other, copy)
     await expect.poll(() => lerDoNavegador(other, 'revisoes')).toEqual({ a: newItem, b: newItem })
-    await contexto.close()
+    await context.close()
   })
 })
 
@@ -140,10 +140,10 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
     expect((await cartaoDaTela(page)).nivel).toBe('intermediario')
 
     const revisoes = await lerDoNavegador(page, 'revisoes')
-    const erradas = Object.fromEntries(
-      Object.entries(revisoes).map(([id, dados]) => [id, { ...dados, passo: 0, erros: 1 }]),
+    const wrongOnes = Object.fromEntries(
+      Object.entries(revisoes).map(([id, data]) => [id, { ...data, passo: 0, erros: 1 }]),
     )
-    await salvarNoNavegador(page, { revisoes: erradas })
+    await salvarNoNavegador(page, { revisoes: wrongOnes })
     await page.goto('/review/redes')
     await expect(page.getByText('Your level in Networks: Beginner')).toBeVisible()
   })
@@ -158,10 +158,10 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     const errado = await cartaoDaTela(page)
     await errar(page)
     await expect(resultado(page)).toContainText('Not quite')
-    const motivos = page.getByRole('list', { name: 'Why' })
-    await expect(motivos.getByRole('listitem')).toHaveCount(4)
-    await expect(motivos.getByText('Your answer')).toHaveCount(1)
-    for (const { motivo } of errado.alternativas) await expect(motivos).toContainText(motivo.replaceAll('`', ''))
+    const reasons = page.getByRole('list', { name: 'Why' })
+    await expect(reasons.getByRole('listitem')).toHaveCount(4)
+    await expect(reasons.getByText('Your answer')).toHaveCount(1)
+    for (const { motivo } of errado.alternativas) await expect(reasons).toContainText(motivo.replaceAll('`', ''))
     expect(await lerDoNavegador(page, 'revisoes')).toEqual({
       [errado.id]: { passo: 0, proxima: TOMORROW, ultima: HOJE, vezes: 1, erros: 1 },
     })
@@ -224,17 +224,17 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     await prepararRevisao(page, { formato: 'verdadeiro-falso' })
     await opcao(page, 'Cards', '20').click()
     await comecar(page)
-    let verdadeiras = 0
+    let trueOnes = 0
     const seen = new Set()
     while (seen.size < 20) {
       seen.add((await cartaoDaTela(page)).id)
       const certa = await respostaCerta(page, 'verdadeiro-falso')
-      if ((await certa.textContent()) === 'True') verdadeiras += 1
+      if ((await certa.textContent()) === 'True') trueOnes += 1
       await certa.click()
       await next(page)
     }
-    expect(verdadeiras).toBeGreaterThanOrEqual(8)
-    expect(verdadeiras).toBeLessThanOrEqual(12)
+    expect(trueOnes).toBeGreaterThanOrEqual(8)
+    expect(trueOnes).toBeLessThanOrEqual(12)
   })
 
   test('14: nível, formato, quantidade e tempo continuam escolhidos em outro assunto', async ({ page }) => {

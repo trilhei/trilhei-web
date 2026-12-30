@@ -16,7 +16,7 @@ export type GoalsAction =
   | { type: 'complete'; id: string; now: string }
   | { type: 'reopen'; id: string }
   | { type: 'excluir'; id: string }
-  | { type: 'devolver'; goal: Goal; index: number }
+  | { type: 'restore'; goal: Goal; index: number }
   | { type: 'acrescentar'; id: string; modulos: GoalModule[] }
   | { type: 'trocarModulos'; id: string; modulos: GoalModule[] }
   | { type: 'renomearModulo'; id: string; moduleId: string; nome: string }
@@ -27,7 +27,7 @@ export type GoalsAction =
   | { type: 'moverEtapa'; id: string; moduleId: string; from: number; to: number }
   | { type: 'removerEtapa'; id: string; stepId: string }
   | { type: 'markDay'; ids: string[]; today: string }
-  | { type: 'acompanhar'; tasks: Task[] }
+  | { type: 'follow'; tasks: Task[] }
   | { type: 'import'; metas: Goal[]; mode: ImportMode }
   | { type: 'sync'; metas: Goal[] }
 
@@ -82,7 +82,7 @@ export function goalsReducer(metas: Goal[], action: GoalsAction): Goal[] {
     case 'excluir':
       return metas.filter((goal) => goal.id !== action.id)
 
-    case 'devolver':
+    case 'restore':
       if (metas.some((goal) => goal.id === action.goal.id)) return metas
       return [...metas.slice(0, action.index), action.goal, ...metas.slice(action.index)]
 
@@ -131,7 +131,7 @@ export function goalsReducer(metas: Goal[], action: GoalsAction): Goal[] {
     case 'markDay':
       return metas.map((goal) => (action.ids.includes(goal.id) ? { ...goal, ultimoDia: action.today } : goal))
 
-    case 'acompanhar':
+    case 'follow':
       return followTasks(metas, action.tasks)
 
     case 'import': {

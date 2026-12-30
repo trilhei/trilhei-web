@@ -37,11 +37,11 @@ export default function EstimateStepper({ estimate, done, onChange }) {
           aria-label={`${done} of ${estimate} focus sessions completed`}
           className="flex flex-wrap gap-1.5"
         >
-          {Array.from({ length: estimate }, (_, posicao) => (
+          {Array.from({ length: estimate }, (_, position) => (
             <span
-              key={posicao}
-              data-feito={posicao < done}
-              className={`h-3 w-3 rounded-full border-2 border-tomate ${posicao < done ? 'bg-tomate' : ''}`}
+              key={position}
+              data-feito={position < done}
+              className={`h-3 w-3 rounded-full border-2 border-tomate ${position < done ? 'bg-tomate' : ''}`}
             />
           ))}
         </div>

@@ -2,13 +2,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/AppProviders'
-import { carregarProntos } from '@/cards/catalogo'
-import { PREFERENCIAS_PADRAO } from '@/cards/storage'
+import { loadReadyCards } from '@/cards/catalog'
+import { DEFAULT_PREFERENCES } from '@/cards/storage'
 import ReviewPage from '@/pages/ReviewPage'
 
 let cartoes
 beforeAll(async () => {
-  cartoes = (await carregarProntos())
+  cartoes = (await loadReadyCards())
     .filter(({ assunto, tipo }) => assunto === 'redes' && tipo === 'alternativas')
     .slice(0, 10)
 })
@@ -27,16 +27,16 @@ const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (seconds) => act(() => vi.advanceTimersByTime(seconds * 1000))
 const cartaoDaTela = () =>
   cartoes.find(({ pergunta }) => sem(pergunta) === screen.getByRole('heading', { level: 2 }).textContent)
-const responder = (acertar) => clicar(sem(cartaoDaTela().alternativas.find(({ certa }) => certa === acertar).texto))
+const answer = (acertar) => clicar(sem(cartaoDaTela().alternativas.find(({ certa }) => certa === acertar).texto))
 
 async function comecar(preferencias) {
-  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...PREFERENCIAS_PADRAO, ...preferencias }))
+  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...DEFAULT_PREFERENCES, ...preferencias }))
   await act(async () => {
     render(
       <AppProviders>
         <MemoryRouter initialEntries={['/review/redes']}>
           <Routes>
-            <Route path="/review/:assunto?" element={<ReviewPage carregar={async () => cartoes} />} />
+            <Route path="/review/:assunto?" element={<ReviewPage load={async () => cartoes} />} />
           </Routes>
         </MemoryRouter>
       </AppProviders>,
@@ -50,7 +50,7 @@ describe('histórico de respostas', () => {
     await comecar({ formato: 'alternativas' })
     for (let i = 0; i < 12; i += 1) {
       passar(2)
-      responder(i >= 2)
+      answer(i >= 2)
       clicar('Next')
     }
     expect(screen.getByRole('heading', { name: 'Session complete' })).toBeInTheDocument()
@@ -63,11 +63,11 @@ describe('histórico de respostas', () => {
     await comecar({ formato: 'alternativas', tempo })
     const { id } = cartaoDaTela()
     passar(8)
-    responder(true)
+    answer(true)
     passar(20)
     clicar('Next')
     passar(3)
-    responder(true)
+    answer(true)
     expect(respostas()).toMatchObject([
       { cartao: id, certo: true, formato: 'alternativas', dias: 30, ms: 8000 },
       { ms: 3000 },

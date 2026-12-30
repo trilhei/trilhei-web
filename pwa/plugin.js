@@ -5,12 +5,12 @@ import { join, relative, sep } from 'node:path'
 const MODELO = new URL('./sw.js', import.meta.url)
 
 export function montarServiceWorker(modelo, arquivos) {
-  const ordenados = arquivos
+  const sorted = arquivos
     .filter(({ caminho }) => caminho !== 'sw.js')
     .toSorted((a, b) => (a.caminho < b.caminho ? -1 : 1))
   const hash = createHash('sha256').update(modelo)
-  for (const { caminho, content } of ordenados) hash.update(caminho).update(content)
-  const urls = ordenados.map(({ caminho }) => (caminho === 'index.html' ? '/' : `/${caminho}`))
+  for (const { caminho, content } of sorted) hash.update(caminho).update(content)
+  const urls = sorted.map(({ caminho }) => (caminho === 'index.html' ? '/' : `/${caminho}`))
   return modelo
     .replace('__VERSAO__', () => hash.digest('hex').slice(0, 12))
     .replace('__ARQUIVOS__', () => JSON.stringify(urls))

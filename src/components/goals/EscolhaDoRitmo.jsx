@@ -9,7 +9,7 @@ const DIAS = [
   [6, 'Sat'],
   [0, 'Sun'],
 ]
-const QUANTIDADES = [
+const COUNTS = [
   { value: 0, label: 'None', description: 'No daily pace' },
   { value: 1, label: 1, description: '1 step' },
   { value: 2, label: 2, description: '2 steps' },
@@ -18,7 +18,7 @@ const QUANTIDADES = [
 
 export default function EscolhaDoRitmo({ porDia, dias, onChange }) {
   const trocarDia = (day) =>
-    onChange({ porDia, dias: dias.includes(day) ? dias.filter((outro) => outro !== day) : [...dias, day] })
+    onChange({ porDia, dias: dias.includes(day) ? dias.filter((other) => other !== day) : [...dias, day] })
 
   return (
     <div className="space-y-3 text-sm">
@@ -26,7 +26,7 @@ export default function EscolhaDoRitmo({ porDia, dias, onChange }) {
         <legend className="mb-1 font-medium text-tinta-fraca">Steps per day</legend>
         <OpcoesEmLinha
           nome="porDia"
-          options={QUANTIDADES}
+          options={COUNTS}
           value={porDia}
           onChange={(newItem) => onChange({ porDia: newItem, dias })}
         />

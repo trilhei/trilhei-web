@@ -1,9 +1,9 @@
 const PREFIXO = 'tarefas-'
 const CACHE = `${PREFIXO}__VERSAO__`
-const ARQUIVOS = __ARQUIVOS__
+const FILES = __ARQUIVOS__
 
 self.addEventListener('install', (evento) => {
-  const pedidos = ARQUIVOS.map((url) => new Request(url, { cache: 'reload' }))
+  const pedidos = FILES.map((url) => new Request(url, { cache: 'reload' }))
   evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(pedidos)))
 })
 
@@ -34,10 +34,10 @@ self.addEventListener('notificationclick', (evento) => {
 self.addEventListener('fetch', (evento) => {
   const { request } = evento
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
-  const responder = async () => {
+  const answer = async () => {
     const cache = await caches.open(CACHE)
     const salvo = await cache.match(request.mode === 'navigate' ? '/' : request, { ignoreVary: true })
     return salvo ?? fetch(request)
   }
-  evento.respondWith(responder())
+  evento.respondWith(answer())
 })

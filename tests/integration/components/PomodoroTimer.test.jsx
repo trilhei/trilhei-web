@@ -70,7 +70,7 @@ describe('PomodoroTimer', () => {
 
   it('mostra um traço por minuto, e cada minuto que passa apaga um', () => {
     const { container } = renderComTimer(PomodoroTimer, task)
-    const tracos = (situacao) => container.querySelectorAll(`[data-traco="${situacao}"]`).length
+    const tracos = (status) => container.querySelectorAll(`[data-traco="${status}"]`).length
     expect([tracos('passado'), tracos('remaining')]).toEqual([0, 25])
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     act(() => vi.advanceTimersByTime(MIN - 1_000))

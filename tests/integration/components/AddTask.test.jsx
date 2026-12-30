@@ -5,7 +5,7 @@ import { renderApp } from '../../helpers/renderApp'
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 const prazo = () => screen.getByLabelText('Due date')
 const repeticao = () => screen.queryByLabelText('Repeat')
-const change = (campo, value) => fireEvent.change(campo, { target: { value } })
+const change = (field, value) => fireEvent.change(field, { target: { value } })
 
 function adicionar(titulo) {
   change(screen.getByLabelText('Task title'), titulo)

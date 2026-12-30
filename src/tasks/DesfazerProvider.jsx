@@ -28,7 +28,7 @@ export function DesfazerProvider({ children }) {
     estudoConcluido,
     fecharEstudoConcluido,
   } = useTasks()
-  const { guardar, devolver } = useTimers()
+  const { keep, restore } = useTimers()
   const [aviso, setAviso] = useState(null)
 
   useEffect(() => {
@@ -43,10 +43,10 @@ export function DesfazerProvider({ children }) {
     const index = tasks.findIndex((task) => task.id === id)
     if (index === -1) return
     const task = tasks[index]
-    const timer = guardar(id)
+    const timer = keep(id)
     oferecerDesfazer('Task deleted', () => {
       restoreTask(task, index)
-      devolver(id, timer)
+      restore(id, timer)
     })
     removeTask(id)
   }

@@ -109,12 +109,12 @@ test('o histórico de respostas vai na cópia e volta em um navegador limpo, sem
   expect(respostas[0]).toMatchObject({ certo: true, formato: 'alternativas', dias: null, ms: expect.any(Number) })
 
   const copy = await exportarCopia(page)
-  const outro = await browser.newContext({ baseURL })
-  const limpo = await outro.newPage()
-  await importarCopia(limpo, copy)
-  await importarCopia(limpo, copy)
-  expect(await lerDoNavegador(limpo, 'respostas')).toEqual(respostas)
-  await outro.close()
+  const other = await browser.newContext({ baseURL })
+  const clean = await other.newPage()
+  await importarCopia(clean, copy)
+  await importarCopia(clean, copy)
+  expect(await lerDoNavegador(clean, 'respostas')).toEqual(respostas)
+  await other.close()
 })
 
 test('depois da primeira visita, a revisão abre sem internet', async ({ page, context }) => {

@@ -9,7 +9,7 @@ function respostaDe({ tipo, alternativas, resposta }) {
   return alternativas.find(({ certa }) => certa)
 }
 
-export default function FimDaSessao({ sessao: { total, errados }, bases, onNova }) {
+export default function FimDaSessao({ sessao: { total, missed }, bases, onNova }) {
   const navigate = useNavigate()
   const titulo = useRef(null)
 
@@ -22,12 +22,12 @@ export default function FimDaSessao({ sessao: { total, errados }, bases, onNova 
           Session complete
         </h2>
         <p className="text-tinta-fraca">
-          {total - errados.length} of {total} right the first time
+          {total - missed.length} of {total} right the first time
         </p>
         {bases}
       </div>
 
-      {errados.length === 0 ? (
+      {missed.length === 0 ? (
         <p>No mistakes this time.</p>
       ) : (
         <div>
@@ -35,7 +35,7 @@ export default function FimDaSessao({ sessao: { total, errados }, bases, onNova 
             Worth reading again
           </h3>
           <ul aria-labelledby="reler" lang="pt-BR" className="divide-y divide-apagado text-sm">
-            {errados.map((cartao) => {
+            {missed.map((cartao) => {
               const { texto, motivo } = respostaDe(cartao)
               return (
                 <li key={cartao.id} className="space-y-1 break-words py-3">

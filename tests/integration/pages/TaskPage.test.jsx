@@ -90,7 +90,7 @@ describe('TaskPage', () => {
         modulos: [{ id: 'x', nome: '', etapas: [{ ...etapaDaTrilha, ...step }] }],
         ...extra,
       })
-    const guardar = (metas, extra = {}) => {
+    const keep = (metas, extra = {}) => {
       localStorage.setItem('metas', JSON.stringify(metas))
       localStorage.setItem('tasks', JSON.stringify([{ id: 'step-e1', stepId: 'e1', title: 'Transações', ...extra }]))
     }
@@ -100,7 +100,7 @@ describe('TaskPage', () => {
       ['com os nomes originais', [goal()], {}],
       ['com o título da tarefa e o da etapa mudados', [goal({}, { titulo: 'Outro nome' })], { title: 'Mais um' }],
     ])('%s, abre o tema certo e volta para a trilha', async (_, metas, extra) => {
-      guardar(metas, extra)
+      keep(metas, extra)
       const { router } = renderApp('/task/step-e1')
       await userEvent.click(estudar())
       expect(router.state.location.pathname + router.state.location.search).toBe(
@@ -117,14 +117,14 @@ describe('TaskPage', () => {
       ['conceito que saiu do app', [goal({}, { conceitoId: 'saiu' })], {}],
       ['meta excluída', [], {}],
     ])('%s não mostra o botão', (_, metas, extra) => {
-      guardar(metas, extra)
+      keep(metas, extra)
       renderApp('/task/step-e1')
       expect(screen.getByRole('heading', { name: 'Transações' })).toBeInTheDocument()
       expect(estudar()).toBeNull()
     })
 
     it('acertar todos os cartões não conclui a tarefa nem a etapa', async () => {
-      guardar([goal()])
+      keep([goal()])
       renderApp('/task/step-e1')
       await userEvent.click(estudar())
       await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
@@ -269,37 +269,37 @@ describe('TaskPage', () => {
   })
 
   describe('bloco da descrição', () => {
-    const campo = () => screen.getByLabelText('Description')
+    const field = () => screen.getByLabelText('Description')
 
     it('uma tarefa sem descrição convida a escrever, e o texto é gravado', async () => {
       localStorage.setItem('tasks', JSON.stringify([{ ...task, description: '' }]))
       renderApp('/task/a1')
-      expect(campo()).toHaveValue('')
-      expect(campo()).toHaveAttribute('placeholder', 'Add a description')
-      await userEvent.type(campo(), 'Uma lição e uma revisão')
+      expect(field()).toHaveValue('')
+      expect(field()).toHaveAttribute('placeholder', 'Add a description')
+      await userEvent.type(field(), 'Uma lição e uma revisão')
       await userEvent.tab()
       expect(salva().description).toBe('Uma lição e uma revisão')
-      expect(campo()).toHaveValue('Uma lição e uma revisão')
+      expect(field()).toHaveValue('Uma lição e uma revisão')
     })
 
     it('grava enquanto a pessoa digita, antes de ela sair do campo', async () => {
       renderApp('/task/a1')
-      await userEvent.type(campo(), '{Enter}Pelo app')
-      expect(campo()).toHaveFocus()
+      await userEvent.type(field(), '{Enter}Pelo app')
+      expect(field()).toHaveFocus()
       expect(salva().description).toBe('Vence dia 20\nPelo app')
     })
 
     it('Esc volta ao texto de antes da edição e sai do campo', async () => {
       renderApp('/task/a1')
-      await userEvent.type(campo(), ' errado{Escape}')
-      expect(campo()).toHaveValue('Vence dia 20')
-      expect(campo()).not.toHaveFocus()
+      await userEvent.type(field(), ' errado{Escape}')
+      expect(field()).toHaveValue('Vence dia 20')
+      expect(field()).not.toHaveFocus()
       expect(salva().description).toBe('Vence dia 20')
     })
 
     it('apagar todo o texto deixa a tarefa sem descrição', async () => {
       renderApp('/task/a1')
-      await userEvent.clear(campo())
+      await userEvent.clear(field())
       await userEvent.tab()
       expect(salva().description).toBe('')
     })
@@ -307,20 +307,20 @@ describe('TaskPage', () => {
     it('entrar e sair sem digitar não muda a tarefa', async () => {
       renderApp('/task/a1')
       const before = salva()
-      await userEvent.click(campo())
+      await userEvent.click(field())
       await userEvent.tab()
       expect(salva()).toEqual(before)
     })
 
     it('respeita o limite de 2.000 caracteres do modelo', () => {
       renderApp('/task/a1')
-      expect(campo()).toHaveAttribute('maxLength', '2000')
+      expect(field()).toHaveAttribute('maxLength', '2000')
     })
 
     it('vem antes do timer e das etapas', () => {
       renderApp('/task/a1')
       const depoisDaDescricao = (elemento) =>
-        Boolean(campo().compareDocumentPosition(elemento) & Node.DOCUMENT_POSITION_FOLLOWING)
+        Boolean(field().compareDocumentPosition(elemento) & Node.DOCUMENT_POSITION_FOLLOWING)
       expect(depoisDaDescricao(screen.getByRole('timer'))).toBe(true)
       expect(depoisDaDescricao(screen.getByRole('heading', { name: 'Steps' }))).toBe(true)
     })

@@ -1,26 +1,26 @@
 import Button from '../Button'
 import OpcoesEmLinha from '../OpcoesEmLinha'
 import { FOLHA } from '../folha'
-import apresentacao from '../../cards/apresentacao.json'
-import { nomeDoAssunto } from '../../cards/catalogo'
-import { nivelAtual } from '../../cards/nivel'
-import { situacao } from '../../cards/revisao'
-import { filtrar, segundosPorCartao, serveEm } from '../../cards/sessao'
+import apresentacao from '../../cards/introduction.json'
+import { topicName } from '../../cards/catalog'
+import { currentLevel } from '../../cards/level'
+import { status } from '../../cards/schedule'
+import { filterCards, secondsPerCard, fitsFormat } from '../../cards/session'
 import Progresso from './Progresso'
 import TextoComCodigo from './TextoComCodigo'
 import { NOMES_DOS_NIVEIS, contarCartoes } from './rotulos'
 
 const TODOS = ''
-const NIVEIS = [
+const LEVELS = [
   { value: TODOS, label: 'For you' },
   ...Object.entries(NOMES_DOS_NIVEIS).map(([value, label]) => ({ value, label })),
 ]
-const FORMATOS = [
+const FORMATS = [
   { value: 'flashcards', label: 'Flashcards' },
   { value: 'alternativas', label: 'Multiple choice' },
   { value: 'verdadeiro-falso', label: 'True or false' },
 ]
-const QUANTIDADES = [
+const COUNTS = [
   ...[10, 20, 30].map((value) => ({ value, label: value, description: `${value} cards` })),
   { value: 0, label: 'All', description: 'All cards' },
 ]
@@ -101,18 +101,18 @@ export default function InicioDaRevisao({
   const { nivel, quantidade, tempo, niveis } = preferencias
   const doAssunto = cartoes.filter((cartao) => cartao.assunto === assunto)
 
-  const chosenItems = filtrar(cartoes, { ...preferencias, assunto, tema })
-  const semUso = (value) => chosenItems.length > 0 && !chosenItems.some((cartao) => serveEm(value, cartao))
+  const chosenItems = filterCards(cartoes, { ...preferencias, assunto, tema })
+  const semUso = (value) => chosenItems.length > 0 && !chosenItems.some((cartao) => fitsFormat(value, cartao))
   const formato = semUso(preferencias.formato) ? 'flashcards' : preferencias.formato
-  const daSessao = chosenItems.filter((cartao) => serveEm(formato, cartao))
-  const deFora = chosenItems.filter((cartao) => !serveEm(formato, cartao))
-  const abertasFora = deFora.filter(({ tipo }) => tipo === 'aberta').length
-  const semAfirmacoes = deFora.length - abertasFora
-  const paraHoje = daSessao.filter(({ id }) => situacao(revisoes[id], today) === 'vencido').length
+  const daSessao = chosenItems.filter((cartao) => fitsFormat(formato, cartao))
+  const leftOut = chosenItems.filter((cartao) => !fitsFormat(formato, cartao))
+  const abertasFora = leftOut.filter(({ tipo }) => tipo === 'aberta').length
+  const semAfirmacoes = leftOut.length - abertasFora
+  const forToday = daSessao.filter(({ id }) => status(revisoes[id], today) === 'due').length
 
   function ajudaDoNivel() {
     if (assunto === null) return 'Follows your past answers in each topic.'
-    return `Your level in ${nomeDoAssunto(assunto)}: ${NOMES_DOS_NIVEIS[nivelAtual(doAssunto, revisoes, niveis)]}`
+    return `Your level in ${topicName(assunto)}: ${NOMES_DOS_NIVEIS[currentLevel(doAssunto, revisoes, niveis)]}`
   }
 
   return (
@@ -141,7 +141,7 @@ export default function InicioDaRevisao({
         ajuda={nivel === null && ajudaDoNivel()}
         nome="nivel"
         disposicao="grid grid-cols-2 sm:grid-cols-4"
-        options={NIVEIS}
+        options={LEVELS}
         value={nivel ?? TODOS}
         onChange={(newItem) => onMudar({ nivel: newItem || null })}
       />
@@ -149,20 +149,20 @@ export default function InicioDaRevisao({
         titulo="Format"
         nome="formato"
         disposicao="grid grid-cols-3"
-        options={FORMATOS.map((opcao) => ({ ...opcao, desligada: semUso(opcao.value) }))}
+        options={FORMATS.map((opcao) => ({ ...opcao, desligada: semUso(opcao.value) }))}
         value={formato}
         onChange={(newItem) => onMudar({ formato: newItem })}
       />
       <Opcoes
         titulo="Cards"
         nome="quantidade"
-        options={QUANTIDADES}
+        options={COUNTS}
         value={quantidade}
         onChange={(newItem) => onMudar({ quantidade: newItem })}
       />
       <Opcoes
         titulo="Time limit"
-        ajuda={tempo && `${segundosPorCartao(formato)} seconds per card`}
+        ajuda={tempo && `${secondsPerCard(formato)} seconds per card`}
         nome="tempo"
         options={TEMPO}
         value={tempo ? 'on' : 'off'}
@@ -173,7 +173,7 @@ export default function InicioDaRevisao({
         <p>
           {daSessao.length === 0
             ? 'No cards here yet'
-            : `${contarCartoes(daSessao.length)}${paraHoje > 0 ? `, ${paraHoje} to review today` : ''}`}
+            : `${contarCartoes(daSessao.length)}${forToday > 0 ? `, ${forToday} to review today` : ''}`}
         </p>
         {abertasFora > 0 && (
           <p>

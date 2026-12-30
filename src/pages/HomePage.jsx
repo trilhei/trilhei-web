@@ -3,7 +3,7 @@ import AddTask from '../components/AddTask'
 import EmAndamento from '../components/EmAndamento'
 import BarraDoApp from '../components/BarraDoApp'
 import Title from '../components/Title'
-import { useCartoesDoDia } from '../cards/useCartoesDoDia'
+import { useDailyCards } from '../cards/useDailyCards'
 import { REVIEW } from '../focuses/reviewFocus'
 import { useNow } from '../hooks/useNow'
 import { weekdayAndDate, localDay } from '../lib/dates'
@@ -21,7 +21,7 @@ function HomePage() {
   const { metas } = useMetas()
   const today = localDay(useNow())
   const emAndamento = timers.ativa === REVIEW.id ? REVIEW : getTask(timers.ativa)
-  const paraRevisar = useCartoesDoDia(today)
+  const paraRevisar = useDailyCards(today)
 
   function andamentoDe(id) {
     if (id !== emAndamento?.id) return null

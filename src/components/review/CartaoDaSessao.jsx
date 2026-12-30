@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, XIcon } from 'lucide-react'
 import Button from '../Button'
 import { FOLHA } from '../folha'
-import { nomeDoAssunto } from '../../cards/catalogo'
-import { useDuracao } from '../../cards/useDuracao'
-import { useTempo } from '../../cards/useTempo'
+import { topicName } from '../../cards/catalog'
+import { useDuration } from '../../cards/useDuration'
+import { useCountdown } from '../../cards/useCountdown'
 import BarraDeTempo from './BarraDeTempo'
 import Explicacoes from './Explicacoes'
 import TextoComCodigo from './TextoComCodigo'
@@ -79,11 +79,11 @@ export default function CartaoDaSessao({
   onMudarNivel,
   onEncerrar,
 }) {
-  const { cartao, ordem, mostrada, treino } = sessao.fila[0]
+  const { cartao, order, shown, practice } = sessao.queue[0]
   const respondido = sessao.resposta !== null
   const [virado, setVirado] = useState(false)
   const [escolhida, setEscolhida] = useState(null)
-  const duration = useDuracao()
+  const duration = useDuration()
   const msAteVirar = useRef(0)
   const pergunta = useRef(null)
   const resposta = useRef(null)
@@ -99,14 +99,14 @@ export default function CartaoDaSessao({
   }, [virado])
 
   const flashcard = formato === 'flashcards'
-  const afirmacao = formato === 'verdadeiro-falso' ? cartao.alternativas[mostrada] : null
+  const afirmacao = formato === 'verdadeiro-falso' ? cartao.alternativas[shown] : null
   const revelado = flashcard ? virado : respondido
 
   const comTempo = seconds !== null
-  const remaining = useTempo({
-    ligado: comTempo && !revelado,
+  const remaining = useCountdown({
+    connected: comTempo && !revelado,
     seconds: seconds ?? 0,
-    aoAcabar: () => (flashcard ? virar() : onTempoEsgotado()),
+    onFinish: () => (flashcard ? virar() : onTempoEsgotado()),
   })
   const acabou = comTempo && remaining === 0
 
@@ -116,11 +116,11 @@ export default function CartaoDaSessao({
     setVirado(true)
   }
 
-  const responder = (certo) => onResponder(certo, flashcard ? msAteVirar.current : duration())
+  const answer = (certo) => onResponder(certo, flashcard ? msAteVirar.current : duration())
 
   function escolher(index) {
     setEscolhida(index)
-    responder(cartao.alternativas[index].certa)
+    answer(cartao.alternativas[index].certa)
   }
 
   return (
@@ -130,7 +130,7 @@ export default function CartaoDaSessao({
         {comTempo && <BarraDeTempo remaining={remaining} seconds={seconds} />}
         <div className="space-y-2">
           <p className="text-sm text-tinta-fraca">
-            {nomeDoAssunto(cartao.assunto)}, <span lang="pt-BR">{cartao.tema}</span>
+            {topicName(cartao.assunto)}, <span lang="pt-BR">{cartao.tema}</span>
           </p>
           <h2
             ref={pergunta}
@@ -145,7 +145,7 @@ export default function CartaoDaSessao({
               {cartao.dica}
             </p>
           )}
-          {treino && <p className="text-sm text-tinta-fraca">Practice: the review date stays the same.</p>}
+          {practice && <p className="text-sm text-tinta-fraca">Practice: the review date stays the same.</p>}
         </div>
 
         <div role="status" aria-label="Result" className="empty:hidden">
@@ -165,14 +165,14 @@ export default function CartaoDaSessao({
                 <TextoComCodigo texto={cartao.pergunta} />
               </p>
             )}
-            <Explicacoes cartao={cartao} ordem={formato === 'alternativas' ? ordem : undefined} escolhida={escolhida} />
+            <Explicacoes cartao={cartao} order={formato === 'alternativas' ? order : undefined} escolhida={escolhida} />
             <RodapeDaResposta cartao={cartao} nivel={nivel} onMudarNivel={onMudarNivel} />
           </div>
         )}
 
         {formato === 'alternativas' && !respondido && (
           <ul className="space-y-2">
-            {ordem.map((index) => (
+            {order.map((index) => (
               <li key={index}>
                 <button type="button" lang="pt-BR" className={OPCAO} onClick={() => escolher(index)}>
                   <TextoComCodigo texto={cartao.alternativas[index].texto} />
@@ -183,10 +183,10 @@ export default function CartaoDaSessao({
         )}
         {afirmacao && !respondido && (
           <div className="grid grid-cols-2 gap-2">
-            <Button className="min-h-12" onClick={() => responder(afirmacao.certa)}>
+            <Button className="min-h-12" onClick={() => answer(afirmacao.certa)}>
               True
             </Button>
-            <Button className="min-h-12" onClick={() => responder(!afirmacao.certa)}>
+            <Button className="min-h-12" onClick={() => answer(!afirmacao.certa)}>
               False
             </Button>
           </div>
@@ -198,10 +198,10 @@ export default function CartaoDaSessao({
         )}
         {flashcard && virado && (
           <div className="grid grid-cols-2 gap-2">
-            <Button className="min-h-12" onClick={() => responder(false)}>
+            <Button className="min-h-12" onClick={() => answer(false)}>
               I forgot
             </Button>
-            <Button variante="principal" className="min-h-12" onClick={() => responder(true)}>
+            <Button variante="principal" className="min-h-12" onClick={() => answer(true)}>
               I knew it
             </Button>
           </div>

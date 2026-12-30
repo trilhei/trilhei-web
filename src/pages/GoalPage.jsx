@@ -7,7 +7,7 @@ import { FOLHA } from '../components/folha'
 import EdicaoDasEtapas from '../components/goals/EdicaoDasEtapas'
 import FormularioDaMeta from '../components/goals/FormularioDaMeta'
 import ModulosDaMeta from '../components/goals/ModulosDaMeta'
-import { contar, dataCurta, previsao, progresso } from '../components/goals/rotulos'
+import { count, dataCurta, previsao, progress } from '../components/goals/rotulos'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useMetas } from '../metas/metasContexto'
@@ -29,7 +29,7 @@ function Resumo({ goal, today }) {
     <div className={`${FOLHA} space-y-4 p-4 sm:p-5`}>
       {etapas.length > 0 && (
         <div className="space-y-2">
-          <p className="font-semibold">{progresso(etapas)}</p>
+          <p className="font-semibold">{progress(etapas)}</p>
           <div
             role="progressbar"
             aria-label="Goal progress"
@@ -47,7 +47,7 @@ function Resumo({ goal, today }) {
       )}
       <div className="text-sm text-tinta-fraca">
         {etapas.length > 0 && !concluida && <p>{paceText(goal.ritmo)}</p>}
-        <p>{previsao(goal, today) + (resumo ? `, ${contar(resumo.inWeek, 'step')} this week` : '')}</p>
+        <p>{previsao(goal, today) + (resumo ? `, ${count(resumo.inWeek, 'step')} this week` : '')}</p>
         {!concluida && goal.fimDoPeriodo < today && (
           <p className="mt-2 text-tinta">
             This goal ended on {dataCurta(goal.fimDoPeriodo, today)}. Edit it to choose a new period, complete it, or
@@ -78,7 +78,7 @@ function Resumo({ goal, today }) {
 }
 
 function Detalhes({ goal }) {
-  const { metas, editar, excluir, devolver } = useMetas()
+  const { metas, editar, excluir, restore } = useMetas()
   const { oferecerDesfazer } = useAcoesComDesfazer()
   const navigate = useNavigate()
   const today = localDay(useNow())
@@ -88,7 +88,7 @@ function Detalhes({ goal }) {
 
   function apagar() {
     const index = metas.indexOf(goal)
-    oferecerDesfazer('Goal deleted', () => devolver(goal, index))
+    oferecerDesfazer('Goal deleted', () => restore(goal, index))
     navigate('/goals')
     excluir(goal.id)
   }
@@ -118,8 +118,8 @@ function Detalhes({ goal }) {
         <FormularioDaMeta
           goal={goal}
           today={today}
-          onSalvar={(dados) => {
-            editar(goal.id, dados)
+          onSalvar={(data) => {
+            editar(goal.id, data)
             setEditando(false)
           }}
           onCancelar={() => setEditando(false)}

@@ -2,31 +2,31 @@ import { Link } from 'react-router-dom'
 import { LibraryIcon, NotebookPenIcon, RouteIcon } from 'lucide-react'
 import Button from '../Button'
 import { FOLHA } from '../folha'
-import { ASSUNTOS, nomeDoAssunto } from '../../cards/catalogo'
-import { situacao } from '../../cards/revisao'
-import { TRILHAS, enderecoDaTrilha } from '../../cards/trilhas'
+import { TOPICS, topicName } from '../../cards/catalog'
+import { status } from '../../cards/schedule'
+import { PATHS, pathAddress } from '../../cards/paths'
 import { ICONES_DOS_ASSUNTOS } from './icones'
 import { TODOS_OS_ASSUNTOS, contarCartoes } from './rotulos'
 
 const BLOCO = `${FOLHA} flex transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta`
 
 function Contagem({ cartoes, revisoes, today }) {
-  const paraHoje = cartoes.filter(({ id }) => situacao(revisoes[id], today) === 'vencido').length
+  const forToday = cartoes.filter(({ id }) => status(revisoes[id], today) === 'due').length
   return (
     <>
       <span className="block text-sm text-tinta-fraca">{contarCartoes(cartoes.length)}</span>
-      {paraHoje > 0 && <span className="block text-sm font-medium text-tomate-escuro">{paraHoje} to review</span>}
+      {forToday > 0 && <span className="block text-sm font-medium text-tomate-escuro">{forToday} to review</span>}
     </>
   )
 }
 
 export default function Catalogo({ cartoes, revisoes, escondidos, today, onMostrar }) {
   const visiveis = cartoes.filter(({ assunto }) => !escondidos.includes(assunto))
-  const ids = new Set([...ASSUNTOS.map(({ id }) => id), ...visiveis.map(({ assunto }) => assunto)])
+  const ids = new Set([...TOPICS.map(({ id }) => id), ...visiveis.map(({ assunto }) => assunto)])
   const blocos = [...ids]
     .map((id) => ({
       id,
-      nome: nomeDoAssunto(id),
+      nome: topicName(id),
       Icone: ICONES_DOS_ASSUNTOS[id] ?? NotebookPenIcon,
       doAssunto: visiveis.filter(({ assunto }) => assunto === id),
     }))
@@ -41,12 +41,12 @@ export default function Catalogo({ cartoes, revisoes, escondidos, today, onMostr
           <Contagem cartoes={visiveis} revisoes={revisoes} today={today} />
         </span>
       </Link>
-      {TRILHAS.map((trilha) => (
-        <Link key={trilha.id} to={enderecoDaTrilha(trilha)} className={`${BLOCO} items-center gap-3 p-4`}>
+      {PATHS.map((path) => (
+        <Link key={path.id} to={pathAddress(path)} className={`${BLOCO} items-center gap-3 p-4`}>
           <RouteIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
           <span>
-            <span className="block font-semibold">{trilha.nome}</span>
-            <span className="block text-sm text-tinta-fraca">A path with {trilha.conceitos.length} topics</span>
+            <span className="block font-semibold">{path.nome}</span>
+            <span className="block text-sm text-tinta-fraca">A path with {path.conceitos.length} topics</span>
           </span>
         </Link>
       ))}
@@ -80,10 +80,10 @@ export default function Catalogo({ cartoes, revisoes, escondidos, today, onMostr
           <ul>
             {escondidos.map((id) => (
               <li key={id} className="flex items-center justify-between gap-3 px-1">
-                {nomeDoAssunto(id)}
+                {topicName(id)}
                 <Button
                   variante="discreto"
-                  aria-label={`Show ${nomeDoAssunto(id)}`}
+                  aria-label={`Show ${topicName(id)}`}
                   className="hover:bg-apagado"
                   onClick={() => onMostrar(id)}
                 >

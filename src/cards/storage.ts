@@ -1,21 +1,21 @@
 import { discardOld, isValidDay } from '../lib/dates'
-import { FORMATOS, NIVEIS, QUANTIDADES, normalizarCartao } from './model'
-import { criarResposta, juntarRespostas, normalizarRespostas } from './respostas'
-import { STAGES, esgotarTempo, responder } from './revisao'
+import { FORMATS, LEVELS, COUNTS, normalizeCard } from './model'
+import { createAnswer, mergeAnswers, normalizeAnswers } from './answers'
+import { STAGES, runOutOfTime, answer } from './schedule'
 import { isOneOf } from '../lib/isOneOf'
 import type { TextStorage } from '../lib/textStorage'
 import type { Card, CardLevel, ReviewPreferences } from './model'
-import type { Answer, AnswerRecord } from './respostas'
-import type { CardReview, CardReviews } from './revisao'
+import type { Answer, AnswerRecord } from './answers'
+import type { CardReview, CardReviews } from './schedule'
 
-const REVISOES = 'revisoes'
-const REVISOES_BACKUP = 'revisoes_backup'
-const RESPOSTAS = 'respostas'
-const PREFERENCIAS = 'revisao_preferencias'
-const CARTOES = 'cartoes'
-const CARTOES_BACKUP = 'cartoes_backup'
+const REVIEWS = 'revisoes'
+const REVIEWS_BACKUP = 'revisoes_backup'
+const ANSWERS = 'respostas'
+const PREFERENCES = 'revisao_preferencias'
+const CARDS = 'cartoes'
+const CARDS_BACKUP = 'cartoes_backup'
 
-export const PREFERENCIAS_PADRAO: ReviewPreferences = {
+export const DEFAULT_PREFERENCES: ReviewPreferences = {
   nivel: null,
   formato: 'flashcards',
   quantidade: 10,
@@ -26,7 +26,8 @@ export const PREFERENCIAS_PADRAO: ReviewPreferences = {
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-const contador = (value: unknown, minimo: number): value is number => Number.isInteger(value) && Number(value) >= minimo
+const isCount = (value: unknown, minimum: number): value is number =>
+  Number.isInteger(value) && Number(value) >= minimum
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== ''
 
 function parseJson(texto: string | null): unknown {
@@ -42,123 +43,123 @@ function write(storage: TextStorage, key: string, value: unknown) {
     storage.setItem(key, JSON.stringify(value))
     return true
   } catch (error) {
-    console.error('Não foi possível salvar a revisão.', error)
+    console.error('Could not save the review.', error)
     return false
   }
 }
 
-function ehRegistro(raw: unknown): raw is CardReview {
+function isRecord(raw: unknown): raw is CardReview {
   return (
     isObject(raw) &&
-    contador(raw.passo, 0) &&
+    isCount(raw.passo, 0) &&
     raw.passo < STAGES.length &&
     isValidDay(raw.proxima) &&
     isValidDay(raw.ultima) &&
-    contador(raw.vezes, 1) &&
-    contador(raw.erros, 0)
+    isCount(raw.vezes, 1) &&
+    isCount(raw.erros, 0)
   )
 }
 
-export function normalizarRevisoes(raw: unknown): CardReviews {
+export function normalizeReviews(raw: unknown): CardReviews {
   if (!isObject(raw)) return {}
   return Object.fromEntries(
     Object.entries(raw).flatMap(([id, record]) => {
-      if (!ehRegistro(record)) return []
+      if (!isRecord(record)) return []
       const { passo, proxima, ultima, vezes, erros } = record
       return [[id, { passo, proxima, ultima, vezes, erros }] as const]
     }),
   )
 }
 
-function guardarCorrompido(storage: TextStorage, key: string, texto: string) {
+function keepCorrupted(storage: TextStorage, key: string, texto: string) {
   try {
     storage.setItem(key, texto)
   } catch (error) {
-    console.error('Não foi possível guardar a revisão corrompida.', error)
+    console.error('Could not keep the corrupted review.', error)
   }
 }
 
-export function carregarRevisoes(storage: TextStorage) {
-  const texto = storage.getItem(REVISOES)
+export function loadReviews(storage: TextStorage) {
+  const texto = storage.getItem(REVIEWS)
   if (texto === null) return {}
   const value = parseJson(texto)
-  if (isObject(value)) return normalizarRevisoes(value)
-  guardarCorrompido(storage, REVISOES_BACKUP, texto)
+  if (isObject(value)) return normalizeReviews(value)
+  keepCorrupted(storage, REVIEWS_BACKUP, texto)
   return {}
 }
 
-export const carregarRespostas = (storage: TextStorage) => normalizarRespostas(parseJson(storage.getItem(RESPOSTAS)))
+export const loadAnswers = (storage: TextStorage) => normalizeAnswers(parseJson(storage.getItem(ANSWERS)))
 
-export function acrescentarRespostas(storage: TextStorage, newItems: AnswerRecord[], now: number) {
-  const currentItems = carregarRespostas(storage)
-  const juntas = juntarRespostas(currentItems, newItems)
-  return juntas === currentItems || write(storage, RESPOSTAS, discardOld(juntas, now))
+export function addAnswers(storage: TextStorage, newItems: AnswerRecord[], now: number) {
+  const currentItems = loadAnswers(storage)
+  const merged = mergeAnswers(currentItems, newItems)
+  return merged === currentItems || write(storage, ANSWERS, discardOld(merged, now))
 }
 
-// Lê de novo antes de gravar, para não apagar uma resposta dada em outra aba
-function mudarRevisao(
+// Reads again before writing, so an answer given in another tab is not erased
+function changeReview(
   storage: TextStorage,
   id: string,
   change: (previous: CardReview | undefined) => CardReview | undefined,
-  aoSalvar: (previous: CardReview | undefined) => void = () => {},
+  onSaved: (previous: CardReview | undefined) => void = () => {},
 ) {
-  const revisoes = carregarRevisoes(storage)
+  const revisoes = loadReviews(storage)
   const previous = revisoes[id]
   const record = change(previous)
   if (record === previous) return true
-  if (!write(storage, REVISOES, { ...revisoes, [id]: record })) return false
-  aoSalvar(previous)
+  if (!write(storage, REVIEWS, { ...revisoes, [id]: record })) return false
+  onSaved(previous)
   return true
 }
 
-// O histórico vem depois do progresso: sem espaço para ele, a revisão continua valendo
-export function registrarResposta(storage: TextStorage, id: string, resposta: Answer) {
-  return mudarRevisao(
+// The history comes after the progress: without space for it, the review still counts
+export function recordAnswer(storage: TextStorage, id: string, resposta: Answer) {
+  return changeReview(
     storage,
     id,
-    (record: CardReview | undefined) => responder(record, resposta),
-    (previous) => acrescentarRespostas(storage, [criarResposta(id, previous, resposta)], resposta.now),
+    (record: CardReview | undefined) => answer(record, resposta),
+    (previous) => addAnswers(storage, [createAnswer(id, previous, resposta)], resposta.now),
   )
 }
 
-export function registrarTempoEsgotado(storage: TextStorage, id: string, today: string) {
-  return mudarRevisao(storage, id, (record: CardReview | undefined) => esgotarTempo(record, today))
+export function recordTimeOut(storage: TextStorage, id: string, today: string) {
+  return changeReview(storage, id, (record: CardReview | undefined) => runOutOfTime(record, today))
 }
 
-export function acrescentarRevisoes(storage: TextStorage, newItems: CardReviews) {
-  const currentItems = carregarRevisoes(storage)
-  const maisRecentes = Object.entries(newItems).filter(([id, { ultima }]) => {
+export function addReviews(storage: TextStorage, newItems: CardReviews) {
+  const currentItems = loadReviews(storage)
+  const newer = Object.entries(newItems).filter(([id, { ultima }]) => {
     const current = currentItems[id]
     return current === undefined || ultima > current.ultima
   })
-  return maisRecentes.length === 0 || write(storage, REVISOES, { ...currentItems, ...Object.fromEntries(maisRecentes) })
+  return newer.length === 0 || write(storage, REVIEWS, { ...currentItems, ...Object.fromEntries(newer) })
 }
 
-export function normalizarPreferencias(raw: unknown): ReviewPreferences {
-  if (!isObject(raw)) return PREFERENCIAS_PADRAO
+export function normalizePreferences(raw: unknown): ReviewPreferences {
+  if (!isObject(raw)) return DEFAULT_PREFERENCES
   return {
-    nivel: isOneOf(NIVEIS, raw.nivel) ? raw.nivel : null,
-    formato: isOneOf(FORMATOS, raw.formato) ? raw.formato : PREFERENCIAS_PADRAO.formato,
-    quantidade: isOneOf(QUANTIDADES, raw.quantidade) ? raw.quantidade : PREFERENCIAS_PADRAO.quantidade,
+    nivel: isOneOf(LEVELS, raw.nivel) ? raw.nivel : null,
+    formato: isOneOf(FORMATS, raw.formato) ? raw.formato : DEFAULT_PREFERENCES.formato,
+    quantidade: isOneOf(COUNTS, raw.quantidade) ? raw.quantidade : DEFAULT_PREFERENCES.quantidade,
     tempo: raw.tempo === true,
     escondidos: Array.isArray(raw.escondidos) ? raw.escondidos.filter(isText) : [],
     niveis: isObject(raw.niveis)
       ? Object.fromEntries(
-          Object.entries(raw.niveis).filter((entry): entry is [string, CardLevel] => isOneOf(NIVEIS, entry[1])),
+          Object.entries(raw.niveis).filter((entry): entry is [string, CardLevel] => isOneOf(LEVELS, entry[1])),
         )
       : {},
   }
 }
 
-export function carregarPreferencias(storage: TextStorage) {
-  return normalizarPreferencias(parseJson(storage.getItem(PREFERENCIAS)))
+export function loadPreferences(storage: TextStorage) {
+  return normalizePreferences(parseJson(storage.getItem(PREFERENCES)))
 }
 
-export function salvarPreferencias(storage: TextStorage, preferencias: ReviewPreferences) {
-  return write(storage, PREFERENCIAS, preferencias)
+export function savePreferences(storage: TextStorage, preferencias: ReviewPreferences) {
+  return write(storage, PREFERENCES, preferencias)
 }
 
-export function juntarPreferencias(currentItems: ReviewPreferences, newItems: ReviewPreferences): ReviewPreferences {
+export function mergePreferences(currentItems: ReviewPreferences, newItems: ReviewPreferences): ReviewPreferences {
   return {
     ...currentItems,
     escondidos: [...new Set([...currentItems.escondidos, ...newItems.escondidos])],
@@ -166,25 +167,25 @@ export function juntarPreferencias(currentItems: ReviewPreferences, newItems: Re
   }
 }
 
-export const normalizarCartoes = (raw: unknown) =>
-  Array.isArray(raw) ? raw.map(normalizarCartao).filter((cartao) => cartao !== null) : []
+export const normalizeCards = (raw: unknown) =>
+  Array.isArray(raw) ? raw.map(normalizeCard).filter((cartao) => cartao !== null) : []
 
-// Só os cartões da pessoa. Os prontos vêm com o app e nunca são gravados aqui
-export function carregarCartoes(storage: TextStorage) {
-  const texto = storage.getItem(CARTOES)
+// Only the person's cards. The ready ones come with the app and are never saved here
+export function loadCards(storage: TextStorage) {
+  const texto = storage.getItem(CARDS)
   if (texto === null) return []
   const value = parseJson(texto)
-  if (Array.isArray(value)) return normalizarCartoes(value)
-  guardarCorrompido(storage, CARTOES_BACKUP, texto)
+  if (Array.isArray(value)) return normalizeCards(value)
+  keepCorrupted(storage, CARDS_BACKUP, texto)
   return []
 }
 
-export function salvarCartoes(storage: TextStorage, cartoes: Card[]) {
-  return write(storage, CARTOES, cartoes)
+export function saveCards(storage: TextStorage, cartoes: Card[]) {
+  return write(storage, CARDS, cartoes)
 }
 
-// Os prontos vêm primeiro e nunca são trocados por um cartão da pessoa com o mesmo id
-export function comOsDaPessoa(prontos: Card[], storage: TextStorage) {
-  const ids = new Set(prontos.map(({ id }) => id))
-  return [...prontos, ...carregarCartoes(storage).filter(({ id }) => !ids.has(id))]
+// The ready ones come first and are never replaced by a card of the person with the same id
+export function withOwnCards(readyCards: Card[], storage: TextStorage) {
+  const ids = new Set(readyCards.map(({ id }) => id))
+  return [...readyCards, ...loadCards(storage).filter(({ id }) => !ids.has(id))]
 }

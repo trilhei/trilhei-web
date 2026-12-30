@@ -13,7 +13,7 @@ import {
 const QUARTA = new Date(2026, 11, 30, 9, 0)
 const HOJE = '2026-12-30'
 const MIN = 60_000
-const record = (dados) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-27', vezes: 1, erros: 0, ...dados })
+const record = (data) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-27', vezes: 1, erros: 0, ...data })
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
 const study = (extra) => ({
   id: 'a',
@@ -84,7 +84,7 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
 
   test('sem cartões para hoje, a tela de tarefas não baixa nenhum cartão', async ({ page }) => {
     const baixados = []
-    page.on('request', (pedido) => /assets\/(redes|git|docker)-/.test(pedido.url()) && baixados.push(pedido.url()))
+    page.on('request', (request) => /assets\/(redes|git|docker)-/.test(request.url()) && baixados.push(request.url()))
     await page.addInitScript(() => Object.defineProperty(navigator, 'serviceWorker', { value: undefined }))
     await salvarNoNavegador(page, { revisoes: { [CARTAO]: record({ proxima: '2027-01-05' }) } })
     await page.goto('/')
@@ -205,8 +205,11 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
       })
       await page.clock.setFixedTime(new Date(`${day}T09:00:00`))
       await page.reload()
-      const naTela = page.getByRole('region', { name: 'Today' }).getByRole('listitem').filter({ hasText: 'Due today' })
-      await naTela.getByRole('button', { name: /^Done/ }).click()
+      const onScreen = page
+        .getByRole('region', { name: 'Today' })
+        .getByRole('listitem')
+        .filter({ hasText: 'Due today' })
+      await onScreen.getByRole('button', { name: /^Done/ }).click()
     }
     await expect(pergunta(page)).toHaveCount(0)
     expect(await tarefasSalvas(page)).toHaveLength(7)

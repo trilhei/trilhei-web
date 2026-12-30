@@ -61,12 +61,12 @@ describe('duas abas', () => {
 
   it('ao fechar o app, para de ouvir a outra aba', () => {
     const listen = vi.spyOn(window, 'addEventListener')
-    const parar = vi.spyOn(window, 'removeEventListener')
+    const stop = vi.spyOn(window, 'removeEventListener')
     const { unmount } = renderApp('/', { alertas })
     unmount()
-    const contar = (espia) => espia.mock.calls.filter(([tipo]) => tipo === 'storage').length
-    expect(contar(listen)).toBeGreaterThan(0)
-    expect(contar(parar)).toBe(contar(listen))
+    const count = (espia) => espia.mock.calls.filter(([tipo]) => tipo === 'storage').length
+    expect(count(listen)).toBeGreaterThan(0)
+    expect(count(stop)).toBe(count(listen))
   })
 })
 
@@ -74,12 +74,12 @@ describe('falha ao salvar', () => {
   it('avisa enquanto não consegue gravar e tira o aviso quando volta a gravar', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     let cheio = false
-    const dados = new Map([['tasks', JSON.stringify([task('A')])]])
+    const data = new Map([['tasks', JSON.stringify([task('A')])]])
     const storage = {
-      getItem: (key) => dados.get(key) ?? null,
+      getItem: (key) => data.get(key) ?? null,
       setItem: (key, value) => {
         if (cheio) throw new Error('QuotaExceeded')
-        dados.set(key, value)
+        data.set(key, value)
       },
     }
     renderApp('/', { alertas, storage })

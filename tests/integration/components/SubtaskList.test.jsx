@@ -32,11 +32,11 @@ describe('SubtaskList', () => {
 
   it('envia o título do passo novo e limpa o campo', async () => {
     const { onAdd } = renderLista()
-    const campo = screen.getByLabelText('New step')
-    await userEvent.type(campo, 'Enviar por e-mail')
+    const field = screen.getByLabelText('New step')
+    await userEvent.type(field, 'Enviar por e-mail')
     await userEvent.click(screen.getByRole('button', { name: 'Add step' }))
     expect(onAdd).toHaveBeenCalledWith('Enviar por e-mail')
-    expect(campo).toHaveValue('')
+    expect(field).toHaveValue('')
   })
 
   it('recusa passo só com espaços e mostra "Enter a step."', async () => {
