@@ -1,11 +1,13 @@
 import { LIMITES_DA_META } from './model'
 
+type ReadModule = { nome: string; etapas: string[] }
+
 const MODULO = /^#+\s*/
 const MARCADOR = /^(?:[-*•]\s+|\d+[.)]\s+)?(?:\[[ xX]?\]\s+)?/
 
-export function lerLista(texto, jaExistem = 0) {
-  const modulos = []
-  const erros = []
+export function lerLista(texto: string, jaExistem = 0) {
+  const modulos: ReadModule[] = []
+  const erros: string[] = []
   let etapas = 0
 
   texto.split('\n').forEach((bruta, indice) => {
@@ -21,8 +23,9 @@ export function lerLista(texto, jaExistem = 0) {
       modulos.push({ nome: conteudo, etapas: [] })
       return
     }
-    if (modulos.length === 0) modulos.push({ nome: '', etapas: [] })
-    modulos.at(-1).etapas.push(conteudo)
+    const aberto = modulos.at(-1)
+    if (aberto === undefined) modulos.push({ nome: '', etapas: [conteudo] })
+    else aberto.etapas.push(conteudo)
     etapas += 1
   })
 

@@ -1,9 +1,11 @@
 import { normalizarLista } from './model'
+import type { TextStorage } from '../lib/textStorage'
+import type { Task } from './model'
 
 const CHAVE = 'tasks'
 const CHAVE_BACKUP = 'tasks_backup'
 
-function lerJson(texto) {
+function lerJson(texto: string): unknown {
   try {
     return JSON.parse(texto)
   } catch {
@@ -11,7 +13,7 @@ function lerJson(texto) {
   }
 }
 
-export function loadTasks(storage, nowIso) {
+export function loadTasks(storage: TextStorage, nowIso: string) {
   const texto = storage.getItem(CHAVE)
   if (texto === null) return []
 
@@ -22,7 +24,7 @@ export function loadTasks(storage, nowIso) {
   return []
 }
 
-function gravar(storage, key, tasks) {
+function gravar(storage: TextStorage, key: string, tasks: Task[]) {
   try {
     storage.setItem(key, JSON.stringify(tasks))
     return true
@@ -32,10 +34,10 @@ function gravar(storage, key, tasks) {
   }
 }
 
-export function saveTasks(storage, tasks) {
+export function saveTasks(storage: TextStorage, tasks: Task[]) {
   return gravar(storage, CHAVE, tasks)
 }
 
-export function guardarBackup(storage, tasks) {
+export function guardarBackup(storage: TextStorage, tasks: Task[]) {
   return gravar(storage, CHAVE_BACKUP, tasks)
 }

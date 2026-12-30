@@ -3,7 +3,8 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { BOTAO_DE_ICONE, FOLHA } from '../folha'
 import { weekdayAndDate, fullMonth } from '../../lib/dates'
 import { montarMes } from '../../metas/calendario'
-import { fimDaSemana, fimDoPeriodo, addDays } from '../../metas/model'
+import { addDays } from '../../lib/dates'
+import { fimDaSemana, fimDoPeriodo } from '../../metas/model'
 
 const NOMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 

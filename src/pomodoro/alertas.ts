@@ -1,8 +1,22 @@
+type Tone = { frequencia: number; atraso: number; duracao: number; volume: number }
+
+export type AlertSound = 'foco' | 'descanso' | 'reta' | 'fim'
+
+type Message = { titulo: string; corpo: string }
+
+// `renotify` exists in Chrome and is not in the TypeScript definitions
+type NotificationWithRenotify = NotificationOptions & { renotify?: boolean }
+
 const GRAVE = 523
 const AGUDO = 784
 
-const tom = (frequencia, atraso, duracao = 0.2, volume = 0.3) => ({ frequencia, atraso, duracao, volume })
-const NOTAS = {
+const tom = (frequencia: number, atraso: number, duracao = 0.2, volume = 0.3): Tone => ({
+  frequencia,
+  atraso,
+  duracao,
+  volume,
+})
+const NOTAS: Record<AlertSound, Tone[]> = {
   foco: [tom(GRAVE, 0), tom(AGUDO, 0.22, 0.35)],
   descanso: [tom(AGUDO, 0), tom(GRAVE, 0.22, 0.35)],
   reta: [tom(GRAVE, 0, 0.8, 0.15)],
@@ -13,8 +27,15 @@ const TOLERANCIA_MS = 2_000
 const GUARDAR_VEZ_MS = 90_000
 const VIBRACAO = [200, 100, 200]
 
-export function criarAlertas(janela) {
-  let audio = null
+type AlertWindow = { navigator: Pick<Navigator, 'locks' | 'serviceWorker' | 'vibrate'> } & Pick<
+  typeof globalThis,
+  'AudioContext' | 'Notification'
+>
+
+export type Alerts = ReturnType<typeof criarAlertas>
+
+export function criarAlertas(janela: AlertWindow) {
+  let audio: AudioContext | null = null
 
   function contextoDeAudio() {
     if (audio || typeof janela.AudioContext !== 'function') return audio
@@ -26,21 +47,21 @@ export function criarAlertas(janela) {
     return audio
   }
 
-  function acordar(ctx) {
+  function acordar(ctx: AudioContext) {
     return ctx.state === 'running' ? null : ctx.resume()
   }
 
-  function soar(tipo) {
+  function soar(ctx: AudioContext, tipo: AlertSound) {
     try {
       for (const { frequencia, atraso, duracao, volume } of NOTAS[tipo]) {
-        const inicio = audio.currentTime + atraso
-        const oscilador = audio.createOscillator()
-        const ganho = audio.createGain()
+        const inicio = ctx.currentTime + atraso
+        const oscilador = ctx.createOscillator()
+        const ganho = ctx.createGain()
         oscilador.frequency.value = frequencia
         ganho.gain.setValueAtTime(volume, inicio)
         ganho.gain.exponentialRampToValueAtTime(0.001, inicio + duracao)
         oscilador.connect(ganho)
-        ganho.connect(audio.destination)
+        ganho.connect(ctx.destination)
         oscilador.start(inicio)
         oscilador.stop(inicio + duracao)
       }
@@ -50,19 +71,19 @@ export function criarAlertas(janela) {
   }
 
   // Sem um toque na página, o navegador segura o som. Se ele só for liberado depois, o aviso já perdeu a hora
-  function comAudio(tarefa) {
+  function comAudio(tarefa: (ctx: AudioContext) => void) {
     const ctx = contextoDeAudio()
     if (!ctx) return
     const pedidoEm = Date.now()
     const espera = acordar(ctx)
-    if (ctx.state === 'running') tarefa()
-    else espera?.then(() => Date.now() - pedidoEm <= TOLERANCIA_MS && tarefa()).catch(() => {})
+    if (ctx.state === 'running') tarefa(ctx)
+    else espera?.then(() => Date.now() - pedidoEm <= TOLERANCIA_MS && tarefa(ctx)).catch(() => {})
   }
 
   // Com o app em duas abas, a primeira que chega ao instante do aviso fica com ele
-  function emUmaAba(nome, instante, tarefa) {
+  function emUmaAba(nome: string, instante: number | null | undefined, tarefa: () => void) {
     const { locks } = janela.navigator
-    if (instante === undefined || locks === undefined) {
+    if (instante == null || locks === undefined) {
       tarefa()
       return
     }
@@ -75,12 +96,13 @@ export function criarAlertas(janela) {
       .catch(() => {})
   }
 
-  const tocar = (tipo, instante) => comAudio(() => emUmaAba(tipo, instante, () => soar(tipo)))
+  const tocar = (tipo: AlertSound, instante?: number | null) =>
+    comAudio((ctx) => emUmaAba(tipo, instante, () => soar(ctx, tipo)))
 
-  function notificar({ titulo, corpo }) {
+  function notificar({ titulo, corpo }: Message) {
     const Notificacao = janela.Notification
     if (typeof Notificacao !== 'function' || Notificacao.permission !== 'granted') return
-    const opcoes = { body: corpo, tag: 'pomodoro', renotify: true, icon: '/icone-192.png' }
+    const opcoes: NotificationWithRenotify = { body: corpo, tag: 'pomodoro', renotify: true, icon: '/icone-192.png' }
 
     function comum() {
       try {
@@ -121,7 +143,7 @@ export function criarAlertas(janela) {
       }
     },
     tocar,
-    avisar(mensagem, instante) {
+    avisar(mensagem: Message, instante?: number | null) {
       tocar('fim', instante)
       emUmaAba('notificacao', instante, () => {
         notificar(mensagem)

@@ -1,23 +1,27 @@
 import { REVISAO } from './revisao'
 import { dayOf, localDay, msOfDay } from '../lib/dates'
+import type { Task } from '../tasks/model'
+import type { FocusSession } from './focos'
+
+type WeekGroup = { title: string; revisao: boolean; tasks: Task[]; focos: FocusSession[] }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export function diasDaSemana(day, deslocamento = 0) {
+export function diasDaSemana(day: string, deslocamento = 0) {
   const ms = msOfDay(day)
   const desdeSegunda = (new Date(ms).getUTCDay() + 6) % 7
   const segunda = ms + (deslocamento * 7 - desdeSegunda) * DAY_MS
   return Array.from({ length: 7 }, (_, indice) => dayOf(segunda + indice * DAY_MS))
 }
 
-const somar = (itens, value) => itens.reduce((total, item) => total + value(item), 0)
+const somar = <T>(itens: T[], value: (item: T) => number) => itens.reduce((total, item) => total + value(item), 0)
 
-const diaDoFoco = (foco) => localDay(Date.parse(foco.em))
+const diaDoFoco = (foco: FocusSession) => localDay(Date.parse(foco.em))
 
-const concluidaEm = (task, dias) =>
+const concluidaEm = (task: Task, dias: string[]) =>
   task.iscompleted && task.completedAt !== null && dias.includes(localDay(Date.parse(task.completedAt)))
 
-export function minutosPorDia(focos, dias) {
+export function minutosPorDia(focos: FocusSession[], dias: string[]) {
   return dias.map((day) =>
     somar(
       focos.filter((foco) => diaDoFoco(foco) === day),
@@ -26,7 +30,7 @@ export function minutosPorDia(focos, dias) {
   )
 }
 
-function linha({ title, revisao, tasks, focos }, dias) {
+function linha({ title, revisao, tasks, focos }: WeekGroup, dias: string[]) {
   const existentes = new Set(tasks.map(({ id }) => id))
   const deExcluidas = focos.filter(({ taskId }) => !existentes.has(taskId)).length
   return {
@@ -40,15 +44,18 @@ function linha({ title, revisao, tasks, focos }, dias) {
   }
 }
 
-export function linhasDaSemana(tasks, focos, dias) {
+export function linhasDaSemana(tasks: Task[], focos: FocusSession[], dias: string[]) {
   const daSemana = focos.filter((foco) => dias.includes(diaDoFoco(foco)))
   const comFoco = new Set(daSemana.map(({ taskId }) => taskId))
   const tituloAtual = new Map(tasks.map((task) => [task.id, task.title]))
-  const grupos = new Map()
-  const grupo = (title, revisao = false) => {
+  const grupos = new Map<string, WeekGroup>()
+  const grupo = (title: string, revisao = false) => {
     const key = `${revisao}:${title}`
-    if (!grupos.has(key)) grupos.set(key, { title, revisao, tasks: [], focos: [] })
-    return grupos.get(key)
+    const existente = grupos.get(key)
+    if (existente !== undefined) return existente
+    const novo: WeekGroup = { title, revisao, tasks: [], focos: [] }
+    grupos.set(key, novo)
+    return novo
   }
   for (const task of tasks) {
     if (concluidaEm(task, dias) || comFoco.has(task.id)) grupo(task.title).tasks.push(task)
@@ -63,7 +70,7 @@ export function linhasDaSemana(tasks, focos, dias) {
     .sort((a, b) => b.minutos - a.minutos || b.vezes - a.vezes)
 }
 
-export function formatarMinutos(total) {
+export function formatarMinutos(total: number) {
   const hours = Math.floor(total / 60)
   const minutos = total % 60
   if (total === 0) return '0 min'

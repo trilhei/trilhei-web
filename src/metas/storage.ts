@@ -1,9 +1,11 @@
 import { normalizarMetas } from './model'
+import type { TextStorage } from '../lib/textStorage'
+import type { Goal } from './model'
 
 const CHAVE = 'metas'
 const CHAVE_BACKUP = 'metas_backup'
 
-function gravar(storage, key, texto) {
+function gravar(storage: TextStorage, key: string, texto: string) {
   try {
     storage.setItem(key, texto)
     return true
@@ -13,11 +15,11 @@ function gravar(storage, key, texto) {
   }
 }
 
-export function carregarMetas(storage) {
+export function carregarMetas(storage: TextStorage): { metas: Goal[]; corrompidas: boolean } {
   const texto = storage.getItem(CHAVE)
   if (texto === null) return { metas: [], corrompidas: false }
   try {
-    const value = JSON.parse(texto)
+    const value: unknown = JSON.parse(texto)
     if (Array.isArray(value)) return { metas: normalizarMetas(value), corrompidas: false }
   } catch {
     // Texto que não é JSON segue o mesmo caminho de um valor que não é lista
@@ -26,6 +28,7 @@ export function carregarMetas(storage) {
   return { metas: [], corrompidas: true }
 }
 
-export const salvarMetas = (storage, metas) => gravar(storage, CHAVE, JSON.stringify(metas))
+export const salvarMetas = (storage: TextStorage, metas: Goal[]) => gravar(storage, CHAVE, JSON.stringify(metas))
 
-export const guardarMetas = (storage, metas) => gravar(storage, CHAVE_BACKUP, JSON.stringify(metas))
+export const guardarMetas = (storage: TextStorage, metas: Goal[]) =>
+  gravar(storage, CHAVE_BACKUP, JSON.stringify(metas))

@@ -7,18 +7,64 @@ import { desfazerPlano, naSecao, planejar } from './planejar'
 import { diaDaRotina } from './prazo'
 import { concluir, reabrir } from './repeticao'
 import { criarRevisao } from './revisao'
+import { isOneOf } from '../lib/isOneOf'
+import type { ReviewInterval } from '../cards/revisao'
+import type { FocusMinutes } from '../pomodoro/pomodoro'
+import type { Priority, Subtask, Task } from './model'
+import type { DaySection, Neighbors } from './planejar'
+import type { Repetition } from './prazo'
 
-function atualizar(tasks, id, mudar) {
+export type ImportMode = 'juntar' | 'substituir'
+
+export type StepToPlace = { id: string; titulo: string }
+
+type PlaceSteps = { etapas: StepToPlace[]; today: string; now: string }
+
+export type TasksAction =
+  | {
+      type: 'add'
+      title: string
+      description: string
+      dueDate?: string | null
+      repeat?: Repetition | null
+      now: string
+      id?: string
+    }
+  | { type: 'toggle'; id: string; now: string; nextId: string }
+  | { type: 'remove'; id: string }
+  | { type: 'restore'; task: Task; index: number }
+  | { type: 'import'; tasks: Task[]; modo: ImportMode }
+  | { type: 'sync'; tasks: Task[] }
+  | { type: 'setTitle'; id: string; title: string }
+  | { type: 'setDescription'; id: string; description: string }
+  | ({ type: 'placeSteps' } & PlaceSteps)
+  | ({ type: 'plan'; id: string; secao: DaySection; today: string } & Neighbors)
+  | { type: 'unplan'; id: string; todaySince: string | null; dueDate: string | null; index: number }
+  | { type: 'setDue'; id: string; day: string | null }
+  | { type: 'setRepeat'; id: string; repeat: Repetition | null }
+  | { type: 'setPriority'; id: string; priority: Priority }
+  | { type: 'setEstimate'; id: string; value: number }
+  | { type: 'setFocusMinutes'; id: string; minutes: FocusMinutes }
+  | { type: 'setStudy'; id: string; study: boolean }
+  | { type: 'addReview'; id: string; newId: string; dias: ReviewInterval; today: string; now: string }
+  | { type: 'addSubtask'; id: string; title: string; subId?: string }
+  | { type: 'toggleSubtask'; id: string; subId: string }
+  | { type: 'removeSubtask'; id: string; subId: string }
+  | { type: 'moveSubtask'; id: string; from: number; to: number }
+  | { type: 'incrementPomodoro'; id: string }
+
+function atualizar(tasks: Task[], id: string, mudar: (task: Task) => Task) {
   return tasks.map((task) => (task.id === id ? mudar(task) : task))
 }
 
-function atualizarPassos(tasks, id, mudar) {
+function atualizarPassos(tasks: Task[], id: string, mudar: (subtasks: Subtask[]) => Subtask[]) {
   return atualizar(tasks, id, (task) => ({ ...task, subtasks: mudar(task.subtasks) }))
 }
 
-const limitarEstimativa = (value) => Math.min(LIMITES.pomodorosMax, Math.max(LIMITES.pomodorosMin, Math.round(value)))
+const limitarEstimativa = (value: number) =>
+  Math.min(LIMITES.pomodorosMax, Math.max(LIMITES.pomodorosMin, Math.round(value)))
 
-function colocarEtapas(tasks, { etapas, today, now }) {
+function colocarEtapas(tasks: Task[], { etapas, today, now }: PlaceSteps) {
   const existentes = new Map(tasks.map((task) => [task.id, task]))
   const novas = etapas
     .filter(({ id }) => !existentes.has(idDaTarefa(id)))
@@ -29,7 +75,7 @@ function colocarEtapas(tasks, { etapas, today, now }) {
   return nadaMudou ? tasks : [...atuais, ...novas]
 }
 
-export function tasksReducer(tasks, action) {
+export function tasksReducer(tasks: Task[], action: TasksAction): Task[] {
   switch (action.type) {
     case 'add':
       return [
@@ -103,7 +149,7 @@ export function tasksReducer(tasks, action) {
       )
 
     case 'setPriority':
-      if (!PRIORIDADES.includes(action.priority)) return tasks
+      if (!isOneOf(PRIORIDADES, action.priority)) return tasks
       return atualizar(tasks, action.id, (task) => ({ ...task, priority: action.priority }))
 
     case 'setEstimate':
@@ -114,7 +160,7 @@ export function tasksReducer(tasks, action) {
       }))
 
     case 'setFocusMinutes':
-      if (!MINUTOS_DE_FOCO.includes(action.minutes)) return tasks
+      if (!isOneOf(MINUTOS_DE_FOCO, action.minutes)) return tasks
       return atualizar(tasks, action.id, (task) => ({ ...task, focusMinutes: action.minutes }))
 
     case 'setStudy':

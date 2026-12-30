@@ -1,12 +1,17 @@
 import { minutosDeFoco } from '../pomodoro/pomodoro'
+import type { FocusMinutes } from '../pomodoro/pomodoro'
 
-const ehTexto = (value) => typeof value === 'string' && value !== ''
+export type FocusSession = { id: string; taskId: string; title: string; em: string; minutos: FocusMinutes }
 
-export function criarFoco({ taskId, title, instante, minutos }) {
+const ehTexto = (value: unknown) => typeof value === 'string' && value !== ''
+
+type FinishedFocus = { taskId: string; title: string; instante: number; minutos: FocusMinutes }
+
+export function criarFoco({ taskId, title, instante, minutos }: FinishedFocus): FocusSession {
   return { id: `${taskId}:${instante}`, taskId, title, em: new Date(instante).toISOString(), minutos }
 }
 
-export function normalizarFocos(raw) {
+export function normalizarFocos(raw: unknown): FocusSession[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter(
@@ -22,7 +27,7 @@ export function normalizarFocos(raw) {
     .map(({ id, taskId, title, em, minutos }) => ({ id, taskId, title, em, minutos: minutosDeFoco(minutos) }))
 }
 
-export function juntarFocos(atuais, novos) {
+export function juntarFocos(atuais: FocusSession[], novos: FocusSession[]) {
   const porId = new Map(atuais.map((foco) => [foco.id, foco]))
   for (const foco of novos) {
     if (!porId.has(foco.id)) porId.set(foco.id, foco)
