@@ -153,7 +153,7 @@ They run in GitHub Actions on every PR, in both repositories (decision 63). Each
 | Job | `trilhei-web` | `trilhei-api` |
 | --- | ------------- | ------------- |
 | Lint | `oxlint` | `ruff check` |
-| Format | To be chosen | `ruff format --check` |
+| Format | `prettier --check` | `ruff format --check` |
 | Types | `tsc --noEmit`, with TypeScript | `mypy` |
 | Tests | Vitest | pytest, with a real PostgreSQL |
 | Browser | Playwright, on desktop, Android and iPhone (WebKit) | Does not apply |
