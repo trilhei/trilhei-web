@@ -1,5 +1,6 @@
 import AvisoNaoSalvo from './components/AvisoNaoSalvo'
 import AvisoNovaVersao from './components/AvisoNovaVersao'
+import TestSiteNotice from './components/TestSiteNotice'
 import { MetasProvider } from './metas/MetasProvider'
 import { PomodoroProvider } from './pomodoro/PomodoroProvider'
 import { SomProvider } from './sons/SomProvider'
@@ -14,6 +15,7 @@ export function AppProviders({ storage, alertas, tocador, children }) {
         <MetasProvider storage={storage}>
           <PomodoroProvider storage={storage} alertas={alertas}>
             <SomProvider storage={storage} tocador={tocador}>
+              <TestSiteNotice />
               <AvisoNaoSalvo />
               <AvisoNovaVersao />
               <DesfazerProvider>{children}</DesfazerProvider>
