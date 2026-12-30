@@ -49,7 +49,7 @@ test('UC-13: nenhuma tela mostra português, e o texto da pessoa fica como ela e
   await page.getByRole('button', { name: 'Settings' }).click()
   await soEmIngles(page)
 
-  for (const rota of ['/resumo', '/sobre', '/task/a', '/task/nope']) {
+  for (const rota of ['/summary', '/about', '/task/a', '/task/nope']) {
     await page.goto(rota)
     await soEmIngles(page)
   }

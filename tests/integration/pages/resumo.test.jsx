@@ -62,14 +62,14 @@ describe('resumo da semana', () => {
   })
 
   it('lista o que foi feito, com o estimado contra o feito', () => {
-    renderApp('/resumo')
+    renderApp('/summary')
     const list = within(screen.getByRole('list', { name: 'What you did' })).getAllByRole('listitem')
     expect(list).toHaveLength(1)
     expect(list[0]).toHaveTextContent('RelatórioCompleted, estimated 2, did 31 h')
   })
 
   it('navega entre semanas e não passa da atual', () => {
-    renderApp('/resumo')
+    renderApp('/summary')
     expect(botao('Next week')).toBeDisabled()
     fireEvent.click(botao('Previous week'))
     expect(screen.getByText('Dec 14 to Dec 20')).toBeInTheDocument()

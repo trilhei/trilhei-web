@@ -6,7 +6,7 @@ const SECTIONS = [
   { path: '/', nome: 'Tasks', Icon: ListChecksIcon },
   { path: '/goals', nome: 'Goals', Icon: TargetIcon },
   { path: '/review', nome: 'Review', Icon: GraduationCapIcon },
-  { path: '/resumo', nome: 'Summary', Icon: BarChart3Icon },
+  { path: '/summary', nome: 'Summary', Icon: BarChart3Icon },
 ]
 
 const SECTION =

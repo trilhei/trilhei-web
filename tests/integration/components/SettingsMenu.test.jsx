@@ -44,7 +44,7 @@ describe('menu da engrenagem', () => {
     const { router } = renderApp('/')
     await userEvent.click(gear())
     await userEvent.click(screen.getByRole('link', { name: 'About' }))
-    expect(router.state.location.pathname).toBe('/sobre')
+    expect(router.state.location.pathname).toBe('/about')
     expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(4)
     await userEvent.click(screen.getByRole('button', { name: 'Back' }))

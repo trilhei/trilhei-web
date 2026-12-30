@@ -13,8 +13,11 @@ import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { goalOfPath } from '../goals/taskLink'
 import { useGoals } from '../goals/goalsContext'
+import type { Card } from '../cards/model'
+import type { CardReviews } from '../cards/schedule'
+import type { Path } from '../cards/paths'
 
-function Conteudo({ path, cartoes, revisoes }) {
+function Conteudo({ path, cartoes, revisoes }: { path: Path; cartoes: Card[]; revisoes: CardReviews }) {
   const { metas, create } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
@@ -51,7 +54,9 @@ function Conteudo({ path, cartoes, revisoes }) {
   )
 }
 
-export default function PathPage({ storage = window.localStorage, load = loadReadyCards }) {
+type Props = { storage?: Storage; load?: () => Promise<Card[]> }
+
+export default function PathPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
   const { trilhaId } = useParams()
   const { cartoes, failed, retry } = useCards(load, storage)
   const path = pathById(trilhaId)

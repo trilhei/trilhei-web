@@ -10,18 +10,20 @@ import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useGoals } from '../goals/goalsContext'
 import { stepsOf } from '../goals/model'
+import type { Goal } from '../goals/model'
 
-const aberta = ({ concluidaEm }) => concluidaEm === null
+const aberta = ({ concluidaEm }: Goal) => concluidaEm === null
 
-function secoesDas(metas, today) {
+function secoesDas(metas: Goal[], today: string) {
   const openItems = metas.filter(aberta)
   const noPrazo = openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
-  return [
+  const secoes: [titulo: string, items: Goal[]][] = [
     ['Not finished', openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo < today)],
     ['Week', noPrazo.filter(({ periodo }) => periodo === 'semana')],
     ['Month', noPrazo.filter(({ periodo }) => periodo === 'mes')],
     ['Year', noPrazo.filter(({ periodo }) => periodo === 'ano')],
-  ].filter(([, items]) => items.length > 0)
+  ]
+  return secoes.filter(([, items]) => items.length > 0)
 }
 
 export default function GoalsPage() {
@@ -31,7 +33,7 @@ export default function GoalsPage() {
   const [criando, setCriando] = useState(false)
   const concluidas = metas.filter((goal) => !aberta(goal))
 
-  const listar = (items) => (
+  const listar = (items: Goal[]) => (
     <ul className={`${SHEET} px-1 py-1`}>
       {items.map((goal) => (
         <GoalCard

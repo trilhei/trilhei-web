@@ -15,8 +15,9 @@ import { countDone, stepsOf } from '../goals/model'
 import { nextStep, paceSummary, paceText } from '../goals/pace'
 import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
+import type { Goal } from '../goals/model'
 
-function Resumo({ goal, today }) {
+function Resumo({ goal, today }: { goal: Goal; today: string }) {
   const { tasks } = useTasks()
   const { pause, complete, reopen, bringOneMore } = useGoals()
   const etapas = stepsOf(goal)
@@ -77,7 +78,7 @@ function Resumo({ goal, today }) {
   )
 }
 
-function Detalhes({ goal }) {
+function Detalhes({ goal }: { goal: Goal }) {
   const { metas, edit, remove, restore } = useGoals()
   const { offerUndo } = useActionsWithUndo()
   const navigate = useNavigate()

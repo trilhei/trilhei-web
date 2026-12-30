@@ -49,7 +49,7 @@ test('UC-12: a rotina da semana vira uma linha, e a tarefa excluída continua no
   )
   await page.goto('/task/x')
   await page.getByRole('button', { name: 'Delete task' }).click()
-  await page.goto('/resumo')
+  await page.goto('/summary')
   await expect(page.getByRole('list', { name: 'What you did' }).getByRole('listitem')).toHaveText([
     'Duolingo5 times, estimated 5, did 550 min',
     'Old ideaDeleted, did 125 min',

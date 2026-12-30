@@ -68,7 +68,7 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
     await botao(page, 'Back to tasks').click()
     await expect(page.getByRole('link', { name: 'Read' })).toBeVisible()
     await expect(page.getByRole('link', { name: /^Review \d/ })).toHaveCount(0)
-    await page.goto('/resumo')
+    await page.goto('/summary')
     await expect(page.getByRole('list', { name: 'What you did' })).toHaveText('ReviewDid 125 min')
   })
 

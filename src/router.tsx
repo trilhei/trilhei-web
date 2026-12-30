@@ -8,8 +8,9 @@ import PathPage from './pages/PathPage'
 import ReviewPage from './pages/ReviewPage'
 import SummaryPage from './pages/SummaryPage'
 import TaskPage from './pages/TaskPage'
+import type { RouteObject } from 'react-router-dom'
 
-export const routes = [
+export const routes: RouteObject[] = [
   {
     path: '/',
     element: <HomePage />,
@@ -43,11 +44,11 @@ export const routes = [
     element: <ReviewPage />,
   },
   {
-    path: '/resumo',
+    path: '/summary',
     element: <SummaryPage />,
   },
   {
-    path: '/sobre',
+    path: '/about',
     element: <AboutPage />,
   },
 ]

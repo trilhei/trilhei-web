@@ -9,8 +9,9 @@ import { loadReadyCards, topicName } from '../cards/catalog'
 import { mergeCards } from '../cards/model'
 import { loadCards, saveCards } from '../cards/storage'
 import { useActionsWithUndo } from '../tasks/undoContext'
+import type { Card } from '../cards/model'
 
-function BotaoExcluir({ nome, onClick }) {
+function BotaoExcluir({ nome, onClick }: { nome: string; onClick: () => void }) {
   return (
     <button type="button" aria-label={nome} className={ICON_BUTTON} onClick={onClick}>
       <Trash2Icon className="h-5 w-5" aria-hidden="true" />
@@ -18,12 +19,12 @@ function BotaoExcluir({ nome, onClick }) {
   )
 }
 
-export default function CardsPage({ storage = window.localStorage }) {
+export default function CardsPage({ storage = window.localStorage }: { storage?: Storage }) {
   const [cartoes, setCards] = useState(() => loadCards(storage))
   const { offerUndo } = useActionsWithUndo()
   const update = () => setCards(loadCards(storage))
 
-  function remove(texto, sai) {
+  function remove(texto: string, sai: (cartao: Card) => boolean) {
     const before = loadCards(storage)
     if (
       !saveCards(

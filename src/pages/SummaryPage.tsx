@@ -4,6 +4,7 @@ import AppBar from '../components/AppBar'
 import Title from '../components/Title'
 import { ICON_BUTTON, SHEET } from '../components/sheet'
 import { weekDays, formatMinutes, weekRows, minutesPerDay } from '../focuses/summary'
+import type { WeekRow } from '../focuses/summary'
 import { loadFocuses } from '../focuses/storage'
 import { useNow } from '../hooks/useNow'
 import { localDay, monthAndDay } from '../lib/dates'
@@ -13,15 +14,15 @@ const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const cartao = `${SHEET} space-y-4 p-4 sm:p-5`
 const arrow = `${ICON_BUTTON} disabled:opacity-30 disabled:hover:bg-transparent`
 
-const passed = ({ deleted, review, estimated, doneCount }) => !deleted && !review && doneCount > estimated
+const passed = ({ deleted, review, estimated, doneCount }: WeekRow) => !deleted && !review && doneCount > estimated
 
-function status({ deleted, vezes }) {
+function status({ deleted, vezes }: WeekRow) {
   if (deleted) return 'Deleted'
   if (vezes === 0) return 'Not completed'
   return vezes === 1 ? 'Completed' : `${vezes} times`
 }
 
-export default function SummaryPage({ storage = window.localStorage }) {
+export default function SummaryPage({ storage = window.localStorage }: { storage?: Storage }) {
   const { tasks } = useTasks()
   const today = localDay(useNow())
   const [offset, setDeslocamento] = useState(0)
@@ -51,7 +52,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
               <ChevronLeftIcon aria-hidden="true" />
             </button>
             <h2 aria-live="polite" className="font-semibold">
-              {monthAndDay(dias[0])} to {monthAndDay(dias[6])}
+              {monthAndDay(dias[0] ?? today)} to {monthAndDay(dias[6] ?? today)}
             </h2>
             <button
               type="button"
@@ -81,21 +82,23 @@ export default function SummaryPage({ storage = window.localStorage }) {
                 </div>
               </dl>
               <ul aria-label="Focus time per day" className="space-y-2">
-                {dias.map((day, index) => (
-                  <li
-                    key={day}
-                    className={`flex items-center gap-3 text-sm ${day === today ? 'font-semibold' : 'text-tinta-fraca'}`}
-                  >
-                    <span className="w-8">{NAMES[index]}</span>
-                    <span aria-hidden="true" className="h-3 flex-1">
-                      <span
-                        className="block h-3 rounded-r bg-tomate"
-                        style={{ width: `${(minutos[index] / maior) * 100}%` }}
-                      />
-                    </span>
-                    <span className="w-20 text-right tabular-nums">{formatMinutes(minutos[index])}</span>
-                  </li>
-                ))}
+                {dias
+                  .map((day, index) => ({ day, nome: NAMES[index], minutos: minutos[index] ?? 0 }))
+                  .map(({ day, nome, minutos }) => (
+                    <li
+                      key={day}
+                      className={`flex items-center gap-3 text-sm ${day === today ? 'font-semibold' : 'text-tinta-fraca'}`}
+                    >
+                      <span className="w-8">{nome}</span>
+                      <span aria-hidden="true" className="h-3 flex-1">
+                        <span
+                          className="block h-3 rounded-r bg-tomate"
+                          style={{ width: `${(minutos / maior) * 100}%` }}
+                        />
+                      </span>
+                      <span className="w-20 text-right tabular-nums">{formatMinutes(minutos)}</span>
+                    </li>
+                  ))}
               </ul>
             </>
           )}

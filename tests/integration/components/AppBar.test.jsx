@@ -18,7 +18,7 @@ describe('AppBar', () => {
     for (const [nome, path] of [
       ['Goals', '/goals'],
       ['Review', '/review'],
-      ['Summary', '/resumo'],
+      ['Summary', '/summary'],
       ['Tasks', '/'],
     ]) {
       await userEvent.click(barra().getByRole('link', { name: nome }))
@@ -28,7 +28,7 @@ describe('AppBar', () => {
   })
 
   it('a engrenagem guarda só as configurações, em qualquer parte', async () => {
-    for (const path of ['/', '/goals', '/review', '/resumo']) {
+    for (const path of ['/', '/goals', '/review', '/summary']) {
       const { unmount } = renderApp(path)
       await userEvent.click(screen.getByRole('button', { name: 'Settings' }))
       const menu = within(screen.getByRole('group', { name: 'Settings' }))

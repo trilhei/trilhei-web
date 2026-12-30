@@ -22,7 +22,7 @@ The name on the screen is still "Task Manager". It changes together with the fin
 
 - Repeats tasks every day, on weekdays, every week or every month.
 - Goals with steps and a daily pace, in `/goals`. The step of the day appears in Today.
-- The weekly summary (`/resumo`) shows focus time and what was completed.
+- The weekly summary (`/summary`) shows focus time and what was completed.
 
 **Remember what you studied**
 

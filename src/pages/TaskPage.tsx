@@ -17,10 +17,12 @@ import { stepOfTask, goalOfStep } from '../goals/taskLink'
 import { useGoals } from '../goals/goalsContext'
 import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
+import type { Concept } from '../cards/paths'
+import type { Task } from '../tasks/model'
 
 const cartao = `${SHEET} p-4 sm:p-5`
 
-function Detalhes({ task }) {
+function Detalhes({ task }: { task: Task }) {
   const navigate = useNavigate()
   const {
     setTitle,
@@ -40,8 +42,8 @@ function Detalhes({ task }) {
   const { metas } = useGoals()
   const [editando, setEditando] = useState(false)
 
-  const concept = conceptById(stepOfTask(metas, task.stepId)?.conceitoId)
-  const estudar = () => navigate(conceptAddress(concept, goalOfStep(metas, task.stepId).trilhaId))
+  const concept = conceptById(stepOfTask(metas, task.stepId)?.conceitoId ?? '')
+  const estudar = (chosen: Concept) => navigate(conceptAddress(chosen, goalOfStep(metas, task.stepId)?.trilhaId))
 
   function remove() {
     navigate('/')
@@ -82,7 +84,7 @@ function Detalhes({ task }) {
       )}
 
       {concept !== undefined && (
-        <Button variant="primary" className="w-full" onClick={estudar}>
+        <Button variant="primary" className="w-full" onClick={() => estudar(concept)}>
           Study this topic
         </Button>
       )}
@@ -151,7 +153,7 @@ export default function TaskPage() {
   const navigate = useNavigate()
   const { id } = useParams()
   const { getTask } = useTasks()
-  const task = getTask(id)
+  const task = getTask(id ?? '')
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
