@@ -9,11 +9,11 @@ Os princípios que não mudam de uma entrega para outra. Toda especificação, d
 3. **Os dados são da pessoa.** Eles ficam no aparelho dela. O app não envia, não mede uso e não carrega nada de outros sites.
 4. **A pessoa decide.** O app não conclui nem apaga tarefa por conta própria, e só troca de versão com o aceite dela. A `main` só recebe um merge pedido por ela.
 5. **Funciona para todos.** De 320 px ao computador, com mouse, toque ou teclado, com contraste legível e sem movimento para quem prefere assim.
-6. **Simples de manter.** Regras em funções puras, sem servidor e sem biblioteca nova que não tenha sido explicada e aprovada.
+6. **Simples de manter.** Regras em funções puras, um servidor só, e nenhuma biblioteca nova sem explicação e aprovação.
 7. **Teste antes do código.** Cada critério de aceite tem um teste. O que não foi testado é dito com clareza.
 8. **Dois idiomas, cada um no seu lugar.** O app fala inglês. Os nomes no código, nos arquivos, nos commits e nas branches são em inglês. Documentos, comentários do código, conversa e descrição do PR são em português (decisão 77).
 
-Os princípios 3, 4, 6 e a parte da interface do 8 têm mudanças aprovadas nas especificações [8](specs/08-account-and-sync.md#princípio-que-muda), [12](specs/12-trilhei-web.md#princípios-que-mudam) e [13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md#princípio-que-muda). Cada texto novo entra aqui no mesmo PR que muda o comportamento (decisão 76).
+Os princípios 3, 4 e a parte da interface do 8 têm mudanças aprovadas nas especificações [8](specs/08-account-and-sync.md#princípio-que-muda) e [12](specs/12-trilhei-web.md#princípios-que-mudam). O 6 já mudou, com a base do [servidor](https://github.com/trilhei/trilhei-api). Cada texto novo entra aqui no mesmo PR que muda o comportamento (decisão 76).
 
 ## Simples na tela
 

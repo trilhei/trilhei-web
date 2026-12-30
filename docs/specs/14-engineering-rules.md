@@ -2,7 +2,7 @@
 
 **Situação:** aprovada, em uso no `trilhei-web`
 **Aprovação:** em 30/12/2026 (decisão 76).
-**Vale para:** [`trilhei-web`](12-trilhei-web.md) e [`trilhei-api`](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md). Este texto é a base de `CLAUDE.md`, `docs/constitution.md` e `docs/guidelines.md` de cada um
+**Vale para:** [`trilhei-web`](12-trilhei-web.md) e [`trilhei-api`](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md). Este texto é a base de `CLAUDE.md`, `docs/constitution.md` e `docs/guidelines.md` de cada um
 
 ## Problema
 
