@@ -2,13 +2,13 @@ import { like } from '../../helpers/like'
 import { act, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
-import { metaDeTeste } from '../../helpers/metas'
+import { moveWithKeyboard, fakeListLayout } from '../../helpers/dnd'
+import { testGoal } from '../../helpers/testGoal'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
 import type { Goal } from '@/goals/model'
 
-const salva = () => readSaved('tasks')[0]
+const savedTask = () => readSaved('tasks')[0]
 
 const task = { id: 'a1', title: 'Pagar conta de luz', description: 'Vence dia 20' }
 
@@ -52,14 +52,14 @@ describe('TaskPage', () => {
     expect(router.state.location.pathname).toBe('/')
     expect(readSaved('tasks')).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(salva().title).toBe('Pagar conta de luz')
+    expect(savedTask().title).toBe('Pagar conta de luz')
   })
 
   it('adicionar um passo grava no storage', async () => {
     renderApp('/task/a1')
     await userEvent.type(screen.getByLabelText('New step'), 'Pegar o boleto')
     await userEvent.click(screen.getByRole('button', { name: 'Add step' }))
-    expect(salva().subtasks.map((s) => s.title)).toEqual(['Pegar o boleto'])
+    expect(savedTask().subtasks.map((s) => s.title)).toEqual(['Pegar o boleto'])
     expect(screen.getByText('Now: Pegar o boleto')).toBeInTheDocument()
   })
 
@@ -68,29 +68,29 @@ describe('TaskPage', () => {
     await userEvent.type(screen.getByLabelText('New step'), 'Pegar o boleto')
     await userEvent.click(screen.getByRole('button', { name: 'Add step' }))
     await userEvent.click(screen.getByRole('checkbox', { name: 'Step done: Pegar o boleto' }))
-    expect(salva().subtasks[0].done).toBe(true)
+    expect(savedTask().subtasks[0].done).toBe(true)
     expect(screen.getByText('Now: Pagar conta de luz')).toBeInTheDocument()
   })
 
   it('mudar a prioridade grava no storage', async () => {
     renderApp('/task/a1')
     await userEvent.click(screen.getByRole('radio', { name: 'High' }))
-    expect(salva().priority).toBe('high')
+    expect(savedTask().priority).toBe('high')
   })
 
   it('aumentar a estimativa grava no storage', () => {
     renderApp('/task/a1')
     fireEvent.click(screen.getByRole('button', { name: 'Increase estimated pomodoros' }))
-    expect(salva().pomodorosEstimated).toBe(2)
+    expect(savedTask().pomodorosEstimated).toBe(2)
   })
 
   describe('tarefa de uma etapa da trilha', () => {
-    const etapaDaTrilha = { id: 'e1', title: 'Transações', conceptId: 'bd-transacoes' }
+    const pathStep = { id: 'e1', title: 'Transações', conceptId: 'bd-transacoes' }
     const goal = (extra = {}, step = {}) =>
-      metaDeTeste({
+      testGoal({
         pathId: 'concorrencia',
         pace: null,
-        modules: [{ id: 'x', name: '', steps: [like({ ...etapaDaTrilha, ...step })] }],
+        modules: [{ id: 'x', name: '', steps: [like({ ...pathStep, ...step })] }],
         ...extra,
       })
     const keep = (goals: Partial<Goal>[], extra = {}) => {
@@ -138,7 +138,7 @@ describe('TaskPage', () => {
       expect(screen.getByText('6 of 6 right the first time')).toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: 'Back' }))
       expect(await screen.findByRole('link', { name: /Transações/ })).toHaveTextContent('Solid')
-      expect(salva().completed).toBe(false)
+      expect(savedTask().completed).toBe(false)
       expect(readSaved('goals')[0].modules[0].steps[0].doneDate).toBeNull()
     })
   })
@@ -157,7 +157,7 @@ describe('TaskPage', () => {
       renderApp('/task/a1')
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(25 * 60_000 + 1_000))
-      expect(salva().pomodorosDone).toBe(1)
+      expect(savedTask().pomodorosDone).toBe(1)
       expect(screen.getByText('1 of 1 pomodoros')).toBeInTheDocument()
     })
 
@@ -171,10 +171,10 @@ describe('TaskPage', () => {
   })
 
   describe('com um roteiro de três passos', () => {
-    const passosSalvos = () => salva().subtasks.map((s) => s.title)
+    const savedSubtasks = () => savedTask().subtasks.map((s) => s.title)
 
     beforeEach(() => {
-      simularLayoutDeLista()
+      fakeListLayout()
       localStorage.setItem(
         'tasks',
         JSON.stringify([
@@ -197,72 +197,72 @@ describe('TaskPage', () => {
     it('excluir um passo remove só ele do storage e da tela', async () => {
       renderApp('/task/a1')
       await userEvent.click(screen.getByRole('button', { name: 'Delete step: Abrir o app do banco' }))
-      expect(passosSalvos()).toEqual(['Pegar o boleto', 'Pagar'])
+      expect(savedSubtasks()).toEqual(['Pegar o boleto', 'Pagar'])
       expect(screen.queryByText('Abrir o app do banco')).not.toBeInTheDocument()
     })
 
     it('mover o último passo para o topo grava a nova ordem', async () => {
       renderApp('/task/a1')
-      await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: Pagar' }), -2)
-      expect(passosSalvos()).toEqual(['Pagar', 'Pegar o boleto', 'Abrir o app do banco'])
+      await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: Pagar' }), -2)
+      expect(savedSubtasks()).toEqual(['Pagar', 'Pegar o boleto', 'Abrir o app do banco'])
       expect(screen.getByText('Now: Pagar')).toBeInTheDocument()
     })
   })
 
   describe('editar o título', () => {
-    const abrirEdicao = async () => {
+    const openEditor = async () => {
       renderApp('/task/a1')
       await userEvent.click(screen.getByRole('button', { name: 'Edit title' }))
     }
 
     it('abre o formulário já preenchido com o título atual', async () => {
-      await abrirEdicao()
+      await openEditor()
       expect(screen.getByLabelText('Title')).toHaveValue('Pagar conta de luz')
     })
 
     it('salvar grava no storage, mostra o novo título e não mexe na descrição', async () => {
-      await abrirEdicao()
+      await openEditor()
       await userEvent.clear(screen.getByLabelText('Title'))
       await userEvent.type(screen.getByLabelText('Title'), 'Pagar luz e água')
       await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-      expect(salva()).toMatchObject({ title: 'Pagar luz e água', description: 'Vence dia 20' })
+      expect(savedTask()).toMatchObject({ title: 'Pagar luz e água', description: 'Vence dia 20' })
       expect(screen.getByRole('heading', { name: 'Pagar luz e água' })).toBeInTheDocument()
       expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
       expect(screen.getByText('Now: Pagar luz e água')).toBeInTheDocument()
     })
 
     it('título vazio mostra o erro, não grava e continua editando', async () => {
-      await abrirEdicao()
+      await openEditor()
       await userEvent.clear(screen.getByLabelText('Title'))
       await userEvent.click(screen.getByRole('button', { name: 'Save' }))
       expect(screen.getByText('Enter a task title.')).toBeInTheDocument()
-      expect(salva().title).toBe('Pagar conta de luz')
+      expect(savedTask().title).toBe('Pagar conta de luz')
       expect(screen.getByLabelText('Title')).toBeInTheDocument()
     })
 
     it('Cancelar descarta o que foi digitado', async () => {
-      await abrirEdicao()
+      await openEditor()
       await userEvent.type(screen.getByLabelText('Title'), ' XYZ')
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-      expect(salva().title).toBe('Pagar conta de luz')
+      expect(savedTask().title).toBe('Pagar conta de luz')
       expect(screen.getByRole('heading', { name: 'Pagar conta de luz' })).toBeInTheDocument()
     })
 
     it('Esc também cancela a edição', async () => {
-      await abrirEdicao()
+      await openEditor()
       await userEvent.type(screen.getByLabelText('Title'), ' XYZ{Escape}')
       expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
-      expect(salva().title).toBe('Pagar conta de luz')
+      expect(savedTask().title).toBe('Pagar conta de luz')
     })
 
     it('respeita o limite de tamanho do modelo', async () => {
-      await abrirEdicao()
+      await openEditor()
       expect(screen.getByLabelText('Title')).toHaveAttribute('maxLength', '200')
     })
 
     it('o novo título aparece no card da lista ao voltar', async () => {
-      await abrirEdicao()
+      await openEditor()
       await userEvent.clear(screen.getByLabelText('Title'))
       await userEvent.type(screen.getByLabelText('Title'), 'Conta paga?')
       await userEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -281,7 +281,7 @@ describe('TaskPage', () => {
       expect(field()).toHaveAttribute('placeholder', 'Add a description')
       await userEvent.type(field(), 'Uma lição e uma revisão')
       await userEvent.tab()
-      expect(salva().description).toBe('Uma lição e uma revisão')
+      expect(savedTask().description).toBe('Uma lição e uma revisão')
       expect(field()).toHaveValue('Uma lição e uma revisão')
     })
 
@@ -289,7 +289,7 @@ describe('TaskPage', () => {
       renderApp('/task/a1')
       await userEvent.type(field(), '{Enter}Pelo app')
       expect(field()).toHaveFocus()
-      expect(salva().description).toBe('Vence dia 20\nPelo app')
+      expect(savedTask().description).toBe('Vence dia 20\nPelo app')
     })
 
     it('Esc volta ao texto de antes da edição e sai do campo', async () => {
@@ -297,22 +297,22 @@ describe('TaskPage', () => {
       await userEvent.type(field(), ' errado{Escape}')
       expect(field()).toHaveValue('Vence dia 20')
       expect(field()).not.toHaveFocus()
-      expect(salva().description).toBe('Vence dia 20')
+      expect(savedTask().description).toBe('Vence dia 20')
     })
 
     it('apagar todo o texto deixa a tarefa sem descrição', async () => {
       renderApp('/task/a1')
       await userEvent.clear(field())
       await userEvent.tab()
-      expect(salva().description).toBe('')
+      expect(savedTask().description).toBe('')
     })
 
     it('entrar e sair sem digitar não muda a tarefa', async () => {
       renderApp('/task/a1')
-      const before = salva()
+      const before = savedTask()
       await userEvent.click(field())
       await userEvent.tab()
-      expect(salva()).toEqual(before)
+      expect(savedTask()).toEqual(before)
     })
 
     it('respeita o limite de 2.000 caracteres do modelo', () => {
@@ -322,10 +322,10 @@ describe('TaskPage', () => {
 
     it('vem antes do timer e das etapas', () => {
       renderApp('/task/a1')
-      const depoisDaDescricao = (elemento: HTMLElement) =>
-        Boolean(field().compareDocumentPosition(elemento) & Node.DOCUMENT_POSITION_FOLLOWING)
-      expect(depoisDaDescricao(screen.getByRole('timer'))).toBe(true)
-      expect(depoisDaDescricao(screen.getByRole('heading', { name: 'Steps' }))).toBe(true)
+      const afterDescription = (element: HTMLElement) =>
+        Boolean(field().compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)
+      expect(afterDescription(screen.getByRole('timer'))).toBe(true)
+      expect(afterDescription(screen.getByRole('heading', { name: 'Steps' }))).toBe(true)
     })
   })
 })

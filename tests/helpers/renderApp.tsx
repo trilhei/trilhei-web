@@ -9,12 +9,12 @@ type Options = Partial<Pick<ComponentProps<typeof AppProviders>, 'storage' | 'al
 
 export function renderApp(path = '/', { storage = window.localStorage, alerts, player }: Options = {}) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
-  const resultado = render(
+  const view = render(
     <StrictMode>
       <AppProviders storage={storage} alerts={alerts} player={player}>
         <RouterProvider router={router} />
       </AppProviders>
     </StrictMode>,
   )
-  return { ...resultado, router }
+  return { ...view, router }
 }

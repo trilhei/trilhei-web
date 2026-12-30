@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { readList } from '@/goals/stepList'
 import { createGoal, stepsOf, endOfPeriod, normalizeGoal, normalizeGoals } from '@/goals/model'
 
-const AGORA = '2026-12-29T12:00:00.000Z'
+const NOW_ISO = '2026-12-29T12:00:00.000Z'
 const ids = () => {
   let n = 0
   return () => `id${++n}`
 }
-const base = { id: 'm', name: 'React', period: 'year', endDate: '2027-12-31', createdAt: AGORA }
+const base = { id: 'm', name: 'React', period: 'year', endDate: '2027-12-31', createdAt: NOW_ISO }
 
 describe('endDate', () => {
   it.each([
@@ -67,7 +67,7 @@ describe('criarMeta e normalizarMeta', () => {
       modules: readList('# A\nx\ny').modules,
       pace: { perDay: 1, days: [5, 1, 1] },
       today: '2026-12-29',
-      now: AGORA,
+      now: NOW_ISO,
       makeId: ids(),
     })
     expect(goal).toEqual({
@@ -77,7 +77,7 @@ describe('criarMeta e normalizarMeta', () => {
       endDate: '2026-12-31',
       pace: { perDay: 1, days: [1, 5] },
       paused: false,
-      createdAt: AGORA,
+      createdAt: NOW_ISO,
       completedAt: null,
       lastDate: null,
       pathId: null,
@@ -113,8 +113,8 @@ describe('criarMeta e normalizarMeta', () => {
       completedAt: null,
     })
     expect(stepsOf(goal!)).toEqual([{ id: expect.any(String), title: 'ok', doneDate: null, conceptId: null }])
-    for (const ruim of [null, [], {}, { ...base, id: '' }, { ...base, name: '  ' }])
-      expect(normalizeGoal(ruim)).toBeNull()
+    for (const bad of [null, [], {}, { ...base, id: '' }, { ...base, name: '  ' }])
+      expect(normalizeGoal(bad)).toBeNull()
   })
 
   it('a meta de uma trilha guarda a trilha, e a etapa guarda o conceito', () => {
@@ -127,7 +127,7 @@ describe('criarMeta e normalizarMeta', () => {
       pathId: 'concorrencia',
       modules: [{ name: '', steps }],
       today: '2026-12-29',
-      now: AGORA,
+      now: NOW_ISO,
       makeId: ids(),
     })
     expect(goal!.pathId).toBe('concorrencia')
@@ -137,15 +137,12 @@ describe('criarMeta e normalizarMeta', () => {
     ])
   })
 
-  it.each([undefined, 3, '', '  ', {}, ['a']])(
-    'trilha e conceito com o valor %j viram nulo, e o resto fica',
-    (ruim) => {
-      const modules = [{ id: 'a', name: '', steps: [{ id: 'e', title: '1', conceptId: ruim }] }]
-      const goal = normalizeGoal({ ...base, pathId: ruim, modules })
-      expect(goal).toMatchObject({ name: 'React', pathId: null })
-      expect(stepsOf(goal!)).toEqual([{ id: 'e', title: '1', doneDate: null, conceptId: null }])
-    },
-  )
+  it.each([undefined, 3, '', '  ', {}, ['a']])('trilha e conceito com o valor %j viram nulo, e o resto fica', (bad) => {
+    const modules = [{ id: 'a', name: '', steps: [{ id: 'e', title: '1', conceptId: bad }] }]
+    const goal = normalizeGoal({ ...base, pathId: bad, modules })
+    expect(goal).toMatchObject({ name: 'React', pathId: null })
+    expect(stepsOf(goal!)).toEqual([{ id: 'e', title: '1', doneDate: null, conceptId: null }])
+  })
 
   it('um conceito que saiu do app é mantido', () => {
     const modules = [{ id: 'a', name: '', steps: [{ id: 'e', title: '1', conceptId: 'saiu' }] }]
@@ -169,8 +166,8 @@ describe('criarMeta e normalizarMeta', () => {
     ]
     const goals = normalizeGoals([{ ...base, modules }, base, { ...base, id: 'n', modules }])
     expect(goals.map(({ id }) => id)).toEqual(['m', 'n'])
-    const todas = goals.flatMap(stepsOf).map(({ id }) => id)
-    expect([todas.length, new Set(todas).size]).toEqual([4, 4])
+    const all = goals.flatMap(stepsOf).map(({ id }) => id)
+    expect([all.length, new Set(all).size]).toEqual([4, 4])
     expect(normalizeGoals('x')).toEqual([])
   })
 })

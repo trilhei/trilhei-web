@@ -3,18 +3,18 @@ import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDuration } from '@/cards/useDuration'
 
-let escondida = false
-const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms))
-const mudarAba = (value: boolean) =>
+let hiddenTab = false
+const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+const switchTab = (value: boolean) =>
   act(() => {
-    escondida = value
+    hiddenTab = value
     document.dispatchEvent(new Event('visibilitychange'))
   })
 
 beforeEach(() => {
-  escondida = false
+  hiddenTab = false
   vi.useFakeTimers()
-  vi.spyOn(document, 'hidden', 'get').mockImplementation(() => escondida)
+  vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hiddenTab)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -24,30 +24,30 @@ afterEach(() => {
 describe('useDuration', () => {
   it('diz há quanto tempo o cartão está na tela', () => {
     const { result } = renderHook(() => useDuration(), { wrapper: StrictMode })
-    passar(5000)
+    pass(5000)
     expect(result.current()).toBe(5000)
-    passar(1500)
+    pass(1500)
     expect(result.current()).toBe(6500)
   })
 
   it('pausa com o app fora da tela e continua de onde parou', () => {
     const { result } = renderHook(() => useDuration())
-    passar(5000)
-    mudarAba(true)
-    passar(60_000)
+    pass(5000)
+    switchTab(true)
+    pass(60_000)
     expect(result.current()).toBe(5000)
-    mudarAba(false)
-    passar(2000)
+    switchTab(false)
+    pass(2000)
     expect(result.current()).toBe(7000)
   })
 
   it('aberto em segundo plano, só começa quando aparece', () => {
-    escondida = true
+    hiddenTab = true
     const { result } = renderHook(() => useDuration())
-    passar(3000)
+    pass(3000)
     expect(result.current()).toBe(0)
-    mudarAba(false)
-    passar(1000)
+    switchTab(false)
+    pass(1000)
     expect(result.current()).toBe(1000)
   })
 })

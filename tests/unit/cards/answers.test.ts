@@ -4,7 +4,7 @@ import type { AnswerRecord } from '@/cards/answers'
 import type { CardReview } from '@/cards/schedule'
 
 const TODAY = '2027-03-10'
-const AGORA = Date.parse('2027-03-10T12:30:00.000Z')
+const NOW_ISO = Date.parse('2027-03-10T12:30:00.000Z')
 const record = (lastDate: string) => ({ stage: 4, dueDate: TODAY, lastDate, reviews: 5, misses: 1 })
 const answer = (extra?: object) =>
   ({
@@ -17,7 +17,7 @@ const answer = (extra?: object) =>
     ...extra,
   }) as AnswerRecord
 const create = (previous: CardReview | undefined) =>
-  createAnswer('a', previous, { correct: true, format: 'multiple-choice', today: TODAY, now: AGORA, ms: 11240.4 })
+  createAnswer('a', previous, { correct: true, format: 'multiple-choice', today: TODAY, now: NOW_ISO, ms: 11240.4 })
 
 describe('reviewAnswers', () => {
   it('guarda o que aconteceu e há quantos dias o cartão foi visto', () => {
@@ -38,8 +38,8 @@ describe('reviewAnswers', () => {
   })
 
   it('normalizar descarta só os registros inválidos e os campos a mais', () => {
-    const nova = answer({ days: null })
-    const invalidas = [
+    const added = answer({ days: null })
+    const invalid = [
       null,
       3,
       answer({ cardId: '' }),
@@ -49,7 +49,7 @@ describe('reviewAnswers', () => {
       answer({ days: -1 }),
       answer({ ms: '9' }),
     ]
-    expect(normalizeAnswers([answer({ extra: 1 }), ...invalidas, nova])).toEqual([answer(), nova])
+    expect(normalizeAnswers([answer({ extra: 1 }), ...invalid, added])).toEqual([answer(), added])
     expect(normalizeAnswers({})).toEqual([])
   })
 })

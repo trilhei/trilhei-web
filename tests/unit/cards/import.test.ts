@@ -30,8 +30,8 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
     ['Networks', 'redes'],
     ['inglês', 'Inglês'],
     ['all', 'All'],
-  ])('o assunto "%s" vira "%s"', (topic, esperado) => {
-    expect(read({ cards: [card({ topic })] }).cards[0].topic).toBe(esperado)
+  ])('o assunto "%s" vira "%s"', (topic, expected) => {
+    expect(read({ cards: [card({ topic })] }).cards[0].topic).toBe(expected)
   })
 
   it('deixa de fora e conta o que não tem pergunta ou resposta', () => {
@@ -48,10 +48,10 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
   })
 
   it('sem id, cria um a partir do assunto e da pergunta, sempre o mesmo', () => {
-    const [um] = read({ cards: [card({ id: undefined })] }).cards
+    const [one] = read({ cards: [card({ id: undefined })] }).cards
     const [other] = read({ cards: [card({ id: undefined, theme: 'Redes' })] }).cards
-    expect(um.id).toBe('docker: Qual é a rede padrão?')
-    expect(other.id).toBe(um.id)
+    expect(one.id).toBe('docker: Qual é a rede padrão?')
+    expect(other.id).toBe(one.id)
   })
 
   it('o id repetido no arquivo conta uma vez, e vale o último', () => {
@@ -72,7 +72,7 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
 
 describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
   const page = {
-    nomes: { docker: 'Docker', ingles: 'Inglês' },
+    names: { docker: 'Docker', english: 'Inglês' },
     docker: [
       {
         id: 'q1',
@@ -84,7 +84,7 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
       },
       { id: 'q2', t: 'Imagens', f: 'Explique.', b: 'Assim.' },
     ],
-    ingles: [
+    english: [
       {
         id: 'i1',
         t: 'Verbos',
@@ -97,7 +97,7 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
         n: 'Passado: built.',
       },
     ],
-    progresso: { q1: { lv: 2, due: '2027-01-05', n: 3, miss: 1, last: '2026-12-29' }, q2: { lv: 'x' } },
+    progressOf: { q1: { lv: 2, due: '2027-01-05', n: 3, miss: 1, last: '2026-12-29' }, q2: { lv: 'x' } },
   }
 
   it('lê múltipla escolha, com a primeira alternativa como a certa', () => {
@@ -158,9 +158,9 @@ describe('comparar e juntar', () => {
   })
 
   it('juntar duas vezes o mesmo arquivo não duplica, atualiza o texto e mantém a ordem', () => {
-    const mudado = { ...a, question: 'Mudou?' }
-    const uma = mergeCards([a, b], [mudado])
-    expect(uma).toEqual([mudado, b])
-    expect(mergeCards(uma, [mudado])).toEqual(uma)
+    const changedFiles = { ...a, question: 'Mudou?' }
+    const oneTask = mergeCards([a, b], [changedFiles])
+    expect(oneTask).toEqual([changedFiles, b])
+    expect(mergeCards(oneTask, [changedFiles])).toEqual(oneTask)
   })
 })

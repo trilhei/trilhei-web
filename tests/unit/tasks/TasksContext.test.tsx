@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { TasksProvider, useTasks } from '@/tasks/TasksContext'
 import type { Task } from '@/tasks/model'
 
-function criarStorageFalso(initial: Record<string, string> = {}) {
+function createFakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
   return {
     data,
@@ -13,7 +13,7 @@ function criarStorageFalso(initial: Record<string, string> = {}) {
   }
 }
 
-function renderUseTasks(storage: ReturnType<typeof criarStorageFalso>) {
+function renderUseTasks(storage: ReturnType<typeof createFakeStorage>) {
   return renderHook(() => useTasks(), {
     wrapper: ({ children }) => <TasksProvider storage={like(storage)}>{children}</TasksProvider>,
   })
@@ -27,14 +27,14 @@ describe('useTasks', () => {
   })
 
   it('carrega as tarefas do storage normalizadas', () => {
-    const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'Antiga' }]) })
+    const storage = createFakeStorage({ tasks: JSON.stringify([{ id: 'a', title: 'Antiga' }]) })
     const { result } = renderUseTasks(storage)
     expect(result.current.tasks).toHaveLength(1)
     expect(result.current.tasks[0].priority).toBe('medium')
   })
 
   it('addTask cria a tarefa e grava no storage', () => {
-    const storage = criarStorageFalso()
+    const storage = createFakeStorage()
     const { result } = renderUseTasks(storage)
     act(() => result.current.addTask('Nova', { description: 'desc' }))
     expect(result.current.tasks[0].title).toBe('Nova')
@@ -43,7 +43,7 @@ describe('useTasks', () => {
   })
 
   it('toggleTask e removeTask atualizam a lista gravada', () => {
-    const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
+    const storage = createFakeStorage({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
     const { result } = renderUseTasks(storage)
     act(() => result.current.toggleTask('a'))
     expect(JSON.parse(storage.data.get('tasks')!)[0].completed).toBe(true)
@@ -52,7 +52,7 @@ describe('useTasks', () => {
   })
 
   it('planTask reordena e grava a nova ordem', () => {
-    const storage = criarStorageFalso({
+    const storage = createFakeStorage({
       tasks: JSON.stringify([
         { id: 'a', title: 'A' },
         { id: 'b', title: 'B' },
@@ -64,7 +64,7 @@ describe('useTasks', () => {
   })
 
   it('as ações de detalhe gravam no storage', () => {
-    const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
+    const storage = createFakeStorage({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
     const { result } = renderUseTasks(storage)
     act(() => result.current.setPriority('a', 'low'))
     act(() => result.current.setEstimate('a', 3))
@@ -74,11 +74,11 @@ describe('useTasks', () => {
     act(() => result.current.toggleSubtask('a', subId))
     act(() => result.current.moveSubtask('a', 0, 1))
     act(() => result.current.incrementPomodoro('a'))
-    const [salva] = JSON.parse(storage.data.get('tasks')!)
-    expect(salva.priority).toBe('low')
-    expect(salva.pomodorosEstimated).toBe(3)
-    expect(salva.pomodorosDone).toBe(1)
-    expect(salva.subtasks.map((s: { title: string; done: boolean }) => [s.title, s.done])).toEqual([
+    const [savedTask] = JSON.parse(storage.data.get('tasks')!)
+    expect(savedTask.priority).toBe('low')
+    expect(savedTask.pomodorosEstimated).toBe(3)
+    expect(savedTask.pomodorosDone).toBe(1)
+    expect(savedTask.subtasks.map((s: { title: string; done: boolean }) => [s.title, s.done])).toEqual([
       ['Passo 2', false],
       ['Passo 1', true],
     ])
@@ -89,7 +89,7 @@ describe('useTasks', () => {
   })
 
   it('getTask devolve a tarefa pelo id ou undefined', () => {
-    const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
+    const storage = createFakeStorage({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
     const { result } = renderUseTasks(storage)
     expect(result.current.getTask('a')!.title).toBe('A')
     expect(result.current.getTask('nao-existe')).toBeUndefined()

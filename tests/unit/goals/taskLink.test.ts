@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { stepOfTask, goalOfPath } from '@/goals/taskLink'
 import { normalizeGoals } from '@/goals/model'
-import { metaDeTeste } from '../../helpers/metas'
+import { testGoal } from '../../helpers/testGoal'
 
 const list = (...extras: object[]) =>
-  normalizeGoals(extras.map((extra, i) => metaDeTeste({ id: `m${i}`, pathId: 't', ...extra })))
+  normalizeGoals(extras.map((extra, i) => testGoal({ id: `m${i}`, pathId: 't', ...extra })))
 
 describe('goalOfPath', () => {
   it('é a primeira meta aberta daquela trilha', () => {

@@ -7,13 +7,13 @@ import type { Goal } from '@/goals/model'
 import type { Step } from '@/goals/model'
 import type { GoalsAction } from '@/goals/goalsReducer'
 
-const congelar = <T>(value: T): T => {
-  if (typeof value === 'object' && value !== null) Object.values(Object.freeze(value)).forEach(congelar)
+const deepFreeze = <T>(value: T): T => {
+  if (typeof value === 'object' && value !== null) Object.values(Object.freeze(value)).forEach(deepFreeze)
   return value
 }
 const step = (id: string, doneDate: string | null = null) => ({ id, title: id.toUpperCase(), doneDate }) as Step
 const goals = () =>
-  congelar([
+  deepFreeze([
     normalizeGoal({
       id: 'm',
       name: 'React',
@@ -37,7 +37,7 @@ const order = (goal: Goal) =>
 describe('goalsReducer', () => {
   it('renomear, mover e excluir etapas mantém o conceito das que ficam', () => {
     const steps = ['a', 'b', 'c'].map((id) => ({ ...step(id), conceptId: `de-${id}` }))
-    let state = congelar<Goal[]>([
+    let state = deepFreeze<Goal[]>([
       normalizeGoal({ id: 'm', name: 'T', pathId: 't', modules: [{ id: 'x', name: '', steps }] })!,
     ])
     for (const action of [
@@ -46,7 +46,7 @@ describe('goalsReducer', () => {
       { type: 'removeStep', stepId: 'b' },
       { type: 'rename', name: 'Outra' },
     ])
-      state = congelar(goalsReducer(state, { id: 'm', ...action } as GoalsAction))
+      state = deepFreeze(goalsReducer(state, { id: 'm', ...action } as GoalsAction))
     expect(state[0].pathId).toBe('t')
     expect(stepsOf(state[0]).map(({ title, conceptId }) => [title, conceptId])).toEqual([
       ['C', 'de-c'],
@@ -64,7 +64,7 @@ describe('goalsReducer', () => {
     expect(change({ type: 'pause', paused: true }).paused).toBe(true)
     const completed = change({ type: 'complete', now: 'X' })
     expect(completed.completedAt).toBe('X')
-    expect(change({ type: 'reopen' }, congelar([completed])).completedAt).toBeNull()
+    expect(change({ type: 'reopen' }, deepFreeze([completed])).completedAt).toBeNull()
   })
 
   it('trocar o ritmo zera o último dia, para valer no mesmo dia', () => {
@@ -77,9 +77,9 @@ describe('goalsReducer', () => {
 
   it('acrescentar etapas só zera o último dia quando não havia nada pendente', () => {
     const modules = [{ id: 'z', name: 'Z', steps: [step('d')] }]
-    const comPendente = change({ type: 'append', modules })
-    expect([order(comPendente), comPendente.lastDate]).toEqual(['abcd', '2026-12-29'])
-    const allDone = congelar([{ ...goals()[0], modules: [{ id: 'x', name: 'X', steps: [step('a', '2026-12-28')] }] }])
+    const withPending = change({ type: 'append', modules })
+    expect([order(withPending), withPending.lastDate]).toEqual(['abcd', '2026-12-29'])
+    const allDone = deepFreeze([{ ...goals()[0], modules: [{ id: 'x', name: 'X', steps: [step('a', '2026-12-28')] }] }])
     expect(change({ type: 'append', modules }, allDone).lastDate).toBeNull()
   })
 
@@ -110,21 +110,21 @@ describe('goalsReducer', () => {
 
   it('excluir e devolver mantém a posição, e devolver duas vezes não repete', () => {
     const [goal] = goals()
-    const vazio = goalsReducer(goals(), { type: 'remove', id: 'm' })
-    expect(vazio).toEqual([])
-    const devolvida = goalsReducer(vazio, { type: 'restore', goal, index: 0 })
-    expect(goalsReducer(devolvida, { type: 'restore', goal, index: 0 })).toEqual([goal])
+    const empty = goalsReducer(goals(), { type: 'remove', id: 'm' })
+    expect(empty).toEqual([])
+    const returned = goalsReducer(empty, { type: 'restore', goal, index: 0 })
+    expect(goalsReducer(returned, { type: 'restore', goal, index: 0 })).toEqual([goal])
   })
 
   it('importar junta só as metas novas, ou substitui', () => {
-    const nova = { ...goals()[0], id: 'n' }
-    const alterada = { ...goals()[0], name: 'Outra' }
+    const added = { ...goals()[0], id: 'n' }
+    const changedTask = { ...goals()[0], name: 'Outra' }
     expect(
-      goalsReducer(goals(), { type: 'import', goals: [alterada, nova], mode: 'merge' }).map(
+      goalsReducer(goals(), { type: 'import', goals: [changedTask, added], mode: 'merge' }).map(
         ({ name, id }) => id + name,
       ),
     ).toEqual(['mReact', 'nReact'])
-    expect(goalsReducer(goals(), { type: 'import', goals: [nova], mode: 'replace' })).toEqual([nova])
+    expect(goalsReducer(goals(), { type: 'import', goals: [added], mode: 'replace' })).toEqual([added])
   })
 })
 

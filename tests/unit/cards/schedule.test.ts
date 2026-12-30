@@ -5,7 +5,7 @@ import type { CardFormat } from '@/cards/model'
 import type { CardReview } from '@/cards/schedule'
 
 const TODAY = '2026-12-29'
-const vencido = (stage: number) => ({ stage, dueDate: TODAY, lastDate: '2026-12-01', reviews: 3, misses: 1 })
+const dueRecord = (stage: number) => ({ stage, dueDate: TODAY, lastDate: '2026-12-01', reviews: 3, misses: 1 })
 const practice = (stage: number) => ({ stage, dueDate: '2027-01-05', lastDate: '2026-12-01', reviews: 3, misses: 1 })
 const r = (record: CardReview | undefined, correct: boolean, format: CardFormat = 'flashcards') =>
   answer(record, { correct, format, today: TODAY })
@@ -13,11 +13,11 @@ const r = (record: CardReview | undefined, correct: boolean, format: CardFormat 
 describe('status', () => {
   it.each([
     [undefined, 'new'],
-    [vencido(2), 'due'],
-    [{ ...vencido(2), dueDate: '2026-12-01' }, 'due'],
+    [dueRecord(2), 'due'],
+    [{ ...dueRecord(2), dueDate: '2026-12-01' }, 'due'],
     [practice(2), 'practice'],
-  ])('%j é %s', (record, esperado) => {
-    expect(status(record, TODAY)).toBe(esperado)
+  ])('%j é %s', (record, expected) => {
+    expect(status(record, TODAY)).toBe(expected)
   })
 })
 
@@ -38,18 +38,18 @@ describe('responder', () => {
     [4, 5, '2027-02-27'],
     [5, 5, '2027-02-27'],
   ])('vencido no passo %i e certo vai para o %i', (stage, newItem, dueDate) => {
-    expect(r(vencido(stage), true)).toEqual({ stage: newItem, dueDate, lastDate: TODAY, reviews: 4, misses: 1 })
+    expect(r(dueRecord(stage), true)).toEqual({ stage: newItem, dueDate, lastDate: TODAY, reviews: 4, misses: 1 })
   })
 
   it('vencido e errado recomeça do dia seguinte', () => {
-    expect(r(vencido(4), false)).toEqual({ stage: 0, dueDate: '2026-12-30', lastDate: TODAY, reviews: 4, misses: 2 })
+    expect(r(dueRecord(4), false)).toEqual({ stage: 0, dueDate: '2026-12-30', lastDate: TODAY, reviews: 4, misses: 2 })
   })
 
   it.each([
     [undefined, 1, '2027-01-01'],
-    [vencido(1), 2, '2027-01-05'],
-    [vencido(2), 2, '2027-01-05'],
-    [vencido(4), 4, '2027-01-28'],
+    [dueRecord(1), 2, '2027-01-05'],
+    [dueRecord(2), 2, '2027-01-05'],
+    [dueRecord(4), 4, '2027-01-28'],
   ])('em verdadeiro ou falso, o acerto avança só até 7 dias', (record, stage, dueDate) => {
     expect(r(record, true, 'true-false')).toMatchObject({ stage, dueDate })
   })
@@ -63,7 +63,7 @@ describe('responder', () => {
 
 describe('runOutOfTime', () => {
   it('vencido mantém o passo e os contadores, e volta amanhã', () => {
-    expect(runOutOfTime(vencido(4), TODAY)).toEqual({
+    expect(runOutOfTime(dueRecord(4), TODAY)).toEqual({
       stage: 4,
       dueDate: '2026-12-30',
       lastDate: TODAY,
@@ -74,7 +74,7 @@ describe('runOutOfTime', () => {
 
   it('certo no dia seguinte, avança a partir do passo mantido', () => {
     const tomorrow = { correct: true, format: 'multiple-choice', today: '2026-12-30' }
-    expect(answer(runOutOfTime(vencido(4), TODAY), like(tomorrow))).toMatchObject({ stage: 5, dueDate: '2027-02-28' })
+    expect(answer(runOutOfTime(dueRecord(4), TODAY), like(tomorrow))).toMatchObject({ stage: 5, dueDate: '2027-02-28' })
   })
 
   it('novo continua novo, e o de treino não muda', () => {

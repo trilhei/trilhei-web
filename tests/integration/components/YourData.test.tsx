@@ -4,26 +4,26 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createFocus } from '@/focuses/focuses'
-import { metaDeTeste } from '../../helpers/metas'
+import { testGoal } from '../../helpers/testGoal'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
 import type { Task } from '@/tasks/model'
 import type { Goal } from '@/goals/model'
 
 const NOW = '2026-12-23T12:00:00.000Z'
-const titulos = () => readSaved('tasks').map((t) => t.title)
+const titles = () => readSaved('tasks').map((t) => t.title)
 const focus = createFocus({ minutes: 10, taskId: 'b', title: 'Nova', instant: Date.parse(NOW) })
-const botao = (name: string) => screen.getByRole('button', { name })
-const doArquivo = [
+const buttonOf = (name: string) => screen.getByRole('button', { name })
+const fromFile = [
   { id: 'a', title: 'Do arquivo' },
   { id: 'b', title: 'Nova' },
 ]
-const file = (text = backupOf({ tasks: doArquivo, focusSessions: [focus], nowIso: NOW })) =>
+const file = (text = backupOf({ tasks: fromFile, focusSessions: [focus], nowIso: NOW })) =>
   new File([text], 'tarefas.json', { type: 'application/json' })
 
 async function choose(file: File) {
   renderApp('/')
-  fireEvent.click(botao('Settings'))
+  fireEvent.click(buttonOf('Settings'))
   await userEvent.upload(screen.getByLabelText('Import'), file)
 }
 
@@ -39,12 +39,12 @@ describe('Seus dados', () => {
     let blob
     URL.createObjectURL = vi.fn((b) => ((blob = b), 'blob:x'))
     URL.revokeObjectURL = vi.fn()
-    const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     renderApp('/')
-    fireEvent.click(botao('Settings'))
-    fireEvent.click(botao('Export'))
-    expect(clique).toHaveBeenCalledTimes(1)
-    expect((clique.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/^tasks-\d{4}-\d\d-\d\d\.json$/)
+    fireEvent.click(buttonOf('Settings'))
+    fireEvent.click(buttonOf('Export'))
+    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect((clickSpy.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/^tasks-\d{4}-\d\d-\d\d\.json$/)
     const content = JSON.parse(await blob!.text())
     expect(content.tasks.map((t: Task) => t.title)).toEqual(['Minha'])
     expect(content.focusSessions).toEqual([focus])
@@ -54,9 +54,9 @@ describe('Seus dados', () => {
   it('mostra a prévia antes de gravar, e Juntar mantém a tarefa que já existe', async () => {
     await choose(file())
     expect(await screen.findByText('This backup has 2 tasks, 1 new to you.')).toBeInTheDocument()
-    expect(titulos()).toEqual(['Minha'])
-    await userEvent.click(botao('Merge'))
-    expect(titulos()).toEqual(['Minha', 'Nova'])
+    expect(titles()).toEqual(['Minha'])
+    await userEvent.click(buttonOf('Merge'))
+    expect(titles()).toEqual(['Minha', 'Nova'])
     expect(readSaved('focusSessions')).toEqual([focus])
     expect(screen.getByText('Backup imported.')).toBeInTheDocument()
   })
@@ -64,9 +64,9 @@ describe('Seus dados', () => {
   it('Substituir só grava depois da confirmação e guarda a lista anterior', async () => {
     await choose(file())
     await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
-    expect(titulos()).toEqual(['Minha'])
-    await userEvent.click(botao('Yes, replace all'))
-    expect(titulos()).toEqual(['Do arquivo', 'Nova'])
+    expect(titles()).toEqual(['Minha'])
+    await userEvent.click(buttonOf('Yes, replace all'))
+    expect(titles()).toEqual(['Do arquivo', 'Nova'])
     expect(readSaved('tasks_backup').map((t) => t.title)).toEqual(['Minha'])
   })
 
@@ -79,15 +79,15 @@ describe('Seus dados', () => {
       if (key === 'tasks_backup') throw new Error('QuotaExceeded')
       return original.call(this, key, value)
     })
-    await userEvent.click(botao('Yes, replace all'))
-    expect(titulos()).toEqual(['Minha'])
+    await userEvent.click(buttonOf('Yes, replace all'))
+    expect(titles()).toEqual(['Minha'])
     expect(screen.getByText('Not enough space to back up your current list. Nothing was changed.')).toBeInTheDocument()
   })
 
   it('Cancelar não muda nada', async () => {
     await choose(file())
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
-    expect(titulos()).toEqual(['Minha'])
+    expect(titles()).toEqual(['Minha'])
     expect(screen.queryByRole('button', { name: 'Merge' })).toBeNull()
   })
 
@@ -95,29 +95,29 @@ describe('Seus dados', () => {
     await choose(file('{"outro":1}'))
     expect(await screen.findByText('This file is not a Task Manager backup.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Merge' })).toBeNull()
-    expect(titulos()).toEqual(['Minha'])
+    expect(titles()).toEqual(['Minha'])
   })
 
   it('arquivo acima de 5 MB é recusado sem ser lido', async () => {
-    const grande = file()
-    Object.defineProperty(grande, 'size', { value: 5 * 1024 * 1024 + 1 })
-    grande.text = vi.fn()
-    await choose(grande)
+    const big = file()
+    Object.defineProperty(big, 'size', { value: 5 * 1024 * 1024 + 1 })
+    big.text = vi.fn()
+    await choose(big)
     expect(await screen.findByText('The file is larger than 5 MB.')).toBeInTheDocument()
-    expect(grande.text).not.toHaveBeenCalled()
+    expect(big.text).not.toHaveBeenCalled()
   })
 
   describe('cartões da pessoa', () => {
     const cardId = (id: string, question: string) => ({ id, topic: 'git', question, answer: 'R' })
     const withCards = file(
       backupOf({
-        tasks: doArquivo,
+        tasks: fromFile,
         focusSessions: [],
         cards: [cardId('x', 'Da cópia'), cardId('y', 'Nova')],
         nowIso: NOW,
       }),
     )
-    const perguntas = () => readSaved('cards').map(({ question }) => question)
+    const questions = () => readSaved('cards').map(({ question }) => question)
     beforeEach(() =>
       localStorage.setItem('cards', JSON.stringify([cardId('w', 'Só aqui'), cardId('x', 'Do aparelho')])),
     )
@@ -125,53 +125,53 @@ describe('Seus dados', () => {
     it('Merge mantém os do aparelho e acrescenta os novos', async () => {
       await choose(withCards)
       expect(await screen.findByText(/It also has 2 of your own cards\./)).toBeInTheDocument()
-      fireEvent.click(botao('Merge'))
-      expect(perguntas()).toEqual(['Só aqui', 'Do aparelho', 'Nova'])
+      fireEvent.click(buttonOf('Merge'))
+      expect(questions()).toEqual(['Só aqui', 'Do aparelho', 'Nova'])
     })
 
     it('Replace usa o texto da cópia, sem apagar nenhum', async () => {
       await choose(withCards)
       fireEvent.click(await screen.findByRole('button', { name: 'Replace' }))
-      fireEvent.click(botao('Yes, replace all'))
-      expect(perguntas()).toEqual(['Só aqui', 'Da cópia', 'Nova'])
+      fireEvent.click(buttonOf('Yes, replace all'))
+      expect(questions()).toEqual(['Só aqui', 'Da cópia', 'Nova'])
     })
   })
 
   describe('goals', () => {
-    const goal = (id: string, name: string) => metaDeTeste({ id, name, pace: null })
+    const goal = (id: string, name: string) => testGoal({ id, name, pace: null })
     const names = () => readSaved('goals').map(({ name }) => name)
-    const comMetas = (goals: Partial<Goal>[]) =>
-      file(backupOf({ tasks: doArquivo, focusSessions: [], goals, nowIso: NOW }))
+    const withGoals = (goals: Partial<Goal>[]) =>
+      file(backupOf({ tasks: fromFile, focusSessions: [], goals, nowIso: NOW }))
     beforeEach(() => localStorage.setItem('goals', JSON.stringify([goal('m', 'Mine')])))
 
     it('Merge mantém a que já existe e acrescenta as novas', async () => {
-      await choose(comMetas([goal('m', 'From file'), goal('n', 'New')]))
+      await choose(withGoals([goal('m', 'From file'), goal('n', 'New')]))
       expect(await screen.findByText(/It also has 2 goals\./)).toBeInTheDocument()
-      await userEvent.click(botao('Merge'))
+      await userEvent.click(buttonOf('Merge'))
       expect(names()).toEqual(['Mine', 'New'])
     })
 
     it('Replace troca as metas e guarda as anteriores', async () => {
-      await choose(comMetas([goal('n', 'New')]))
+      await choose(withGoals([goal('n', 'New')]))
       await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
-      await userEvent.click(botao('Yes, replace all'))
+      await userEvent.click(buttonOf('Yes, replace all'))
       expect(names()).toEqual(['New'])
       expect(readSaved('goals_backup').map(({ name }) => name)).toEqual(['Mine'])
     })
 
     it.each(['Merge', 'Replace'])('a trilha da meta e o conceito da etapa voltam iguais, em %s', async (mode) => {
       const steps = [{ id: 'e', title: 'Memória', doneDate: null, conceptId: 'so-memoria' }]
-      const daTrilha = { ...goal('n', 'Path'), pathId: 'concorrencia', modules: [{ id: 'z', name: '', steps }] }
-      await choose(comMetas([daTrilha]))
+      const fromPath = { ...goal('n', 'Path'), pathId: 'concorrencia', modules: [{ id: 'z', name: '', steps }] }
+      await choose(withGoals([fromPath]))
       await userEvent.click(await screen.findByRole('button', { name: mode }))
-      if (mode === 'Replace') await userEvent.click(botao('Yes, replace all'))
-      expect(readSaved('goals').at(-1)).toMatchObject(daTrilha)
+      if (mode === 'Replace') await userEvent.click(buttonOf('Yes, replace all'))
+      expect(readSaved('goals').at(-1)).toMatchObject(fromPath)
     })
 
     it.each(['Merge', 'Replace'])('uma cópia antiga mantém as metas, em %s', async (mode) => {
       await choose(file())
       await userEvent.click(await screen.findByRole('button', { name: mode }))
-      if (mode === 'Replace') await userEvent.click(botao('Yes, replace all'))
+      if (mode === 'Replace') await userEvent.click(buttonOf('Yes, replace all'))
       expect(names()).toEqual(['Mine'])
     })
   })
@@ -185,7 +185,7 @@ describe('Seus dados', () => {
       misses: 0,
     })
     const withReviews = (extra?: object) =>
-      file(backupOf({ tasks: doArquivo, focusSessions: [], nowIso: NOW, ...extra }))
+      file(backupOf({ tasks: fromFile, focusSessions: [], nowIso: NOW, ...extra }))
 
     it('Exportar leva o progresso, sem o texto dos cartões', async () => {
       const answer = { cardId: 'd01', at: NOW, correct: true, format: 'flashcards', days: null, ms: 4000 }
@@ -196,8 +196,8 @@ describe('Seus dados', () => {
       URL.revokeObjectURL = vi.fn()
       vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
       renderApp('/')
-      fireEvent.click(botao('Settings'))
-      fireEvent.click(botao('Export'))
+      fireEvent.click(buttonOf('Settings'))
+      fireEvent.click(buttonOf('Export'))
       const content = JSON.parse(await blob!.text())
       expect(content.cardReviews).toEqual({ d01: record('2026-12-23', 1) })
       expect(content.reviewAnswers).toEqual([answer])
@@ -208,10 +208,10 @@ describe('Seus dados', () => {
       localStorage.setItem('cardReviews', JSON.stringify({ a: record('2026-12-20', 1), b: record('2026-12-28', 1) }))
       await choose(withReviews({ cardReviews: { a: record('2026-12-25', 3), b: record('2026-12-01', 3) } }))
       expect(await screen.findByText(/It also has 2 reviewed cards\./)).toBeInTheDocument()
-      if (mode === 'merge') await userEvent.click(botao('Merge'))
+      if (mode === 'merge') await userEvent.click(buttonOf('Merge'))
       else {
-        await userEvent.click(botao('Replace'))
-        await userEvent.click(botao('Yes, replace all'))
+        await userEvent.click(buttonOf('Replace'))
+        await userEvent.click(buttonOf('Yes, replace all'))
       }
       expect(readSaved('cardReviews')).toMatchObject({ a: { stage: 3 }, b: { stage: 1 } })
     })
@@ -229,7 +229,7 @@ describe('Seus dados', () => {
       localStorage.setItem('reviewAnswers', JSON.stringify([answer('a'), answer('b')]))
       await choose(withReviews({ reviewAnswers: [answer('b'), answer('c')] }))
       await userEvent.click(await screen.findByRole('button', { name: mode === 'merge' ? 'Merge' : 'Replace' }))
-      if (mode === 'replace') await userEvent.click(botao('Yes, replace all'))
+      if (mode === 'replace') await userEvent.click(buttonOf('Yes, replace all'))
       expect(readSaved('reviewAnswers')).toEqual([answer('a'), answer('b'), answer('c')])
     })
 

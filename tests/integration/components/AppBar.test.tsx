@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const barra = () => within(screen.getByRole('navigation', { name: 'Main' }))
+const bar = () => within(screen.getByRole('navigation', { name: 'Main' }))
 
 describe('AppBar', () => {
   beforeEach(() => localStorage.clear())
@@ -11,7 +11,7 @@ describe('AppBar', () => {
   it('leva às partes do app com um toque e marca a atual', async () => {
     const { router } = renderApp('/')
     expect(
-      barra()
+      bar()
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(['Tasks', 'Goals', 'Review', 'Summary'])
@@ -21,9 +21,9 @@ describe('AppBar', () => {
       ['Summary', '/summary'],
       ['Tasks', '/'],
     ]) {
-      await userEvent.click(barra().getByRole('link', { name: name }))
+      await userEvent.click(bar().getByRole('link', { name: name }))
       expect(router.state.location.pathname).toBe(path)
-      expect(barra().getByRole('link', { current: 'page' })).toHaveTextContent(name)
+      expect(bar().getByRole('link', { current: 'page' })).toHaveTextContent(name)
     }
   })
 

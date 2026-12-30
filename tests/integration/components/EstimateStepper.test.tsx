@@ -3,48 +3,48 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import EstimateStepper from '@/components/EstimateStepper'
 
-const menos = () => screen.getByRole('button', { name: 'Decrease estimated pomodoros' })
-const mais = () => screen.getByRole('button', { name: 'Increase estimated pomodoros' })
+const less = () => screen.getByRole('button', { name: 'Decrease estimated pomodoros' })
+const more = () => screen.getByRole('button', { name: 'Increase estimated pomodoros' })
 
 function build(estimate: number, done = 0) {
   const onChange = vi.fn()
   const { container } = render(<EstimateStepper estimate={estimate} done={done} onChange={onChange} />)
   return {
     onChange,
-    bolinhas: () => [...container.querySelectorAll<HTMLElement>('[data-done]')].map((b) => b.dataset.done),
+    dots: () => [...container.querySelectorAll<HTMLElement>('[data-done]')].map((b) => b.dataset.done),
   }
 }
 
 describe('EstimateStepper', () => {
   it('− e + mudam a estimativa em 1', async () => {
     const { onChange } = build(3)
-    await userEvent.click(mais())
+    await userEvent.click(more())
     expect(onChange).toHaveBeenLastCalledWith(4)
-    await userEvent.click(menos())
+    await userEvent.click(less())
     expect(onChange).toHaveBeenLastCalledWith(2)
   })
 
   it('no limite de 1 desativa só o −, e no de 20 só o +', () => {
     build(1)
-    expect(menos()).toBeDisabled()
-    expect(mais()).toBeEnabled()
+    expect(less()).toBeDisabled()
+    expect(more()).toBeEnabled()
   })
 
   it('no limite de 20 desativa só o +', () => {
     build(20)
-    expect(mais()).toBeDisabled()
-    expect(menos()).toBeEnabled()
+    expect(more()).toBeDisabled()
+    expect(less()).toBeEnabled()
   })
 
   it('preenche uma bolinha por foco concluído', () => {
-    const { bolinhas } = build(4, 2)
-    expect(bolinhas()).toEqual(['true', 'true', 'false', 'false'])
+    const { dots } = build(4, 2)
+    expect(dots()).toEqual(['true', 'true', 'false', 'false'])
     expect(screen.getByRole('img', { name: '2 of 4 focus sessions completed' })).toBeInTheDocument()
   })
 
   it('passar da estimativa mostra os focos a mais', () => {
-    const { bolinhas } = build(2, 5)
-    expect(bolinhas()).toEqual(['true', 'true'])
+    const { dots } = build(2, 5)
+    expect(dots()).toEqual(['true', 'true'])
     expect(screen.getByText('+3')).toBeInTheDocument()
   })
 })

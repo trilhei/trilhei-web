@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PomodoroProvider } from '@/pomodoro/PomodoroProvider'
 import { usePomodoro, useTimers } from '@/pomodoro/usePomodoro'
 import { TasksProvider } from '@/tasks/TasksContext'
-import { alertasFalsos } from '../../helpers/alertas'
+import { fakeAlerts } from '../../helpers/fakeAlerts'
 import { readSaved } from '../../helpers/readSaved'
 import type { ReactNode } from 'react'
 
@@ -15,7 +15,7 @@ const doneCount = () => readSaved('tasks')[0].pomodorosDone
 function renderPomodoro() {
   localStorage.clear()
   localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'A' }]))
-  const alerts = alertasFalsos()
+  const alerts = fakeAlerts()
   const wrapper = ({ children }: { children: ReactNode }) => (
     <StrictMode>
       <TasksProvider>

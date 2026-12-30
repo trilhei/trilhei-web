@@ -4,22 +4,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { COLOR_THEMES, DEFAULT_COLOR_THEME, loadTheme, normalizeTheme, saveTheme } from '@/theme/theme'
 
 const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
-const cores = (id: string) => {
-  const bloco = css.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`))![1]
+const colorsOf = (id: string) => {
+  const block = css.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`))![1]
   return Object.fromEntries(
-    [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, name, value]) => [name, value.split(' ').map(Number)]),
+    [...block.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, name, value]) => [name, value.split(' ').map(Number)]),
   )
 }
-const luz = (color: number[]) => {
+const luminance = (color: number[]) => {
   const [r, g, b] = color.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
-const contraste = (a: number[], b: number[]) => {
-  const [clara, escura] = [luz(a), luz(b)].sort((x, y) => y - x)
-  return (clara + 0.05) / (escura + 0.05)
+const contrast = (a: number[], b: number[]) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
 }
 
-const TEXTOS: [string, string[]][] = [
+const TEXT_COLORS: [string, string[]][] = [
   ['tinta', ['fundo', 'cartao', 'apagado']],
   ['tinta-fraca', ['fundo', 'cartao']],
   ['tomate-escuro', ['fundo', 'cartao', 'tomate-fundo']],
@@ -28,7 +28,7 @@ const TEXTOS: [string, string[]][] = [
   ['painel-texto', ['painel', 'painel-descanso']],
   ['painel-fraco', ['painel', 'painel-descanso']],
 ]
-const FORMAS: [string, string[]][] = [
+const SHAPES: [string, string[]][] = [
   ['borda', ['cartao']],
   ['sobre', ['folha']],
   ['destaque', ['fundo', 'cartao']],
@@ -50,8 +50,8 @@ describe('temas de cores', () => {
   it('a escolha salva volta igual, e um valor desconhecido vira o padrão', () => {
     expect(saveTheme(localStorage, 'dracula')).toBe(true)
     expect(loadTheme(localStorage)).toBe('dracula')
-    for (const estranho of ['"neon"', '{', 'null', '{"id":"dark"}']) {
-      localStorage.setItem('theme', estranho)
+    for (const strange of ['"neon"', '{', 'null', '{"id":"dark"}']) {
+      localStorage.setItem('theme', strange)
       expect(loadTheme(localStorage)).toBe(DEFAULT_COLOR_THEME)
     }
     expect(normalizeTheme(['dark'])).toBe(DEFAULT_COLOR_THEME)
@@ -59,26 +59,26 @@ describe('temas de cores', () => {
 
   it('sem espaço para gravar, avisa quem chamou e não derruba a tela', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const cheio = {
+    const full = {
       getItem: () => null,
       setItem: () => {
         throw new Error('cheio')
       },
     }
-    expect(saveTheme(cheio, 'dark')).toBe(false)
+    expect(saveTheme(full, 'dark')).toBe(false)
     vi.restoreAllMocks()
   })
 
   it.each(COLOR_THEMES)('$name define todas as cores, com textos em 4,5 para 1 e formas em 3 para 1', ({ id }) => {
-    const paleta = cores(id)
-    expect(Object.keys(paleta).sort()).toEqual(Object.keys(cores(DEFAULT_COLOR_THEME)).sort())
-    const fracos = (pares: [string, string[]][], minimum: number) =>
-      pares.flatMap(([frente, fundos]) =>
-        fundos
-          .map((fundo) => [`${frente} em ${fundo}`, contraste(paleta[frente], paleta[fundo])] as const)
-          .filter(([, razao]) => razao < minimum)
-          .map(([par, razao]) => `${par}: ${razao.toFixed(2)}`),
+    const palette = colorsOf(id)
+    expect(Object.keys(palette).sort()).toEqual(Object.keys(colorsOf(DEFAULT_COLOR_THEME)).sort())
+    const weakPairs = (pairs: [string, string[]][], minimum: number) =>
+      pairs.flatMap(([front, backgrounds]) =>
+        backgrounds
+          .map((background) => [`${front} em ${background}`, contrast(palette[front], palette[background])] as const)
+          .filter(([, ratio]) => ratio < minimum)
+          .map(([pair, ratio]) => `${pair}: ${ratio.toFixed(2)}`),
       )
-    expect([...fracos(TEXTOS, 4.5), ...fracos(FORMAS, 3)]).toEqual([])
+    expect([...weakPairs(TEXT_COLORS, 4.5), ...weakPairs(SHAPES, 3)]).toEqual([])
   })
 })

@@ -37,27 +37,27 @@ describe('preferência de som', () => {
       { type: 'pink', volume: 'alto' },
       { type: 'pink', volume: 30 },
     ],
-  ])('normaliza %j', (value, esperado) => {
-    expect(normalizeSound(value)).toEqual(esperado)
+  ])('normaliza %j', (value, expected) => {
+    expect(normalizeSound(value)).toEqual(expected)
   })
 
   it('armazenamento cheio não derruba o app', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const cheio = {
+    const full = {
       getItem: () => null,
       setItem: () => {
         throw new Error('cheio')
       },
     }
-    expect(saveSound(cheio, DEFAULT_SOUND)).toBe(false)
+    expect(saveSound(full, DEFAULT_SOUND)).toBe(false)
     expect(error).toHaveBeenCalled()
     error.mockRestore()
   })
 
   it('o volume vai do silêncio ao máximo, sempre crescendo', () => {
-    const ganhos = [0, 25, 50, 75, 100].map(gainOf)
-    expect(ganhos[0]).toBe(0)
-    expect(ganhos.at(-1)).toBe(1)
-    expect(ganhos).toEqual(ganhos.toSorted((a, b) => a - b))
+    const gains = [0, 25, 50, 75, 100].map(gainOf)
+    expect(gains[0]).toBe(0)
+    expect(gains.at(-1)).toBe(1)
+    expect(gains).toEqual(gains.toSorted((a, b) => a - b))
   })
 })

@@ -1,35 +1,45 @@
 import { act, fireEvent } from '@testing-library/react'
 import { vi } from 'vitest'
 
-const ALTURA = 40
+const ROW_HEIGHT = 40
 
-function posicaoNaLista(elemento: Element) {
+function positionInList(element: Element) {
   const dragging = document.querySelector('li button[aria-pressed="true"][aria-label^="Drag"]')
-  const copy = elemento.closest('[inert]') ?? elemento.querySelector(':scope > [inert]')
-  const row = (copy ? dragging : elemento)?.closest('li, section')
+  const copy = element.closest('[inert]') ?? element.querySelector(':scope > [inert]')
+  const row = (copy ? dragging : element)?.closest('li, section')
   return row ? Array.from(document.querySelectorAll('li, section')).indexOf(row) : 0
 }
 
-export function simularLayoutDeLista() {
+export function fakeListLayout() {
   return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const top = posicaoNaLista(this) * ALTURA
-    return { x: 0, y: top, top, left: 0, right: 300, bottom: top + ALTURA, width: 300, height: ALTURA, toJSON() {} }
+    const top = positionInList(this) * ROW_HEIGHT
+    return {
+      x: 0,
+      y: top,
+      top,
+      left: 0,
+      right: 300,
+      bottom: top + ROW_HEIGHT,
+      width: 300,
+      height: ROW_HEIGHT,
+      toJSON() {},
+    }
   })
 }
 
-export async function teclar(elemento: Element, code: string) {
+export async function pressKey(element: Element, code: string) {
   await act(async () => {
-    fireEvent.keyDown(elemento, { code, key: code })
+    fireEvent.keyDown(element, { code, key: code })
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
 }
 
-export async function moverPeloTeclado(alca: HTMLElement, passos: number) {
-  alca.focus()
-  await teclar(alca, 'Space')
-  const arrow = passos > 0 ? 'ArrowDown' : 'ArrowUp'
-  for (let i = 0; i < Math.abs(passos); i += 1) {
-    await teclar(alca, arrow)
+export async function moveWithKeyboard(handle: HTMLElement, stepCount: number) {
+  handle.focus()
+  await pressKey(handle, 'Space')
+  const arrow = stepCount > 0 ? 'ArrowDown' : 'ArrowUp'
+  for (let i = 0; i < Math.abs(stepCount); i += 1) {
+    await pressKey(handle, arrow)
   }
-  await teclar(alca, 'Space')
+  await pressKey(handle, 'Space')
 }

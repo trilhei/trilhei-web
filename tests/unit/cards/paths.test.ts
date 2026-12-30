@@ -25,11 +25,11 @@ const path = pathById('concorrencia')
 const ofTheme = (id: string) =>
   cards.filter(({ topic, theme }) => topic === conceptById(id)!.topic && theme === conceptById(id)!.theme)
 // passo 0 quer dizer que a última revisão foi um erro
-const answeredItems = (id: string, acertos: number, misses = 0) =>
+const answeredItems = (id: string, hits: number, misses = 0) =>
   Object.fromEntries(
     ofTheme(id)
-      .slice(0, acertos + misses)
-      .map((card, i) => [card.id, { stage: i < acertos ? 1 : 0, reviews: 1, misses: i < acertos ? 0 : 1 }]),
+      .slice(0, hits + misses)
+      .map((card, i) => [card.id, { stage: i < hits ? 1 : 0, reviews: 1, misses: i < hits ? 0 : 1 }]),
   ) as CardReviews
 const status = (id: string, cardReviews: CardReviews, list = cards) =>
   conceptStatus(conceptById(id)!, list, cardReviews)
@@ -78,8 +78,8 @@ describe('conceptStatus', () => {
     ['só um erro', [0, 1], 'learning'],
     ['5 respondidos, 3 certos', [3, 2], 'learning'],
     ['5 respondidos, 4 certos', [4, 1], 'solid'],
-  ])('%s', (_, [acertos, misses], esperado) => {
-    expect(status('so-processos', answeredItems('so-processos', acertos, misses))).toBe(esperado)
+  ])('%s', (_, [hits, misses], expected) => {
+    expect(status('so-processos', answeredItems('so-processos', hits, misses))).toBe(expected)
   })
 
   it('um conceito sem cartões é novo, e não firme', () => {
@@ -88,8 +88,8 @@ describe('conceptStatus', () => {
 
   it('conta os cartões da pessoa no mesmo tema, e não os de outros', () => {
     const { topic, theme } = conceptById('so-processos')!
-    const dela = { id: 'dela', topic, theme }
-    expect(status('so-processos', { dela: { stage: 1 } as CardReview }, [...cards, like(dela)])).toBe('learning')
+    const hers = { id: 'dela', topic, theme }
+    expect(status('so-processos', { hers: { stage: 1 } as CardReview }, [...cards, like(hers)])).toBe('learning')
     expect(status('so-processos', answeredItems('so-memoria', 6))).toBe('new')
   })
 })
@@ -103,32 +103,38 @@ describe('suggestedConcept', () => {
 
   describe('para quem segue', () => {
     const TODAY = '2026-12-29'
-    const doConceito = (id: string, doneDate: string | null = null) => ({
+    const stepOfConcept = (id: string, doneDate: string | null = null) => ({
       id: `e-${id}`,
       title: id,
       conceptId: id,
       doneDate,
     })
-    const seguindo = (...steps: Step[]) => {
+    const suggestedFollowing = (...steps: Step[]) => {
       const goal = normalizeGoal({ id: 'm', name: 'T', pathId: path!.id, modules: [{ id: 'x', name: '', steps }] })!
       return suggestedConcept(path!, { cards, cardReviews: answeredItems('so-memoria', 6), goal })?.id
     }
 
     it('é a próxima etapa pendente da meta, na ordem dela', () => {
-      expect(seguindo(doConceito('so-memoria', TODAY), doConceito('eng-falhas'), doConceito('py-tarefas'))).toBe(
-        'eng-falhas',
-      )
-      expect(seguindo(doConceito('so-memoria'), doConceito('eng-falhas'))).toBe('so-memoria')
+      expect(
+        suggestedFollowing(
+          stepOfConcept('so-memoria', TODAY),
+          stepOfConcept('eng-falhas'),
+          stepOfConcept('py-tarefas'),
+        ),
+      ).toBe('eng-falhas')
+      expect(suggestedFollowing(stepOfConcept('so-memoria'), stepOfConcept('eng-falhas'))).toBe('so-memoria')
     })
 
     it('pula as etapas próprias e as de um conceito que saiu do app', () => {
-      expect(seguindo({ id: 'e', title: 'Minha' } as Step, doConceito('saiu'), doConceito('py-tarefas'))).toBe(
-        'py-tarefas',
-      )
+      expect(
+        suggestedFollowing({ id: 'e', title: 'Minha' } as Step, stepOfConcept('saiu'), stepOfConcept('py-tarefas')),
+      ).toBe('py-tarefas')
     })
 
     it('sem etapa pendente com conceito, não sugere nada', () => {
-      expect(seguindo(doConceito('so-memoria', TODAY), { id: 'e', title: 'Minha' } as Step)).toBeUndefined()
+      expect(
+        suggestedFollowing(stepOfConcept('so-memoria', TODAY), { id: 'e', title: 'Minha' } as Step),
+      ).toBeUndefined()
     })
   })
 

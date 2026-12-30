@@ -7,15 +7,15 @@ import type { Task } from '@/tasks/model'
 import type { ComponentProps } from 'react'
 import { like } from '../../helpers/like'
 
-const HORA = 60 * 60 * 1000
-const CRIADA = new Date(2026, 0, 5, 9, 7).getTime()
+const HOUR = 60 * 60 * 1000
+const CREATED_AT = new Date(2026, 0, 5, 9, 7).getTime()
 
 const task = (extra = {}) => ({
   id: 't1',
   title: 'Revisar contrato',
   description: 'Ler a cláusula 4\nDepois ligar para o João',
   completed: false,
-  createdAt: new Date(CRIADA).toISOString(),
+  createdAt: new Date(CREATED_AT).toISOString(),
   completedAt: null,
   priority: 'medium',
   subtasks: [],
@@ -27,12 +27,12 @@ const task = (extra = {}) => ({
 
 type Handlers = Omit<ComponentProps<typeof TaskCard>, 'task' | 'now' | 'today'>
 
-function renderCard(task: Task, now = CRIADA + HORA, handlers = {}) {
+function renderCard(task: Task, now = CREATED_AT + HOUR, handlers = {}) {
   const props = { onToggle: vi.fn(), onToday: vi.fn(), ...handlers }
-  const resultado = render(<TaskCard task={task} now={now} today="2026-01-05" {...like<Handlers>(props)} />, {
+  const view = render(<TaskCard task={task} now={now} today="2026-01-05" {...like<Handlers>(props)} />, {
     wrapper: MemoryRouter,
   })
-  return { ...resultado, ...props }
+  return { ...view, ...props }
 }
 
 describe('TaskCard', () => {
@@ -49,22 +49,22 @@ describe('TaskCard', () => {
   })
 
   it('junta as informações em uma linha, com minúscula depois da vírgula e o mês intacto', () => {
-    renderCard(like(task({ dueDate: '2026-02-08', repeat: 'monthly' })), CRIADA, { progress: 'running' })
+    renderCard(like(task({ dueDate: '2026-02-08', repeat: 'monthly' })), CREATED_AT, { progress: 'running' })
     expect(screen.getByRole('link')).toHaveTextContent('In progress, due Feb 8, every month')
   })
 
   it('mostra o selo "Pending for 2 days" com 49 horas', () => {
-    renderCard(like(task()), CRIADA + 49 * HORA)
+    renderCard(like(task()), CREATED_AT + 49 * HOUR)
     expect(screen.getByText('Pending for 2 days')).toBeInTheDocument()
   })
 
   it('esconde o selo com menos de 24 horas', () => {
-    renderCard(like(task()), CRIADA + 23 * HORA)
+    renderCard(like(task()), CREATED_AT + 23 * HOUR)
     expect(screen.queryByText(/Pending for/)).toBeNull()
   })
 
   it('esconde o selo quando a tarefa está concluída', () => {
-    renderCard(like(task({ completed: true })), CRIADA + 49 * HORA)
+    renderCard(like(task({ completed: true })), CREATED_AT + 49 * HOUR)
     expect(screen.queryByText(/Pending for/)).toBeNull()
   })
 
@@ -76,9 +76,9 @@ describe('TaskCard', () => {
 
   it('o círculo conclui a tarefa e não abre os detalhes', async () => {
     const { onToggle } = renderCard(like(task()))
-    const circulo = screen.getByRole('button', { name: 'Done: Revisar contrato' })
-    expect(circulo).toHaveAttribute('aria-pressed', 'false')
-    await userEvent.click(circulo)
+    const circle = screen.getByRole('button', { name: 'Done: Revisar contrato' })
+    expect(circle).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(circle)
     expect(onToggle).toHaveBeenCalledWith('t1')
   })
 

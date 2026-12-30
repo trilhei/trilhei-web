@@ -5,17 +5,17 @@ import type { SessionProgress } from '@/cards/sessionProgress'
 
 const item = (id: string) => ({ card: { id } }) as SessionItem
 const stage = (state: SessionProgress, correct: boolean) => advance(answerItem(state, correct))
-const daVez = ({ queue }: SessionProgress) => queue[0]?.card.id
+const currentId = ({ queue }: SessionProgress) => queue[0]?.card.id
 
 describe('andamento da sessão', () => {
   it('o cartão errado volta no fim da fila até ser acertado', () => {
     let state = start([item('a'), item('b')])
     state = stage(state, false)
-    expect(daVez(state)).toBe('b')
+    expect(currentId(state)).toBe('b')
     state = stage(state, true)
-    expect(daVez(state)).toBe('a')
+    expect(currentId(state)).toBe('a')
     state = stage(state, false)
-    expect(daVez(state)).toBe('a')
+    expect(currentId(state)).toBe('a')
     state = stage(state, true)
     expect(state).toMatchObject({ queue: [], doneCount: 2, total: 2 })
   })

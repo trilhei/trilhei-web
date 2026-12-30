@@ -4,7 +4,7 @@ import type { Card } from '@/cards/model'
 import { like } from '../../helpers/like'
 
 const TODAY = '2026-12-29'
-const aberta = (id: string, extra?: object) =>
+const openCard = (id: string, extra?: object) =>
   like<Card>({
     id,
     topic: 'git',
@@ -14,9 +14,9 @@ const aberta = (id: string, extra?: object) =>
     options: [],
     ...extra,
   })
-const fechada = (id: string, extra?: object) =>
+const closedCard = (id: string, extra?: object) =>
   ({
-    ...aberta(id, extra),
+    ...openCard(id, extra),
     type: 'options',
     options: [0, 1, 2, 3].map((n) => ({
       text: `${id}${n}`,
@@ -26,11 +26,11 @@ const fechada = (id: string, extra?: object) =>
     })),
   }) as Card
 const withoutStatements = (id: string) => {
-  const card = fechada(id)
+  const card = closedCard(id)
   return { ...card, options: card.options.map((option) => ({ ...option, statement: '' })) }
 }
-const list = (n: number, create = fechada) => Array.from({ length: n }, (_, i) => create(`c${i}`))
-const TUDO = { topic: null, theme: null, level: null, hidden: [], levels: {} }
+const list = (n: number, create = closedCard) => Array.from({ length: n }, (_, i) => create(`c${i}`))
+const EVERYTHING = { topic: null, theme: null, level: null, hidden: [], levels: {} }
 const ids = (cards: Card[]) => cards.map(({ id }: { id: string }) => id)
 const build = (extra?: object) =>
   buildSession({
@@ -45,10 +45,10 @@ const record = (dueDate: string) => ({ stage: 1, dueDate, lastDate: '2026-12-01'
 
 describe('filterCards', () => {
   const cards = [
-    aberta('a'),
-    aberta('b', { theme: 'Rebase', level: 'advanced' }),
-    aberta('c', { topic: 'redes', level: 'advanced' }),
-    aberta('d', { topic: 'redes', level: null }),
+    openCard('a'),
+    openCard('b', { theme: 'Rebase', level: 'advanced' }),
+    openCard('c', { topic: 'redes', level: 'advanced' }),
+    openCard('d', { topic: 'redes', level: null }),
   ]
 
   it.each([
@@ -58,25 +58,25 @@ describe('filterCards', () => {
     [{ level: 'advanced' }, ['b', 'c']],
     [{ topic: 'redes', level: 'advanced' }, ['c']],
     [{ hidden: ['git'] }, ['c', 'd']],
-  ])('com %j traz %j', (choice, esperado) => {
-    expect(ids(filterCards(cards, like({ ...TUDO, ...choice })))).toEqual(esperado)
+  ])('com %j traz %j', (choice, expected) => {
+    expect(ids(filterCards(cards, like({ ...EVERYTHING, ...choice })))).toEqual(expected)
   })
 
   it('o nível trocado pela pessoa vale mais que o do arquivo', () => {
     const levels = { a: 'advanced', b: 'beginner' }
-    expect(ids(filterCards(cards, { ...TUDO, level: 'advanced', levels: like(levels) }))).toEqual(['a', 'c'])
+    expect(ids(filterCards(cards, { ...EVERYTHING, level: 'advanced', levels: like(levels) }))).toEqual(['a', 'c'])
   })
 })
 
 describe('dailyCards', () => {
   it('traz só os vencidos de assuntos à vista, e ignora o progresso de cartão que não existe mais', () => {
-    const cards = [aberta('a'), aberta('b'), aberta('c'), aberta('d', { topic: 'redes' }), aberta('e')]
+    const cards = [openCard('a'), openCard('b'), openCard('c'), openCard('d', { topic: 'redes' }), openCard('e')]
     const cardReviews = {
       a: record(TODAY),
       b: record('2026-12-01'),
       c: record('2026-12-30'),
       d: record(TODAY),
-      excluido: record(TODAY),
+      deletedTask: record(TODAY),
     }
     expect(ids(dailyCards(cards, { cardReviews, hidden: ['redes'], today: TODAY }))).toEqual(['a', 'b'])
   })
@@ -102,28 +102,28 @@ describe('buildSession', () => {
   it('sorteia a ordem dentro do grupo sem mudar a lista recebida', () => {
     const cards = list(20)
     const copy = [...cards]
-    const ordens = new Set(Array.from({ length: 20 }, () => ids(build({ cards }).items.map((i) => i.card)).join()))
-    expect(ordens.size).toBeGreaterThan(1)
+    const orders = new Set(Array.from({ length: 20 }, () => ids(build({ cards }).items.map((i) => i.card)).join()))
+    expect(orders.size).toBeGreaterThan(1)
     expect(cards).toEqual(copy)
   })
 
   it.each([10, 11, 13, 20, 30])('verdadeiro ou falso com %i cartões tem de 40%% a 60%% de verdadeiras', (n) => {
-    const partes = Array.from({ length: 200 }, () => {
+    const parts = Array.from({ length: 200 }, () => {
       const { items } = build({ cards: list(n), format: 'true-false' })
       return items.filter(({ card, shown }) => card.options[shown!].correct).length / n
     })
-    expect(Math.min(...partes)).toBeGreaterThanOrEqual(0.4)
-    expect(Math.max(...partes)).toBeLessThanOrEqual(0.6)
+    expect(Math.min(...parts)).toBeGreaterThanOrEqual(0.4)
+    expect(Math.max(...parts)).toBeLessThanOrEqual(0.6)
   })
 
   it('com menos de 10 cartões, a parte de verdadeiras varia livremente', () => {
-    const contagens = new Set(
+    const counts = new Set(
       Array.from({ length: 300 }, () => {
         const { items } = build({ cards: list(3), format: 'true-false' })
         return items.filter(({ card, shown }) => card.options[shown!].correct).length
       }),
     )
-    expect([...contagens].sort()).toEqual([0, 1, 2, 3])
+    expect([...counts].sort()).toEqual([0, 1, 2, 3])
   })
 
   it('verdadeiro ou falso só mostra as alternativas que têm uma afirmação escrita', () => {
@@ -136,14 +136,14 @@ describe('buildSession', () => {
   })
 
   it('em múltipla escolha, a certa aparece nas quatro posições', () => {
-    const posicoes = new Set(
+    const positions = new Set(
       Array.from({ length: 200 }, () => build({ cards: list(1), format: 'multiple-choice' }).items[0].order.indexOf(0)),
     )
-    expect([...posicoes].sort()).toEqual([0, 1, 2, 3])
+    expect([...positions].sort()).toEqual([0, 1, 2, 3])
   })
 
   it.each(['multiple-choice', 'true-false'])('perguntas abertas ficam fora de %s, e a sessão diz quantas', (format) => {
-    const cards = [fechada('x'), aberta('y'), aberta('z')]
+    const cards = [closedCard('x'), openCard('y'), openCard('z')]
     const { items, leftOut } = build({ cards, format })
     expect(items.map(({ card }) => card.id)).toEqual(['x'])
     expect(leftOut).toBe(2)
@@ -151,9 +151,9 @@ describe('buildSession', () => {
   })
 
   it('sem uma afirmação verdadeira e uma falsa, o cartão fica fora só de verdadeiro ou falso', () => {
-    const soVerdadeira = fechada('z')
-    soVerdadeira.options[1].statement = ''
-    const cards = [fechada('x'), withoutStatements('y'), soVerdadeira]
+    const onlyTrue = closedCard('z')
+    onlyTrue.options[1].statement = ''
+    const cards = [closedCard('x'), withoutStatements('y'), onlyTrue]
     const { items, leftOut } = build({ cards, format: 'true-false' })
     expect(items.map(({ card }) => card.id)).toEqual(['x'])
     expect(leftOut).toBe(2)

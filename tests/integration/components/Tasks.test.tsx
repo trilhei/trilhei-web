@@ -1,16 +1,16 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
+import { moveWithKeyboard, fakeListLayout } from '../../helpers/dnd'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
 
-const lerSalvas = () => readSaved('tasks')
-const ordemSalva = () => lerSalvas().map((t) => t.title)
+const savedTasks = () => readSaved('tasks')
+const savedOrder = () => savedTasks().map((t) => t.title)
 
 describe('Tasks com dnd-kit', () => {
   beforeEach(() => {
-    simularLayoutDeLista()
+    fakeListLayout()
     localStorage.clear()
     localStorage.setItem(
       'tasks',
@@ -34,32 +34,32 @@ describe('Tasks com dnd-kit', () => {
 
   it('mover C para o topo pelo teclado resulta em C, A, B e grava a ordem', async () => {
     renderApp('/')
-    await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: C' }), -2)
-    expect(ordemSalva()).toEqual(['C', 'A', 'B'])
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: C' }), -2)
+    expect(savedOrder()).toEqual(['C', 'A', 'B'])
   })
 
   it('a ordem continua igual depois de recarregar', async () => {
     const { unmount } = renderApp('/')
-    await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: C' }), -2)
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: C' }), -2)
     unmount()
     renderApp('/')
-    const titulos = screen.getAllByRole('listitem').map((li) => li.querySelector('.font-medium')!.textContent)
-    expect(titulos).toEqual(['C', 'A', 'B'])
+    const titles = screen.getAllByRole('listitem').map((li) => li.querySelector('.font-medium')!.textContent)
+    expect(titles).toEqual(['C', 'A', 'B'])
   })
 
   it('mover muda só a posição e mantém os outros campos', async () => {
     renderApp('/')
-    const before = lerSalvas()
-    await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: A' }), 1)
-    const later = lerSalvas()
+    const before = savedTasks()
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: A' }), 1)
+    const later = savedTasks()
     expect(later).toEqual([before[1], before[0], before[2]])
   })
 
   it('concluir pelo círculo não muda a ordem', async () => {
     renderApp('/')
     await userEvent.click(screen.getByRole('button', { name: 'Done: B' }))
-    expect(ordemSalva()).toEqual(['A', 'B', 'C'])
-    expect(lerSalvas()[1].completed).toBe(true)
+    expect(savedOrder()).toEqual(['A', 'B', 'C'])
+    expect(savedTasks()[1].completed).toBe(true)
   })
 
   it('a versão manual (↑ ↓) foi substituída', () => {

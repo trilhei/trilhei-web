@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { arrastarComToque, comTarefas, prepararRevisao, respostaCerta, tarefasSalvas } from './helpers'
+import { dragWithTouch, withSavedTasks, prepareReview, rightAnswer, savedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 import type { Task } from '@/tasks/model'
 
-const ordemSalva = async (page: Page) => (await tarefasSalvas(page)).map((t: Task) => t.title)
+const savedOrder = async (page: Page) => (await savedTasks(page)).map((t: Task) => t.title)
 
 test.describe('reordenar com o dedo (celular)', () => {
   test.beforeEach(async ({ page }) => {
-    await comTarefas(page, [
+    await withSavedTasks(page, [
       {
         id: 'a',
         title: 'Primeira',
@@ -22,12 +22,12 @@ test.describe('reordenar com o dedo (celular)', () => {
   })
 
   test('segurar a alça e arrastar muda a ordem da lista', async ({ page }) => {
-    await arrastarComToque(
+    await dragWithTouch(
       page,
       page.getByRole('button', { name: 'Drag: Terceira' }),
       page.getByRole('button', { name: 'Drag: Primeira' }),
     )
-    await expect.poll(() => ordemSalva(page)).toEqual(['Terceira', 'Primeira', 'Segunda'])
+    await expect.poll(() => savedOrder(page)).toEqual(['Terceira', 'Primeira', 'Segunda'])
   })
 
   test('segurar e arrastar muda a ordem das etapas de uma meta', async ({ page }) => {
@@ -45,7 +45,7 @@ test.describe('reordenar com o dedo (celular)', () => {
     })
     await page.goto('/goals/m')
     await page.getByRole('button', { name: 'Edit steps' }).tap()
-    await arrastarComToque(
+    await dragWithTouch(
       page,
       page.getByRole('button', { name: 'Drag: Three' }),
       page.getByRole('button', { name: 'Drag: One' }),
@@ -59,35 +59,31 @@ test.describe('reordenar com o dedo (celular)', () => {
 
   test('UC-11: segurar e arrastar leva a tarefa de Later para Today', async ({ page }) => {
     const today = new Date().toLocaleDateString('en-CA')
-    await arrastarComToque(
-      page,
-      page.getByRole('button', { name: 'Drag: Segunda' }),
-      page.getByText('Drag a task here'),
-    )
+    await dragWithTouch(page, page.getByRole('button', { name: 'Drag: Segunda' }), page.getByText('Drag a task here'))
     await expect(page.getByRole('region', { name: 'Today' }).getByRole('listitem')).toHaveText([/Segunda/])
-    expect((await tarefasSalvas(page)).map((t: Task) => t.todaySince)).toEqual([null, today, null])
+    expect((await savedTasks(page)).map((t: Task) => t.todaySince)).toEqual([null, today, null])
   })
 
   test('arrastar sem segurar (rolagem rápida) não reordena', async ({ page }) => {
-    await arrastarComToque(
+    await dragWithTouch(
       page,
       page.getByRole('button', { name: 'Drag: Terceira' }),
       page.getByRole('button', { name: 'Drag: Primeira' }),
-      { segurarMs: 0 },
+      { holdMs: 0 },
     )
     await page.waitForTimeout(300)
-    expect(await ordemSalva(page)).toEqual(['Primeira', 'Segunda', 'Terceira'])
+    expect(await savedOrder(page)).toEqual(['Primeira', 'Segunda', 'Terceira'])
   })
 
   test('segurar e arrastar também reordena os passos do roteiro', async ({ page }) => {
     await page.goto('/task/a')
-    await arrastarComToque(
+    await dragWithTouch(
       page,
       page.getByRole('button', { name: 'Drag: Passo B' }),
       page.getByRole('button', { name: 'Drag: Passo A' }),
     )
     await expect
-      .poll(async () => (await tarefasSalvas(page))[0].subtasks.map((s: { title: string; done: boolean }) => s.title))
+      .poll(async () => (await savedTasks(page))[0].subtasks.map((s: { title: string; done: boolean }) => s.title))
       .toEqual(['Passo B', 'Passo A'])
   })
 })
@@ -120,12 +116,12 @@ test.describe('revisar com o dedo (celular)', () => {
 
   for (const format of ['flashcards', 'multiple-choice', 'true-false'] as const) {
     test(`CU-01: uma sessão inteira só com toque, em ${format}`, async ({ page }) => {
-      const total = await prepararRevisao(page, { theme: 'DNS', format })
+      const total = await prepareReview(page, { theme: 'DNS', format })
       await page.getByRole('button', { name: 'Start' }).tap()
       for (let doneCount = 0; doneCount < total; doneCount += 1) {
         await expect(page.getByText(`${doneCount} of ${total} done`)).toBeVisible()
         if (format === 'flashcards') await page.getByRole('button', { name: 'Show answer' }).tap()
-        await (await respostaCerta(page, format)).tap()
+        await (await rightAnswer(page, format)).tap()
         if (format !== 'flashcards') await page.getByRole('button', { name: 'Next' }).tap()
       }
       await expect(page.getByText(`${total} of ${total} right the first time`)).toBeVisible()

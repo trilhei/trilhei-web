@@ -17,9 +17,9 @@ describe('noticeMessage', () => {
   })
 
   it('fim de qualquer pausa chama de volta ao foco, com a duração da tarefa', () => {
-    const esperado = { title: 'Break is over!', body: 'Time to focus again for 10 minutes.' }
-    expect(noticeMessage('shortBreak', 'focus', 10, 1)).toEqual(esperado)
-    expect(noticeMessage('longBreak', 'focus', 10, 1)).toEqual(esperado)
+    const expected = { title: 'Break is over!', body: 'Time to focus again for 10 minutes.' }
+    expect(noticeMessage('shortBreak', 'focus', 10, 1)).toEqual(expected)
+    expect(noticeMessage('longBreak', 'focus', 10, 1)).toEqual(expected)
   })
 })
 

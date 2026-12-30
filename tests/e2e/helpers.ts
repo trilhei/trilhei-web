@@ -5,8 +5,10 @@ import type { Card, CardFormat } from '@/cards/model'
 import type { Saved } from '../helpers/readSaved'
 import type { Task } from '@/tasks/model'
 
-const REDES: Card[] = JSON.parse(readFileSync(new URL('../../src/cards/ready/redes.json', import.meta.url), 'utf8'))
-const semCrases = (text: string) => text.replaceAll('`', '')
+const NETWORK_CARDS: Card[] = JSON.parse(
+  readFileSync(new URL('../../src/cards/ready/redes.json', import.meta.url), 'utf8'),
+)
+const withoutBackticks = (text: string) => text.replaceAll('`', '')
 
 async function boxOf(target: Locator) {
   const box = await target.boundingBox()
@@ -14,13 +16,13 @@ async function boxOf(target: Locator) {
   return box
 }
 
-export async function comTarefas(page: Page, tasks: object[]) {
+export async function withSavedTasks(page: Page, tasks: object[]) {
   await page.goto('/')
   await page.evaluate((list: unknown[]) => localStorage.setItem('tasks', JSON.stringify(list)), tasks)
   await page.reload()
 }
 
-export const tarefasSalvas = (page: Page): Promise<Task[]> =>
+export const savedTasks = (page: Page): Promise<Task[]> =>
   page.evaluate(() => JSON.parse(localStorage.getItem('tasks')!))
 
 export const card = (page: Page, title: string) => page.getByRole('listitem').filter({ hasText: title })
@@ -30,52 +32,52 @@ export async function remove(page: Page, title: string) {
   await page.getByRole('button', { name: 'Delete task' }).click()
 }
 
-export async function arrastarComMouse(page: Page, alca: Locator, destination: Locator) {
+export async function dragWithMouse(page: Page, handle: Locator, destination: Locator) {
   await destination.scrollIntoViewIfNeeded()
-  await alca.scrollIntoViewIfNeeded()
-  const from = await boxOf(alca)
-  const para = await boxOf(destination)
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await handle.scrollIntoViewIfNeeded()
+  const fromBox = await boxOf(handle)
+  const toBox = await boxOf(destination)
+  await page.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2)
   await page.mouse.down()
-  const direction = para.y < from.y ? -1 : 1
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 10 * direction, { steps: 5 })
-  await page.mouse.move(para.x + para.width / 2, para.y + para.height / 2, { steps: 15 })
+  const direction = toBox.y < fromBox.y ? -1 : 1
+  await page.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2 + 10 * direction, { steps: 5 })
+  await page.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, { steps: 15 })
   await page.mouse.up()
 }
 
-export async function pegar(page: Page, title: string) {
-  const alca = page.getByRole('button', { name: `Drag: ${title}` })
-  await alca.scrollIntoViewIfNeeded()
-  const { x, y, width, height } = await boxOf(alca)
+export async function pickUp(page: Page, title: string) {
+  const handle = page.getByRole('button', { name: `Drag: ${title}` })
+  await handle.scrollIntoViewIfNeeded()
+  const { x, y, width, height } = await boxOf(handle)
   await page.mouse.move(x + width / 2, y + height / 2)
   await page.mouse.down()
   await page.mouse.move(x + width / 2, y + height / 2 + 8, { steps: 4 })
 }
 
-export async function levarAte(page: Page, destination: Locator, fracao = 0.5) {
+export async function moveTo(page: Page, destination: Locator, fraction = 0.5) {
   const { x, y, width, height } = await boxOf(destination)
-  await page.mouse.move(x + width / 2, y + height * fracao, { steps: 15 })
+  await page.mouse.move(x + width / 2, y + height * fraction, { steps: 15 })
 }
 
-export async function arrastarComToque(page: Page, alca: Locator, destination: Locator, { segurarMs = 350 } = {}) {
+export async function dragWithTouch(page: Page, handle: Locator, destination: Locator, { holdMs = 350 } = {}) {
   await destination.scrollIntoViewIfNeeded()
-  await alca.scrollIntoViewIfNeeded()
-  const from = await boxOf(alca)
-  const para = await boxOf(destination)
-  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
-  const end = { x: para.x + para.width / 2, y: para.y + para.height / 2 }
-  const target = (await alca.elementHandle())!
+  await handle.scrollIntoViewIfNeeded()
+  const fromBox = await boxOf(handle)
+  const toBox = await boxOf(destination)
+  const start = { x: fromBox.x + fromBox.width / 2, y: fromBox.y + fromBox.height / 2 }
+  const end = { x: toBox.x + toBox.width / 2, y: toBox.y + toBox.height / 2 }
+  const target = (await handle.elementHandle())!
 
   const play = (type: string, dot: { x: number; y: number }) =>
     page.evaluate(
       ({ el, type, x, y }: { el: Element; type: string; x: number; y: number }) => {
         // O Safari do Linux não deixa criar um Touch, então as listas entram prontas no evento
         const touch = { identifier: 1, target: el, clientX: x, clientY: y }
-        const ativos = type === 'touchend' ? [] : [touch]
+        const active = type === 'touchend' ? [] : [touch]
         const touchEvent = new TouchEvent(type, { bubbles: true, cancelable: true })
         for (const [list, value] of Object.entries({
-          touches: ativos,
-          targetTouches: ativos,
+          touches: active,
+          targetTouches: active,
           changedTouches: [touch],
         })) {
           Object.defineProperty(touchEvent, list, { value })
@@ -86,18 +88,18 @@ export async function arrastarComToque(page: Page, alca: Locator, destination: L
     )
 
   await play('touchstart', start)
-  await page.waitForTimeout(segurarMs)
-  const passos = 12
-  for (let i = 1; i <= passos; i += 1) {
+  await page.waitForTimeout(holdMs)
+  const stepCount = 12
+  for (let i = 1; i <= stepCount; i += 1) {
     await play('touchmove', {
-      x: start.x + ((end.x - start.x) * i) / passos,
-      y: start.y + ((end.y - start.y) * i) / passos,
+      x: start.x + ((end.x - start.x) * i) / stepCount,
+      y: start.y + ((end.y - start.y) * i) / stepCount,
     })
   }
   await play('touchend', end)
 }
 
-export async function prepararRevisao(page: Page, { theme = '', format }: { theme?: string; format: CardFormat }) {
+export async function prepareReview(page: Page, { theme = '', format }: { theme?: string; format: CardFormat }) {
   await page.goto('/review')
   await page.evaluate((value) => localStorage.setItem('reviewPreferences', JSON.stringify(value)), { format })
   await page.goto('/review/redes')
@@ -105,42 +107,44 @@ export async function prepararRevisao(page: Page, { theme = '', format }: { them
     .getByRole('group', { name: 'Theme' })
     .getByText(theme || 'All themes', { exact: true })
     .click()
-  return REDES.filter((card: Card) => theme === '' || card.theme === theme).length
+  return NETWORK_CARDS.filter((card: Card) => theme === '' || card.theme === theme).length
 }
 
-export async function cartaoDaTela(page: Page) {
+export async function cardOnScreen(page: Page) {
   const onScreen = await page.getByRole('heading', { level: 2 }).textContent()
-  const igual = (text?: string) => text !== undefined && semCrases(text) === onScreen
-  return REDES.find(({ question, options }) => igual(question) || options.some(({ statement }) => igual(statement)))!
+  const sameText = (text?: string) => text !== undefined && withoutBackticks(text) === onScreen
+  return NETWORK_CARDS.find(
+    ({ question, options }) => sameText(question) || options.some(({ statement }) => sameText(statement)),
+  )!
 }
 
-export async function respostaCerta(page: Page, format: CardFormat) {
+export async function rightAnswer(page: Page, format: CardFormat) {
   if (format === 'flashcards') return page.getByRole('button', { name: 'I knew it' })
-  const { text, statement } = (await cartaoDaTela(page))!.options.find(({ correct }: { correct: boolean }) => correct)!
-  if (format === 'multiple-choice') return page.getByRole('button', { name: semCrases(text), exact: true })
-  const trueOne = (await page.getByRole('heading', { level: 2 }).textContent()) === semCrases(statement)
+  const { text, statement } = (await cardOnScreen(page))!.options.find(({ correct }: { correct: boolean }) => correct)!
+  if (format === 'multiple-choice') return page.getByRole('button', { name: withoutBackticks(text), exact: true })
+  const trueOne = (await page.getByRole('heading', { level: 2 }).textContent()) === withoutBackticks(statement)
   return page.getByRole('button', { name: trueOne ? 'True' : 'False', exact: true })
 }
 
-export async function salvarNoNavegador(page: Page, data: Partial<Record<keyof Saved | 'theme', unknown>>) {
+export async function saveInBrowser(page: Page, data: Partial<Record<keyof Saved | 'theme', unknown>>) {
   await page.goto('/')
   await page.evaluate((items) => {
     for (const [key, value] of Object.entries(items)) localStorage.setItem(key, JSON.stringify(value))
   }, data)
 }
 
-export const lerDoNavegador = <K extends keyof Saved>(page: Page, key: K): Promise<Saved[K]> =>
+export const readFromBrowser = <K extends keyof Saved>(page: Page, key: K): Promise<Saved[K]> =>
   page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? 'null'), key as string)
 
-export async function exportarCopia(page: Page) {
+export async function exportBackup(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Settings' }).click()
-  const baixando = page.waitForEvent('download')
+  const downloading = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export' }).click()
-  return readFileSync(await (await baixando).path())
+  return readFileSync(await (await downloading).path())
 }
 
-export async function importarCopia(page: Page, buffer: Buffer) {
+export async function mergeBackup(page: Page, buffer: Buffer) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByLabel('Import').setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer })

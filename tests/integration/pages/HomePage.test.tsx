@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
 
-const lerSalvas = () => readSaved('tasks')
+const savedTasks = () => readSaved('tasks')
 
 describe('HomePage com o modelo novo', () => {
   beforeEach(() => {
@@ -28,8 +28,8 @@ describe('HomePage com o modelo novo', () => {
     )
     renderApp()
     expect(screen.getByText('Completed (1)')).toBeInTheDocument()
-    const [salva] = lerSalvas()
-    expect(salva).toMatchObject({
+    const [savedTask] = savedTasks()
+    expect(savedTask).toMatchObject({
       id: 'v1',
       title: 'Tarefa antiga',
       description: 'd',
@@ -40,15 +40,15 @@ describe('HomePage com o modelo novo', () => {
       pomodorosEstimated: 1,
       pomodorosDone: 0,
     })
-    expect(Number.isNaN(Date.parse(salva.createdAt))).toBe(false)
+    expect(Number.isNaN(Date.parse(savedTask.createdAt))).toBe(false)
   })
 
   it('cria a tarefa com o modelo completo', async () => {
     renderApp()
     await userEvent.type(screen.getByLabelText('Task title'), 'Estudar React')
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
-    const [salva] = lerSalvas()
-    expect(salva).toMatchObject({
+    const [savedTask] = savedTasks()
+    expect(savedTask).toMatchObject({
       title: 'Estudar React',
       description: '',
       completed: false,
@@ -58,8 +58,8 @@ describe('HomePage com o modelo novo', () => {
       pomodorosEstimated: 1,
       pomodorosDone: 0,
     })
-    expect(typeof salva.id).toBe('string')
-    expect(Number.isNaN(Date.parse(salva.createdAt))).toBe(false)
+    expect(typeof savedTask.id).toBe('string')
+    expect(Number.isNaN(Date.parse(savedTask.createdAt))).toBe(false)
   })
 
   it('grava completedAt ao concluir a tarefa', async () => {
@@ -67,7 +67,7 @@ describe('HomePage com o modelo novo', () => {
     await userEvent.type(screen.getByLabelText('Task title'), 'Concluir')
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
     await userEvent.click(screen.getByRole('button', { name: 'Done: Concluir' }))
-    expect(Number.isNaN(Date.parse(lerSalvas()[0].completedAt!))).toBe(false)
+    expect(Number.isNaN(Date.parse(savedTasks()[0].completedAt!))).toBe(false)
   })
 
   it('recusa título só com espaços e mostra a mensagem do PRD', async () => {
@@ -75,7 +75,7 @@ describe('HomePage com o modelo novo', () => {
     await userEvent.type(screen.getByLabelText('Task title'), '   ')
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
     expect(screen.getByText('Enter a task title.')).toBeInTheDocument()
-    expect(lerSalvas()).toEqual([])
+    expect(savedTasks()).toEqual([])
   })
 
   it('limita o título a 200 caracteres', () => {

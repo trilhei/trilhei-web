@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
-import { serviceWorker } from './pwa/plugin'
+import { serviceWorker } from './pwa/plugin.ts'
 
 type HeaderRule = { source: string; headers: { key: string; value: string }[] }
 

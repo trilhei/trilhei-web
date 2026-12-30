@@ -17,7 +17,7 @@ A single-page app, with no server. Rules live in pure functions, and components 
 | `src/pwa/` and `pwa/` | New version notice in the app, and generation of `sw.js` in the build |
 | `src/lib/` | Dates, `arrayMove` and `isOneOf` |
 | `src/hooks/` | `useNow` (screen clock) and `useOtherTab` (`storage` event) |
-| `src/components/`, `src/pages/` | Interface. Colors are in `tailwind.config.js`, and repeated styles are in `sheet.ts`, `menuItem.ts` and `Button.tsx` (`variant`). Routes are in `src/router.tsx` |
+| `src/components/`, `src/pages/` | Interface. Colors are in `tailwind.config.ts`, and repeated styles are in `sheet.ts`, `menuItem.ts` and `Button.tsx` (`variant`). Routes are in `src/router.tsx` |
 
 Order of the providers, in `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Tests use the same setup through `tests/helpers/renderApp.jsx`.
 
@@ -137,11 +137,11 @@ Files from the previous app had names and values in Portuguese. `src/backup/lega
 
 ## Tests
 
-- A pure rule goes in `tests/unit/`, a screen in `tests/integration/` and a use case in `tests/e2e/`. The `historias-*.spec.js` files follow the stories in the specs, with the requirement and criterion number in the test name.
+- A pure rule goes in `tests/unit/`, a screen in `tests/integration/` and a use case in `tests/e2e/`. The `stories-*.spec.ts` files follow the stories in the specs, with the requirement and criterion number in the test name.
 - Find elements by role and accessible name. A style class changes with the look and breaks the test.
 - Dates use a simulated clock: `vi.setSystemTime` in Vitest and `page.clock` in Playwright. To skip minutes, prefer `fastForward`.
 - Run `npm test` and `npm run test:e2e` one after the other. Together, they overload the machine and time out.
-- Browser tests do not use system notifications (`playwright.config.js`). On Linux, the desktop sometimes closed one of them in the middle of a test.
+- Browser tests do not use system notifications (`playwright.config.ts`). On Linux, the desktop sometimes closed one of them in the middle of a test.
 - The `iphone` profile of Playwright needs system packages. Without them, use `--project=desktop --project=android` and record that the profile did not run on the machine. The automatic checks run all three profiles on every PR.
 - **WebKit is not Safari on an iPhone:** the `iphone` profile uses the Safari engine on Linux. Installation, sound and a screen that is off need a real device.
 - **Automatic checks:** they run in UTC, with actions pinned by commit and a token that can only read the repository. A flaky test fails the first time, with no retry.

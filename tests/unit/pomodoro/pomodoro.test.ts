@@ -23,7 +23,7 @@ import type { TimerState } from '@/pomodoro/pomodoro'
 const MIN = 60_000
 const T0 = 1_000_000
 
-function concluirPeriodo(state: TimerState, now: number) {
+function finishPeriod(state: TimerState, now: number) {
   const running = start(state, now)
   return advance(running, now + running.remainingMs)
 }
@@ -67,8 +67,8 @@ describe('pomodoro', () => {
     const paused = pause(start(initialState(), T0), T0 + 10 * MIN)
     expect(paused.running).toBe(false)
     expect(remaining(paused, T0 + 99 * MIN)).toBe(15 * MIN)
-    const retomado = start(paused, T0 + 50 * MIN)
-    expect(retomado.endsAt).toBe(T0 + 65 * MIN)
+    const resumed = start(paused, T0 + 50 * MIN)
+    expect(resumed.endsAt).toBe(T0 + 65 * MIN)
   })
 
   it('reiniciar volta ao início do período atual, pausado', () => {
@@ -82,7 +82,7 @@ describe('pomodoro', () => {
   })
 
   it('fim do foco sinaliza focoConcluido e prepara a pausa curta pausada', () => {
-    const { state, focusCompleted } = concluirPeriodo(initialState(), T0)
+    const { state, focusCompleted } = finishPeriod(initialState(), T0)
     expect(focusCompleted).toBe(true)
     expect(state).toEqual({
       period: 'shortBreak',
@@ -95,30 +95,21 @@ describe('pomodoro', () => {
   })
 
   it('fim de uma pausa não sinaliza focoConcluido e volta ao foco', () => {
-    const depoisDoFoco = concluirPeriodo(initialState(), T0).state
-    const { state, focusCompleted } = concluirPeriodo(depoisDoFoco, T0)
+    const afterFocus = finishPeriod(initialState(), T0).state
+    const { state, focusCompleted } = finishPeriod(afterFocus, T0)
     expect(focusCompleted).toBe(false)
     expect(state.period).toBe('focus')
     expect(state.completedFocuses).toBe(1)
   })
 
   it('o ciclo é foco, curta, foco, curta, foco, curta, foco, longa', () => {
-    const periodos = []
+    const periods = []
     let s = initialState()
     for (let i = 0; i < 8; i += 1) {
-      s = concluirPeriodo(s, T0).state
-      periodos.push(s.period)
+      s = finishPeriod(s, T0).state
+      periods.push(s.period)
     }
-    expect(periodos).toEqual([
-      'shortBreak',
-      'focus',
-      'shortBreak',
-      'focus',
-      'shortBreak',
-      'focus',
-      'longBreak',
-      'focus',
-    ])
+    expect(periods).toEqual(['shortBreak', 'focus', 'shortBreak', 'focus', 'shortBreak', 'focus', 'longBreak', 'focus'])
   })
 
   it('proximoPeriodo escolhe a pausa longa a cada 4 focos', () => {
@@ -176,7 +167,7 @@ describe('pomodoro', () => {
     })
 
     it('na pausa, vai para o foco sem contar pomodoro', () => {
-      const pausa = {
+      const breakState = {
         period: 'shortBreak',
         running: true,
         endsAt: T,
@@ -184,7 +175,7 @@ describe('pomodoro', () => {
         completedFocuses: 1,
         minutes: 10,
       }
-      const { state, focusCompleted } = skip(like(pausa))
+      const { state, focusCompleted } = skip(like(breakState))
       expect(focusCompleted).toBe(false)
       expect(state).toEqual({
         period: 'focus',
@@ -199,7 +190,7 @@ describe('pomodoro', () => {
 
   describe('backToFocus', () => {
     it('na pausa, volta para um foco novo com a duração da tarefa, parado, sem mexer na contagem', () => {
-      const pausa = {
+      const breakState = {
         period: 'longBreak',
         running: true,
         endsAt: 5,
@@ -207,7 +198,7 @@ describe('pomodoro', () => {
         completedFocuses: 4,
         minutes: 10,
       }
-      expect(backToFocus(like(pausa))).toEqual({
+      expect(backToFocus(like(breakState))).toEqual({
         period: 'focus',
         running: false,
         endsAt: null,
@@ -239,17 +230,17 @@ describe('withMinutes', () => {
   })
 
   it('na pausa, a duração nova vale para o próximo foco', () => {
-    const pausa = skip(initialState()).state
-    const mudada = withMinutes(pausa, 10)
-    expect(mudada.remainingMs).toBe(5 * MIN)
-    expect(backToFocus(mudada).remainingMs).toBe(10 * MIN)
+    const breakState = skip(initialState()).state
+    const changedTask = withMinutes(breakState, 10)
+    expect(changedTask.remainingMs).toBe(5 * MIN)
+    expect(backToFocus(changedTask).remainingMs).toBe(10 * MIN)
   })
 })
 
 describe('inLastStretch', () => {
-  const FIM = 1_000_000_000
-  const running = (remainingMs = 25 * 60_000) => ({ ...initialState(), running: true, endsAt: FIM, remainingMs })
-  const faltando = (seconds: number) => FIM - seconds * 1_000
+  const END = 1_000_000_000
+  const running = (remainingMs = 25 * 60_000) => ({ ...initialState(), running: true, endsAt: END, remainingMs })
+  const withRemaining = (seconds: number) => END - seconds * 1_000
 
   it.each([
     ['com mais de 1 minuto', 60.1, false],
@@ -257,12 +248,12 @@ describe('inLastStretch', () => {
     ['com 30 segundos, depois de um atraso', 30, true],
     ['com 29 segundos, porque a hora já passou', 29, false],
     ['no fim', 0, false],
-  ])('%s', (_caso, seconds, esperado) => {
-    expect(inLastStretch(running(), faltando(seconds))).toBe(esperado)
+  ])('%s', (_case, seconds, expected) => {
+    expect(inLastStretch(running(), withRemaining(seconds))).toBe(expected)
   })
 
   it('não vale para a sessão retomada com menos de 1 minuto nem para a pausada', () => {
-    expect(inLastStretch(running(50_000), faltando(50))).toBe(false)
-    expect(inLastStretch({ ...initialState(), remainingMs: 50_000 }, faltando(50))).toBe(false)
+    expect(inLastStretch(running(50_000), withRemaining(50))).toBe(false)
+    expect(inLastStretch({ ...initialState(), remainingMs: 50_000 }, withRemaining(50))).toBe(false)
   })
 })

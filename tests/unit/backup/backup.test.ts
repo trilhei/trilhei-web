@@ -6,7 +6,7 @@ import { DEFAULT_PREFERENCES, normalizeCards } from '@/cards/storage'
 import { createFocus } from '@/focuses/focuses'
 import { normalizeGoals } from '@/goals/model'
 import { createTask } from '@/tasks/model'
-import { metaDeTeste } from '../../helpers/metas'
+import { testGoal } from '../../helpers/testGoal'
 import type { Task } from '@/tasks/model'
 import type { FocusSession } from '@/focuses/focuses'
 
@@ -69,9 +69,9 @@ describe('cópia das tarefas', () => {
   })
 
   it('leva as metas, valida o que veio, e uma cópia antiga diz que não as tem', () => {
-    const { modules } = metaDeTeste()
+    const { modules } = testGoal()
     modules[0].steps[0].conceptId = 'so-memoria'
-    const goals = normalizeGoals([metaDeTeste({ pathId: 'concorrencia', modules })])
+    const goals = normalizeGoals([testGoal({ pathId: 'concorrencia', modules })])
     expect([goals[0].pathId, goals[0].modules[0].steps[0].conceptId]).toEqual(['concorrencia', 'so-memoria'])
     expect(readBackup(backupOf({ tasks, focusSessions, goals, nowIso: NOW }), NOW).goals).toEqual(goals)
     expect(readBackup(backupOf({ tasks, focusSessions, goals: like([5]), nowIso: NOW }), NOW).goals).toEqual([])
@@ -94,10 +94,10 @@ describe('cópia das tarefas', () => {
 
     it('leva o histórico de respostas, valida o que veio, e uma cópia antiga diz que não o tem', () => {
       const reviewAnswers = [{ cardId: 'a', at: NOW, correct: true, format: 'flashcards', days: null, ms: 4000 }]
-      const ida = (list: unknown[]) =>
+      const roundTrip = (list: unknown[]) =>
         readBackup(backupOf({ tasks, focusSessions, reviewAnswers: list, nowIso: NOW }), NOW).reviewAnswers
-      expect(ida(reviewAnswers)).toEqual(reviewAnswers)
-      expect(ida([...reviewAnswers, { cardId: 'b' }])).toEqual(reviewAnswers)
+      expect(roundTrip(reviewAnswers)).toEqual(reviewAnswers)
+      expect(roundTrip([...reviewAnswers, { cardId: 'b' }])).toEqual(reviewAnswers)
       expect(readBackup(copy(), NOW).reviewAnswers).toBeUndefined()
     })
 

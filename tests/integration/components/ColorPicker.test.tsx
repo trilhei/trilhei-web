@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
 const fromApp = () => document.documentElement.dataset.theme
-const cores = () => within(screen.getByRole('group', { name: 'Colors' }))
-const abrirEngrenagem = () => userEvent.click(screen.getByRole('button', { name: 'Settings' }))
+const colorsOf = () => within(screen.getByRole('group', { name: 'Colors' }))
+const openGear = () => userEvent.click(screen.getByRole('button', { name: 'Settings' }))
 
 describe('escolha de cores', () => {
   beforeEach(() => {
@@ -16,10 +16,10 @@ describe('escolha de cores', () => {
   it('a engrenagem mostra uma amostra de cada tema, com o cinza marcado', async () => {
     renderApp('/')
     expect(fromApp()).toBe('default')
-    await abrirEngrenagem()
-    const options = cores().getAllByRole('radio')
+    await openGear()
+    const options = colorsOf().getAllByRole('radio')
     expect(options.map((option) => option.closest('label')!.textContent)).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
-    expect(cores().getByRole('radio', { name: 'Gray' })).toBeChecked()
+    expect(colorsOf().getByRole('radio', { name: 'Gray' })).toBeChecked()
     const samples = options.map(
       (option) => option.closest('label')!.querySelector<HTMLElement>('[data-theme]')!.dataset.theme,
     )
@@ -28,10 +28,10 @@ describe('escolha de cores', () => {
 
   it('tocar em um tema muda o app na hora, mantém o menu aberto e vale na próxima visita', async () => {
     const { unmount } = renderApp('/')
-    await abrirEngrenagem()
-    await userEvent.click(cores().getByRole('radio', { name: 'Dracula' }))
+    await openGear()
+    await userEvent.click(colorsOf().getByRole('radio', { name: 'Dracula' }))
     expect(fromApp()).toBe('dracula')
-    expect(cores().getByRole('radio', { name: 'Dracula' })).toBeChecked()
+    expect(colorsOf().getByRole('radio', { name: 'Dracula' })).toBeChecked()
     unmount()
     delete document.documentElement.dataset.theme
     renderApp('/review')

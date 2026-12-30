@@ -85,8 +85,8 @@ describe('nextDate', () => {
     ['mensal volta ao dia 31', { dueDate: '2027-02-28', repeat: 'monthly', repeatDay: 31 }, '2027-02-28', '2027-03-31'],
     ['mensal em ano bissexto', { dueDate: '2028-01-30', repeat: 'monthly', repeatDay: 30 }, '2028-01-30', '2028-02-29'],
     ['mensal atrasada', { dueDate: '2026-09-10', repeat: 'monthly', repeatDay: 10 }, TODAY, '2027-01-10'],
-  ])('%s', (_, campos, today, esperada) => {
-    expect(nextDate(like(campos), today)).toBe(esperada)
+  ])('%s', (_, fields, today, expected) => {
+    expect(nextDate(like(fields), today)).toBe(expected)
   })
 })
 
@@ -129,8 +129,8 @@ describe('concluir uma tarefa que se repete', () => {
   })
 
   it('reabrir mantém a próxima já mexida, e concluir de novo não duplica', () => {
-    const mexida = complete([weekly]).map((t) => (t.id === 'n' ? { ...t, title: 'Regar tudo' } : t))
-    const reopened = complete(mexida)
+    const moved = complete([weekly]).map((t) => (t.id === 'n' ? { ...t, title: 'Regar tudo' } : t))
+    const reopened = complete(moved)
     expect(reopened.map((t) => t.id)).toEqual(['a', 'n'])
     expect(complete(reopened, 'a', 'outra').map((t) => t.id)).toEqual(['a', 'n'])
   })
@@ -138,10 +138,10 @@ describe('concluir uma tarefa que se repete', () => {
 
 describe('ações de prazo', () => {
   it('setDue grava, ignora data inválida e, ao tirar, tira também a repetição', () => {
-    const com = tasksReducer([task()], { type: 'setDue', id: 'a', day: '2026-12-31' })
-    expect(com[0].dueDate).toBe('2026-12-31')
-    expect(tasksReducer(com, { type: 'setDue', id: 'a', day: '2026-02-30' })).toBe(com)
-    const monthly = tasksReducer(com, { type: 'setRepeat', id: 'a', repeat: 'monthly' })
+    const withTasks = tasksReducer([task()], { type: 'setDue', id: 'a', day: '2026-12-31' })
+    expect(withTasks[0].dueDate).toBe('2026-12-31')
+    expect(tasksReducer(withTasks, { type: 'setDue', id: 'a', day: '2026-02-30' })).toBe(withTasks)
+    const monthly = tasksReducer(withTasks, { type: 'setRepeat', id: 'a', repeat: 'monthly' })
     expect(monthly[0]).toMatchObject({ repeat: 'monthly', repeatDay: 31 })
     expect(tasksReducer(monthly, { type: 'setDue', id: 'a', day: '2026-12-05' })[0].repeatDay).toBe(5)
     expect(tasksReducer(monthly, { type: 'setDue', id: 'a', day: null })[0]).toMatchObject({

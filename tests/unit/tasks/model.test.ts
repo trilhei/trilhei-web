@@ -3,7 +3,7 @@ import { LIMITS, PRIORITIES, createSubtask, createTask, normalizeTask, normalize
 
 const NOW = '2026-12-18T12:00:00.000Z'
 
-const tarefaAntiga = {
+const oldTask = {
   id: 'abc',
   title: 'Comprar pão',
   description: 'Na padaria da esquina',
@@ -12,7 +12,7 @@ const tarefaAntiga = {
 
 describe('normalizeTask', () => {
   it('preserva id, title, description e iscompleted da tarefa antiga', () => {
-    const t = normalizeTask(tarefaAntiga, NOW)
+    const t = normalizeTask(oldTask, NOW)
     expect(t!.id).toBe('abc')
     expect(t!.title).toBe('Comprar pão')
     expect(t!.description).toBe('Na padaria da esquina')
@@ -30,8 +30,8 @@ describe('normalizeTask', () => {
   })
 
   it('mantém os campos novos que já são válidos', () => {
-    const completa = {
-      ...tarefaAntiga,
+    const fullTask = {
+      ...oldTask,
       createdAt: '2026-12-01T08:00:00.000Z',
       completedAt: '2026-12-02T09:00:00.000Z',
       priority: 'high',
@@ -49,31 +49,31 @@ describe('normalizeTask', () => {
       study: true,
       reviewDays: 7,
     }
-    expect(normalizeTask(completa, NOW)).toEqual(completa)
+    expect(normalizeTask(fullTask, NOW)).toEqual(fullTask)
   })
 
   it.each([undefined, null, 0, 7, '10', 45])('duração do foco %j vira 25 minutos', (focusMinutes) => {
-    expect(normalizeTask({ ...tarefaAntiga, focusMinutes }, NOW)!.focusMinutes).toBe(25)
+    expect(normalizeTask({ ...oldTask, focusMinutes }, NOW)!.focusMinutes).toBe(25)
   })
 
   it('mantém campos desconhecidos que a tarefa já tiver', () => {
-    expect(normalizeTask({ ...tarefaAntiga, color: 'azul' }, NOW)).toMatchObject({ color: 'azul' })
+    expect(normalizeTask({ ...oldTask, color: 'azul' }, NOW)).toMatchObject({ color: 'azul' })
   })
 
   it('não altera o objeto recebido', () => {
-    const original = Object.freeze({ ...tarefaAntiga })
+    const original = Object.freeze({ ...oldTask })
     normalizeTask(original, NOW)
-    expect(original).toEqual(tarefaAntiga)
+    expect(original).toEqual(oldTask)
   })
 
   it.each(['urgente', '', null, 3])('troca a prioridade inválida %j por "medium"', (priority) => {
-    expect(normalizeTask({ ...tarefaAntiga, priority }, NOW)!.priority).toBe('medium')
+    expect(normalizeTask({ ...oldTask, priority }, NOW)!.priority).toBe('medium')
   })
 
   it('descarta subtarefas que não são objeto com title em texto e completa as válidas', () => {
     const t = normalizeTask(
       {
-        ...tarefaAntiga,
+        ...oldTask,
         subtasks: [null, 'text', { title: 42 }, { title: 'Ligar' }, { id: 's2', title: 'Ir', done: 1 }],
       },
       NOW,
@@ -87,27 +87,27 @@ describe('normalizeTask', () => {
   })
 
   it('troca subtasks que não é lista por lista vazia', () => {
-    expect(normalizeTask({ ...tarefaAntiga, subtasks: 'abc' }, NOW)!.subtasks).toEqual([])
+    expect(normalizeTask({ ...oldTask, subtasks: 'abc' }, NOW)!.subtasks).toEqual([])
   })
 
   it('troca createdAt inválido pela data atual', () => {
-    expect(normalizeTask({ ...tarefaAntiga, createdAt: 'ontem' }, NOW)!.createdAt).toBe(NOW)
+    expect(normalizeTask({ ...oldTask, createdAt: 'ontem' }, NOW)!.createdAt).toBe(NOW)
   })
 
   it('zera completedAt quando a tarefa não está concluída', () => {
-    const t = normalizeTask({ ...tarefaAntiga, completed: false, completedAt: NOW }, NOW)
+    const t = normalizeTask({ ...oldTask, completed: false, completedAt: NOW }, NOW)
     expect(t!.completedAt).toBeNull()
   })
 
   it('usa os defaults de pomodoro quando os valores não são inteiros válidos', () => {
-    const t = normalizeTask({ ...tarefaAntiga, pomodorosEstimated: 'dois', pomodorosDone: -3 }, NOW)
+    const t = normalizeTask({ ...oldTask, pomodorosEstimated: 'dois', pomodorosDone: -3 }, NOW)
     expect(t!.pomodorosEstimated).toBe(1)
     expect(t!.pomodorosDone).toBe(0)
   })
 
   it('limita pomodorosEstimated ao intervalo de 1 a 20', () => {
-    expect(normalizeTask({ ...tarefaAntiga, pomodorosEstimated: 0 }, NOW)!.pomodorosEstimated).toBe(1)
-    expect(normalizeTask({ ...tarefaAntiga, pomodorosEstimated: 99 }, NOW)!.pomodorosEstimated).toBe(20)
+    expect(normalizeTask({ ...oldTask, pomodorosEstimated: 0 }, NOW)!.pomodorosEstimated).toBe(1)
+    expect(normalizeTask({ ...oldTask, pomodorosEstimated: 99 }, NOW)!.pomodorosEstimated).toBe(20)
   })
 
   it('gera um id quando a tarefa não tem', () => {
@@ -121,14 +121,14 @@ describe('normalizeTask', () => {
   })
 
   it('é idempotente', () => {
-    const uma = normalizeTask({ title: 'X', subtasks: [{ title: 'p' }] }, NOW)
-    expect(normalizeTask(uma, '2030-01-01T00:00:00.000Z')).toEqual(uma)
+    const oneTask = normalizeTask({ title: 'X', subtasks: [{ title: 'p' }] }, NOW)
+    expect(normalizeTask(oneTask, '2030-01-01T00:00:00.000Z')).toEqual(oneTask)
   })
 })
 
 describe('normalizeTasks', () => {
   it('normaliza cada item e descarta os que não são objeto', () => {
-    const list = normalizeTasks([tarefaAntiga, null, 'x', { id: 'b', title: 'B' }], NOW)
+    const list = normalizeTasks([oldTask, null, 'x', { id: 'b', title: 'B' }], NOW)
     expect(list.map((t) => t.id)).toEqual(['abc', 'b'])
     expect(list[1].priority).toBe('medium')
   })

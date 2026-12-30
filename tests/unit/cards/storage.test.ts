@@ -29,9 +29,9 @@ const record = (extra?: object) => ({
   misses: 0,
   ...extra,
 })
-const AGORA = Date.parse('2026-12-29T15:00:00.000Z')
-const correct = { correct: true, format: 'flashcards', today: TODAY, now: AGORA, ms: 4000 } as Answer
-const cheio = () => ({
+const NOW_ISO = Date.parse('2026-12-29T15:00:00.000Z')
+const correct = { correct: true, format: 'flashcards', today: TODAY, now: NOW_ISO, ms: 4000 } as Answer
+const full = () => ({
   getItem: () => null,
   setItem: () => {
     throw new Error('QuotaExceeded')
@@ -62,30 +62,33 @@ describe('revisões', () => {
   })
 
   it('descarta só os registros inválidos', () => {
-    const bom = record()
+    const good = record()
     expect(
       normalizeReviews({
-        bom,
+        good,
         stage: record({ stage: 9 }),
         day: record({ dueDate: 'ontem' }),
-        nulo: null,
+        nullStorage: null,
         reviews: record({ reviews: -1 }),
       }),
-    ).toEqual({ bom })
+    ).toEqual({ good })
     expect(normalizeReviews([1])).toEqual({})
   })
 
   it('com o armazenamento cheio, devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(recordAnswer(cheio(), 'a', correct)).toBe(false)
+    expect(recordAnswer(full(), 'a', correct)).toBe(false)
     vi.restoreAllMocks()
   })
 
   it('o tempo esgotado adia o vencido para amanhã, sem somar erro, e mantém os outros', () => {
-    const vencido = record({ stage: 4, dueDate: TODAY, lastDate: '2026-11-29' })
-    localStorage.setItem('cardReviews', JSON.stringify({ a: vencido, b: record() }))
+    const dueRecord = record({ stage: 4, dueDate: TODAY, lastDate: '2026-11-29' })
+    localStorage.setItem('cardReviews', JSON.stringify({ a: dueRecord, b: record() }))
     expect(recordTimeOut(localStorage, 'a', TODAY)).toBe(true)
-    expect(readSaved('cardReviews')).toEqual({ a: { ...vencido, dueDate: '2026-12-30', lastDate: TODAY }, b: record() })
+    expect(readSaved('cardReviews')).toEqual({
+      a: { ...dueRecord, dueDate: '2026-12-30', lastDate: TODAY },
+      b: record(),
+    })
   })
 
   it('o tempo esgotado em cartão novo ou de treino não grava nada', () => {
@@ -100,7 +103,7 @@ describe('revisões', () => {
   it('sem espaço, o tempo esgotado devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const text = JSON.stringify({ a: record({ dueDate: TODAY, lastDate: '2026-12-26' }) })
-    expect(recordTimeOut({ ...cheio(), getItem: () => text }, 'a', TODAY)).toBe(false)
+    expect(recordTimeOut({ ...full(), getItem: () => text }, 'a', TODAY)).toBe(false)
     vi.restoreAllMocks()
   })
 
@@ -139,7 +142,7 @@ describe('histórico de respostas', () => {
   })
 
   it('treino e tempo esgotado ficam de fora', () => {
-    localStorage.setItem('cardReviews', JSON.stringify({ practice: record(), vencido: record({ dueDate: TODAY }) }))
+    localStorage.setItem('cardReviews', JSON.stringify({ practice: record(), dueRecord: record({ dueDate: TODAY }) }))
     recordAnswer(localStorage, 'practice', correct)
     recordTimeOut(localStorage, 'due', TODAY)
     recordTimeOut(localStorage, 'new', TODAY)
@@ -147,11 +150,11 @@ describe('histórico de respostas', () => {
   })
 
   it('mantém o que outra aba gravou e descarta o que passou de 12 meses', () => {
-    const velha = answer({ cardId: 'velha', at: '2025-12-28T15:00:00.000Z' })
-    const outraAba = answer({ cardId: 'outra', at: '2026-01-29T15:00:00.000Z' })
-    localStorage.setItem('reviewAnswers', JSON.stringify([velha, outraAba]))
+    const oldTask = answer({ cardId: 'velha', at: '2025-12-28T15:00:00.000Z' })
+    const otherTab = answer({ cardId: 'outra', at: '2026-01-29T15:00:00.000Z' })
+    localStorage.setItem('reviewAnswers', JSON.stringify([oldTask, otherTab]))
     recordAnswer(localStorage, 'a', correct)
-    expect(readSaved('reviewAnswers')).toEqual([outraAba, answer()])
+    expect(readSaved('reviewAnswers')).toEqual([otherTab, answer()])
   })
 
   it('texto corrompido abre vazio, e as tarefas e as datas continuam', () => {
@@ -168,22 +171,22 @@ describe('histórico de respostas', () => {
   it.each([
     ['reviewAnswers', true, ['cardReviews']],
     ['cardReviews', false, []],
-  ])('sem espaço para %s, salva o que dá na ordem certa', (cheia, salvou, chaves) => {
+  ])('sem espaço para %s, salva o que dá na ordem certa', (fullKey, wasSaved, keys) => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const original = Storage.prototype.setItem
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
-      if (key === cheia) throw new Error('QuotaExceeded')
+      if (key === fullKey) throw new Error('QuotaExceeded')
       return original.call(this, key, value)
     })
-    expect(recordAnswer(localStorage, 'a', correct)).toBe(salvou)
-    expect(Object.keys(localStorage)).toEqual(chaves)
+    expect(recordAnswer(localStorage, 'a', correct)).toBe(wasSaved)
+    expect(Object.keys(localStorage)).toEqual(keys)
     vi.restoreAllMocks()
   })
 
   it('acrescentar as mesmas respostas outra vez não muda nada', () => {
     const list = [answer(), answer({ cardId: 'b' })]
-    expect(addAnswers(localStorage, list, AGORA)).toBe(true)
-    expect(addAnswers(localStorage, list, AGORA)).toBe(true)
+    expect(addAnswers(localStorage, list, NOW_ISO)).toBe(true)
+    expect(addAnswers(localStorage, list, NOW_ISO)).toBe(true)
     expect(readSaved('reviewAnswers')).toEqual(list)
   })
 })
@@ -260,6 +263,6 @@ describe('cartões da pessoa', () => {
 
   it('sem espaço, devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => {})
-    expect(saveCards(cheio(), [like(cardId)])).toBe(false)
+    expect(saveCards(full(), [like(cardId)])).toBe(false)
   })
 })

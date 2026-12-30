@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
+import { moveWithKeyboard, fakeListLayout } from '../../helpers/dnd'
 import SortableList from '@/components/SortableList'
 
 const items = [
@@ -9,7 +9,7 @@ const items = [
   { id: 'c', title: 'Terceiro' },
 ]
 
-function renderLista(onMove = vi.fn()) {
+function renderList(onMove = vi.fn()) {
   render(
     <SortableList
       items={items}
@@ -23,7 +23,7 @@ function renderLista(onMove = vi.fn()) {
 
 describe('SortableList', () => {
   beforeEach(() => {
-    simularLayoutDeLista()
+    fakeListLayout()
   })
 
   afterEach(() => {
@@ -31,14 +31,14 @@ describe('SortableList', () => {
   })
 
   it('renderiza os itens na ordem recebida, cada um com sua alça', () => {
-    renderLista()
+    renderList()
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Primeiro', 'Segundo', 'Terceiro'])
     expect(screen.getByRole('button', { name: 'Drag: Segundo' })).toBeInTheDocument()
   })
 
   it('pelo teclado (Espaço, seta para baixo, Espaço) chama onMove(0, 1)', async () => {
-    const onMove = renderLista()
-    await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: Primeiro' }), 1)
+    const onMove = renderList()
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: Primeiro' }), 1)
     expect(onMove).toHaveBeenCalledWith(0, 1)
   })
 })

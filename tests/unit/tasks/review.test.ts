@@ -5,14 +5,15 @@ import { tasksReducer } from '@/tasks/tasksReducer'
 import type { Task } from '@/tasks/model'
 import type { ReviewInterval } from '@/cards/schedule'
 
-const AGORA = '2026-12-30T12:00:00.000Z'
+const NOW_ISO = '2026-12-30T12:00:00.000Z'
 const TODAY = '2026-12-30'
-const study = (extra?: object) => ({ ...createTask('Redes', 'capítulo 2', AGORA, 'a'), study: true, ...extra }) as Task
-const review = (task: Task, days: ReviewInterval) => createReview(task, { id: 'r', days, today: TODAY, now: AGORA })
+const study = (extra?: object) =>
+  ({ ...createTask('Redes', 'capítulo 2', NOW_ISO, 'a'), study: true, ...extra }) as Task
+const review = (task: Task, days: ReviewInterval) => createReview(task, { id: 'r', days, today: TODAY, now: NOW_ISO })
 
 describe('campos de estudo', () => {
   it('a tarefa no formato antigo abre com estudo desligado e sem intervalo', () => {
-    expect(normalizeTask({ id: 'a', title: 'Antiga' }, AGORA)).toMatchObject({ study: false, reviewDays: null })
+    expect(normalizeTask({ id: 'a', title: 'Antiga' }, NOW_ISO)).toMatchObject({ study: false, reviewDays: null })
   })
 
   it.each([
@@ -28,15 +29,15 @@ describe('campos de estudo', () => {
       { study: true, reviewDays: '7' },
       { study: true, reviewDays: null },
     ],
-  ])('valores inválidos de %j viram o padrão', (raw, esperado) => {
-    expect(normalizeTask({ id: 'a', ...raw }, AGORA)).toMatchObject(esperado)
+  ])('valores inválidos de %j viram o padrão', (raw, expected) => {
+    expect(normalizeTask({ id: 'a', ...raw }, NOW_ISO)).toMatchObject(expected)
   })
 
   it('setStudy liga e desliga só na tarefa pedida', () => {
     const tasks = [study({ study: false }), study({ id: 'b', study: false })]
-    const ligada = tasksReducer(tasks, { type: 'setStudy', id: 'a', study: true })
-    expect(ligada.map(({ study }) => study)).toEqual([true, false])
-    expect(tasksReducer(ligada, { type: 'setStudy', id: 'a', study: false })[0].study).toBe(false)
+    const connectedNode = tasksReducer(tasks, { type: 'setStudy', id: 'a', study: true })
+    expect(connectedNode.map(({ study }) => study)).toEqual([true, false])
+    expect(tasksReducer(connectedNode, { type: 'setStudy', id: 'a', study: false })[0].study).toBe(false)
   })
 })
 
@@ -49,14 +50,14 @@ describe('reviewOptions', () => {
     [15, [30, 1, 60]],
     [30, [60, 1]],
     [60, []],
-  ])('depois do intervalo %s, sugere %j, com a sugestão primeiro', (reviewDays, esperado) => {
-    expect(reviewOptions(study({ reviewDays }))).toEqual(esperado)
+  ])('depois do intervalo %s, sugere %j, com a sugestão primeiro', (reviewDays, expected) => {
+    expect(reviewOptions(study({ reviewDays }))).toEqual(expected)
   })
 })
 
 describe('createReview', () => {
   it('cria uma tarefa de estudo com prazo no dia, sem repetição e com a mesma descrição', () => {
-    const task = study({ dueDate: TODAY, repeat: 'daily', completed: true, completedAt: AGORA, pomodorosDone: 3 })
+    const task = study({ dueDate: TODAY, repeat: 'daily', completed: true, completedAt: NOW_ISO, pomodorosDone: 3 })
     expect(review(task, 3)).toMatchObject({
       id: 'r',
       title: 'Review: Redes',
@@ -86,15 +87,15 @@ describe('createReview', () => {
 describe('tarefa de estudo que se repete', () => {
   it('a próxima ocorrência continua sendo de estudo e começa a própria sequência', () => {
     const task = study({ dueDate: TODAY, repeat: 'daily', reviewDays: 7 })
-    const [, dueDate] = tasksReducer([task], { type: 'toggle', id: 'a', now: AGORA, nextId: 'n' })
+    const [, dueDate] = tasksReducer([task], { type: 'toggle', id: 'a', now: NOW_ISO, nextId: 'n' })
     expect(dueDate).toMatchObject({ id: 'n', study: true, reviewDays: null })
   })
 
   it('reabrir logo depois ainda desfaz a próxima ocorrência', () => {
     const task = study({ dueDate: TODAY, repeat: 'daily', reviewDays: 7 })
-    const doneItems = tasksReducer([task], { type: 'toggle', id: 'a', now: AGORA, nextId: 'n' })
+    const doneItems = tasksReducer([task], { type: 'toggle', id: 'a', now: NOW_ISO, nextId: 'n' })
     expect(
-      tasksReducer(doneItems, { type: 'toggle', id: 'a', now: AGORA, nextId: undefined as unknown as string }),
+      tasksReducer(doneItems, { type: 'toggle', id: 'a', now: NOW_ISO, nextId: undefined as unknown as string }),
     ).toHaveLength(1)
   })
 })

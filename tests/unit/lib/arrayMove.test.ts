@@ -12,9 +12,9 @@ describe('arrayMove', () => {
 
   it('mover para a mesma posição devolve uma cópia igual', () => {
     const list = ['a', 'b']
-    const resultado = arrayMove(list, 1, 1)
-    expect(resultado).toEqual(['a', 'b'])
-    expect(resultado).not.toBe(list)
+    const view = arrayMove(list, 1, 1)
+    expect(view).toEqual(['a', 'b'])
+    expect(view).not.toBe(list)
   })
 
   it.each([

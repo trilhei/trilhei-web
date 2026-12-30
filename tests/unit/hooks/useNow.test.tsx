@@ -2,12 +2,12 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useNow } from '@/hooks/useNow'
 
-const INICIO = new Date(2026, 11, 18, 10, 0).getTime()
+const START = new Date(2026, 11, 18, 10, 0).getTime()
 
 describe('useNow', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.setSystemTime(INICIO)
+    vi.setSystemTime(START)
   })
 
   afterEach(() => {
@@ -16,19 +16,19 @@ describe('useNow', () => {
 
   it('devolve o horário atual', () => {
     const { result } = renderHook(() => useNow())
-    expect(result.current).toBe(INICIO)
+    expect(result.current).toBe(START)
   })
 
   it('não muda antes de 60 segundos', () => {
     const { result } = renderHook(() => useNow())
     act(() => vi.advanceTimersByTime(59_000))
-    expect(result.current).toBe(INICIO)
+    expect(result.current).toBe(START)
   })
 
   it('atualiza depois de 60 segundos', () => {
     const { result } = renderHook(() => useNow())
     act(() => vi.advanceTimersByTime(60_000))
-    expect(result.current).toBe(INICIO + 60_000)
+    expect(result.current).toBe(START + 60_000)
   })
 
   it('cancela o intervalo ao desmontar, sem deixar timer pendente', () => {

@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const AVISO = 'Test site. What you save here can be deleted.'
+const NOTICE = 'Test site. What you save here can be deleted.'
 
 describe('TestSiteNotice', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -12,12 +12,12 @@ describe('TestSiteNotice', () => {
     async (path) => {
       vi.stubEnv('VITE_TEST_SITE', 'true')
       renderApp(path)
-      expect(await screen.findByText(AVISO)).toBeInTheDocument()
+      expect(await screen.findByText(NOTICE)).toBeInTheDocument()
     },
   )
 
   it('WEB-01.8: shows nothing outside the test site', () => {
     renderApp('/')
-    expect(screen.queryByText(AVISO)).not.toBeInTheDocument()
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
   })
 })

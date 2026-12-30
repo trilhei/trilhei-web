@@ -39,9 +39,9 @@ describe('campo todaySince', () => {
 
   it('planejar põe em Hoje e tira de lá só a tarefa pedida, sem mudar a posição', () => {
     const list = [task(), task({ id: 'b' })]
-    const posta = tasksReducer(list, { type: 'plan', id: 'b', section: 'today', today: '2026-12-23' })
-    expect(posta.map((t) => t.todaySince)).toEqual([null, '2026-12-23'])
-    expect(tasksReducer(posta, { type: 'plan', id: 'b', section: 'later', today: '2026-12-23' })).toEqual(list)
+    const placed = tasksReducer(list, { type: 'plan', id: 'b', section: 'today', today: '2026-12-23' })
+    expect(placed.map((t) => t.todaySince)).toEqual([null, '2026-12-23'])
+    expect(tasksReducer(placed, { type: 'plan', id: 'b', section: 'later', today: '2026-12-23' })).toEqual(list)
   })
 })
 
