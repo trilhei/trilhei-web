@@ -21,7 +21,7 @@ A conta e a sincronização precisam de um servidor. Escrever login, banco e pub
 | Item | Por que ficou de fora |
 | ---- | --------------------- |
 | Conta, sessão e sincronização | Ficam na [especificação 8](08-account-and-sync.md), que usa esta base |
-| Processos `worker` e `scheduler` | Nenhuma função do app roda em segundo plano ou em hora marcada |
+| Processos `worker` e `scheduler` | Nenhuma função do app roda em segundo plano. A cópia diária e a conferência do servidor rodam no GitHub Actions. O assunto volta com o aviso de app fechado |
 | WebSocket | O app sincroniza ao abrir e ao gravar. Aviso na hora não resolve um problema de hoje |
 | Caddy | É um proxy reverso, que recebe o pedido e o repassa à API com HTTPS. A Vercel já faz isso, e no computador o Vite pode repassar `/api`. Volta se o servidor for para uma máquina própria |
 | Mudança para a AWS | Tem especificação própria. Aqui entra só o que evita reescrever depois |
@@ -78,7 +78,7 @@ O princípio 3, dos dados da pessoa, só muda com a [especificação 8](08-accou
 - **Quem:** agente
 - **Começa quando:** um plano aprovado muda o contrato
 - **Caminho principal:** 1. O servidor passa a aceitar o formato antigo e o novo. 2. O app passa a usar o novo. 3. O servidor deixa de aceitar o antigo
-- **Se o app instalado ainda é o antigo:** o passo 3 espera, porque a pessoa decide quando atualizar o app
+- **Se o app instalado ainda é o antigo:** ele se atualiza na abertura seguinte, e o passo 3 espera 30 dias ([versão antiga](08-account-and-sync.md#versão-antiga-do-app))
 - **Termina quando:** só o formato novo existe
 
 ### UC-05: Descobrir por que um pedido falhou
@@ -96,7 +96,7 @@ O princípio 3, dos dados da pessoa, só muda com a [especificação 8](08-accou
 | 2 | Servidor na Vercel e banco no Neon | Não |
 | 3 | Contrato entre o app e o servidor | Não |
 
-A parte 1 pode andar junto com o TypeScript do [app](12-trilhei-web.md), porque os dois repositórios não dividem arquivos. A parte 3 espera os tipos do app, na parte 2 de lá.
+O app vem primeiro. A parte 1 começa depois da etapa 2 do TypeScript no [app](12-trilhei-web.md#ordem-do-typescript), quando os formatos já estão definidos e em inglês. Daí em diante os dois se alternam, com uma entrega aberta por vez.
 
 ## Premissas e dúvidas
 
@@ -111,13 +111,15 @@ A parte 1 pode andar junto com o TypeScript do [app](12-trilhei-web.md), porque 
 | Endereço para o app | O app repassa `/api` ao servidor | O navegador vê um endereço só, e o cookie de login não precisa de regra mais frouxa | n |
 | Primeiro módulo | `health` fica em `src/`, sem pasta de domínio | Ele não tem regra nem tabela. O primeiro domínio de verdade é a conta | n |
 | Versão do Python | A estável mais nova que todas as bibliotecas aceitam, fixada no projeto | Evita trocar logo depois de começar | n |
-| Nomes no contrato | Inglês, com a conversão no app | A API segue o padrão em inglês, e os dados do aparelho não mudam de formato | n |
-| Campos do JSON em `camelCase` | Sim | Os campos da tarefa já são assim no app | n |
+| Nomes no contrato | Os mesmos nomes em inglês do app | Decisão 70. Não há conversão entre os dois | s |
+| Campos do JSON em `camelCase` | Sim | O app usa os campos como chegam | n |
+| Custo | Zero, com alerta antes de qualquer cobrança | Decisão 73 | s |
+| Hora de ir para a AWS | Só o servidor, depois de 30 dias de sincronização sem problema | Decisão 71 | s |
 | Formato dos erros | RFC 9457, com `code` e `requestId` | É um padrão aberto, e o app decide pelo código, não pelo texto | n |
 | Quando a migração roda | Um passo próprio, antes do código novo e com aceite | Uma função que sobe várias vezes ao mesmo tempo rodaria a migração mais de uma vez | n |
-| Licença do código | Nenhuma por enquanto | Dá para ler, e reutilizar pede permissão. Vale para os dois repositórios | n |
+| Licença do código | Nenhuma por enquanto | Dá para ler, e reutilizar pede permissão. Vale para os dois repositórios (decisão 74) | s |
 
-As linhas com `n` são perguntadas uma por vez antes da aprovação.
+As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação.
 
 ## Padrão do servidor
 
@@ -148,7 +150,7 @@ src/
 tests/               mesma divisão de src/
 ```
 
-- **Nomes:** arquivos, classes, funções e variáveis em inglês. Classes em `PascalCase`, e enums como `StrEnum`, com valores em `snake_case`. Documentos e comentários em português
+- **Nomes:** arquivos, classes, funções e variáveis em inglês. Classes em `PascalCase`, e enums como `StrEnum`, com valores em `snake_case`. Documentos e comentários também em inglês (decisão 74)
 - **Banco:** constraints com sufixo fixo: `_pkey`, `_fkey`, `_key`, `_idx` e `_check`. Comportamento repetido vira mixin, como `TimestampMixin`, `SoftDeleteMixin` e `OptimisticLockMixin`
 - **Módulo novo:** criado por `poe create-module --module <nome>`, que gera os arquivos no formato
 - **Comandos:** `uv` cuida das bibliotecas, e `poe` roda as tarefas
@@ -177,7 +179,7 @@ tests/               mesma divisão de src/
 | ------- | ----- |
 | Endereço | Plural e em inglês, como `/api/v1/tasks/{task_id}` |
 | Campo no JSON | Inglês, em `camelCase`. No Python, `snake_case`, com a troca feita pelo Pydantic |
-| Valor fixo | Inglês, em `snake_case`. O app converte de `alta` para `high` em um lugar só, na entrada e na saída |
+| Valor fixo | Inglês, em `snake_case`, igual no app e no servidor. A prioridade é `high`, `medium` ou `low` |
 | Identificador | UUID criado no aparelho, para funcionar sem internet |
 | Data e hora | ISO 8601 em UTC, com `Z`. Um dia sem hora é `AAAA-MM-DD`, no fuso do aparelho |
 | Gravar | `PUT` com o id, para o mesmo envio poder chegar duas vezes |
@@ -245,7 +247,8 @@ O banco não é trocado por um falso, e a cobertura aparece no PR como informaç
 - Endereço do banco e segredos DEVEM chegar por configuração, nunca pelo código
 - O banco com dados reais não depende do crédito gratuito: esse plano [termina em seis meses ou quando o crédito acaba](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html), e a conta é fechada
 - Um alerta de gasto vem antes do primeiro recurso
-- Na AWS, a API roda como função (Lambda), e o CloudFront entrega o app guardado no S3 e repassa `/api` (decisão 60)
+- **Primeiro só o servidor:** ele passa para a Lambda depois de 30 dias de sincronização sem problema. O app fica na Vercel e troca só o destino de `/api` (decisão 71)
+- **O app vai depois:** quando houver domínio próprio, o CloudFront entrega os arquivos do S3 e repassa `/api` (decisão 60)
 - Só o que começa com `/api` chama a função. Abrir o app não chama
 - O banco não segue essa regra: o RDS [cobra por hora ligado](https://aws.amazon.com/rds/postgresql/pricing/), com ou sem acesso
 - Se a função for aberta só para o CloudFront, um envio com corpo [precisa levar o hash dele](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html). A forma de ligar os dois é decidida na especificação da mudança
@@ -257,10 +260,11 @@ São fatos sobre os serviços, e não escolhas da pessoa. Cada um é testado com
 
 | Dúvida | Por que importa | Se não funcionar |
 | ------ | --------------- | ---------------- |
-| O cookie passa pelo repasse da Vercel nos dois sentidos? | O login depende disso | Um domínio próprio, com o app e a API abaixo dele |
+| O cookie passa pelo repasse da Vercel nos dois sentidos? | O login depende disso | Um domínio próprio antes da hora, com o app e a API abaixo dele. A pessoa decide |
 | O `Dockerfile` na Vercel, em beta, serve para o FastAPI assíncrono? | É a mesma imagem que vai para a Lambda | O modo sem contêiner da Vercel, com a imagem só na AWS |
 | Como o servidor recusa quem não veio pelo app? | Critério 6 do contrato | Um segredo entre os dois projetos, trocável sem parar o app |
 | A conexão agrupada do Neon funciona com o asyncpg e o SQLAlchemy? | Cada função abre a própria conexão, e o banco tem limite | Conexão direta, com poucas por função |
+| O repasse da Vercel também leva o cookie até a Lambda? | O servidor muda antes do app | O servidor fica na Vercel até haver domínio |
 | Quanto demora o primeiro pedido com tudo parado? | Define o tempo que o app espera antes de desistir | O app tenta de novo depois, sem mostrar erro |
 
 ## Histórias de usuário

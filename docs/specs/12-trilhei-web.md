@@ -1,7 +1,7 @@
 # Trilhei Web: o app no repositório novo
 
 **Situação:** rascunho
-**Aprovação:** pendente. Já foram escolhidos o nome (decisão 57), os repositórios (58), o TypeScript (62), a verificação automática (63) e a convivência com o app atual (64). As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
+**Aprovação:** pendente. Já foram escolhidos o nome (decisão 57), os repositórios (58), o TypeScript (62), a verificação automática (63) e a convivência com o app atual (64). As respostas de 30/12/2026 estão nas decisões 65 a 75. As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
 
 ## Problema
 
@@ -15,15 +15,19 @@ O app cresceu em um repositório de curso, com nome e endereço provisórios. Tr
 - Conferir o app novo contra o atual antes de confiar dados a ele
 - Levar os dados uma vez só, sem perder nenhum
 - Ter TypeScript nas regras e nos formatos antes de o servidor existir
+- Usar os mesmos nomes em inglês no código, nos dados e no servidor
+- Atender quem lê inglês e quem lê português
 
 ## Fora do escopo
 
 | Item | Por que ficou de fora |
 | ---- | --------------------- |
-| Função nova ou mudança de visual | Com o mesmo comportamento, qualquer diferença entre os dois apps é um erro |
+| Outra função nova ou mudança de visual | Fora o idioma e a forma de atualizar, qualquer diferença entre os dois apps é um erro |
+| Traduzir os cartões prontos | São 665, e continuam em português. Só o texto do app muda de idioma |
+| Domínio próprio | Vem quando o Trilhei virar produto (decisão 71) |
 | Conta e sincronização | Ficam na [especificação 8](08-account-and-sync.md) |
 | Servidor | Fica na [especificação 13](13-trilhei-api.md) |
-| CloudFront e S3 | Vêm depois do servidor na AWS (decisão 60) |
+| CloudFront e S3 | O app fica na Vercel até ter domínio próprio (decisão 71) |
 
 ## O que acontece com o repositório atual
 
@@ -31,18 +35,29 @@ Nada se perde. Ele muda de papel em três momentos (decisão 64):
 
 | Momento | `curso_react_yt` e o endereço atual | `trilhei-web` |
 | ------- | ----------------------------------- | ------------- |
-| Construção (partes 1 e 2) | No ar, com os dados da pessoa. É a versão em uso | Em um endereço de teste, só com dados de exemplo |
-| Troca (parte 3) | No ar, como cópia de segurança | No endereço definitivo, com os dados levados por Export e Import |
-| Depois (parte 4) | Arquivado: dá para ler, e nada muda | A única versão que evolui |
+| Construção (partes 1 a 3) | No ar, com os dados da pessoa. É a versão em uso | Em um endereço de teste, só com dados de exemplo |
+| Troca (parte 4) | No ar, com os dados do dia da troca | No endereço gratuito, com os dados levados por Export e Import |
+| Depois (parte 5) | Arquivado: dá para ler, e nada muda | A única versão que evolui |
 
 **Durante a construção, o app atual só recebe correção** de erro que perde dado ou impede o uso, e a mesma correção entra no novo. Uma função feita nos dois lugares custaria o dobro e atrapalharia a comparação.
+
+**A troca tem só um sentido.** O Trilhei abre os arquivos do app atual, e o app atual não abre os do Trilhei, porque os nomes gravados passam para inglês (decisão 70).
+
+## Princípios que mudam
+
+A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita estes textos, que valem no `trilhei-web`:
+
+| Princípio | Hoje | Proposta |
+| --------- | ---- | -------- |
+| 4. A pessoa decide | O app só troca de versão com o aceite dela | O app não conclui nem apaga tarefa por conta própria. A versão nova entra sozinha na abertura seguinte, nunca com o app em uso |
+| 8. Dois idiomas | O app fala inglês. Conversa, documentos e commits são em português | O app fala inglês e português, e a pessoa escolhe. Código, documentos e commits são em inglês. A conversa e o resumo de cada aprovação são em português |
 
 ## Quem participa
 
 | Quem | O que faz |
 | ---- | --------- |
 | Pessoa que usa | Trabalha no app atual durante a construção e faz a passagem dos dados |
-| Pessoa responsável | Aprova cada parte, cria a organização, compra o domínio e pede cada merge |
+| Pessoa responsável | Aprova cada parte, cria a organização, testa em um celular Android e pede cada merge |
 | Agente | Escreve testes, código e documentos dentro do plano aprovado |
 
 ## Casos de uso
@@ -51,25 +66,26 @@ Nada se perde. Ele muda de papel em três momentos (decisão 64):
 
 - **Quem:** pessoa responsável
 - **Começa quando:** uma parte termina e está no endereço de teste
-- **Caminho principal:** 1. Exporta um arquivo do app atual. 2. Importa no endereço de teste, em uma janela anônima. 3. Passa pelas telas nos dois, lado a lado. 4. Exporta do novo e compara os arquivos
+- **Caminho principal:** 1. Exporta um arquivo do app atual. 2. Importa no endereço de teste, em uma janela anônima. 3. Passa pelas telas nos dois, lado a lado. 4. Exporta do novo e compara com o primeiro arquivo, já convertido para o formato novo
 - **Se der errado:** uma diferença vira um erro registrado com o passo e o que se esperava, e a parte não é aceita
-- **Termina quando:** os arquivos são iguais e nenhuma diferença ficou aberta
+- **Termina quando:** os dados são iguais e nenhuma diferença ficou aberta
 
-### UC-02: Passar os dados para o endereço definitivo
+### UC-02: Passar os dados para o Trilhei
 
 - **Quem:** pessoa que usa, uma vez em cada aparelho
-- **Começa quando:** a parte 3 está no ar
+- **Começa quando:** a parte 4 está no ar
 - **Caminho principal:** 1. Termina o foco em andamento. 2. Exporta do app atual. 3. Abre o Trilhei e importa. 4. Confere a prévia com as quantidades. 5. Confirma com "Replace", porque o app está vazio. 6. Instala o novo
 - **Se o arquivo não for aceito:** nada muda no app novo, a mensagem diz o motivo, e o atual continua em uso
 - **Se já houver dados no novo:** a pessoa escolhe entre "Merge" e "Replace", como hoje
 - **Termina quando:** as quantidades batem e o app novo está instalado
 
-### UC-03: Voltar para o app antigo
+### UC-03: Voltar para a versão anterior
 
-- **Quem:** pessoa que usa
-- **Começa quando:** um problema grave aparece durante a convivência
-- **Caminho principal:** 1. Exporta do Trilhei. 2. Importa no app antigo com "Merge", que só acrescenta o que falta, ou com "Replace", que deixa a lista igual à do Trilhei. 3. Segue no antigo até a correção
-- **Termina quando:** o que foi feito no Trilhei aparece no app antigo
+- **Quem:** pessoa responsável
+- **Começa quando:** uma versão nova do Trilhei tem um problema grave
+- **Caminho principal:** 1. Volta a publicação anterior na hospedagem. 2. Quem abre o app recebe a versão anterior, com os dados do aparelho. 3. A correção entra como uma versão nova
+- **Se a versão com problema mudou o formato gravado:** a anterior precisa ler o formato novo. Por isso uma mudança de formato são duas publicações: a primeira aprende a ler, e a segunda passa a gravar
+- **Termina quando:** o app abre com todos os dados, e o erro tem um teste
 
 ### UC-04: Corrigir um erro grave durante a construção
 
@@ -83,19 +99,28 @@ Nada se perde. Ele muda de papel em três momentos (decisão 64):
 
 - **Quem:** agente
 - **Começa quando:** a etapa anterior está na `main`
-- **Caminho principal:** 1. Confirma que todos os testes passam. 2. Troca a extensão e escreve os tipos. 3. Roda tipos, testes e build. 4. Abre o PR com o tamanho do pacote antes e depois
-- **Se um teste quebra:** a conversão está errada e é corrigida. O teste não muda
+- **Caminho principal:** 1. Confirma que todos os testes passam. 2. Troca a extensão, escreve os tipos e passa os nomes para inglês, em commits separados. 3. Roda tipos, testes e build. 4. Abre o PR com o tamanho do pacote antes e depois
+- **Se um teste quebra:** no teste só mudam nomes, imports e campos gravados. O caso e o resultado esperado continuam iguais, e um resultado diferente é erro da conversão
 - **Se aparece um erro antigo:** ele é anotado e vira um PR separado
-- **Termina quando:** nenhum arquivo da etapa está em JavaScript, e os testes são os mesmos
+- **Termina quando:** nenhum arquivo da etapa está em JavaScript, e a quantidade de testes não diminuiu
+
+### UC-06: Trocar o idioma
+
+- **Quem:** pessoa que usa
+- **Começa quando:** o app abriu em um idioma que ela não quer
+- **Caminho principal:** 1. Abre a engrenagem. 2. Escolhe "English" ou "Português", cada um escrito no próprio idioma. 3. A tela muda na hora
+- **Se há um foco rodando:** ele continua, sem perder tempo
+- **Termina quando:** a escolha vale também na próxima abertura daquele aparelho
 
 ## Entregas
 
 | Parte | O que entra | Dados reais? |
 | ----- | ----------- | ------------ |
 | 1 | Repositório na organização, com o código atual, a verificação, a `main` protegida e um endereço de teste | Não |
-| 2 | TypeScript em todo o código, da base para a tela | Não |
-| 3 | Nome, ícone e endereço definitivos, e a passagem dos dados | Sim |
-| 4 | Encerramento do repositório atual | Sim, no app novo |
+| 2 | TypeScript e nomes em inglês em todo o código e nos dados, da base para a tela | Não |
+| 3 | Inglês e português na tela | Não |
+| 4 | Nome, endereço gratuito, atualização automática e a passagem dos dados | Sim |
+| 5 | Encerramento do repositório atual | Sim, no app novo |
 
 ### Ordem do TypeScript
 
@@ -108,14 +133,31 @@ No fim, o código inteiro está em TypeScript: o app, os testes e a configuraç�
 | 3. Estado | Os providers, os contextos e os hooks de cada área | 16 arquivos, 750 linhas | Ligam as regras à tela |
 | 4. Componentes | `src/components/` | 63 arquivos, 3.684 linhas | Recebem os tipos prontos das etapas anteriores |
 | 5. Páginas e rotas | `src/pages/`, `router`, `AppProviders` e `main` | 13 arquivos, 1.059 linhas | Juntam tudo |
-| 6. Testes e ferramentas | `tests/`, `pwa/plugin.js` e as configurações do Vite, do Playwright e do Tailwind | 117 arquivos de teste | Até aqui eles ficam iguais, e por isso provam que o app não mudou |
+| 6. Testes e ferramentas | `tests/`, `pwa/plugin.js` e as configurações do Vite, do Playwright e do Tailwind | 117 arquivos de teste | Até aqui eles só trocam nomes, imports e campos, e por isso mostram se o comportamento mudou |
 | 7. Camadas | Os 15 imports que furam as camadas: 13 em telas, que passam a usar um hook, e 2 em regras, que ficam sem o armazenamento | 11 arquivos | Precisa dos tipos prontos, para a mudança ser segura |
 
 - **Por camada:** `tasks` e `metas` usam as regras uma da outra, então converter uma pasta inteira por vez deixaria tipos faltando. Pelas camadas, só `DesfazerProvider` usa algo de uma etapa posterior.
 - **Tamanho do PR:** cada etapa tem um ou mais PRs. A 2 é dividida nos dois grupos da tabela, e a 4 e a 6, por área.
-- **Só a conversão, nas etapas 1 a 6:** o PR não muda regra, nome nem visual. Um erro achado no caminho vira um PR separado, com teste.
+- **Só tipos e nomes, nas etapas 1 a 6:** o PR não muda regra nem visual. O commit dos tipos vem antes do commit dos nomes, para cada um ser revisado sozinho. Um erro achado no caminho vira um PR separado, com teste.
 - **Durante a passagem:** JavaScript e TypeScript convivem, e os dois passam pelos mesmos testes.
 - **O que continua em JavaScript:** `public/tema.js` e `pwa/sw.js`, que chegam ao navegador sem compilação, e `postcss.config.js`, que pediria mais uma biblioteca.
+
+### Nomes e formato em inglês
+
+- **De onde vêm:** do [glossário](14-engineering-rules.md#glossário). `meta` vira `goal` no código, no aparelho, no arquivo e no servidor
+- **Arquivo do Trilhei:** identificador `trilhei` e `version: 2`. O antigo, `gerenciador-de-tarefas` com `versao: 1`, abre para sempre
+- **Um conversor só:** ele recebe o arquivo antigo e devolve o novo, e fica em `backup`. O resto do código não conhece os nomes antigos
+- **Como é provado:** antes da etapa 2, o app atual gera arquivos de exemplo com todos os tipos de dado. Eles ficam em `tests/fixtures/` e nunca são editados
+- **Cartões da pessoa:** o arquivo de cartões passa a usar nomes em inglês, e os dois formatos aceitos hoje continuam aceitos
+- **Ids que já existem não mudam:** nem os de tarefa, nem os de cartão, assunto e trilha. Mudar um deles separaria o cartão do progresso
+
+### Dois idiomas
+
+- **Como o app escolhe:** português se o idioma do aparelho começa com `pt`, e inglês nos outros casos. A escolha no menu vale mais que o aparelho
+- **Onde ficam os textos:** um arquivo por idioma, com as mesmas chaves e tipos. Uma tradução que falta quebra a verificação de tipos
+- **Sem biblioteca nova:** o navegador já formata data e plural com `Intl`
+- **O que muda junto:** botões, avisos, mensagens de erro, textos para leitor de tela, títulos das trilhas do app, datas e o idioma da página
+- **O que não muda:** o que a pessoa escreveu e os cartões prontos
 
 ## Arquitetura do app
 
@@ -131,20 +173,21 @@ Cada camada importa só as de baixo. Uma regra não sabe que existe React, e uma
 | Base | `src/lib/`, `src/hooks/` | Só a própria base | Qualquer área |
 
 - **Conferido por teste:** um teste lê os imports e recusa os proibidos. Ele começa com a lista dos 15 casos atuais, que só pode diminuir e termina vazia na etapa 7
-- **Áreas:** `tasks`, `metas`, `focos`, `pomodoro`, `cards`, `sons`, `tema` e `backup`. Uma área nova pede decisão registrada
+- **Áreas:** `tasks`, `goals`, `focuses`, `pomodoro`, `cards`, `sounds`, `theme`, `backup` e `language`. Uma área nova pede decisão registrada
 - **Sem preparar o que não existe:** nenhuma camada de rede entra antes da [especificação 8](08-account-and-sync.md)
-- **Chaves do aparelho:** as mesmas de hoje, com os mesmos formatos. Mudar uma delas pede especificação
+- **Chaves do aparelho:** em inglês, com o formato novo. O endereço é novo, então não há chave antiga para converter. Depois da parte 4, mudar uma delas pede especificação
 
 ## Requisitos de qualidade
 
 | Qualidade | Limite | Como conferir |
 | --------- | ------ | ------------- |
-| Peso | Pacote principal de até 180 KB comprimidos. Hoje são 174,81 KB | Build na verificação |
+| Peso | Pacote principal de até 180 KB comprimidos. Hoje são 174,81 KB. Só o idioma em uso é carregado, e o outro fica guardado para uso sem internet | Build na verificação |
+| Idioma | As duas versões cabem na tela a partir de 320 px | Testes de navegador nos dois idiomas |
 | Uso sem internet | O app abre e grava depois da primeira visita | Teste de navegador |
 | Acessibilidade | Contraste de 4,5 para 1, botão de 40 px, tudo pelo teclado e a partir de 320 px | `visual.spec.js` e teste por papel e nome |
 | Privacidade | Nenhuma requisição para outro endereço | Teste de navegador e CSP |
 | Segurança | Os mesmos cabeçalhos de hoje, ou mais fechados | Teste do `vercel.json` |
-| Navegadores | Chrome, Edge e Safari, na versão atual e na anterior, em computador e celular | Playwright, e um iPhone de verdade antes da parte 3 |
+| Navegadores | Chrome, Edge e Safari, na versão atual e na anterior, em computador e celular | Playwright nos três, e um Android de verdade antes da parte 4. Não há iPhone para testar: o primeiro convidado com um confere a instalação e o uso sem internet, e até lá isso é dito como não testado |
 
 ## Premissas e dúvidas
 
@@ -155,19 +198,22 @@ Cada camada importa só as de baixo. Uma regra não sabe que existe React, e uma
 | TypeScript | Estrito, em todo o código e em etapas, começando pela base | Decisão 62 | s |
 | Ponto de partida | O código atual, com o histórico de commits | Traz os 993 testes e os 187 de navegador, que mostram se algo mudou | s |
 | Autoria no histórico novo | Só o e-mail privado do GitHub | O repositório nasce público | s |
-| Funções novas durante a construção | Esperam a parte 3 | Mantém os dois apps comparáveis | s |
-| TypeScript antes da troca de endereço | Sim | Um erro da conversão aparece sem afetar os dados em uso | n |
-| Endereço definitivo | Domínio próprio | Os dados ficam presos ao endereço, e um `vercel.app` [não vai para o CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html). Assim eles são levados uma vez só | n |
+| Funções novas durante a construção | Esperam a parte 4, fora os dois idiomas e a atualização automática | Mantém os dois apps comparáveis | s |
+| Ordem | TypeScript, depois a tradução, depois a troca de endereço | Um erro da conversão aparece sem afetar os dados em uso, e os textos saem das telas já com tipos | s |
+| Endereço | Gratuito, na Vercel. O domínio próprio, `trilhei.app.br`, só quando virar produto | Decisão 71. Um `vercel.app` [não vai para o CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html), então o app muda de endereço mais uma vez. Até lá os dados já sincronizam | s |
+| Nomes no código e no formato gravado | Inglês, trocados junto com o TypeScript | Decisão 70 | s |
+| Arquivo do app antigo | Aceito para sempre | Decisão 70 | s |
+| Idiomas | Inglês e português, pelo aparelho e com troca no menu | Decisão 69 | s |
+| Atualização | A versão nova entra na abertura seguinte | Decisão 72 | s |
+| Nome do endereço gratuito | `trilhei.vercel.app` | Não respondia em 30/12/2026, e só fica garantido ao criar o projeto. Se não estiver livre, a pessoa escolhe outro | n |
 | Tempo de convivência depois da troca | 30 dias de uso sem problema | Cobre um ciclo de metas e de revisões longas | n |
-| Repositório atual depois de arquivado | Público ou privado, decidido na parte 4 | Só faz diferença quando ele deixar de ser usado | n |
-| Nomes no código durante a conversão | Continuam em português | Trocar nome e tipo no mesmo PR esconde erro | n |
+| Repositório atual depois de arquivado | Público ou privado, decidido na parte 5 | Só faz diferença quando ele deixar de ser usado | n |
 | Ícone e cores | Os de hoje, com o nome novo | O pedido foi trocar o nome | n |
 | Nome curto no celular | "Trilhei" | Cabe embaixo do ícone | n |
 | Nome do arquivo exportado | `trilhei-AAAA-MM-DD.json` | Separa os arquivos dos dois apps | n |
-| Identificador dentro do arquivo | Continua `gerenciador-de-tarefas` até o fim da convivência | O app antigo recusa outro valor, e a volta deixaria de funcionar | n |
 | Ferramenta de formatação | Escolhida no começo da parte 2 | Entra no mesmo PR da configuração, para o código mudar de forma uma vez só | n |
 
-As linhas com `n` são perguntadas uma por vez antes da aprovação.
+As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação.
 
 ## Histórias de usuário
 
@@ -196,9 +242,11 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 1. QUANDO um PR é aberto o sistema DEVE conferir os tipos com `tsc --noEmit`
 2. O sistema DEVE usar o modo estrito, e cada `any` DEVE ter o motivo escrito ao lado
 3. QUANDO um dado é lido do aparelho ou de um arquivo o sistema DEVE continuar passando pelas funções `normalizar`
-4. QUANDO uma etapa é convertida o sistema DEVE passar nos mesmos testes, sem mudar o que eles conferem
+4. QUANDO uma etapa é convertida o sistema DEVE passar nos mesmos casos de teste, com os mesmos resultados esperados
 5. O sistema DEVE manter o pacote principal com no máximo 180 KB comprimidos
 6. QUANDO a etapa 6 termina o sistema DEVE recusar arquivo JavaScript novo fora das três exceções da [ordem](#ordem-do-typescript)
+7. QUANDO um arquivo de exemplo do app antigo é convertido o sistema DEVE manter todos os itens, ids, datas e textos
+8. QUANDO a parte 2 termina o sistema DEVE ter nomes antigos só no conversor, nas mensagens e nos arquivos de exemplo
 
 **Teste independente**: trocar o tipo de um campo de tarefa em uma cópia faz a verificação falhar.
 
@@ -215,9 +263,37 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 
 **Teste independente**: em uma cópia, importar `storage` em um componente faz a verificação falhar.
 
+### P1: O app no meu idioma
+
+**História**: Como pessoa convidada, quero usar o app em português, enquanto outra pessoa o usa em inglês para praticar.
+
+**Critérios de aceite**:
+
+1. QUANDO o app abre pela primeira vez em um aparelho em português o sistema DEVE mostrar os textos em português, e em inglês nos outros idiomas
+2. QUANDO a pessoa troca o idioma o sistema DEVE mudar a tela sem recarregar e guardar a escolha no aparelho
+3. SE falta uma tradução o sistema DEVE falhar na verificação, com o nome do texto
+4. QUANDO o idioma muda o sistema DEVE mudar também datas, plurais, textos para leitor de tela e o atributo `lang` da página
+5. O sistema DEVE manter como estão os textos da pessoa e os cartões prontos, marcados com o idioma deles para o leitor de tela
+6. QUANDO a pessoa troca o idioma sem internet o sistema DEVE funcionar
+
+**Teste independente**: os testes de navegador das telas principais passam nos dois idiomas.
+
+### P1: Versão nova sem interromper
+
+**História**: Como pessoa que usa o app todo dia, quero a versão nova sem precisar aceitar nem perder o que estou fazendo.
+
+**Critérios de aceite**:
+
+1. QUANDO há versão nova o sistema DEVE baixá-la sem mostrar aviso
+2. QUANDO a pessoa abre o app depois do download o sistema DEVE abrir a versão nova, com os mesmos dados
+3. ENQUANTO o app está aberto em alguma aba o sistema DEVE manter a versão em uso nela
+4. SE o download falha o sistema DEVE continuar na versão atual e tentar na abertura seguinte
+
+**Teste independente**: com um foco rodando, publicar uma versão nova não muda a tela. Depois de fechar e abrir, a versão é a nova.
+
 ### P1: Nome, endereço e dados
 
-**História**: Como pessoa que usa o app todo dia, quero passar para o Trilhei uma vez só e encontrar tudo lá.
+**História**: Como pessoa que usa o app todo dia, quero passar para o Trilhei e encontrar tudo lá.
 
 **Critérios de aceite**:
 
@@ -226,12 +302,12 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 3. QUANDO a importação termina o sistema DEVE ter as mesmas tarefas, focos, metas, cartões, revisões, respostas e preferências
 4. SE o arquivo é recusado o sistema DEVE manter o que havia antes e dizer o motivo
 5. O sistema DEVE manter o app atual no ar, sem mudança, até o fim da convivência
-6. QUANDO um arquivo exportado pelo Trilhei é importado no app atual o sistema DEVE aceitá-lo, durante toda a convivência
+6. QUANDO o Trilhei publica uma mudança de formato a versão anterior DEVE conseguir ler o que a nova grava
 7. QUANDO o app é aberto pela primeira vez no endereço novo, sem dados, o sistema DEVE mostrar como trazer os dados do app antigo
 8. SE falta espaço para uma parte do arquivo o sistema DEVE dizer o que entrou e o que ficou de fora, e aceitar o mesmo arquivo de novo
 9. QUANDO a pessoa importa ou começa a usar o app o sistema DEVE deixar de mostrar esse aviso
 
-**Teste independente**: exportar do app atual, importar no novo e exportar de novo gera um arquivo igual, fora a data da exportação.
+**Teste independente**: exportar do app atual, importar no novo e exportar de novo gera o mesmo conteúdo do arquivo antigo convertido, fora a data da exportação.
 
 ### P2: Encerrar o repositório atual
 
@@ -250,17 +326,17 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 | O que | Como |
 | ----- | ---- |
 | Comportamento | Os mesmos testes, unitários e de navegador, passam nos dois |
-| Dados | O mesmo arquivo é importado nos dois, e os arquivos exportados saem iguais |
+| Dados | O mesmo arquivo é importado nos dois, e o antigo convertido é igual ao novo |
 | Tela | Conferência lado a lado, em tamanho de celular e de computador |
 | Peso | Tamanho do pacote principal, medido no build |
 
 ## Casos de borda
 
-- O tema de cores, o ruído escolhido e o timer em andamento [ficam fora da cópia](../architecture.md#dados-no-localstorage). A pessoa escolhe tema e ruído de novo e faz a passagem sem foco em andamento
+- O tema de cores, o idioma, o ruído escolhido e o timer em andamento [ficam fora da cópia](../architecture.md#dados-no-localstorage). A pessoa escolhe tema e ruído de novo e faz a passagem sem foco em andamento
 - SE a pessoa usa o app em dois aparelhos o sistema DEVE exigir a passagem em cada um, porque os dados ainda não sincronizam
+- SE o app fica aberto por dias o sistema DEVE continuar na versão em uso até ele ser fechado. Se o servidor não a aceitar mais, vale a regra de [versão antiga](08-account-and-sync.md#versão-antiga-do-app)
 - SE a pessoa continua usando o endereço antigo depois da passagem o sistema DEVE permitir importar de novo com "Merge"
 - O app instalado no celular aponta para o endereço antigo. A pessoa instala o novo e remove o antigo só depois de conferir os dados
-
 - SE o arquivo exportado passa de 5 MB o sistema DEVE recusá-lo com o motivo, como hoje, e a passagem DEVE ser resolvida antes da troca
 - SE a pessoa abre o endereço de teste o sistema DEVE avisar que os dados de lá podem ser apagados
 
@@ -284,8 +360,10 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 | Risco | O que reduz |
 | ----- | ----------- |
 | Dado perdido na passagem | App antigo no ar, arquivo guardado e comparação dos dois |
+| Um problema grave depois da troca, sem volta para o app antigo | Volta à versão anterior na hospedagem, e formato novo sempre lido antes de ser gravado |
+| Nome e tipo trocados na mesma etapa escondem um erro | Commits separados, e testes com os mesmos resultados esperados |
 | Os dois apps se afastam | Sem função nova, e correção levada para os dois |
-| A conversão muda uma regra | Os testes não mudam até a etapa 6 |
+| A conversão muda uma regra | Os casos de teste e os resultados esperados não mudam |
 | A construção não termina e os dois ficam pela metade | Cada etapa vai para a `main` pronta, e o app atual serve enquanto isso |
 
 ## Rastreio dos requisitos
@@ -294,13 +372,15 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 | --------- | -------- | ----- | -------- |
 | WEB-01 | P1: O mesmo app, em um repositório novo | 1 | Pendente |
 | WEB-02 | P1: Tipos nas regras e nos dados | 2 | Pendente |
-| WEB-03 | P1: Nome, endereço e dados | 3 | Pendente |
-| WEB-04 | P2: Encerrar o repositório atual | 4 | Pendente |
+| WEB-03 | P1: Nome, endereço e dados | 4 | Pendente |
+| WEB-04 | P2: Encerrar o repositório atual | 5 | Pendente |
 | WEB-05 | P1: Camadas limpas | 2 | Pendente |
+| WEB-06 | P1: O app no meu idioma | 3 | Pendente |
+| WEB-07 | P1: Versão nova sem interromper | 4 | Pendente |
 
 ## Critérios de sucesso
 
-- O arquivo exportado depois da passagem é igual ao de antes
-- 30 dias de uso no endereço novo sem precisar voltar ao antigo
+- Os dados depois da passagem são iguais aos de antes
+- 30 dias de uso no endereço novo sem perder dado
 - A lista de exceções das camadas vazia, fora o `DesfazerProvider`
 - Todo o código em TypeScript, fora as três exceções, sem teste apagado nem afrouxado
