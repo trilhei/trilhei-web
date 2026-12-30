@@ -3,6 +3,7 @@ import { normalizeCards, normalizePreferences, normalizeReviews } from '../cards
 import { normalizeFocuses } from '../focuses/focuses'
 import { normalizeGoals } from '../goals/model'
 import { normalizeTasks } from '../tasks/model'
+import { convertLegacyBackup } from './legacy'
 import type { Card, ReviewPreferences } from '../cards/model'
 import type { AnswerRecord } from '../cards/answers'
 import type { CardReviews } from '../cards/schedule'
@@ -12,21 +13,21 @@ import type { Task } from '../tasks/model'
 
 export type AppData = {
   tasks: Task[]
-  focos: FocusSession[]
-  metas: Goal[]
-  cartoes: Card[]
-  revisoes: CardReviews
-  respostas: AnswerRecord[]
-  preferencias: ReviewPreferences
+  focusSessions: FocusSession[]
+  goals: Goal[]
+  cards: Card[]
+  cardReviews: CardReviews
+  reviewAnswers: AnswerRecord[]
+  reviewPreferences: ReviewPreferences
 }
 
 // An older file may not have the newer fields
-export type ReadBackup = Pick<AppData, 'tasks' | 'focos'> & {
-  [field in Exclude<keyof AppData, 'tasks' | 'focos'>]: AppData[field] | undefined
+export type ReadBackup = Pick<AppData, 'tasks' | 'focusSessions'> & {
+  [field in Exclude<keyof AppData, 'tasks' | 'focusSessions'>]: AppData[field] | undefined
 }
 
-const APP = 'gerenciador-de-tarefas'
-const VERSION = 1
+const APP = 'trilhei'
+const VERSION = 2
 
 export const MAX_BYTES = 5 * 1024 * 1024
 
@@ -40,26 +41,26 @@ export function fileName(data: Date) {
 
 export function createBackup({
   tasks,
-  focos,
-  metas,
-  cartoes,
-  revisoes,
-  respostas,
-  preferencias,
+  focusSessions,
+  goals,
+  cards,
+  cardReviews,
+  reviewAnswers,
+  reviewPreferences,
   nowIso,
 }: AppData & { nowIso: string }) {
   return JSON.stringify(
     {
       app: APP,
-      versao: VERSION,
-      exportadoEm: nowIso,
+      version: VERSION,
+      exportedAt: nowIso,
       tasks,
-      focos,
-      metas,
-      cartoes,
-      revisoes,
-      respostas,
-      revisaoPreferencias: preferencias,
+      focusSessions,
+      goals,
+      cards,
+      cardReviews,
+      reviewAnswers,
+      reviewPreferences,
     },
     null,
     2,
@@ -68,9 +69,9 @@ export function createBackup({
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
-function parseJson(texto: string): unknown {
+function parseJson(text: string): unknown {
   try {
-    return JSON.parse(texto)
+    return JSON.parse(text)
   } catch {
     return null
   }
@@ -81,19 +82,19 @@ function withoutDuplicates(tasks: Task[]) {
   return tasks.filter(({ id }) => !seen.has(id) && seen.add(id))
 }
 
-export function readBackup(texto: string, nowIso: string): ReadBackup {
-  const raw = parseJson(texto)
-  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.versao)) throw new Error(NOT_A_BACKUP)
-  if (Number(raw.versao) > VERSION) throw new Error('This file is from a newer version of the app.')
+export function readBackup(text: string, nowIso: string): ReadBackup {
+  const raw = convertLegacyBackup(parseJson(text))
+  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.version)) throw new Error(NOT_A_BACKUP)
+  if (Number(raw.version) > VERSION) throw new Error('This file is from a newer version of the app.')
   if (!Array.isArray(raw.tasks)) throw new Error(NOT_A_BACKUP)
   return {
     tasks: withoutDuplicates(normalizeTasks(raw.tasks, nowIso)),
-    focos: normalizeFocuses(raw.focos),
+    focusSessions: normalizeFocuses(raw.focusSessions),
     // An older backup may not have these fields: undefined means "no data", and not "delete"
-    metas: raw.metas === undefined ? undefined : normalizeGoals(raw.metas),
-    cartoes: raw.cartoes === undefined ? undefined : normalizeCards(raw.cartoes),
-    revisoes: raw.revisoes === undefined ? undefined : normalizeReviews(raw.revisoes),
-    respostas: raw.respostas === undefined ? undefined : normalizeAnswers(raw.respostas),
-    preferencias: raw.revisaoPreferencias === undefined ? undefined : normalizePreferences(raw.revisaoPreferencias),
+    goals: raw.goals === undefined ? undefined : normalizeGoals(raw.goals),
+    cards: raw.cards === undefined ? undefined : normalizeCards(raw.cards),
+    cardReviews: raw.cardReviews === undefined ? undefined : normalizeReviews(raw.cardReviews),
+    reviewAnswers: raw.reviewAnswers === undefined ? undefined : normalizeAnswers(raw.reviewAnswers),
+    reviewPreferences: raw.reviewPreferences === undefined ? undefined : normalizePreferences(raw.reviewPreferences),
   }
 }

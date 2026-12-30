@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, remove, tarefasSalvas } from './helpers'
+import { card, comTarefas, remove, tarefasSalvas } from './helpers'
 
 const titulos = async (page) => (await tarefasSalvas(page)).map((t) => t.title)
 
@@ -12,7 +12,7 @@ test.describe('dados protegidos', () => {
       { id: 'c', title: 'C' },
     ])
     await remove(page, 'B')
-    await expect(cartao(page, 'B')).toBeHidden()
+    await expect(card(page, 'B')).toBeHidden()
     await page.getByRole('button', { name: 'Undo' }).click()
     await page.reload()
     expect(await titulos(page)).toEqual(['A', 'B', 'C'])
@@ -24,19 +24,19 @@ test.describe('dados protegidos', () => {
         id: 'a',
         title: 'Relatório',
         description: 'Linha 1\nLinha 2',
-        priority: 'alta',
+        priority: 'high',
         pomodorosEstimated: 4,
         pomodorosDone: 2,
         subtasks: [{ id: 's', title: 'Dados', done: true }],
       },
-      { id: 'b', title: '<img src=x onerror="window.__xss=1">', iscompleted: true },
+      { id: 'b', title: '<img src=x onerror="window.__xss=1">', completed: true },
     ]
     await comTarefas(page, list)
     const before = await tarefasSalvas(page)
     await page.getByRole('button', { name: 'Settings' }).click()
     const baixando = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Export' }).click()
-    const texto = await readFile(await (await baixando).path(), 'utf8')
+    const text = await readFile(await (await baixando).path(), 'utf8')
 
     const other = await browser.newContext({ baseURL })
     const clean = await other.newPage()
@@ -44,7 +44,7 @@ test.describe('dados protegidos', () => {
     await clean.getByRole('button', { name: 'Settings' }).click()
     await clean
       .getByLabel('Import')
-      .setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(texto) })
+      .setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(text) })
     await clean.getByRole('button', { name: 'Replace' }).click()
     await clean.getByRole('button', { name: 'Yes, replace all' }).click()
     await expect(clean.getByText('Backup imported.')).toBeVisible()
@@ -63,20 +63,20 @@ test.describe('dados protegidos', () => {
     await other.goto('/')
     await other.getByLabel('Task title').fill('Criada na outra aba')
     await other.getByRole('button', { name: 'Add' }).click()
-    await expect(cartao(page, 'Criada na outra aba')).toBeVisible()
+    await expect(card(page, 'Criada na outra aba')).toBeVisible()
     await page.getByLabel('Task title').fill('Criada aqui')
     await page.getByRole('button', { name: 'Add' }).click()
-    await expect(cartao(other, 'Criada aqui')).toBeVisible()
+    await expect(card(other, 'Criada aqui')).toBeVisible()
     expect(await titulos(other)).toEqual(['A', 'Criada na outra aba', 'Criada aqui'])
   })
 
   test('o foco que termina com duas abas abertas conta 1 pomodoro e 1 registro', async ({ page, context }) => {
-    const fimEm = Date.now() + 6_000
+    const endsAt = Date.now() + 6_000
     await comTarefas(page, [{ id: 'a', title: 'A' }])
     await page.evaluate((end) => {
-      const state = { periodo: 'foco', rodando: true, fimEm: end, restanteMs: 25 * 60_000, focosConcluidos: 0 }
-      localStorage.setItem('pomodoro', JSON.stringify({ ativa: 'a', porTarefa: { a: state } }))
-    }, fimEm)
+      const state = { period: 'focus', running: true, endsAt: end, remainingMs: 25 * 60_000, completedFocuses: 0 }
+      localStorage.setItem('pomodoro', JSON.stringify({ active: 'a', byTask: { a: state } }))
+    }, endsAt)
     const other = await context.newPage()
     await Promise.all([page.goto('/task/a'), other.goto('/task/a')])
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
@@ -87,6 +87,6 @@ test.describe('dados protegidos', () => {
     }
     await page.waitForTimeout(1_000)
     expect((await tarefasSalvas(page))[0].pomodorosDone).toBe(1)
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('focos')).length)).toBe(1)
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('focusSessions')).length)).toBe(1)
   })
 })

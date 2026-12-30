@@ -58,7 +58,7 @@ describe('Tasks com dnd-kit', () => {
     renderApp('/')
     await userEvent.click(screen.getByRole('button', { name: 'Done: B' }))
     expect(ordemSalva()).toEqual(['A', 'B', 'C'])
-    expect(lerSalvas()[1].iscompleted).toBe(true)
+    expect(lerSalvas()[1].completed).toBe(true)
   })
 
   it('a versão manual (↑ ↓) foi substituída', () => {

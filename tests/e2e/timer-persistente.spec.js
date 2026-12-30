@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, tarefasSalvas } from './helpers'
+import { card, comTarefas, tarefasSalvas } from './helpers'
 
 const start = (page) => page.getByRole('button', { name: 'Start', exact: true }).click()
 const voltar = (page) => page.getByRole('button', { name: 'Back', exact: true }).click()
@@ -31,7 +31,7 @@ test.describe('timer persistente', () => {
     await expect(painel(page).getByRole('timer')).toHaveText('24:00')
     await page.clock.runFor(60_000)
     await expect(painel(page).getByRole('timer')).toHaveText('23:00')
-    await expect(cartao(page, 'Tarefa A')).toContainText('In progress')
+    await expect(card(page, 'Tarefa A')).toContainText('In progress')
 
     await painel(page).getByRole('link', { name: 'Tarefa A' }).click()
     await expect(page.getByRole('timer')).toHaveText('23:00')
@@ -51,11 +51,11 @@ test.describe('timer persistente', () => {
     await start(page)
     await page.clock.runFor(60_000)
     await voltar(page)
-    await cartao(page, 'Tarefa B').getByRole('link').click()
+    await card(page, 'Tarefa B').getByRole('link').click()
     await start(page)
     await voltar(page)
     await expect(painel(page).getByRole('link', { name: 'Tarefa B' })).toBeVisible()
-    await cartao(page, 'Tarefa A').getByRole('link').click()
+    await card(page, 'Tarefa A').getByRole('link').click()
     await expect(page.getByRole('timer')).toHaveText('24:00')
     await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
   })
@@ -66,7 +66,7 @@ test.describe('timer persistente', () => {
     await page.clock.fastForward(25 * 60_000 + 1_000)
     await expect(painel(page)).toContainText('Short break')
     await expect.poll(async () => (await tarefasSalvas(page)).map((t) => t.pomodorosDone)).toEqual([1, 0])
-    await cartao(page, 'Tarefa A')
+    await card(page, 'Tarefa A')
       .getByRole('button', { name: /^Done: Tarefa A/ })
       .click()
     await expect(painel(page)).toBeHidden()

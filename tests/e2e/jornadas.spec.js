@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, tarefasSalvas } from './helpers'
+import { card, comTarefas, tarefasSalvas } from './helpers'
 
 const section = (page, name) => page.getByRole('region', { name })
 const painel = (page) => page.getByRole('complementary', { name: 'In progress' })
 const botao = (dentro, name) => dentro.getByRole('button', { name, exact: true })
 const MANHA = new Date(2026, 11, 23, 9, 0)
 
-async function iniciarFoco(page, titulo) {
-  await cartao(page, titulo).getByRole('link').click()
+async function iniciarFoco(page, title) {
+  await card(page, title).getByRole('link').click()
   await botao(page, 'Start').click()
   await botao(page, 'Back').click()
 }
@@ -16,18 +16,18 @@ async function iniciarFoco(page, titulo) {
 test('UC-01: do app aberto ao timer rodando em até 5 cliques, com as vencidas já em Hoje', async ({ page }) => {
   await page.clock.install({ time: MANHA })
   await comTarefas(page, [
-    { id: 'a', title: 'Estudar', priority: 'alta', subtasks: [{ id: '1', title: 'Ler o capítulo' }] },
+    { id: 'a', title: 'Estudar', priority: 'high', subtasks: [{ id: '1', title: 'Ler o capítulo' }] },
     { id: 'b', title: 'Pagar conta', dueDate: '2026-12-22' },
     { id: 'c', title: 'Enviar proposta', dueDate: '2026-12-23' },
   ])
   await expect(section(page, 'Today').getByRole('listitem')).toHaveCount(2)
-  await expect(cartao(page, 'Pagar conta')).toContainText('Overdue')
+  await expect(card(page, 'Pagar conta')).toContainText('Overdue')
 
   await page.evaluate(() => {
     window.__cliques = 0
     document.addEventListener('click', () => (window.__cliques += 1), true)
   })
-  await cartao(page, 'Estudar').getByRole('button', { name: 'Do today' }).click()
+  await card(page, 'Estudar').getByRole('button', { name: 'Do today' }).click()
   await iniciarFoco(page, 'Estudar')
   await expect(painel(page).getByRole('heading', { name: 'Ler o capítulo' })).toBeVisible()
   await expect(botao(painel(page), 'Pause')).toBeVisible()
@@ -58,7 +58,7 @@ test('UC-02 alternativo: o foco que acaba no meio da etapa conta 1 e mantém a m
 test('concluir pelo painel uma tarefa atrasada que se repete cria uma só, sem herdar o timer', async ({ page }) => {
   await page.clock.install({ time: MANHA })
   await comTarefas(page, [
-    { id: 'a', title: 'Treinar', dueDate: '2026-12-01', repeat: 'semanal', subtasks: [{ id: '1', title: 'Aquecer' }] },
+    { id: 'a', title: 'Treinar', dueDate: '2026-12-01', repeat: 'weekly', subtasks: [{ id: '1', title: 'Aquecer' }] },
   ])
   await iniciarFoco(page, 'Treinar')
   await botao(painel(page), 'Complete step').click()
@@ -66,17 +66,17 @@ test('concluir pelo painel uma tarefa atrasada que se repete cria uma só, sem h
   await expect(painel(page)).toHaveCount(0)
   await expect(section(page, 'Later').getByText('Due Dec 29')).toBeVisible()
 
-  const [done, proxima, ...others] = await tarefasSalvas(page)
+  const [done, dueDate, ...others] = await tarefasSalvas(page)
   expect(others).toEqual([])
-  expect(done).toMatchObject({ id: 'a', iscompleted: true, subtasks: [{ done: true }] })
-  expect(proxima).toMatchObject({
-    iscompleted: false,
+  expect(done).toMatchObject({ id: 'a', completed: true, subtasks: [{ done: true }] })
+  expect(dueDate).toMatchObject({
+    completed: false,
     dueDate: '2026-12-29',
     pomodorosDone: 0,
     subtasks: [{ done: false }],
   })
   const timers = await page.evaluate(() => JSON.parse(localStorage.getItem('pomodoro')))
-  expect(timers).toEqual({ ativa: null, porTarefa: {} })
+  expect(timers).toEqual({ active: null, byTask: {} })
 })
 
 test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, prazo, repetição e focos', async ({
@@ -84,13 +84,13 @@ test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, p
 }) => {
   await page.clock.install({ time: MANHA })
   await comTarefas(page, [
-    { id: 'a', title: 'Aluguel', dueDate: '2027-01-31', repeat: 'mensal', repeatDay: 31, priority: 'alta' },
+    { id: 'a', title: 'Aluguel', dueDate: '2027-01-31', repeat: 'monthly', repeatDay: 31, priority: 'high' },
     { id: 'b', title: 'Ler', todaySince: '2026-12-22', subtasks: [{ id: '1', title: 'Capítulo 1', done: true }] },
   ])
   await iniciarFoco(page, 'Ler')
   await page.clock.fastForward(25 * 60_000 + 1000)
   await expect(painel(page).getByText('Short break')).toBeVisible()
-  const data = () => page.evaluate(() => ['tasks', 'focos'].map((key) => JSON.parse(localStorage.getItem(key))))
+  const data = () => page.evaluate(() => ['tasks', 'focusSessions'].map((key) => JSON.parse(localStorage.getItem(key))))
   await expect.poll(async () => (await data())[0].map((t) => t.pomodorosDone)).toEqual([0, 1])
   const before = await data()
   expect(before[1]).toHaveLength(1)
@@ -109,14 +109,14 @@ test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, p
   await botao(page, 'Merge').click()
   await expect(page.getByText('Backup imported.')).toBeVisible()
   await expect.poll(data).toEqual(before)
-  await expect(cartao(page, 'Ler')).toContainText('From yesterday')
-  await expect(cartao(page, 'Aluguel')).toContainText('Due Jan 31, 2027')
+  await expect(card(page, 'Ler')).toContainText('From yesterday')
+  await expect(card(page, 'Aluguel')).toContainText('Due Jan 31, 2027')
 })
 
 test('tirar o prazo tira o selo e devolve a tarefa para Depois', async ({ page }) => {
   await page.clock.install({ time: MANHA })
-  await comTarefas(page, [{ id: 'a', title: 'Pagar conta', dueDate: '2026-12-22', repeat: 'mensal' }])
-  await cartao(page, 'Pagar conta').getByRole('link').click()
+  await comTarefas(page, [{ id: 'a', title: 'Pagar conta', dueDate: '2026-12-22', repeat: 'monthly' }])
+  await card(page, 'Pagar conta').getByRole('link').click()
   await botao(page, 'Remove due date').click()
   await botao(page, 'Back').click()
   await expect(section(page, 'Later').getByText('Pagar conta')).toBeVisible()

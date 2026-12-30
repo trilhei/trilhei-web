@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, exportarCopia, importarCopia, lerDoNavegador, tarefasSalvas } from './helpers'
+import { card, comTarefas, exportarCopia, importarCopia, lerDoNavegador, tarefasSalvas } from './helpers'
 
 // Os testes seguem as histórias de spec 9 (link em docs/specs/README.md). O número é o do critério de aceite
 const TERCA = new Date(2026, 11, 29, 9, 0)
@@ -12,17 +12,17 @@ const section = (page, name) => page.getByRole('region', { name })
 const inToday = (page) => section(page, 'Today').getByRole('link')
 const box = (page, step) => page.getByRole('checkbox', { name: `Step done: ${step}` })
 
-async function createGoal(page, { nome = 'React course', etapas = CURSO, porDia, dias = [], periodo = 'Year' } = {}) {
+async function createGoal(page, { name = 'React course', steps = CURSO, perDay, days = [], period = 'Year' } = {}) {
   await page.goto('/goals')
   await botao(page, 'New goal').click()
-  await page.getByLabel('Name').fill(nome)
-  await page.getByText(periodo, { exact: true }).click()
+  await page.getByLabel('Name').fill(name)
+  await page.getByText(period, { exact: true }).click()
   await page.getByText(/^Next (week|month|year)/).click()
-  await page.getByLabel('Steps', { exact: true }).fill(etapas)
-  if (porDia) await page.getByRole('group', { name: 'Steps per day' }).getByText(porDia, { exact: true }).click()
-  for (const day of dias) await page.getByRole('group', { name: 'Days' }).getByText(day, { exact: true }).click()
+  await page.getByLabel('Steps', { exact: true }).fill(steps)
+  if (perDay) await page.getByRole('group', { name: 'Steps per day' }).getByText(perDay, { exact: true }).click()
+  for (const day of days) await page.getByRole('group', { name: 'Days' }).getByText(day, { exact: true }).click()
   await botao(page, 'Save').click()
-  await expect(page.getByRole('heading', { level: 1, name: nome })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: name })).toBeVisible()
   return page.url()
 }
 
@@ -30,7 +30,7 @@ test.beforeEach(({ page }) => page.clock.install({ time: TERCA }))
 
 test.describe('META-01: metas, módulos e etapas', () => {
   test('2: uma meta sem etapas é concluída e reaberta com um toque', async ({ page }) => {
-    await createGoal(page, { nome: 'Read a book', etapas: '' })
+    await createGoal(page, { name: 'Read a book', steps: '' })
     await page.goto('/goals')
     await botao(page, 'Done: Read a book').click()
     await page.getByText('Completed (1)').click()
@@ -46,7 +46,7 @@ test.describe('META-01: metas, módulos e etapas', () => {
     await expect(page.getByText('Line 2 is longer than 200 characters.')).toBeVisible()
     await botao(page, 'Save').click()
     await expect(botao(page, 'Save')).toBeVisible()
-    expect((await lerDoNavegador(page, 'metas')) ?? []).toEqual([])
+    expect((await lerDoNavegador(page, 'goals')) ?? []).toEqual([])
   })
 
   test('5: acrescentar, renomear, mover e remover módulos e etapas, com Undo', async ({ page }) => {
@@ -61,8 +61,8 @@ test.describe('META-01: metas, módulos e etapas', () => {
     await page.getByLabel('New steps').fill('# Router\nLinks')
     await botao(page, 'Add steps').click()
     await page.reload()
-    const [{ modulos }] = await lerDoNavegador(page, 'metas')
-    expect(modulos.map(({ nome, etapas }) => [nome, ...etapas.map(({ titulo }) => titulo)])).toEqual([
+    const [{ modules }] = await lerDoNavegador(page, 'goals')
+    expect(modules.map(({ name, steps }) => [name, ...steps.map(({ title }) => title)])).toEqual([
       ['Hooks', 'useState', 'useEffect', 'useMemo'],
       ['Basics', 'Props and children', 'State'],
       ['Router', 'Links'],
@@ -81,7 +81,7 @@ test.describe('META-01: metas, módulos e etapas', () => {
   test('8: a meta com o período encerrado vai para "Not finished", e um período novo a traz de volta', async ({
     page,
   }) => {
-    const url = await createGoal(page, { periodo: 'Week' })
+    const url = await createGoal(page, { period: 'Week' })
     await page.clock.fastForward(20 * DIA)
     await page.goto('/goals')
     await expect(section(page, 'Not finished')).toContainText('React course')
@@ -106,17 +106,17 @@ test.describe('META-01: metas, módulos e etapas', () => {
     await expect(botao(page, 'Undo')).toHaveCount(0)
     await page.goto('/')
     await expect(inToday(page)).toHaveText([/^JSX/])
-    expect(await lerDoNavegador(page, 'metas')).toEqual([])
+    expect(await lerDoNavegador(page, 'goals')).toEqual([])
   })
 
   test('10: a cópia do app leva as metas, e uma cópia antiga não as apaga', async ({ page }) => {
     await createGoal(page)
-    const metas = await lerDoNavegador(page, 'metas')
+    const goals = await lerDoNavegador(page, 'goals')
     const copy = await exportarCopia(page)
     const antiga = JSON.parse(copy)
-    delete antiga.metas
+    delete antiga.goals
     await importarCopia(page, Buffer.from(JSON.stringify(antiga)))
-    expect(await lerDoNavegador(page, 'metas')).toEqual(metas)
+    expect(await lerDoNavegador(page, 'goals')).toEqual(goals)
 
     await page.evaluate(() => localStorage.clear())
     await importarCopia(page, copy)
@@ -130,10 +130,10 @@ test.describe('META-02: ritmo diário', () => {
   test('1, 2 e 3: duas etapas por dia chegam a Today, sem prazo e sem mexer nas outras tarefas', async ({ page }) => {
     await comTarefas(page, [{ id: 'a', title: 'Read' }])
     const [before] = await tarefasSalvas(page)
-    await createGoal(page, { porDia: '2' })
+    await createGoal(page, { perDay: '2' })
     await page.goto('/')
     await expect(inToday(page)).toHaveText([/^JSX/, /^Props/])
-    await expect(cartao(page, 'JSX')).toContainText('React course')
+    await expect(card(page, 'JSX')).toContainText('React course')
     const tasks = await tarefasSalvas(page)
     expect(tasks.find(({ id }) => id === 'a')).toEqual(before)
     expect(tasks.filter(({ stepId }) => stepId)).toMatchObject([
@@ -153,7 +153,7 @@ test.describe('META-02: ritmo diário', () => {
     await box(page, 'JSX').uncheck()
     await page.goto('/')
     await expect(inToday(page)).toHaveText([/^JSX/])
-    expect(await tarefasSalvas(page)).toMatchObject([{ title: 'JSX', iscompleted: false }])
+    expect(await tarefasSalvas(page)).toMatchObject([{ title: 'JSX', completed: false }])
   })
 
   test('6: no fim de semana, nenhuma etapa nova chega', async ({ page }) => {
@@ -172,7 +172,7 @@ test.describe('META-02: ritmo diário', () => {
   test('7: levar para Later ou excluir tira a etapa do dia, e ela volta no próximo dia do ritmo', async ({ page }) => {
     await createGoal(page)
     await page.goto('/')
-    await cartao(page, 'JSX').getByRole('button', { name: 'Move to Later' }).click()
+    await card(page, 'JSX').getByRole('button', { name: 'Move to Later' }).click()
     await page.reload()
     await expect(section(page, 'Later')).toContainText('JSX')
     await expect(inToday(page)).toHaveCount(0)
@@ -213,8 +213,8 @@ test.describe('META-02: ritmo diário', () => {
 
   test('10 e 11: se não cabe no período, a meta mostra as duas datas e mantém o ritmo', async ({ page }) => {
     await createGoal(page, {
-      periodo: 'Week',
-      etapas: Array.from({ length: 20 }, (_, i) => `Step ${i + 1}`).join('\n'),
+      period: 'Week',
+      steps: Array.from({ length: 20 }, (_, i) => `Step ${i + 1}`).join('\n'),
     })
     await expect(page.getByText('Ends around Jan 25, 2027, after Jan 10, 2027, 4 steps this week')).toBeVisible()
     await expect(page.getByText('1 step a day, Mon to Fri')).toBeVisible()

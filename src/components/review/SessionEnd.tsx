@@ -7,23 +7,23 @@ import type { Card } from '../../cards/model'
 import type { ReactNode } from 'react'
 import type { SessionProgress } from '../../cards/sessionProgress'
 
-function answerOf({ tipo, alternativas, resposta }: Card) {
-  if (tipo === 'aberta') return { texto: resposta, motivo: '' }
-  return alternativas.find(({ certa }) => certa) ?? { texto: '', motivo: '' }
+function answerOf({ type, options, answer }: Card) {
+  if (type === 'open') return { text: answer, reason: '' }
+  return options.find(({ correct }) => correct) ?? { text: '', reason: '' }
 }
 
 type SessionEndProps = { session: SessionProgress; basics: ReactNode; onNew: () => void }
 
 export default function SessionEnd({ session: { total, missed }, basics, onNew }: SessionEndProps) {
   const navigate = useNavigate()
-  const titulo = useRef<HTMLHeadingElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
 
-  useEffect(() => titulo.current?.focus(), [])
+  useEffect(() => title.current?.focus(), [])
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       <div>
-        <h2 ref={titulo} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h2 ref={title} tabIndex={-1} className="text-lg font-semibold outline-none">
           Session complete
         </h2>
         <p className="text-tinta-fraca">
@@ -40,19 +40,19 @@ export default function SessionEnd({ session: { total, missed }, basics, onNew }
             Worth reading again
           </h3>
           <ul aria-labelledby="read-again" lang="pt-BR" className="divide-y divide-apagado text-sm">
-            {missed.map((cartao) => {
-              const { texto, motivo } = answerOf(cartao)
+            {missed.map((card) => {
+              const { text, reason } = answerOf(card)
               return (
-                <li key={cartao.id} className="space-y-1 break-words py-3">
+                <li key={card.id} className="space-y-1 break-words py-3">
                   <p className="font-medium">
-                    <TextWithCode texto={cartao.pergunta} />
+                    <TextWithCode text={card.question} />
                   </p>
                   <p>
-                    <TextWithCode texto={texto} />
+                    <TextWithCode text={text} />
                   </p>
-                  {motivo !== '' && (
+                  {reason !== '' && (
                     <p className="text-tinta-fraca">
-                      <TextWithCode texto={motivo} />
+                      <TextWithCode text={reason} />
                     </p>
                   )}
                 </li>

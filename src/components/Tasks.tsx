@@ -61,14 +61,14 @@ function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }:
   const others = tasks.filter((task) => !isInToday(task, today) && !completedBefore(task, today))
   const sections = { today: ofToday.map(({ id }) => id), later: others.map(({ id }) => id) }
   const dragging = tasks.find((task) => task.id === dragged)
-  const draggingOpen = dragging !== undefined && !dragging.iscompleted
-  const hasOtherOpen = draggingOpen || others.some((task) => !task.iscompleted)
+  const draggingOpen = dragging !== undefined && !dragging.completed
+  const hasOtherOpen = draggingOpen || others.some((task) => !task.completed)
 
   function destination(event: DragMoveEvent): Target | null {
     const found = dropTarget(event, sections)
     if (found === null) return null
     const changesSection = !sections[found.section].includes(String(event.active.id))
-    const completed = tasks.some((task) => task.id === event.active.id && task.iscompleted)
+    const completed = tasks.some((task) => task.id === event.active.id && task.completed)
     return changesSection && completed ? null : { ...found, changesSection }
   }
 
@@ -89,7 +89,7 @@ function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }:
     finish()
   }
 
-  function cartao(task: Task) {
+  function card(task: Task) {
     return (
       <TaskCard
         task={task}
@@ -120,12 +120,12 @@ function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }:
         {(ofToday.length > 0 || hasOtherOpen || review) && (
           <TaskSection
             section="today"
-            titulo="Today"
+            title="Today"
             summary={ofToday.length > 0 ? todayProgress(ofToday) : null}
             invitation={hasOtherOpen ? 'Drag a task here, or tap its sun, to do it today.' : null}
             tasks={ofToday}
             target={targetIn('today')}
-            renderTask={cartao}
+            renderTask={card}
           >
             {review}
           </TaskSection>
@@ -134,18 +134,18 @@ function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }:
         {(others.length > 0 || draggingOpen) && (
           <TaskSection
             section="later"
-            titulo={hasOtherOpen ? 'Later' : 'Done today'}
+            title={hasOtherOpen ? 'Later' : 'Done today'}
             invitation="Drop here to do it later."
             tasks={others}
             target={targetIn('later')}
-            renderTask={cartao}
+            renderTask={card}
           />
         )}
 
         <DragOverlay dropAnimation={null}>
           {dragging && (
             <div aria-hidden="true" inert className="flex items-center rounded-xl bg-cartao opacity-90 shadow-lg">
-              {cartao(dragging)}
+              {card(dragging)}
               <span className={ICON_BUTTON}>
                 <GripVerticalIcon className="h-5 w-5" />
               </span>
@@ -167,7 +167,7 @@ function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }:
                   <ul className={`${SHEET} px-1 py-1`}>
                     {items.map((task) => (
                       <li key={task.id} className="flex items-center">
-                        {cartao(task)}
+                        {card(task)}
                       </li>
                     ))}
                   </ul>

@@ -3,24 +3,24 @@ import { isOneOf } from '../lib/isOneOf'
 import type { TextStorage } from '../lib/textStorage'
 import type { NoiseType } from './noise'
 
-export type FocusSound = { tipo: NoiseType | 'nenhum'; volume: number }
+export type FocusSound = { type: NoiseType | 'none'; volume: number }
 
-const KEY = 'som'
-const NO_SOUND = 'nenhum'
+const KEY = 'sound'
+const NO_SOUND = 'none'
 
-export const DEFAULT_SOUND: FocusSound = { tipo: NO_SOUND, volume: 30 }
+export const DEFAULT_SOUND: FocusSound = { type: NO_SOUND, volume: 30 }
 
-export const hasSound = (sound: FocusSound): sound is FocusSound & { tipo: NoiseType } => sound.tipo !== NO_SOUND
+export const hasSound = (sound: FocusSound): sound is FocusSound & { type: NoiseType } => sound.type !== NO_SOUND
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
 export function normalizeSound(raw: unknown): FocusSound {
   if (!isObject(raw)) return DEFAULT_SOUND
-  const tipo = isOneOf(NOISE_TYPES, raw.tipo) ? raw.tipo : DEFAULT_SOUND.tipo
+  const type = isOneOf(NOISE_TYPES, raw.type) ? raw.type : DEFAULT_SOUND.type
   const volume = Number.isFinite(raw.volume)
     ? Math.min(100, Math.max(0, Math.round(Number(raw.volume))))
     : DEFAULT_SOUND.volume
-  return { tipo, volume }
+  return { type, volume }
 }
 
 export function loadSound(storage: TextStorage) {

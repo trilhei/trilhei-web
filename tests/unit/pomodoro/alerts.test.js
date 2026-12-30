@@ -24,8 +24,8 @@ function navegadorFalso({ permissao = 'default', withAudio = true, comNotificaca
     }
   }
   const notificacoes = []
-  function NotificationFalsa(titulo, options) {
-    notificacoes.push({ titulo, ...options })
+  function NotificationFalsa(title, options) {
+    notificacoes.push({ title, ...options })
   }
   NotificationFalsa.permission = permissao
   NotificationFalsa.requestPermission = vi.fn(async () => 'granted')
@@ -37,10 +37,10 @@ function navegadorFalso({ permissao = 'default', withAudio = true, comNotificaca
   return { win, osciladores, contextos, notificacoes, NotificationFalsa }
 }
 
-const MENSAGEM = { titulo: 'Focus complete!', body: 'Time for a short break: 5 minutes.' }
+const MENSAGEM = { title: 'Focus complete!', body: 'Time for a short break: 5 minutes.' }
 
 const ESPERADA = {
-  titulo: 'Focus complete!',
+  title: 'Focus complete!',
   body: 'Time for a short break: 5 minutes.',
   tag: 'pomodoro',
   renotify: true,
@@ -87,8 +87,8 @@ describe('createAlerts', () => {
       const showNotification = vi.fn(async () => {})
       const n = comServiceWorker(navegadorFalso({ permissao: 'granted' }), { active: {}, showNotification })
       createAlerts(n.win).notify(MENSAGEM)
-      const { titulo, ...options } = ESPERADA
-      await vi.waitFor(() => expect(showNotification).toHaveBeenCalledWith(titulo, options))
+      const { title, ...options } = ESPERADA
+      await vi.waitFor(() => expect(showNotification).toHaveBeenCalledWith(title, options))
       expect(showNotification).toHaveBeenCalledTimes(1)
       expect(n.notificacoes).toEqual([])
     })
@@ -160,25 +160,25 @@ describe('createAlerts', () => {
   describe('play', () => {
     const frequencias = ({ osciladores }) => osciladores.map((o) => o.frequency.value)
 
-    function pronto(n = navegadorFalso()) {
+    function ready(n = navegadorFalso()) {
       const alerts = createAlerts(n.win)
       alerts.prepareOnGesture()
       return { ...n, alerts }
     }
 
     it('o início do foco sobe, e o do descanso desce', () => {
-      const foco = pronto()
-      foco.alerts.play('foco')
-      const [grave, agudo] = frequencias(foco)
-      expect(frequencias(foco)).toHaveLength(2)
+      const focus = ready()
+      focus.alerts.play('focus')
+      const [grave, agudo] = frequencias(focus)
+      expect(frequencias(focus)).toHaveLength(2)
       expect(agudo).toBeGreaterThan(grave)
-      const rest = pronto()
+      const rest = ready()
       rest.alerts.play('rest')
       expect(frequencias(rest)).toEqual([agudo, grave])
     })
 
     it('a reta final é um tom só', () => {
-      const n = pronto()
+      const n = ready()
       n.alerts.play('stretch')
       expect(n.osciladores).toHaveLength(1)
     })
@@ -205,12 +205,12 @@ describe('createAlerts', () => {
     function travasDoNavegador() {
       const presas = new Set()
       return {
-        async request(nome, { ifAvailable }, task) {
+        async request(name, { ifAvailable }, task) {
           expect(ifAvailable).toBe(true)
-          if (presas.has(nome)) return task(null)
-          presas.add(nome)
-          await task({ name: nome })
-          presas.delete(nome)
+          if (presas.has(name)) return task(null)
+          presas.add(name)
+          await task({ name: name })
+          presas.delete(name)
         },
       }
     }

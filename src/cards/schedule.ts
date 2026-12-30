@@ -5,7 +5,7 @@ export const STAGES = [1, 3, 7, 15, 30, 60] as const
 
 export type ReviewInterval = (typeof STAGES)[number]
 
-export type CardReview = { passo: number; proxima: string; ultima: string; vezes: number; erros: number }
+export type CardReview = { stage: number; dueDate: string; lastDate: string; reviews: number; misses: number }
 
 // By card id. A card with no answer yet is not here
 export type CardReviews = Record<string, CardReview>
@@ -18,33 +18,33 @@ const TRUE_FALSE_LIMIT = 2
 
 export function status(record: CardReview | undefined, today: string): ReviewStatus {
   if (record === undefined) return 'new'
-  return record.proxima <= today ? 'due' : 'practice'
+  return record.dueDate <= today ? 'due' : 'practice'
 }
 
-function nextStage(passo: number, certo: boolean, formato: CardFormat) {
-  if (!certo) return 0
-  const limit = formato === 'verdadeiro-falso' ? Math.max(TRUE_FALSE_LIMIT, passo) : LAST_STAGE
-  return Math.min(passo + 1, limit)
+function nextStage(stage: number, correct: boolean, format: CardFormat) {
+  if (!correct) return 0
+  const limit = format === 'true-false' ? Math.max(TRUE_FALSE_LIMIT, stage) : LAST_STAGE
+  return Math.min(stage + 1, limit)
 }
 
 export function answer(
   record: CardReview | undefined,
-  { certo, formato, today }: { certo: boolean; formato: CardFormat; today: string },
+  { correct, format, today }: { correct: boolean; format: CardFormat; today: string },
 ) {
   if (status(record, today) === 'practice') return record
-  const { passo: current, vezes, erros } = record ?? { passo: 0, vezes: 0, erros: 0 }
-  const passo = nextStage(current, certo, formato)
+  const { stage: current, reviews, misses } = record ?? { stage: 0, reviews: 0, misses: 0 }
+  const stage = nextStage(current, correct, format)
   return {
-    passo,
-    proxima: addDays(today, STAGES[passo] ?? STAGES[0]),
-    ultima: today,
-    vezes: vezes + 1,
-    erros: erros + (certo ? 0 : 1),
+    stage,
+    dueDate: addDays(today, STAGES[stage] ?? STAGES[0]),
+    lastDate: today,
+    reviews: reviews + 1,
+    misses: misses + (correct ? 0 : 1),
   }
 }
 
 // Reading slowly is not forgetting: the stage stays. It comes back tomorrow because the person has just read the answer
 export function runOutOfTime(record: CardReview | undefined, today: string) {
   if (record === undefined || status(record, today) !== 'due') return record
-  return { ...record, proxima: addDays(today, 1), ultima: today }
+  return { ...record, dueDate: addDays(today, 1), lastDate: today }
 }

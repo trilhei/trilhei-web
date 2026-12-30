@@ -14,7 +14,7 @@ const tomorrow = (today: string) => dayOf(msOfDay(today) + DAY_MS)
 export const sectionOfTask = (task: Task, today: string): DaySection => (isInToday(task, today) ? 'today' : 'later')
 
 export function inSection(task: Task, section: DaySection, today: string): Task {
-  if (task.iscompleted || sectionOfTask(task, today) === section) return task
+  if (task.completed || sectionOfTask(task, today) === section) return task
   if (section === 'today') return { ...task, todaySince: today }
   return { ...task, todaySince: null, dueDate: isDueByToday(task, today) ? tomorrow(today) : task.dueDate }
 }
@@ -43,7 +43,7 @@ type PlanBefore = Pick<Task, 'id' | 'todaySince' | 'dueDate'> & { index: number 
 
 export function undoPlan(tasks: Task[], { id, todaySince, dueDate, index }: PlanBefore) {
   const task = tasks.find((other) => other.id === id)
-  if (task === undefined || task.iscompleted) return tasks
+  if (task === undefined || task.completed) return tasks
   const others = tasks.filter((other) => other.id !== id)
   return [...others.slice(0, index), { ...task, todaySince, dueDate }, ...others.slice(index)]
 }

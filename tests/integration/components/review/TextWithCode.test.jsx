@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import TextWithCode from '@/components/review/TextWithCode'
 
-const html = (texto) => render(<TextWithCode texto={texto} />).container
+const html = (text) => render(<TextWithCode text={text} />).container
 
 describe('TextWithCode', () => {
   it('mostra o trecho entre crases como código, sem as crases', () => {

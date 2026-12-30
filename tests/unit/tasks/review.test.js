@@ -6,7 +6,7 @@ import { tasksReducer } from '@/tasks/tasksReducer'
 const AGORA = '2026-12-30T12:00:00.000Z'
 const TODAY = '2026-12-30'
 const study = (extra) => ({ ...createTask('Redes', 'capítulo 2', AGORA, 'a'), study: true, ...extra })
-const review = (task, dias) => createReview(task, { id: 'r', dias, today: TODAY, now: AGORA })
+const review = (task, days) => createReview(task, { id: 'r', days, today: TODAY, now: AGORA })
 
 describe('campos de estudo', () => {
   it('a tarefa no formato antigo abre com estudo desligado e sem intervalo', () => {
@@ -54,7 +54,7 @@ describe('reviewOptions', () => {
 
 describe('createReview', () => {
   it('cria uma tarefa de estudo com prazo no dia, sem repetição e com a mesma descrição', () => {
-    const task = study({ dueDate: TODAY, repeat: 'diaria', iscompleted: true, completedAt: AGORA, pomodorosDone: 3 })
+    const task = study({ dueDate: TODAY, repeat: 'daily', completed: true, completedAt: AGORA, pomodorosDone: 3 })
     expect(review(task, 3)).toMatchObject({
       id: 'r',
       title: 'Review: Redes',
@@ -63,7 +63,7 @@ describe('createReview', () => {
       repeat: null,
       study: true,
       reviewDays: 3,
-      iscompleted: false,
+      completed: false,
       completedAt: null,
       pomodorosDone: 0,
     })
@@ -83,13 +83,13 @@ describe('createReview', () => {
 
 describe('tarefa de estudo que se repete', () => {
   it('a próxima ocorrência continua sendo de estudo e começa a própria sequência', () => {
-    const task = study({ dueDate: TODAY, repeat: 'diaria', reviewDays: 7 })
-    const [, proxima] = tasksReducer([task], { type: 'toggle', id: 'a', now: AGORA, nextId: 'n' })
-    expect(proxima).toMatchObject({ id: 'n', study: true, reviewDays: null })
+    const task = study({ dueDate: TODAY, repeat: 'daily', reviewDays: 7 })
+    const [, dueDate] = tasksReducer([task], { type: 'toggle', id: 'a', now: AGORA, nextId: 'n' })
+    expect(dueDate).toMatchObject({ id: 'n', study: true, reviewDays: null })
   })
 
   it('reabrir logo depois ainda desfaz a próxima ocorrência', () => {
-    const task = study({ dueDate: TODAY, repeat: 'diaria', reviewDays: 7 })
+    const task = study({ dueDate: TODAY, repeat: 'daily', reviewDays: 7 })
     const doneItems = tasksReducer([task], { type: 'toggle', id: 'a', now: AGORA, nextId: 'n' })
     expect(tasksReducer(doneItems, { type: 'toggle', id: 'a', now: AGORA })).toHaveLength(1)
   })

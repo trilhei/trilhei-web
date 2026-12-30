@@ -18,7 +18,7 @@ export function usePomodoro({ id, focusMinutes }: Pick<FocusTarget, 'id' | 'focu
   const state = timerOf(timers, id, focusMinutes)
   return {
     state,
-    restanteMs: remaining(state, now),
+    remainingMs: remaining(state, now),
     start: () => start(id),
     pause: () => pause(id),
     reset: () => reset(id),

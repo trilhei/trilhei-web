@@ -1,15 +1,15 @@
-export const step = (id, titulo, feitaEm = null) => ({ id, titulo, feitaEm })
+export const step = (id, title, doneDate = null) => ({ id, title, doneDate })
 
 export const metaDeTeste = (extra = {}) => ({
   id: 'm',
-  nome: 'React course',
-  periodo: 'ano',
-  fimDoPeriodo: '2027-12-31',
-  criadaEm: '2026-12-01T12:00:00.000Z',
-  ritmo: { porDia: 1, dias: [1, 2, 3, 4, 5] },
-  modulos: [
-    { id: 'x', nome: 'Basics', etapas: [step('a', 'JSX'), step('b', 'Props')] },
-    { id: 'y', nome: 'Hooks', etapas: [step('c', 'useState')] },
+  name: 'React course',
+  period: 'year',
+  endDate: '2027-12-31',
+  createdAt: '2026-12-01T12:00:00.000Z',
+  pace: { perDay: 1, days: [1, 2, 3, 4, 5] },
+  modules: [
+    { id: 'x', name: 'Basics', steps: [step('a', 'JSX'), step('b', 'Props')] },
+    { id: 'y', name: 'Hooks', steps: [step('c', 'useState')] },
   ],
   ...extra,
 })

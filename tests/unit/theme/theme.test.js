@@ -5,9 +5,9 @@ import { COLOR_THEMES, DEFAULT_COLOR_THEME, loadTheme, normalizeTheme, saveTheme
 
 const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
 const cores = (id) => {
-  const bloco = css.match(new RegExp(`\\[data-tema="${id}"\\] \\{([^}]*)\\}`))[1]
+  const bloco = css.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`))[1]
   return Object.fromEntries(
-    [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, nome, value]) => [nome, value.split(' ').map(Number)]),
+    [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, name, value]) => [name, value.split(' ').map(Number)]),
   )
 }
 const luz = (color) => {
@@ -42,7 +42,7 @@ describe('temas de cores', () => {
   beforeEach(() => localStorage.clear())
 
   it('são quatro, e o cinza é o padrão', () => {
-    expect(COLOR_THEMES.map(({ nome }) => nome)).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
+    expect(COLOR_THEMES.map(({ name }) => name)).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
     expect(DEFAULT_COLOR_THEME).toBe(COLOR_THEMES[0].id)
     expect(loadTheme(localStorage)).toBe(DEFAULT_COLOR_THEME)
   })
@@ -50,11 +50,11 @@ describe('temas de cores', () => {
   it('a escolha salva volta igual, e um valor desconhecido vira o padrão', () => {
     expect(saveTheme(localStorage, 'dracula')).toBe(true)
     expect(loadTheme(localStorage)).toBe('dracula')
-    for (const estranho of ['"neon"', '{', 'null', '{"id":"escuro"}']) {
-      localStorage.setItem('tema', estranho)
+    for (const estranho of ['"neon"', '{', 'null', '{"id":"dark"}']) {
+      localStorage.setItem('theme', estranho)
       expect(loadTheme(localStorage)).toBe(DEFAULT_COLOR_THEME)
     }
-    expect(normalizeTheme(['escuro'])).toBe(DEFAULT_COLOR_THEME)
+    expect(normalizeTheme(['dark'])).toBe(DEFAULT_COLOR_THEME)
   })
 
   it('sem espaço para gravar, avisa quem chamou e não derruba a tela', () => {
@@ -64,11 +64,11 @@ describe('temas de cores', () => {
         throw new Error('cheio')
       },
     }
-    expect(saveTheme(cheio, 'escuro')).toBe(false)
+    expect(saveTheme(cheio, 'dark')).toBe(false)
     vi.restoreAllMocks()
   })
 
-  it.each(COLOR_THEMES)('$nome define todas as cores, com textos em 4,5 para 1 e formas em 3 para 1', ({ id }) => {
+  it.each(COLOR_THEMES)('$name define todas as cores, com textos em 4,5 para 1 e formas em 3 para 1', ({ id }) => {
     const paleta = cores(id)
     expect(Object.keys(paleta).sort()).toEqual(Object.keys(cores(DEFAULT_COLOR_THEME)).sort())
     const fracos = (pares, minimum) =>

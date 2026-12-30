@@ -8,7 +8,7 @@ import type { FocusMinutes } from '../pomodoro/pomodoro'
 import type { ReviewInterval } from '../cards/schedule'
 import type { Repetition } from './dueDate'
 
-export const PRIORITIES = ['alta', 'media', 'baixa'] as const
+export const PRIORITIES = ['high', 'medium', 'low'] as const
 
 export type Priority = (typeof PRIORITIES)[number]
 
@@ -19,7 +19,7 @@ export type Task = {
   id: string
   title: string
   description: string
-  iscompleted: boolean
+  completed: boolean
   createdAt: string
   completedAt: string | null
   priority: Priority
@@ -39,7 +39,7 @@ export type Task = {
 }
 
 export const LIMITS = {
-  titulo: 200,
+  title: 200,
   description: 2000,
   subtask: 200,
   pomodorosMin: 1,
@@ -73,10 +73,10 @@ function normalizeSubtasks(subtasks: unknown): Subtask[] {
     }))
 }
 
-const ehInteiro = (value: unknown): value is number => Number.isInteger(value)
+const isInteger = (value: unknown): value is number => Number.isInteger(value)
 
 const isIntegerBetween = (value: unknown, min: number, max: number): value is number =>
-  ehInteiro(value) && value >= min && value <= max
+  isInteger(value) && value >= min && value <= max
 
 function normalizeDueDate(raw: Record<string, unknown>) {
   const dueDate = isValidDay(raw.dueDate) ? raw.dueDate : null
@@ -85,29 +85,29 @@ function normalizeDueDate(raw: Record<string, unknown>) {
   return {
     dueDate,
     repeat,
-    repeatDay: repeat === 'mensal' && isIntegerBetween(raw.repeatDay, 1, 31) ? raw.repeatDay : fromDueDate.repeatDay,
+    repeatDay: repeat === 'monthly' && isIntegerBetween(raw.repeatDay, 1, 31) ? raw.repeatDay : fromDueDate.repeatDay,
     repeatWeekday:
-      repeat === 'semanal' && isIntegerBetween(raw.repeatWeekday, 0, 6) ? raw.repeatWeekday : fromDueDate.repeatWeekday,
+      repeat === 'weekly' && isIntegerBetween(raw.repeatWeekday, 0, 6) ? raw.repeatWeekday : fromDueDate.repeatWeekday,
   }
 }
 
 function completar(raw: Record<string, unknown>, nowIso: string): Task {
-  const iscompleted = Boolean(raw.iscompleted)
+  const completed = Boolean(raw.completed)
 
   return {
     ...raw,
     id: isNonEmptyText(raw.id) ? raw.id : v4(),
     title: typeof raw.title === 'string' ? raw.title : '',
     description: typeof raw.description === 'string' ? raw.description : '',
-    iscompleted,
+    completed,
     createdAt: isValidDate(raw.createdAt) ? raw.createdAt : nowIso,
-    completedAt: iscompleted && isValidDate(raw.completedAt) ? raw.completedAt : null,
-    priority: isOneOf(PRIORITIES, raw.priority) ? raw.priority : 'media',
+    completedAt: completed && isValidDate(raw.completedAt) ? raw.completedAt : null,
+    priority: isOneOf(PRIORITIES, raw.priority) ? raw.priority : 'medium',
     subtasks: normalizeSubtasks(raw.subtasks),
-    pomodorosEstimated: ehInteiro(raw.pomodorosEstimated)
+    pomodorosEstimated: isInteger(raw.pomodorosEstimated)
       ? clamp(raw.pomodorosEstimated, LIMITS.pomodorosMin, LIMITS.pomodorosMax)
       : 1,
-    pomodorosDone: ehInteiro(raw.pomodorosDone) && raw.pomodorosDone >= 0 ? raw.pomodorosDone : 0,
+    pomodorosDone: isInteger(raw.pomodorosDone) && raw.pomodorosDone >= 0 ? raw.pomodorosDone : 0,
     focusMinutes: focusMinutesOf(raw.focusMinutes),
     todaySince: isValidDay(raw.todaySince) ? raw.todaySince : null,
     ...normalizeDueDate(raw),
@@ -132,7 +132,7 @@ export function createTask(
   id = v4(),
   extra: Partial<Task> = {},
 ): Task {
-  return completar({ ...extra, id, title, description, iscompleted: false, createdAt: nowIso }, nowIso)
+  return completar({ ...extra, id, title, description, completed: false, createdAt: nowIso }, nowIso)
 }
 
 export function createSubtask(title: string, id = v4()): Subtask {

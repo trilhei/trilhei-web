@@ -11,10 +11,10 @@ const task = (extra = {}) => ({
   id: 't1',
   title: 'Revisar contrato',
   description: 'Ler a cláusula 4\nDepois ligar para o João',
-  iscompleted: false,
+  completed: false,
   createdAt: new Date(CRIADA).toISOString(),
   completedAt: null,
-  priority: 'media',
+  priority: 'medium',
   subtasks: [],
   pomodorosEstimated: 1,
   pomodorosDone: 0,
@@ -44,7 +44,7 @@ describe('TaskCard', () => {
   })
 
   it('junta as informações em uma linha, com minúscula depois da vírgula e o mês intacto', () => {
-    renderCard(task({ dueDate: '2026-02-08', repeat: 'mensal' }), CRIADA, { progress: 'rodando' })
+    renderCard(task({ dueDate: '2026-02-08', repeat: 'monthly' }), CRIADA, { progress: 'running' })
     expect(screen.getByRole('link')).toHaveTextContent('In progress, due Feb 8, every month')
   })
 
@@ -59,7 +59,7 @@ describe('TaskCard', () => {
   })
 
   it('esconde o selo quando a tarefa está concluída', () => {
-    renderCard(task({ iscompleted: true }), CRIADA + 49 * HORA)
+    renderCard(task({ completed: true }), CRIADA + 49 * HORA)
     expect(screen.queryByText(/Pending for/)).toBeNull()
   })
 
@@ -85,12 +85,12 @@ describe('TaskCard', () => {
   })
 
   it.each([
-    ['alta', 'High priority'],
-    ['media', 'Medium priority'],
-    ['baixa', 'Low priority'],
-  ])('mostra a prioridade %s com cor própria e texto para leitor de tela', (priority, texto) => {
+    ['high', 'High priority'],
+    ['medium', 'Medium priority'],
+    ['low', 'Low priority'],
+  ])('mostra a prioridade %s com cor própria e texto para leitor de tela', (priority, text) => {
     const { container } = renderCard(task({ priority }))
-    expect(container.querySelector(`[data-prioridade="${priority}"]`)).toHaveAttribute('title', texto)
-    expect(screen.getByRole('link', { name: new RegExp(`^Revisar contrato.*${texto}`) })).toBeInTheDocument()
+    expect(container.querySelector(`[data-priority="${priority}"]`)).toHaveAttribute('title', text)
+    expect(screen.getByRole('link', { name: new RegExp(`^Revisar contrato.*${text}`) })).toBeInTheDocument()
   })
 })

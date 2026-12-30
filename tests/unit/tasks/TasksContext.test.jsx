@@ -28,7 +28,7 @@ describe('useTasks', () => {
     const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'Antiga' }]) })
     const { result } = renderUseTasks(storage)
     expect(result.current.tasks).toHaveLength(1)
-    expect(result.current.tasks[0].priority).toBe('media')
+    expect(result.current.tasks[0].priority).toBe('medium')
   })
 
   it('addTask cria a tarefa e grava no storage', () => {
@@ -37,14 +37,14 @@ describe('useTasks', () => {
     act(() => result.current.addTask('Nova', { description: 'desc' }))
     expect(result.current.tasks[0].title).toBe('Nova')
     const saved = JSON.parse(storage.data.get('tasks'))
-    expect(saved[0]).toMatchObject({ title: 'Nova', description: 'desc', iscompleted: false })
+    expect(saved[0]).toMatchObject({ title: 'Nova', description: 'desc', completed: false })
   })
 
   it('toggleTask e removeTask atualizam a lista gravada', () => {
     const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
     const { result } = renderUseTasks(storage)
     act(() => result.current.toggleTask('a'))
-    expect(JSON.parse(storage.data.get('tasks'))[0].iscompleted).toBe(true)
+    expect(JSON.parse(storage.data.get('tasks'))[0].completed).toBe(true)
     act(() => result.current.removeTask('a'))
     expect(JSON.parse(storage.data.get('tasks'))).toEqual([])
   })
@@ -64,7 +64,7 @@ describe('useTasks', () => {
   it('as ações de detalhe gravam no storage', () => {
     const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
     const { result } = renderUseTasks(storage)
-    act(() => result.current.setPriority('a', 'baixa'))
+    act(() => result.current.setPriority('a', 'low'))
     act(() => result.current.setEstimate('a', 3))
     act(() => result.current.addSubtask('a', 'Passo 1'))
     act(() => result.current.addSubtask('a', 'Passo 2'))
@@ -73,7 +73,7 @@ describe('useTasks', () => {
     act(() => result.current.moveSubtask('a', 0, 1))
     act(() => result.current.incrementPomodoro('a'))
     const [salva] = JSON.parse(storage.data.get('tasks'))
-    expect(salva.priority).toBe('baixa')
+    expect(salva.priority).toBe('low')
     expect(salva.pomodorosEstimated).toBe(3)
     expect(salva.pomodorosDone).toBe(1)
     expect(salva.subtasks.map((s) => [s.title, s.done])).toEqual([

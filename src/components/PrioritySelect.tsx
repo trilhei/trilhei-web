@@ -1,9 +1,9 @@
 import type { Priority } from '../tasks/model'
 
 const OPTIONS: { value: Priority; label: string; color: string; dot: string }[] = [
-  { value: 'baixa', label: 'Low', color: 'peer-checked:bg-ceu-escuro', dot: 'bg-ceu' },
-  { value: 'media', label: 'Medium', color: 'peer-checked:bg-ambar-escuro', dot: 'bg-ambar' },
-  { value: 'alta', label: 'High', color: 'peer-checked:bg-tomate', dot: 'bg-tomate' },
+  { value: 'low', label: 'Low', color: 'peer-checked:bg-ceu-escuro', dot: 'bg-ceu' },
+  { value: 'medium', label: 'Medium', color: 'peer-checked:bg-ambar-escuro', dot: 'bg-ambar' },
+  { value: 'high', label: 'High', color: 'peer-checked:bg-tomate', dot: 'bg-tomate' },
 ]
 
 type Props = { priority: Priority; onChange: (priority: Priority) => void }

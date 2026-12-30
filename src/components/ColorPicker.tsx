@@ -2,12 +2,12 @@ import { COLOR_THEMES } from '../theme/theme'
 import { useTheme } from '../theme/themeContext'
 import type { ThemeId } from '../theme/theme'
 
-type SwatchProps = { tema: ThemeId }
+type SwatchProps = { theme: ThemeId }
 
-function Swatch({ tema }: SwatchProps) {
+function Swatch({ theme }: SwatchProps) {
   return (
     <span
-      data-tema={tema}
+      data-theme={theme}
       aria-hidden="true"
       className="block rounded-xl border border-borda bg-fundo p-2 transition-shadow group-has-[:checked]:ring-2 group-has-[:checked]:ring-destaque group-has-[:focus-visible]:outline group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-4 group-has-[:focus-visible]:outline-destaque"
     >
@@ -25,24 +25,24 @@ function Swatch({ tema }: SwatchProps) {
 }
 
 export default function ColorPicker() {
-  const { tema, changeTheme } = useTheme()
+  const { theme, changeTheme } = useTheme()
 
   return (
     <fieldset className="min-w-0 px-2 pb-2 pt-1">
       <legend className="mb-2 text-sm font-medium text-tinta-fraca">Colors</legend>
       <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-        {COLOR_THEMES.map(({ id, nome }) => (
+        {COLOR_THEMES.map(({ id, name }) => (
           <label key={id} className="group relative cursor-pointer">
             <input
               type="radio"
-              name="tema"
+              name="theme"
               value={id}
-              checked={tema === id}
+              checked={theme === id}
               onChange={() => changeTheme(id)}
               className="peer sr-only"
             />
-            <Swatch tema={id} />
-            <span className="mt-1 block text-center text-sm peer-checked:font-semibold">{nome}</span>
+            <Swatch theme={id} />
+            <span className="mt-1 block text-center text-sm peer-checked:font-semibold">{name}</span>
           </label>
         ))}
       </div>

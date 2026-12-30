@@ -6,13 +6,13 @@ const MAX_PEAK = 0.94
 const WARM_UP = 0.5
 const SEAM = 0.5
 
-function branco(random: Random) {
+function white(random: Random) {
   return () => random() * 2 - 1
 }
 
 // Paul Kellet's filter: a sum of simple filters that drops 3 dB per octave
-function rosa(random: Random) {
-  const next = branco(random)
+function pink(random: Random) {
+  const next = white(random)
   let a = 0
   let b = 0
   let c = 0
@@ -35,8 +35,8 @@ function rosa(random: Random) {
 }
 
 // Each value starts from the previous one, which drops 6 dB per octave
-function marrom(random: Random) {
-  const next = branco(random)
+function brown(random: Random) {
+  const next = white(random)
   let value = 0
   return () => {
     value = (value + 0.02 * next()) / 1.02
@@ -44,7 +44,7 @@ function marrom(random: Random) {
   }
 }
 
-const SOURCES = { rosa, branco, marrom }
+const SOURCES = { pink, white, brown }
 
 export type NoiseType = keyof typeof SOURCES
 
@@ -63,8 +63,8 @@ function level(samples: Float32Array<ArrayBuffer>) {
 
 type NoiseOptions = { rate: number; seconds?: number; random?: Random }
 
-export function generateNoise(tipo: NoiseType, { rate, seconds = 10, random = Math.random }: NoiseOptions) {
-  const next = SOURCES[tipo](random)
+export function generateNoise(type: NoiseType, { rate, seconds = 10, random = Math.random }: NoiseOptions) {
+  const next = SOURCES[type](random)
   for (let i = 0; i < rate * WARM_UP; i += 1) next()
 
   const size = Math.round(rate * seconds)

@@ -89,12 +89,12 @@ export function dropTarget(
   sections: SectionIds,
 ): DropTarget | null {
   if (over === null) return null
-  const nomes = Object.keys(sections) as DaySection[]
+  const names = Object.keys(sections) as DaySection[]
   const activeId = String(active.id)
   const overId = String(over.id)
-  const sectionWith = (id: string) => nomes.find((section) => sections[section].includes(id))
+  const sectionWith = (id: string) => names.find((section) => sections[section].includes(id))
   const source = sectionWith(activeId)
-  const destination = nomes.find((section) => sectionId(section) === overId) ?? sectionWith(overId)
+  const destination = names.find((section) => sectionId(section) === overId) ?? sectionWith(overId)
   if (source === undefined || destination === undefined) return null
 
   const ids = sections[destination]

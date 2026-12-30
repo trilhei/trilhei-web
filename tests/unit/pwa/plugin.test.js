@@ -8,7 +8,7 @@ const arquivos = [
   { path: 'assets/a.js', content: '1' },
   { path: 'sw.js', content: 'velho' },
 ]
-const versao = (texto) => texto.match(/V = '(\w+)'/)[1]
+const version = (text) => text.match(/V = '(\w+)'/)[1]
 
 describe('montarServiceWorker', () => {
   it('lista os arquivos do build, com a página inicial em / e sem o próprio sw.js', () => {
@@ -16,10 +16,10 @@ describe('montarServiceWorker', () => {
   })
 
   it('a versão muda quando um arquivo muda, e só nesse caso', () => {
-    const base = versao(montarServiceWorker(MODELO, arquivos))
-    expect(versao(montarServiceWorker(MODELO, arquivos.toReversed()))).toBe(base)
+    const base = version(montarServiceWorker(MODELO, arquivos))
+    expect(version(montarServiceWorker(MODELO, arquivos.toReversed()))).toBe(base)
     const mudado = arquivos.map((a) => (a.path === 'index.html' ? { ...a, content: 'olá' } : a))
-    expect(versao(montarServiceWorker(MODELO, mudado))).not.toBe(base)
+    expect(version(montarServiceWorker(MODELO, mudado))).not.toBe(base)
   })
 })
 

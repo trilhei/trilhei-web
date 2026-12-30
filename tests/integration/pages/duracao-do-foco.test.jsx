@@ -9,7 +9,7 @@ const options = () => {
   const group = screen.queryByRole('group', { name: 'Focus minutes' })
   return group ? within(group).getAllByRole('radio') : []
 }
-const tempo = () => screen.getByRole('timer').textContent
+const timed = () => screen.getByRole('timer').textContent
 const read = (key) => JSON.parse(localStorage.getItem(key))
 
 describe('duração do foco por tarefa', () => {
@@ -20,7 +20,7 @@ describe('duração do foco por tarefa', () => {
     localStorage.setItem(
       'tasks',
       JSON.stringify([
-        { id: 'a', title: 'Duolingo', dueDate: '2026-12-23', repeat: 'diaria' },
+        { id: 'a', title: 'Duolingo', dueDate: '2026-12-23', repeat: 'daily' },
         { id: 'b', title: 'B' },
       ]),
     )
@@ -31,9 +31,9 @@ describe('duração do foco por tarefa', () => {
     renderApp('/task/a')
     expect(options().map((radio) => radio.value)).toEqual(['5', '10', '20', '25', '30'])
     expect(option(25)).toBeChecked()
-    expect(tempo()).toBe('25:00')
+    expect(timed()).toBe('25:00')
     fireEvent.click(option(10))
-    expect(tempo()).toBe('10:00')
+    expect(timed()).toBe('10:00')
     expect(read('tasks').map(({ focusMinutes }) => focusMinutes)).toEqual([10, 25])
   })
 
@@ -45,11 +45,11 @@ describe('duração do foco por tarefa', () => {
     expect(options()).toHaveLength(0)
     fireEvent.click(botao('Pause'))
     expect(options()).toHaveLength(0)
-    expect(tempo()).toBe('07:00')
+    expect(timed()).toBe('07:00')
     fireEvent.click(botao('Restart'))
     expect(option(10)).toBeChecked()
-    expect(tempo()).toBe('10:00')
-    expect(read('focos')).toBeNull()
+    expect(timed()).toBe('10:00')
+    expect(read('focusSessions')).toBeNull()
   })
 
   it('um foco de 10 minutos soma 1 pomodoro e 10 minutos, e a próxima herda a duração', () => {
@@ -58,9 +58,9 @@ describe('duração do foco por tarefa', () => {
     fireEvent.click(botao('Start'))
     act(() => vi.advanceTimersByTime(10 * MIN + 1000))
     expect(screen.getByText('1 of 1 pomodoros')).toBeInTheDocument()
-    expect(tempo()).toBe('05:00')
+    expect(timed()).toBe('05:00')
     expect(options()).toHaveLength(0)
-    expect(read('focos')).toMatchObject([{ taskId: 'a', minutos: 10 }])
+    expect(read('focusSessions')).toMatchObject([{ taskId: 'a', minutes: 10 }])
     unmount()
     renderApp('/')
     fireEvent.click(botao('Done: Duolingo'))
@@ -74,11 +74,11 @@ describe('duração do foco por tarefa', () => {
     app.unmount()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 6))
     renderApp('/task/a')
-    expect(read('focos')).toMatchObject([{ em: new Date(2026, 11, 23, 9, 5).toISOString(), minutos: 5 }])
+    expect(read('focusSessions')).toMatchObject([{ at: new Date(2026, 11, 23, 9, 5).toISOString(), minutes: 5 }])
   })
 
   it('tarefa concluída não oferece as opções', () => {
-    localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'A', iscompleted: true }]))
+    localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'A', completed: true }]))
     renderApp('/task/a')
     expect(options()).toHaveLength(0)
   })

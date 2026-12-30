@@ -9,18 +9,18 @@ import PathPage from '@/pages/PathPage'
 import { renderApp } from '../../helpers/renderApp'
 
 const ENDERECO = '/review/path/concorrencia'
-const { conceitos } = PATHS[0]
-let cartoes
+const { concepts } = PATHS[0]
+let cards
 beforeAll(async () => {
-  cartoes = await loadReadyCards()
+  cards = await loadReadyCards()
 })
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
-const acertar = (...temas) => {
-  const ofTheme = cartoes.filter(({ tema }) => temas.includes(tema))
-  const record = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
-  localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(ofTheme.map(({ id }) => [id, record]))))
+const acertar = (...themes) => {
+  const ofTheme = cards.filter(({ theme }) => themes.includes(theme))
+  const record = { stage: 1, dueDate: '2099-01-01', lastDate: '2026-12-30', reviews: 1, misses: 0 }
+  localStorage.setItem('cardReviews', JSON.stringify(Object.fromEntries(ofTheme.map(({ id }) => [id, record]))))
 }
 
 async function abrir() {
@@ -66,11 +66,11 @@ describe('trilha', () => {
 
   it('diz a situação com palavras, e a sugestão pula o que está firme', async () => {
     acertar('Processos e threads', 'Transações')
-    const revisoes = JSON.parse(localStorage.getItem('revisoes'))
-    const umDeMemoria = cartoes.find(({ tema }) => tema === 'Memória').id
+    const cardReviews = JSON.parse(localStorage.getItem('cardReviews'))
+    const umDeMemoria = cards.find(({ theme }) => theme === 'Memória').id
     localStorage.setItem(
-      'revisoes',
-      JSON.stringify({ ...revisoes, [umDeMemoria]: { ...Object.values(revisoes)[0], passo: 0, erros: 1 } }),
+      'cardReviews',
+      JSON.stringify({ ...cardReviews, [umDeMemoria]: { ...Object.values(cardReviews)[0], stage: 0, misses: 1 } }),
     )
     const { items } = await abrir()
     expect(items.map((item) => item.textContent.match(/Solid|Learning/)?.[0])).toEqual([
@@ -85,7 +85,7 @@ describe('trilha', () => {
   })
 
   it('com tudo firme, não sugere nem comemora', async () => {
-    acertar(...conceitos.map(({ tema }) => tema))
+    acertar(...concepts.map(({ theme }) => theme))
     const { items } = await abrir()
     expect(items.every((item) => item.textContent.includes('Solid'))).toBe(true)
     expect(screen.queryByText('Suggested next')).toBeNull()
@@ -99,12 +99,12 @@ describe('trilha', () => {
 
   it('se os cartões não carregam, avisa e permite tentar de novo', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const load = vi.fn().mockRejectedValueOnce(new Error('sem rede')).mockResolvedValue(cartoes)
+    const load = vi.fn().mockRejectedValueOnce(new Error('sem rede')).mockResolvedValue(cards)
     render(
       <AppProviders>
         <MemoryRouter initialEntries={[ENDERECO]}>
           <Routes>
-            <Route path="/review/path/:trilhaId" element={<PathPage load={load} />} />
+            <Route path="/review/path/:pathId" element={<PathPage load={load} />} />
           </Routes>
         </MemoryRouter>
       </AppProviders>,
@@ -116,8 +116,8 @@ describe('trilha', () => {
 
   it('abrir a trilha não grava nada', async () => {
     await abrir()
-    expect(localStorage.getItem('revisoes')).toBeNull()
-    expect(JSON.parse(localStorage.getItem('metas')) ?? []).toEqual([])
+    expect(localStorage.getItem('cardReviews')).toBeNull()
+    expect(JSON.parse(localStorage.getItem('goals')) ?? []).toEqual([])
   })
 })
 
@@ -142,8 +142,8 @@ describe('seguir a trilha', () => {
   it('sugere o mês, uma etapa por dia útil e só o que ainda não está firme', async () => {
     acertar('Processos e threads', 'Transações')
     await abrirFormulario()
-    for (const nome of ['Month', 'This month, until Dec 31', '1 step'])
-      expect(screen.getByRole('radio', { name: nome })).toBeChecked()
+    for (const name of ['Month', 'This month, until Dec 31', '1 step'])
+      expect(screen.getByRole('radio', { name: name })).toBeChecked()
     for (const day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) expect(topico(day)).toBeChecked()
     for (const day of ['Sat', 'Sun']) expect(topico(day)).not.toBeChecked()
     const topicos = within(screen.getByRole('group', { name: 'Topics' })).getAllByRole('checkbox')
@@ -155,21 +155,21 @@ describe('seguir a trilha', () => {
   it('salvar cria a meta só com os marcados, na ordem da trilha, e abre a meta', async () => {
     const { router } = await abrirFormulario()
     // Marcar de novo não pode levar o conceito para o fim
-    for (const nome of ['Processos e threads', 'Memória', 'Transações', 'Memória']) fireEvent.click(topico(nome))
+    for (const name of ['Processos e threads', 'Memória', 'Transações', 'Memória']) fireEvent.click(topico(name))
     fireEvent.click(screen.getByRole('radio', { name: 'Next month, until Jan 31, 2027' }))
     fireEvent.click(topico('Fri'))
     clicar('Save')
-    const [goal, ...others] = read('metas')
+    const [goal, ...others] = read('goals')
     expect(others).toEqual([])
     expect(goal).toMatchObject({
-      nome: 'Concurrency in practice',
-      trilhaId: 'concorrencia',
-      periodo: 'mes',
-      fimDoPeriodo: '2027-01-31',
-      ritmo: { porDia: 1, dias: [1, 2, 3, 4] },
+      name: 'Concurrency in practice',
+      pathId: 'concorrencia',
+      period: 'month',
+      endDate: '2027-01-31',
+      pace: { perDay: 1, days: [1, 2, 3, 4] },
     })
-    expect(goal.modulos.map(({ nome }) => nome)).toEqual([''])
-    expect(goal.modulos[0].etapas.map(({ titulo, conceitoId }) => [titulo, conceitoId])).toEqual([
+    expect(goal.modules.map(({ name }) => name)).toEqual([''])
+    expect(goal.modules[0].steps.map(({ title, conceptId }) => [title, conceptId])).toEqual([
       ['Memória', 'so-memoria'],
       ['Concorrência', 'so-concorrencia'],
       ['Tarefas ao mesmo tempo', 'py-tarefas'],
@@ -180,16 +180,16 @@ describe('seguir a trilha', () => {
   })
 
   it('sem nenhum conceito marcado, diz o motivo e não cria nada', async () => {
-    acertar(...conceitos.map(({ tema }) => tema))
+    acertar(...concepts.map(({ theme }) => theme))
     await abrirFormulario()
     expect(screen.queryByRole('alert')).toBeNull()
     clicar('Save')
     expect(screen.getByRole('alert')).toHaveTextContent('Choose at least one topic.')
-    expect(read('metas') ?? []).toEqual([])
+    expect(read('goals') ?? []).toEqual([])
     fireEvent.click(topico(/^Memória/))
     expect(screen.queryByRole('alert')).toBeNull()
     clicar('Save')
-    expect(read('metas')[0].modulos[0].etapas).toHaveLength(1)
+    expect(read('goals')[0].modules[0].steps).toHaveLength(1)
   })
 
   it('Cancel volta para a lista e não cria nada', async () => {
@@ -197,12 +197,12 @@ describe('seguir a trilha', () => {
     clicar('Cancel')
     expect(screen.getByRole('list', { name: 'Topics in this path' })).toBeInTheDocument()
     expect(botao('Follow this path')).toBeInTheDocument()
-    expect(read('metas') ?? []).toEqual([])
+    expect(read('goals') ?? []).toEqual([])
   })
 
   it('com a meta aberta, mostra "Open goal" e sugere a próxima etapa dela. Undo a devolve', async () => {
     acertar('Transações')
-    const revisoes = localStorage.getItem('revisoes')
+    const cardReviews = localStorage.getItem('cardReviews')
     const { router } = await abrirFormulario()
     clicar('Save')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Step done: Processos e threads' }))
@@ -212,19 +212,19 @@ describe('seguir a trilha', () => {
     expect(screen.queryByRole('button', { name: 'Follow this path' })).toBeNull()
 
     clicar('Open goal')
-    expect(router.state.location.pathname).toBe(`/goals/${read('metas')[0].id}`)
+    expect(router.state.location.pathname).toBe(`/goals/${read('goals')[0].id}`)
     clicar('Delete goal')
     await act(() => router.navigate(ENDERECO))
     expect(await screen.findByRole('button', { name: 'Follow this path' })).toBeInTheDocument()
     clicar('Undo')
     expect(botao('Open goal')).toBeInTheDocument()
-    expect(localStorage.getItem('revisoes')).toBe(revisoes)
+    expect(localStorage.getItem('cardReviews')).toBe(cardReviews)
   })
 
   it('concluir a meta volta a oferecer a trilha', async () => {
     const { router } = await abrirFormulario()
     clicar('Save')
-    for (const { tema } of conceitos) fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${tema}` }))
+    for (const { theme } of concepts) fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${theme}` }))
     clicar('Complete goal')
     await act(() => router.navigate(ENDERECO))
     expect(await screen.findByRole('button', { name: 'Follow this path' })).toBeInTheDocument()

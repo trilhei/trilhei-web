@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const cartoesSalvos = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('cartoes')))
+const cartoesSalvos = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('cards')))
 
 test('CU-06: importar o arquivo de exemplo, revisar um cartão próprio, excluir e desfazer', async ({ page }) => {
   const violacoes = []
@@ -27,7 +27,7 @@ test('CU-06: importar o arquivo de exemplo, revisar um cartão próprio, excluir
   await expect(page.getByText('construir')).toBeVisible()
   await page.getByRole('button', { name: 'Show answer' }).click()
   await page.getByRole('button', { name: 'I knew it' }).click()
-  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('revisoes'))))).toEqual(['exemplo-2'])
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('cardReviews'))))).toEqual(['exemplo-2'])
 
   await page.goto('/cards')
   await page.getByRole('button', { name: 'Delete topic: Inglês' }).click()

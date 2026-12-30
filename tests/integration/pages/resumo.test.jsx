@@ -2,12 +2,12 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const foco = (id, ...data) => ({
+const focus = (id, ...data) => ({
   id,
   taskId: 'a',
   title: 'A',
-  em: new Date(...data).toISOString(),
-  ...(id === '3' && { minutos: 10 }),
+  at: new Date(...data).toISOString(),
+  ...(id === '3' && { minutes: 10 }),
 })
 const botao = (name) => screen.getByRole('button', { name })
 
@@ -17,12 +17,12 @@ describe('resumo da semana', () => {
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
     localStorage.clear()
     localStorage.setItem(
-      'focos',
+      'focusSessions',
       JSON.stringify([
-        foco('1', 2026, 11, 21, 9),
-        foco('2', 2026, 11, 21, 10),
-        foco('3', 2026, 11, 23, 8),
-        foco('4', 2026, 11, 15, 8),
+        focus('1', 2026, 11, 21, 9),
+        focus('2', 2026, 11, 21, 10),
+        focus('3', 2026, 11, 23, 8),
+        focus('4', 2026, 11, 15, 8),
       ]),
     )
     localStorage.setItem(
@@ -31,7 +31,7 @@ describe('resumo da semana', () => {
         {
           id: 'a',
           title: 'Relatório',
-          iscompleted: true,
+          completed: true,
           completedAt: new Date(2026, 11, 22).toISOString(),
           pomodorosEstimated: 2,
           pomodorosDone: 3,
@@ -47,8 +47,8 @@ describe('resumo da semana', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Summary' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Weekly summary' })).toBeInTheDocument()
     expect(screen.getByText('Dec 21 to Dec 27')).toBeInTheDocument()
-    const dias = within(screen.getByRole('list', { name: 'Focus time per day' })).getAllByRole('listitem')
-    expect(dias.map((li) => li.textContent)).toEqual([
+    const days = within(screen.getByRole('list', { name: 'Focus time per day' })).getAllByRole('listitem')
+    expect(days.map((li) => li.textContent)).toEqual([
       'Mon50 min',
       'Tue0 min',
       'Wed10 min',

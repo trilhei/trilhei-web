@@ -1,17 +1,17 @@
 {
-  "conceitos": [
-    { "id": "so-processos", "assunto": "sistemas", "tema": "Processos e threads", "ajudam": [] },
-    { "id": "so-memoria", "assunto": "sistemas", "tema": "Memória", "ajudam": ["so-processos"] },
-    { "id": "so-concorrencia", "assunto": "sistemas", "tema": "Concorrência", "ajudam": ["so-processos"] },
-    { "id": "py-tarefas", "assunto": "python", "tema": "Tarefas ao mesmo tempo", "ajudam": ["so-concorrencia"] },
-    { "id": "bd-transacoes", "assunto": "banco", "tema": "Transações", "ajudam": ["so-concorrencia"] },
-    { "id": "eng-falhas", "assunto": "engenharia", "tema": "Falhas entre serviços", "ajudam": ["bd-transacoes"] }
+  "concepts": [
+    { "id": "so-processos", "topic": "sistemas", "theme": "Processos e threads", "basics": [] },
+    { "id": "so-memoria", "topic": "sistemas", "theme": "Memória", "basics": ["so-processos"] },
+    { "id": "so-concorrencia", "topic": "sistemas", "theme": "Concorrência", "basics": ["so-processos"] },
+    { "id": "py-tarefas", "topic": "python", "theme": "Tarefas ao mesmo tempo", "basics": ["so-concorrencia"] },
+    { "id": "bd-transacoes", "topic": "banco", "theme": "Transações", "basics": ["so-concorrencia"] },
+    { "id": "eng-falhas", "topic": "engenharia", "theme": "Falhas entre serviços", "basics": ["bd-transacoes"] }
   ],
-  "trilhas": [
+  "paths": [
     {
       "id": "concorrencia",
-      "nome": "Concurrency in practice",
-      "conceitos": ["so-processos", "so-memoria", "so-concorrencia", "py-tarefas", "bd-transacoes", "eng-falhas"]
+      "name": "Concurrency in practice",
+      "concepts": ["so-processos", "so-memoria", "so-concorrencia", "py-tarefas", "bd-transacoes", "eng-falhas"]
     }
   ]
 }

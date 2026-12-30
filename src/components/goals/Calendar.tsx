@@ -4,7 +4,7 @@ import { ICON_BUTTON, SHEET } from '../sheet'
 import { weekdayAndDate, fullMonth } from '../../lib/dates'
 import { buildMonth } from '../../goals/calendar'
 import { addDays } from '../../lib/dates'
-import { endOfWeek, fimDoPeriodo } from '../../goals/model'
+import { endOfWeek, endOfPeriod } from '../../goals/model'
 import type { KeyboardEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { CalendarDay } from '../../goals/calendar'
@@ -14,12 +14,12 @@ const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const monthOf = (day: string) => day.slice(0, 7)
 const firstDay = (day: string) => `${monthOf(day)}-01`
-const ultimoDia = (day: string) => fimDoPeriodo('mes', false, day)
+const lastDate = (day: string) => endOfPeriod('month', false, day)
 
 function sameDayIn(day: string, months: number) {
-  const inMonth = months > 0 ? addDays(ultimoDia(day), 1) : addDays(firstDay(day), -1)
+  const inMonth = months > 0 ? addDays(lastDate(day), 1) : addDays(firstDay(day), -1)
   const candidate = `${monthOf(inMonth)}-${day.slice(8)}`
-  return candidate > ultimoDia(inMonth) ? ultimoDia(inMonth) : candidate
+  return candidate > lastDate(inMonth) ? lastDate(inMonth) : candidate
 }
 
 const KEYS: Record<string, (day: string) => string> = {
@@ -52,13 +52,13 @@ function dayName({ day, doneItems, planned }: CalendarDay) {
     .join(', ')
 }
 
-type CalendarProps = { metas: Goal[]; today: string }
+type CalendarProps = { goals: Goal[]; today: string }
 
-export default function Calendar({ metas, today }: CalendarProps) {
+export default function Calendar({ goals, today }: CalendarProps) {
   const [chosen, setChosen] = useState(today)
   const dayButton = useRef<HTMLButtonElement>(null)
   const focusOn = useRef(false)
-  const weeks = buildMonth(metas, monthOf(chosen), today)
+  const weeks = buildMonth(goals, monthOf(chosen), today)
   const { doneItems = [], planned = [] } = weeks.flat().find(({ day }) => day === chosen) ?? {}
 
   useEffect(() => {
@@ -76,12 +76,12 @@ export default function Calendar({ metas, today }: CalendarProps) {
   }
 
   function changeMonth(direction: number) {
-    const newItem = direction > 0 ? addDays(ultimoDia(chosen), 1) : firstDay(addDays(firstDay(chosen), -1))
+    const newItem = direction > 0 ? addDays(lastDate(chosen), 1) : firstDay(addDays(firstDay(chosen), -1))
     setChosen(monthOf(newItem) === monthOf(today) ? today : newItem)
   }
 
-  const arrow = (nome: string, direction: number, Icon: LucideIcon) => (
-    <button type="button" aria-label={nome} className={ICON_BUTTON} onClick={() => changeMonth(direction)}>
+  const arrow = (name: string, direction: number, Icon: LucideIcon) => (
+    <button type="button" aria-label={name} className={ICON_BUTTON} onClick={() => changeMonth(direction)}>
       <Icon aria-hidden="true" />
     </button>
   )
@@ -130,17 +130,17 @@ export default function Calendar({ metas, today }: CalendarProps) {
         <table className="mt-2 w-full table-fixed" onKeyDown={handleKeys}>
           <thead>
             <tr>
-              {NAMES.map((nome) => (
-                <th key={nome} scope="col" className="pb-1 text-xs font-medium text-tinta-fraca">
-                  {nome}
+              {NAMES.map((name) => (
+                <th key={name} scope="col" className="pb-1 text-xs font-medium text-tinta-fraca">
+                  {name}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {weeks.map((semana) => (
-              <tr key={semana[0]?.day}>
-                {semana.map((item) => (
+            {weeks.map((week) => (
+              <tr key={week[0]?.day}>
+                {week.map((item) => (
                   <td key={item.day} className="p-0">
                     {cell(item)}
                   </td>
@@ -165,13 +165,13 @@ export default function Calendar({ metas, today }: CalendarProps) {
           <p className="mt-1 text-sm text-tinta-fraca">No steps on this day.</p>
         ) : (
           <ul className="mt-2 space-y-3">
-            {items.map(({ id, titulo, goal, done }) => (
+            {items.map(({ id, title, goal, done }) => (
               <li key={id} className="flex items-start gap-3">
                 <span className="mt-2 flex">
                   <Mark done={done} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block break-words">{titulo}</span>
+                  <span className="block break-words">{title}</span>
                   <span className="block break-words text-[13px] text-tinta-fraca">
                     {`${goal}, ${done ? 'done' : 'planned'}`}
                   </span>

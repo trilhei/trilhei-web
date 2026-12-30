@@ -20,39 +20,39 @@ import type { Goal } from '../goals/model'
 function Summary({ goal, today }: { goal: Goal; today: string }) {
   const { tasks } = useTasks()
   const { pause, complete, reopen, bringOneMore } = useGoals()
-  const etapas = stepsOf(goal)
-  const doneItems = countDone(etapas)
+  const steps = stepsOf(goal)
+  const doneItems = countDone(steps)
   const summary = paceSummary(goal, today)
-  const completed = goal.concluidaEm !== null
-  const allDone = doneItems === etapas.length
+  const completed = goal.completedAt !== null
+  const allDone = doneItems === steps.length
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
-      {etapas.length > 0 && (
+      {steps.length > 0 && (
         <div className="space-y-2">
-          <p className="font-semibold">{progress(etapas)}</p>
+          <p className="font-semibold">{progress(steps)}</p>
           <div
             role="progressbar"
             aria-label="Goal progress"
             aria-valuemin={0}
             aria-valuenow={doneItems}
-            aria-valuemax={etapas.length}
+            aria-valuemax={steps.length}
             className="h-1.5 overflow-hidden rounded-full bg-apagado"
           >
             <div
               className="h-full rounded-full bg-folha motion-safe:transition-all"
-              style={{ width: `${(doneItems / etapas.length) * 100}%` }}
+              style={{ width: `${(doneItems / steps.length) * 100}%` }}
             />
           </div>
         </div>
       )}
       <div className="text-sm text-tinta-fraca">
-        {etapas.length > 0 && !completed && <p>{paceText(goal.ritmo)}</p>}
+        {steps.length > 0 && !completed && <p>{paceText(goal.pace)}</p>}
         <p>{endText(goal, today) + (summary ? `, ${count(summary.inWeek, 'step')} this week` : '')}</p>
-        {!completed && goal.fimDoPeriodo < today && (
+        {!completed && goal.endDate < today && (
           <p className="mt-2 text-tinta">
-            This goal ended on {shortDate(goal.fimDoPeriodo, today)}. Edit it to choose a new period, complete it, or
-            delete it.
+            This goal ended on {shortDate(goal.endDate, today)}. Edit it to choose a new period, complete it, or delete
+            it.
           </p>
         )}
       </div>
@@ -68,8 +68,8 @@ function Summary({ goal, today }: { goal: Goal; today: string }) {
             <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => bringOneMore(goal)}>
               One more step
             </Button>
-            {goal.ritmo !== null && (
-              <Button onClick={() => pause(goal.id, !goal.pausada)}>{goal.pausada ? 'Resume' : 'Pause'}</Button>
+            {goal.pace !== null && (
+              <Button onClick={() => pause(goal.id, !goal.paused)}>{goal.paused ? 'Resume' : 'Pause'}</Button>
             )}
           </>
         )}
@@ -79,7 +79,7 @@ function Summary({ goal, today }: { goal: Goal; today: string }) {
 }
 
 function Details({ goal }: { goal: Goal }) {
-  const { metas, edit, remove, restore } = useGoals()
+  const { goals, edit, remove, restore } = useGoals()
   const { offerUndo } = useActionsWithUndo()
   const navigate = useNavigate()
   const today = localDay(useNow())
@@ -88,7 +88,7 @@ function Details({ goal }: { goal: Goal }) {
   const noSteps = stepsOf(goal).length === 0
 
   function removeGoal() {
-    const index = metas.indexOf(goal)
+    const index = goals.indexOf(goal)
     offerUndo('Goal deleted', () => restore(goal, index))
     navigate('/goals')
     remove(goal.id)
@@ -112,7 +112,7 @@ function Details({ goal }: { goal: Goal }) {
           )
         }
       >
-        {goal.nome}
+        {goal.name}
       </PageHeader>
 
       {editing ? (
@@ -146,9 +146,9 @@ function Details({ goal }: { goal: Goal }) {
 
 export default function GoalPage() {
   const { id } = useParams()
-  const { metas } = useGoals()
+  const { goals } = useGoals()
   const navigate = useNavigate()
-  const goal = metas.find((other) => other.id === id)
+  const goal = goals.find((other) => other.id === id)
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">

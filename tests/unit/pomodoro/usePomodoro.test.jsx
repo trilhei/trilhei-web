@@ -36,9 +36,9 @@ describe('usePomodoro', () => {
 
   it('começa pausado em foco com 25 minutos e sem timer ativo', () => {
     const { result } = renderPomodoro()
-    expect(result.current.state.periodo).toBe('foco')
-    expect(result.current.state.rodando).toBe(false)
-    expect(result.current.restanteMs).toBe(25 * MIN)
+    expect(result.current.state.period).toBe('focus')
+    expect(result.current.state.running).toBe(false)
+    expect(result.current.remainingMs).toBe(25 * MIN)
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -46,7 +46,7 @@ describe('usePomodoro', () => {
     const { result } = renderPomodoro()
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(MIN))
-    expect(result.current.restanteMs).toBe(24 * MIN)
+    expect(result.current.remainingMs).toBe(24 * MIN)
   })
 
   it('25 minutos de foco contam exatamente um pomodoro, mesmo no StrictMode', () => {
@@ -54,9 +54,9 @@ describe('usePomodoro', () => {
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(25 * MIN + 5_000))
     expect(doneCount()).toBe(1)
-    expect(result.current.state.periodo).toBe('pausaCurta')
-    expect(result.current.state.rodando).toBe(false)
-    expect(result.current.restanteMs).toBe(5 * MIN)
+    expect(result.current.state.period).toBe('shortBreak')
+    expect(result.current.state.running).toBe(false)
+    expect(result.current.remainingMs).toBe(5 * MIN)
   })
 
   it('o fim de uma pausa não conta pomodoro', () => {
@@ -66,7 +66,7 @@ describe('usePomodoro', () => {
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
     expect(doneCount()).toBe(1)
-    expect(result.current.state.periodo).toBe('foco')
+    expect(result.current.state.period).toBe('focus')
   })
 
   it('pausar congela o tempo restante', () => {
@@ -75,7 +75,7 @@ describe('usePomodoro', () => {
     act(() => vi.advanceTimersByTime(2 * MIN))
     act(() => result.current.pause())
     act(() => vi.advanceTimersByTime(10 * MIN))
-    expect(result.current.restanteMs).toBe(23 * MIN)
+    expect(result.current.remainingMs).toBe(23 * MIN)
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -84,8 +84,8 @@ describe('usePomodoro', () => {
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(3 * MIN))
     act(() => result.current.reset())
-    expect(result.current.restanteMs).toBe(25 * MIN)
-    expect(result.current.state.rodando).toBe(false)
+    expect(result.current.remainingMs).toBe(25 * MIN)
+    expect(result.current.state.running).toBe(false)
   })
 
   it('ao desmontar com o timer rodando, nenhum timer fica pendente', () => {
@@ -122,8 +122,8 @@ describe('usePomodoro', () => {
       act(() => result.current.skip())
       expect(doneCount()).toBe(1)
       expect(alerts.notify).not.toHaveBeenCalled()
-      expect(result.current.state.periodo).toBe('pausaCurta')
-      expect(result.current.restanteMs).toBe(5 * MIN)
+      expect(result.current.state.period).toBe('shortBreak')
+      expect(result.current.remainingMs).toBe(5 * MIN)
       expect(vi.getTimerCount()).toBe(0)
     })
 
@@ -134,9 +134,9 @@ describe('usePomodoro', () => {
       act(() => vi.advanceTimersByTime(2 * MIN))
       act(() => result.current.backToFocus())
       expect(doneCount()).toBe(1)
-      expect(result.current.state.periodo).toBe('foco')
-      expect(result.current.state.rodando).toBe(false)
-      expect(result.current.restanteMs).toBe(25 * MIN)
+      expect(result.current.state.period).toBe('focus')
+      expect(result.current.state.running).toBe(false)
+      expect(result.current.remainingMs).toBe(25 * MIN)
     })
   })
 })

@@ -34,8 +34,8 @@ export default function AboutPage() {
         <div className="space-y-4 rounded-2xl bg-cartao p-5">
           <p>This app helps you decide where to put your attention now and work on one thing at a time, with breaks.</p>
           <ol className="space-y-3">
-            {STAGES.map(([titulo, texto], index) => (
-              <li key={titulo} className="flex gap-3">
+            {STAGES.map(([title, text], index) => (
+              <li key={title} className="flex gap-3">
                 <span
                   aria-hidden="true"
                   className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-destaque text-xs font-semibold text-sobre"
@@ -43,8 +43,8 @@ export default function AboutPage() {
                   {index + 1}
                 </span>
                 <p className="text-sm text-tinta-fraca">
-                  <strong className="block text-tinta">{titulo}</strong>
-                  {texto}
+                  <strong className="block text-tinta">{title}</strong>
+                  {text}
                 </p>
               </li>
             ))}

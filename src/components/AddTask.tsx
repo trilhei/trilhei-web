@@ -10,7 +10,7 @@ import type { Repetition } from '../tasks/dueDate'
 import type { SyntheticEvent } from 'react'
 
 const TODAY = 'today'
-const DEFAULT_REPETITION = 'diaria'
+const DEFAULT_REPETITION = 'daily'
 
 const field =
   'flex min-h-10 items-center gap-1.5 rounded-xl bg-fundo px-3 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-tinta'
@@ -62,7 +62,7 @@ function AddTask({ today, onTaskSubmit }: AddTaskProps) {
           type="text"
           placeholder="Add a task"
           aria-label="Task title"
-          maxLength={LIMITS.titulo}
+          maxLength={LIMITS.title}
           value={title}
           onChange={(event) => {
             setTitle(event.target.value)

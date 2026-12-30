@@ -12,26 +12,26 @@ import { useGoals } from '../goals/goalsContext'
 import { stepsOf } from '../goals/model'
 import type { Goal } from '../goals/model'
 
-const isOpen = ({ concluidaEm }: Goal) => concluidaEm === null
+const isOpen = ({ completedAt }: Goal) => completedAt === null
 
-function sectionsOf(metas: Goal[], today: string) {
-  const openItems = metas.filter(isOpen)
-  const inTime = openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
-  const sections: [titulo: string, items: Goal[]][] = [
-    ['Not finished', openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo < today)],
-    ['Week', inTime.filter(({ periodo }) => periodo === 'semana')],
-    ['Month', inTime.filter(({ periodo }) => periodo === 'mes')],
-    ['Year', inTime.filter(({ periodo }) => periodo === 'ano')],
+function sectionsOf(goals: Goal[], today: string) {
+  const openItems = goals.filter(isOpen)
+  const inTime = openItems.filter(({ endDate }) => endDate >= today)
+  const sections: [title: string, items: Goal[]][] = [
+    ['Not finished', openItems.filter(({ endDate }) => endDate < today)],
+    ['Week', inTime.filter(({ period }) => period === 'week')],
+    ['Month', inTime.filter(({ period }) => period === 'month')],
+    ['Year', inTime.filter(({ period }) => period === 'year')],
   ]
   return sections.filter(([, items]) => items.length > 0)
 }
 
 export default function GoalsPage() {
-  const { metas, corrupted, create, complete, reopen } = useGoals()
+  const { goals, corrupted, create, complete, reopen } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [creating, setCreating] = useState(false)
-  const completedItems = metas.filter((goal) => !isOpen(goal))
+  const completedItems = goals.filter((goal) => !isOpen(goal))
 
   const list = (items: Goal[]) => (
     <ul className={`${SHEET} px-1 py-1`}>
@@ -54,7 +54,7 @@ export default function GoalsPage() {
           <Title>Goals</Title>
           {!creating && (
             <div className="flex items-center gap-1">
-              {metas.some((goal) => stepsOf(goal).length > 0) && (
+              {goals.some((goal) => stepsOf(goal).length > 0) && (
                 <Link
                   to="/goals/calendar"
                   className="flex min-h-10 items-center rounded-xl px-3 font-medium transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
@@ -83,15 +83,15 @@ export default function GoalsPage() {
           />
         )}
 
-        {metas.length === 0 && !creating && (
+        {goals.length === 0 && !creating && (
           <p className={`${SHEET} p-6 text-center text-tinta-fraca`}>
             No goals yet. Add a course or a project, and do a little every day.
           </p>
         )}
 
-        {sectionsOf(metas, today).map(([titulo, items]) => (
-          <section key={titulo} aria-label={titulo} className="space-y-2">
-            <h2 className="px-1 text-lg font-semibold">{titulo}</h2>
+        {sectionsOf(goals, today).map(([title, items]) => (
+          <section key={title} aria-label={title} className="space-y-2">
+            <h2 className="px-1 text-lg font-semibold">{title}</h2>
             {list(items)}
           </section>
         ))}

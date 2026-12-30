@@ -16,9 +16,9 @@ import type { Repetition } from './dueDate'
 
 export type ImportMode = 'merge' | 'replace'
 
-export type StepToPlace = { id: string; titulo: string }
+export type StepToPlace = { id: string; title: string }
 
-type PlaceSteps = { etapas: StepToPlace[]; today: string; now: string }
+type PlaceSteps = { steps: StepToPlace[]; today: string; now: string }
 
 export type TasksAction =
   | {
@@ -46,7 +46,7 @@ export type TasksAction =
   | { type: 'setEstimate'; id: string; value: number }
   | { type: 'setFocusMinutes'; id: string; minutes: FocusMinutes }
   | { type: 'setStudy'; id: string; study: boolean }
-  | { type: 'addReview'; id: string; newId: string; dias: ReviewInterval; today: string; now: string }
+  | { type: 'addReview'; id: string; newId: string; days: ReviewInterval; today: string; now: string }
   | { type: 'addSubtask'; id: string; title: string; subId?: string }
   | { type: 'toggleSubtask'; id: string; subId: string }
   | { type: 'removeSubtask'; id: string; subId: string }
@@ -63,12 +63,12 @@ function updateSubtasks(tasks: Task[], id: string, change: (subtasks: Subtask[])
 
 const clampEstimate = (value: number) => Math.min(LIMITS.pomodorosMax, Math.max(LIMITS.pomodorosMin, Math.round(value)))
 
-function placeSteps(tasks: Task[], { etapas, today, now }: PlaceSteps) {
+function placeSteps(tasks: Task[], { steps, today, now }: PlaceSteps) {
   const existing = new Map(tasks.map((task) => [task.id, task]))
-  const newItems = etapas
+  const newItems = steps
     .filter(({ id }) => !existing.has(stepTaskId(id)))
-    .map(({ id, titulo }) => ({ ...createTask(titulo, '', now, stepTaskId(id)), stepId: id, todaySince: today }))
-  const toBring = new Set(etapas.map(({ id }) => stepTaskId(id)))
+    .map(({ id, title }) => ({ ...createTask(title, '', now, stepTaskId(id)), stepId: id, todaySince: today }))
+  const toBring = new Set(steps.map(({ id }) => stepTaskId(id)))
   const currentItems = tasks.map((task) => (toBring.has(task.id) ? inSection(task, 'today', today) : task))
   const nothingChanged = newItems.length === 0 && currentItems.every((task, index) => task === tasks[index])
   return nothingChanged ? tasks : [...currentItems, ...newItems]
@@ -88,7 +88,7 @@ export function tasksReducer(tasks: Task[], action: TasksAction): Task[] {
     case 'toggle': {
       const task = tasks.find(({ id }) => id === action.id)
       if (task === undefined) return tasks
-      return task.iscompleted ? reopen(tasks, task) : complete(tasks, task, action.now, action.nextId)
+      return task.completed ? reopen(tasks, task) : complete(tasks, task, action.now, action.nextId)
     }
 
     case 'remove':
@@ -168,8 +168,8 @@ export function tasksReducer(tasks: Task[], action: TasksAction): Task[] {
     case 'addReview': {
       const task = tasks.find(({ id }) => id === action.id)
       if (task === undefined) return tasks
-      const { newId, dias, today, now } = action
-      return [...tasks, createReview(task, { id: newId, dias, today, now })]
+      const { newId, days, today, now } = action
+      return [...tasks, createReview(task, { id: newId, days, today, now })]
     }
 
     case 'addSubtask': {

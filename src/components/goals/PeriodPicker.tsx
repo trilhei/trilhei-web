@@ -1,26 +1,26 @@
 import InlineOptions from '../InlineOptions'
-import { fimDoPeriodo } from '../../goals/model'
+import { endOfPeriod } from '../../goals/model'
 import { shortDate } from './labels'
 import type { InlineOption } from '../InlineOptions'
 import type { GoalPeriod } from '../../goals/model'
 
 const PERIODS: InlineOption<GoalPeriod>[] = [
-  { value: 'semana', label: 'Week' },
-  { value: 'mes', label: 'Month' },
-  { value: 'ano', label: 'Year' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
 ]
-const NAMES: Record<GoalPeriod, string> = { semana: 'week', mes: 'month', ano: 'year' }
+const NAMES: Record<GoalPeriod, string> = { week: 'week', month: 'month', year: 'year' }
 
-function endOptions(periodo: GoalPeriod, end: string, today: string) {
+function endOptions(period: GoalPeriod, end: string, today: string) {
   const options: InlineOption<string>[] = [
-    { nome: `This ${NAMES[periodo]}`, value: fimDoPeriodo(periodo, false, today) },
-    { nome: `Next ${NAMES[periodo]}`, value: fimDoPeriodo(periodo, true, today) },
-  ].map(({ nome, value }) => ({
+    { name: `This ${NAMES[period]}`, value: endOfPeriod(period, false, today) },
+    { name: `Next ${NAMES[period]}`, value: endOfPeriod(period, true, today) },
+  ].map(({ name, value }) => ({
     value,
-    description: `${nome}, until ${shortDate(value, today)}`,
+    description: `${name}, until ${shortDate(value, today)}`,
     label: (
       <span>
-        {nome}
+        {name}
         <span className="block text-xs font-normal">until {shortDate(value, today)}</span>
       </span>
     ),
@@ -32,27 +32,27 @@ function endOptions(periodo: GoalPeriod, end: string, today: string) {
 }
 
 type Props = {
-  periodo: GoalPeriod
+  period: GoalPeriod
   end: string
   today: string
-  onChange: (choice: { periodo: GoalPeriod; end: string }) => void
+  onChange: (choice: { period: GoalPeriod; end: string }) => void
 }
 
-export default function PeriodPicker({ periodo, end, today, onChange }: Props) {
+export default function PeriodPicker({ period, end, today, onChange }: Props) {
   return (
     <fieldset className="min-w-0 space-y-2 text-sm">
       <legend className="mb-1 font-medium text-tinta-fraca">Period</legend>
       <InlineOptions
-        nome="periodo"
+        name="period"
         options={PERIODS}
-        value={periodo}
-        onChange={(newItem) => onChange({ periodo: newItem, end: fimDoPeriodo(newItem, false, today) })}
+        value={period}
+        onChange={(newItem) => onChange({ period: newItem, end: endOfPeriod(newItem, false, today) })}
       />
       <InlineOptions
-        nome="end"
-        options={endOptions(periodo, end, today)}
+        name="end"
+        options={endOptions(period, end, today)}
         value={end}
-        onChange={(newItem) => onChange({ periodo, end: newItem })}
+        onChange={(newItem) => onChange({ period, end: newItem })}
       />
     </fieldset>
   )

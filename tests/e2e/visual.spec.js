@@ -1,28 +1,28 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas } from './helpers'
+import { card, comTarefas } from './helpers'
 
 const TAREFAS = [
   {
     id: 'a',
     title: 'Study React for the project and write down every question that comes up',
-    priority: 'alta',
+    priority: 'high',
     dueDate: '2026-12-21',
-    repeat: 'uteis',
+    repeat: 'weekdays',
     subtasks: [
       { id: '1', title: 'Read', done: true },
       { id: '2', title: 'Practice' },
     ],
   },
   { id: 'b', title: 'x'.repeat(200), todaySince: '2026-12-20', description: 'y'.repeat(300) },
-  { id: 'c', title: 'Read', iscompleted: true, completedAt: '2026-12-23T11:00:00.000Z' },
+  { id: 'c', title: 'Read', completed: true, completedAt: '2026-12-23T11:00:00.000Z' },
   { id: 'd', title: 'Buy bread', createdAt: '2026-12-20T12:00:00.000Z' },
-  { id: 'e', title: 'Walk', iscompleted: true, completedAt: '2026-12-21T12:00:00.000Z' },
+  { id: 'e', title: 'Walk', completed: true, completedAt: '2026-12-21T12:00:00.000Z' },
 ]
 
 const medir = (page) =>
   page.evaluate(() => {
-    const color = (texto) => {
-      const [r, g, b, a = 1] = texto.match(/[\d.]+/g).map(Number)
+    const color = (text) => {
+      const [r, g, b, a = 1] = text.match(/[\d.]+/g).map(Number)
       return { r, g, b, a }
     }
     const misturar = (cima, baixo) => ({
@@ -96,16 +96,16 @@ async function conferirRevisao(page) {
   await page.getByRole('link', { name: /^React/ }).click()
   await page.getByText('On', { exact: true }).click()
   await check(page)
-  for (const [formato, resposta] of [
+  for (const [format, answer] of [
     ['Flashcards', 'Show answer'],
     ['True or false', 'True'],
     ['Multiple choice', null],
   ]) {
-    await page.getByText(formato, { exact: true }).click()
+    await page.getByText(format, { exact: true }).click()
     await page.getByRole('button', { name: 'Start' }).click()
     await check(page)
-    const botoes = resposta
-      ? page.getByRole('button', { name: resposta })
+    const botoes = answer
+      ? page.getByRole('button', { name: answer })
       : page.getByRole('listitem').getByRole('button').first()
     await botoes.click()
     await check(page)
@@ -116,16 +116,16 @@ async function conferirRevisao(page) {
 async function conferirCartoes(page) {
   await page.goto('/cards')
   await check(page)
-  const cartoes = ['x'.repeat(200), 'Qual é a rede padrão?'].map((pergunta, i) => ({
+  const cards = ['x'.repeat(200), 'Qual é a rede padrão?'].map((question, i) => ({
     id: `${i}`,
-    assunto: 'y'.repeat(60),
-    pergunta,
-    resposta: 'R',
+    topic: 'y'.repeat(60),
+    question,
+    answer: 'R',
   }))
   const file = {
     name: 'cards.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ cartoes: [...cartoes, {}] })),
+    buffer: Buffer.from(JSON.stringify({ cards: [...cards, {}] })),
   }
   await page.getByLabel('Choose file').setInputFiles(file)
   await expect(page.getByText('2 new, 0 changed, 0 repeated.')).toBeVisible()
@@ -165,10 +165,10 @@ async function conferirMetas(page) {
 
 async function conferirEstudo(page) {
   await page.evaluate(() => {
-    const record = { passo: 1, proxima: '2026-12-23', ultima: '2026-12-20', vezes: 4, erros: 1 }
-    localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': record }))
-    const pessoal = { id: 'v', assunto: 'y'.repeat(60), tema: 'z'.repeat(60), pergunta: 'P', resposta: 'R' }
-    localStorage.setItem('cartoes', JSON.stringify([pessoal]))
+    const record = { stage: 1, dueDate: '2026-12-23', lastDate: '2026-12-20', reviews: 4, misses: 1 }
+    localStorage.setItem('cardReviews', JSON.stringify({ 'redes-roteador-olha': record }))
+    const pessoal = { id: 'v', topic: 'y'.repeat(60), theme: 'z'.repeat(60), question: 'P', answer: 'R' }
+    localStorage.setItem('cards', JSON.stringify([pessoal]))
     const study = { id: 's', title: 'Review: Redes', study: true, reviewDays: 7, todaySince: '2026-12-23' }
     localStorage.setItem('tasks', JSON.stringify([...JSON.parse(localStorage.getItem('tasks')), study]))
   })
@@ -194,20 +194,20 @@ async function conferirEstudo(page) {
 }
 
 const CASOS = [
-  ...[320, 375, 1024, 1280].map((largura) => ({ largura, tema: 'padrao' })),
-  ...['claro', 'escuro', 'dracula'].map((tema) => ({ largura: 375, tema })),
+  ...[320, 375, 1024, 1280].map((largura) => ({ largura, theme: 'default' })),
+  ...['light', 'dark', 'dracula'].map((theme) => ({ largura: 375, theme })),
 ]
 
-for (const { largura, tema } of CASOS) {
-  test(`em ${largura} px, no tema ${tema}, nada transborda, os textos têm contraste e os botões têm 40 px`, async ({
+for (const { largura, theme } of CASOS) {
+  test(`em ${largura} px, no tema ${theme}, nada transborda, os textos têm contraste e os botões têm 40 px`, async ({
     page,
   }) => {
-    await page.addInitScript((value) => localStorage.setItem('tema', JSON.stringify(value)), tema)
+    await page.addInitScript((value) => localStorage.setItem('theme', JSON.stringify(value)), theme)
     await page.setViewportSize({ width: largura, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.clock.install({ time: new Date(2026, 11, 23, 9, 0) })
     await comTarefas(page, TAREFAS)
-    await expect(page.locator('html')).toHaveAttribute('data-tema', tema)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
     await page.getByText(/^Completed/).click()
     await check(page)
     await page.getByRole('button', { name: 'Settings' }).click()
@@ -252,7 +252,7 @@ test('os traços do foco só têm transição para quem não pediu menos movimen
   await page.goto('/task/a')
   const duration = () =>
     page
-      .locator('[data-traco]')
+      .locator('[data-tick]')
       .first()
       .evaluate((el) => getComputedStyle(el).transitionDuration)
   expect(await duration()).not.toBe('0s')
@@ -297,7 +297,7 @@ test('pelo teclado: Tab chega ao círculo e ao título, e Enter abre os detalhes
   await page.keyboard.press('Space')
   await expect(page.getByRole('button', { name: 'Done: Read' })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Tab')
-  await expect(cartao(page, 'Read').getByRole('link')).toBeFocused()
+  await expect(card(page, 'Read').getByRole('link')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/task\/a$/)
 })

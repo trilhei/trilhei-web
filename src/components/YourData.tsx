@@ -28,11 +28,11 @@ import type { CardReviews } from '../cards/schedule'
 import type { ChangeEvent } from 'react'
 import type { Goal } from '../goals/model'
 
-function baixar(texto: string, nome: string) {
-  const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }))
+function baixar(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = nome
+  link.download = name
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -43,8 +43,8 @@ function countGoals({ length }: Goal[] = []) {
   return length === 0 ? '' : ` It also has ${length} ${length === 1 ? 'goal' : 'goals'}.`
 }
 
-function countReviewed(revisoes: CardReviews = {}) {
-  const total = Object.keys(revisoes).length
+function countReviewed(cardReviews: CardReviews = {}) {
+  const total = Object.keys(cardReviews).length
   return total === 0 ? '' : ` It also has ${total} reviewed ${total === 1 ? 'card' : 'cards'}.`
 }
 
@@ -53,46 +53,50 @@ function countCards({ length }: Card[] = []) {
 }
 
 // No card is deleted. For the same id, Merge keeps the text on the device and Replace uses the one in the backup
-function importCards(storage: Storage, cartoes: Card[], mode: ImportMode) {
+function importCards(storage: Storage, cards: Card[], mode: ImportMode) {
   const currentItems = loadCards(storage)
-  const merged = mergeCards(currentItems, cartoes)
+  const merged = mergeCards(currentItems, cards)
   return saveCards(storage, mode === 'replace' ? merged : mergeCards(merged, currentItems))
 }
 
-function importReview(storage: Storage, { cartoes, revisoes, respostas, preferencias }: ReadBackup, mode: ImportMode) {
-  const withCards = cartoes === undefined || importCards(storage, cartoes, mode)
-  const withReviews = revisoes === undefined || addReviews(storage, revisoes)
-  const withAnswers = respostas === undefined || addAnswers(storage, respostas, Date.now())
+function importReview(
+  storage: Storage,
+  { cards, cardReviews, reviewAnswers, reviewPreferences }: ReadBackup,
+  mode: ImportMode,
+) {
+  const withCards = cards === undefined || importCards(storage, cards, mode)
+  const withReviews = cardReviews === undefined || addReviews(storage, cardReviews)
+  const withAnswers = reviewAnswers === undefined || addAnswers(storage, reviewAnswers, Date.now())
   const saved = withCards && withReviews && withAnswers
-  if (preferencias === undefined) return saved
-  return savePreferences(storage, mergePreferences(loadPreferences(storage), preferencias)) && saved
+  if (reviewPreferences === undefined) return saved
+  return savePreferences(storage, mergePreferences(loadPreferences(storage), reviewPreferences)) && saved
 }
 
 type YourDataProps = { storage?: Storage }
 
 export default function YourData({ storage = window.localStorage }: YourDataProps) {
   const { tasks, getTask, importTasks } = useTasks()
-  const { metas, importGoals } = useGoals()
+  const { goals, importGoals } = useGoals()
   const [copy, setCopy] = useState<ReadBackup | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [message, setMessage] = useState('')
 
-  function clear(texto = '') {
+  function clear(text = '') {
     setCopy(null)
     setConfirming(false)
-    setMessage(texto)
+    setMessage(text)
   }
 
   function exportBackup() {
     const now = new Date()
     const currentCopy = createBackup({
       tasks,
-      focos: loadFocuses(storage),
-      metas,
-      cartoes: loadCards(storage),
-      revisoes: loadReviews(storage),
-      respostas: loadAnswers(storage),
-      preferencias: loadPreferences(storage),
+      focusSessions: loadFocuses(storage),
+      goals,
+      cards: loadCards(storage),
+      cardReviews: loadReviews(storage),
+      reviewAnswers: loadAnswers(storage),
+      reviewPreferences: loadPreferences(storage),
       nowIso: now.toISOString(),
     })
     baixar(currentCopy, fileName(now))
@@ -116,7 +120,7 @@ export default function YourData({ storage = window.localStorage }: YourDataProp
   }
 
   function keepCurrent(copy: ReadBackup) {
-    return saveBackup(storage, tasks) && (copy.metas === undefined || saveGoalsBackup(storage, metas))
+    return saveBackup(storage, tasks) && (copy.goals === undefined || saveGoalsBackup(storage, goals))
   }
 
   function importBackup(copy: ReadBackup, mode: ImportMode) {
@@ -124,9 +128,9 @@ export default function YourData({ storage = window.localStorage }: YourDataProp
       clear('Not enough space to back up your current list. Nothing was changed.')
       return
     }
-    addFocuses(storage, copy.focos)
+    addFocuses(storage, copy.focusSessions)
     importTasks(copy.tasks, mode)
-    if (copy.metas !== undefined) importGoals(copy.metas, mode)
+    if (copy.goals !== undefined) importGoals(copy.goals, mode)
     const withReview = importReview(storage, copy, mode)
     announceImport()
     clear(withReview ? 'Backup imported.' : 'Tasks imported, but there was no space for the card reviews.')
@@ -154,14 +158,14 @@ export default function YourData({ storage = window.localStorage }: YourDataProp
             </p>
           ) : (
             <p>
-              This backup has {count(copy.tasks)}, {newItems} new to you.{countGoals(copy.metas)}
-              {countCards(copy.cartoes)}
-              {countReviewed(copy.revisoes)}
+              This backup has {count(copy.tasks)}, {newItems} new to you.{countGoals(copy.goals)}
+              {countCards(copy.cards)}
+              {countReviewed(copy.cardReviews)}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
             {confirming ? (
-              <Button variant="foco" onClick={() => importBackup(copy, 'replace')}>
+              <Button variant="focus" onClick={() => importBackup(copy, 'replace')}>
                 Yes, replace all
               </Button>
             ) : (

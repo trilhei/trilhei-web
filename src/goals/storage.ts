@@ -2,12 +2,12 @@ import { normalizeGoals } from './model'
 import type { TextStorage } from '../lib/textStorage'
 import type { Goal } from './model'
 
-const KEY = 'metas'
-const BACKUP_KEY = 'metas_backup'
+const KEY = 'goals'
+const BACKUP_KEY = 'goals_backup'
 
-function write(storage: TextStorage, key: string, texto: string) {
+function write(storage: TextStorage, key: string, text: string) {
   try {
-    storage.setItem(key, texto)
+    storage.setItem(key, text)
     return true
   } catch (error) {
     console.error('Could not save the goals.', error)
@@ -15,20 +15,20 @@ function write(storage: TextStorage, key: string, texto: string) {
   }
 }
 
-export function loadGoals(storage: TextStorage): { metas: Goal[]; corrupted: boolean } {
-  const texto = storage.getItem(KEY)
-  if (texto === null) return { metas: [], corrupted: false }
+export function loadGoals(storage: TextStorage): { goals: Goal[]; corrupted: boolean } {
+  const text = storage.getItem(KEY)
+  if (text === null) return { goals: [], corrupted: false }
   try {
-    const value: unknown = JSON.parse(texto)
-    if (Array.isArray(value)) return { metas: normalizeGoals(value), corrupted: false }
+    const value: unknown = JSON.parse(text)
+    if (Array.isArray(value)) return { goals: normalizeGoals(value), corrupted: false }
   } catch {
     // Text that is not JSON takes the same way as a value that is not a list
   }
-  write(storage, BACKUP_KEY, texto)
-  return { metas: [], corrupted: true }
+  write(storage, BACKUP_KEY, text)
+  return { goals: [], corrupted: true }
 }
 
-export const saveGoals = (storage: TextStorage, metas: Goal[]) => write(storage, KEY, JSON.stringify(metas))
+export const saveGoals = (storage: TextStorage, goals: Goal[]) => write(storage, KEY, JSON.stringify(goals))
 
-export const saveGoalsBackup = (storage: TextStorage, metas: Goal[]) =>
-  write(storage, BACKUP_KEY, JSON.stringify(metas))
+export const saveGoalsBackup = (storage: TextStorage, goals: Goal[]) =>
+  write(storage, BACKUP_KEY, JSON.stringify(goals))

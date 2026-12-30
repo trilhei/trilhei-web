@@ -15,7 +15,7 @@ function markOf(id: string, target: DropTarget | null) {
 
 type Props = {
   section: DaySection
-  titulo: string
+  title: string
   summary?: ReactNode
   invitation: string | null
   tasks: Task[]
@@ -26,7 +26,7 @@ type Props = {
 
 export default function TaskSection({
   section,
-  titulo,
+  title,
   summary = null,
   invitation,
   tasks,
@@ -41,7 +41,7 @@ export default function TaskSection({
     <section ref={setNodeRef} aria-labelledby={section} className="space-y-2">
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 id={section} className="text-lg font-semibold">
-          {titulo}
+          {title}
         </h2>
         {summary && <p className="text-sm text-tinta-fraca">{summary}</p>}
       </div>

@@ -23,7 +23,7 @@ describe('HomePage com o modelo novo', () => {
   it('mostra a tarefa antiga e regrava com os campos novos', () => {
     localStorage.setItem(
       'tasks',
-      JSON.stringify([{ id: 'v1', title: 'Tarefa antiga', description: 'd', iscompleted: true }]),
+      JSON.stringify([{ id: 'v1', title: 'Tarefa antiga', description: 'd', completed: true }]),
     )
     renderApp()
     expect(screen.getByText('Completed (1)')).toBeInTheDocument()
@@ -32,9 +32,9 @@ describe('HomePage com o modelo novo', () => {
       id: 'v1',
       title: 'Tarefa antiga',
       description: 'd',
-      iscompleted: true,
+      completed: true,
       completedAt: null,
-      priority: 'media',
+      priority: 'medium',
       subtasks: [],
       pomodorosEstimated: 1,
       pomodorosDone: 0,
@@ -50,9 +50,9 @@ describe('HomePage com o modelo novo', () => {
     expect(salva).toMatchObject({
       title: 'Estudar React',
       description: '',
-      iscompleted: false,
+      completed: false,
       completedAt: null,
-      priority: 'media',
+      priority: 'medium',
       subtasks: [],
       pomodorosEstimated: 1,
       pomodorosDone: 0,

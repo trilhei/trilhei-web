@@ -12,11 +12,11 @@ type OpenAudio = { context: AudioContext; mainVolume: GainNode; damping: GainNod
 
 type Turn = { reached: boolean; restore: () => void }
 
-type Sound = { tipo: NoiseType; fonte: AudioBufferSourceNode; entry: GainNode }
+type Sound = { type: NoiseType; source: AudioBufferSourceNode; entry: GainNode }
 
 export type Player = ReturnType<typeof createPlayer>
 
-const LOCK = 'som-de-foco'
+const LOCK = 'focus-sound'
 const TRANSITION = 0.3
 const FADE_OUT_MS = 1_000
 const NOTICE_MS = 1_200
@@ -65,42 +65,42 @@ export function createPlayer(win: PlayerWindow) {
     damping.gain.setTargetAtTime(1, now + msLeft / 1_000, 0.2)
   }
 
-  function samplesOf(context: AudioContext, tipo: NoiseType) {
-    const pronto = readyCards.get(tipo)
-    if (pronto !== undefined) return pronto
-    const samples = generateNoise(tipo, { rate: context.sampleRate })
+  function samplesOf(context: AudioContext, type: NoiseType) {
+    const ready = readyCards.get(type)
+    if (ready !== undefined) return ready
+    const samples = generateNoise(type, { rate: context.sampleRate })
     const buffer = context.createBuffer(1, samples.length, context.sampleRate)
     buffer.copyToChannel(samples, 0)
-    readyCards.set(tipo, buffer)
+    readyCards.set(type, buffer)
     return buffer
   }
 
   function silence() {
     if (current === null || audio === null) return
-    const { fonte, entry } = current
+    const { source, entry } = current
     const now = audio.context.currentTime
     entry.gain.cancelScheduledValues(now)
     entry.gain.setValueAtTime(entry.gain.value, now)
     entry.gain.linearRampToValueAtTime(0, now + TRANSITION)
-    fonte.stop(now + TRANSITION)
+    source.stop(now + TRANSITION)
     current = null
   }
 
   function sound() {
-    if (audio === null || request === null || current?.tipo === request) return
+    if (audio === null || request === null || current?.type === request) return
     const { context, mainVolume } = audio
     silence()
     const now = context.currentTime
-    const fonte = context.createBufferSource()
+    const source = context.createBufferSource()
     const entry = context.createGain()
-    fonte.buffer = samplesOf(context, request)
-    fonte.loop = true
+    source.buffer = samplesOf(context, request)
+    source.loop = true
     entry.gain.setValueAtTime(0, now)
     entry.gain.linearRampToValueAtTime(1, now + TRANSITION)
-    fonte.connect(entry)
+    source.connect(entry)
     entry.connect(mainVolume)
-    fonte.start()
-    current = { tipo: request, fonte, entry }
+    source.start()
+    current = { type: request, source, entry }
   }
 
   // With the app in two tabs, the lock lets only one play. The other takes over when this one stops
@@ -125,8 +125,8 @@ export function createPlayer(win: PlayerWindow) {
 
   return {
     wake,
-    play(tipo: NoiseType) {
-      request = tipo
+    play(type: NoiseType) {
+      request = type
       clearTimeout(shutdown)
       if (audio === null && openAudio() !== null) soften()
       if (audio === null) return

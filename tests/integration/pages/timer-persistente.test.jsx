@@ -6,7 +6,7 @@ import { alertasFalsos } from '../../helpers/alertas'
 const MIN = 60_000
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const tempo = () => screen.getByRole('timer').textContent
+const timed = () => screen.getByRole('timer').textContent
 const tasks = () => JSON.parse(localStorage.getItem('tasks'))
 const irPara = (router, path) => act(() => router.navigate(path))
 
@@ -36,7 +36,7 @@ describe('timer persistente', () => {
     await irPara(router, '/')
     passar(2 * MIN)
     await irPara(router, '/task/a')
-    expect(tempo()).toBe('22:00')
+    expect(timed()).toBe('22:00')
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
   })
 
@@ -47,9 +47,9 @@ describe('timer persistente', () => {
     unmount()
     vi.setSystemTime(Date.now() + 4 * MIN)
     renderApp('/task/a', { alerts })
-    expect(tempo()).toBe('20:00')
+    expect(timed()).toBe('20:00')
     passar(MIN)
-    expect(tempo()).toBe('19:00')
+    expect(timed()).toBe('19:00')
   })
 
   it('recarregar com o timer pausado mostra o mesmo tempo', () => {
@@ -60,7 +60,7 @@ describe('timer persistente', () => {
     unmount()
     vi.setSystemTime(Date.now() + 60 * MIN)
     renderApp('/task/a', { alerts })
-    expect(tempo()).toBe('22:00')
+    expect(timed()).toBe('22:00')
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
   })
 
@@ -81,7 +81,7 @@ describe('timer persistente', () => {
     renderApp('/task/a', { alerts })
     expect(tasks()[0].pomodorosDone).toBe(1)
     expect(screen.getByText('Ready for a short break')).toBeInTheDocument()
-    expect(tempo()).toBe('05:00')
+    expect(timed()).toBe('05:00')
     expect(alerts.notify).not.toHaveBeenCalled()
   })
 
@@ -90,25 +90,25 @@ describe('timer persistente', () => {
     clicar('Start')
     passar(10 * MIN)
     await irPara(router, '/task/b')
-    expect(tempo()).toBe('25:00')
+    expect(timed()).toBe('25:00')
     clicar('Start')
     passar(5 * MIN)
-    expect(tempo()).toBe('20:00')
+    expect(timed()).toBe('20:00')
     await irPara(router, '/task/a')
-    expect(tempo()).toBe('15:00')
+    expect(timed()).toBe('15:00')
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
   })
 
   it.each([
     ['complete', '/', 'Done: Tarefa A'],
     ['remove', '/task/a', 'Delete task'],
-  ])('%s a tarefa encerra o timer dela', async (_, tela, nome) => {
+  ])('%s a tarefa encerra o timer dela', async (_, tela, name) => {
     const { router } = renderApp('/task/a', { alerts })
     clicar('Start')
     await irPara(router, tela)
-    await act(async () => clicar(nome))
+    await act(async () => clicar(name))
     passar(26 * MIN)
-    expect(JSON.parse(localStorage.getItem('pomodoro'))).toEqual({ ativa: null, porTarefa: {} })
+    expect(JSON.parse(localStorage.getItem('pomodoro'))).toEqual({ active: null, byTask: {} })
     expect(tasks().every((t) => t.pomodorosDone === 0)).toBe(true)
     expect(alerts.notify).not.toHaveBeenCalled()
   })
@@ -116,7 +116,7 @@ describe('timer persistente', () => {
   it('timer salvo corrompido é ignorado e as tarefas ficam intactas', () => {
     localStorage.setItem('pomodoro', '{"ativa":"a","porTarefa":{"a":5}}')
     renderApp('/task/a', { alerts })
-    expect(tempo()).toBe('25:00')
+    expect(timed()).toBe('25:00')
     expect(tasks()).toHaveLength(2)
   })
 })

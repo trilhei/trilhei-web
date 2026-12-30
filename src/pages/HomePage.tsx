@@ -18,14 +18,14 @@ function HomePage() {
   const { tasks, getTask, addTask, toggleTask } = useTasks()
   const { plan } = useActionsWithUndo()
   const { timers } = useTimers()
-  const { metas } = useGoals()
+  const { goals } = useGoals()
   const today = localDay(useNow())
-  const inProgress = timers.ativa === REVIEW.id ? REVIEW : getTask(timers.ativa ?? '')
+  const inProgress = timers.active === REVIEW.id ? REVIEW : getTask(timers.active ?? '')
   const dueCount = useDailyCards(today)
 
   function progressOf(id: string) {
     if (id !== inProgress?.id) return null
-    return timerOf(timers, id).rodando ? 'rodando' : 'pausada'
+    return timerOf(timers, id).running ? 'running' : 'paused'
   }
 
   return (
@@ -42,7 +42,7 @@ function HomePage() {
           tasks={tasks}
           dueCount={dueCount}
           progressOf={progressOf}
-          goalOf={({ stepId }) => goalOfStep(metas, stepId)?.nome ?? null}
+          goalOf={({ stepId }) => goalOfStep(goals, stepId)?.name ?? null}
           onTaskClick={toggleTask}
           onPlan={plan}
         />

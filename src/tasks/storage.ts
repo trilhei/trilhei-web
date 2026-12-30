@@ -5,22 +5,22 @@ import type { Task } from './model'
 const KEY = 'tasks'
 const BACKUP_KEY = 'tasks_backup'
 
-function parseJson(texto: string): unknown {
+function parseJson(text: string): unknown {
   try {
-    return JSON.parse(texto)
+    return JSON.parse(text)
   } catch {
     return undefined
   }
 }
 
 export function loadTasks(storage: TextStorage, nowIso: string) {
-  const texto = storage.getItem(KEY)
-  if (texto === null) return []
+  const text = storage.getItem(KEY)
+  if (text === null) return []
 
-  const value = parseJson(texto)
+  const value = parseJson(text)
   if (Array.isArray(value)) return normalizeTasks(value, nowIso)
 
-  storage.setItem(BACKUP_KEY, texto)
+  storage.setItem(BACKUP_KEY, text)
   return []
 }
 

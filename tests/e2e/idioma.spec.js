@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, tarefasSalvas } from './helpers'
+import { card, comTarefas, tarefasSalvas } from './helpers'
 
 const PORTUGUES =
   /[áàâãéêíóôõúç]|\b(hoje|depois|tarefas?|etapas?|foco|focos|pausa|prazo|voltar|excluir|salvar|cancelar|iniciar|continuar|semana|dias?|mês|todo|toda|sobre|para|uma?|de|em|com|não)\b/i
@@ -7,20 +7,20 @@ const PORTUGUES =
 // O cartão fica no idioma em que foi escrito, e por isso é marcado com lang
 const textos = (page) =>
   page.evaluate(() => {
-    const cartoes = [...document.querySelectorAll('[lang="pt-BR"]')]
-    cartoes.forEach((el) => (el.hidden = true))
-    const atributos = ['aria-label', 'title', 'placeholder', 'alt'].flatMap((nome) =>
-      [...document.querySelectorAll(`[${nome}]:not([lang="pt-BR"])`)].map((el) => el.getAttribute(nome)),
+    const cards = [...document.querySelectorAll('[lang="pt-BR"]')]
+    cards.forEach((el) => (el.hidden = true))
+    const atributos = ['aria-label', 'title', 'placeholder', 'alt'].flatMap((name) =>
+      [...document.querySelectorAll(`[${name}]:not([lang="pt-BR"])`)].map((el) => el.getAttribute(name)),
     )
     const visible = document.body.innerText.split('\n')
-    cartoes.forEach((el) => (el.hidden = false))
-    return [document.title, ...visible, ...atributos].filter((texto) => texto.trim() !== '')
+    cards.forEach((el) => (el.hidden = false))
+    return [document.title, ...visible, ...atributos].filter((text) => text.trim() !== '')
   })
 
 async function soEmIngles(page) {
   const encontrados = await textos(page)
   expect(encontrados.length).toBeGreaterThan(3)
-  expect(encontrados.filter((texto) => PORTUGUES.test(texto))).toEqual([])
+  expect(encontrados.filter((text) => PORTUGUES.test(text))).toEqual([])
 }
 
 test('UC-13: nenhuma tela mostra português, e o texto da pessoa fica como ela escreveu', async ({ page }) => {
@@ -35,14 +35,14 @@ test('UC-13: nenhuma tela mostra português, e o texto da pessoa fica como ela e
     {
       id: 'a',
       title: 'Read',
-      priority: 'alta',
+      priority: 'high',
       dueDate: '2026-12-22',
-      repeat: 'semanal',
+      repeat: 'weekly',
       subtasks: [{ id: '1', title: 'Chapter 1' }],
     },
-    { id: 'b', title: 'Run', priority: 'baixa', todaySince: '2026-12-20', repeat: 'mensal', dueDate: '2027-01-10' },
+    { id: 'b', title: 'Run', priority: 'low', todaySince: '2026-12-20', repeat: 'monthly', dueDate: '2027-01-10' },
     { id: 'c', title: 'Cook', createdAt: '2026-12-20T12:00:00.000Z' },
-    { id: 'd', title: 'Walk', iscompleted: true, completedAt: '2026-12-22T12:00:00.000Z' },
+    { id: 'd', title: 'Walk', completed: true, completedAt: '2026-12-22T12:00:00.000Z' },
   ])
   await page.getByText(/^Completed/).click()
   await soEmIngles(page)
@@ -102,7 +102,7 @@ test('UC-13: nenhuma tela mostra português, e o texto da pessoa fica como ela e
   await page.goto('/')
   await page.getByLabel('Task title').fill('Reunião às 9h: pão de açúcar')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(cartao(page, 'Reunião às 9h: pão de açúcar')).toBeVisible()
+  await expect(card(page, 'Reunião às 9h: pão de açúcar')).toBeVisible()
   expect((await tarefasSalvas(page)).at(-1).title).toBe('Reunião às 9h: pão de açúcar')
 })
 

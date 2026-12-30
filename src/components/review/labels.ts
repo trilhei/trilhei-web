@@ -2,9 +2,9 @@ import type { CardLevel } from '../../cards/model'
 import type { ConceptStatus } from '../../cards/paths'
 
 export const LEVEL_NAMES: Record<CardLevel, string> = {
-  iniciante: 'Beginner',
-  intermediario: 'Intermediate',
-  avancado: 'Advanced',
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
 }
 
 // A new concept has no word on the screen

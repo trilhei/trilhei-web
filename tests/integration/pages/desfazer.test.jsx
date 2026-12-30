@@ -26,7 +26,7 @@ describe('desfazer exclusão', () => {
         {
           id: 'b',
           title: 'B',
-          priority: 'alta',
+          priority: 'high',
           pomodorosDone: 2,
           subtasks: [{ id: 's', title: 'Passo', done: true }],
         },

@@ -13,20 +13,20 @@ const FOCUS_RING =
 const BUTTON = `flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition-colors ${FOCUS_RING}`
 
 function status(state: TimerState) {
-  if (state.periodo !== 'foco') return LABELS[state.periodo]
-  return state.rodando ? 'Focus now' : 'Focus paused'
+  if (state.period !== 'focus') return LABELS[state.period]
+  return state.running ? 'Focus now' : 'Focus paused'
 }
 
 type Props = { task: FocusTarget }
 
 export default function InProgress({ task }: Props) {
-  const { state, restanteMs, start, pause, endSession } = usePomodoro(task)
+  const { state, remainingMs, start, pause, endSession } = usePomodoro(task)
   const { toggleTask, toggleSubtask } = useTasks()
   const fromReview = task.id === REVIEW.id
   const step = task.subtasks.findIndex((sub) => !sub.done)
   const current = task.subtasks[step]
-  const focused = state.periodo === 'foco'
-  const Icon = state.rodando ? PauseIcon : PlayIcon
+  const focused = state.period === 'focus'
+  const Icon = state.running ? PauseIcon : PlayIcon
   const taskLink = (
     <Link
       to={fromReview ? '/review' : `/task/${encodeURIComponent(task.id)}`}
@@ -46,7 +46,7 @@ export default function InProgress({ task }: Props) {
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm text-painel-fraco">{status(state)}</p>
         <p role="timer" className="text-2xl font-semibold leading-none tabular-nums">
-          {formatMmSs(restanteMs)}
+          {formatMmSs(remainingMs)}
         </p>
       </div>
 
@@ -65,8 +65,8 @@ export default function InProgress({ task }: Props) {
 
       <Ticks
         durationMs={durationOf(state)}
-        restanteMs={restanteMs}
-        tom={focused ? 'focusInDark' : 'restInDark'}
+        remainingMs={remainingMs}
+        tone={focused ? 'focusInDark' : 'restInDark'}
         className="my-3 h-5 lg:my-5 lg:h-7"
       />
 
@@ -91,11 +91,11 @@ export default function InProgress({ task }: Props) {
         )}
         <button
           type="button"
-          onClick={state.rodando ? pause : start}
+          onClick={state.running ? pause : start}
           className={`${BUTTON} bg-painel-texto text-painel hover:bg-painel-fraco`}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
-          {state.rodando ? 'Pause' : startLabel(state)}
+          {state.running ? 'Pause' : startLabel(state)}
         </button>
       </div>
     </aside>

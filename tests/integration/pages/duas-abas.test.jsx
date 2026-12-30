@@ -8,11 +8,11 @@ const task = (id, extra = {}) => ({ id, title: `Tarefa ${id}`, ...extra })
 const alerts = alertasFalsos()
 
 function outraAbaGrava(key, value) {
-  const texto = typeof value === 'string' || value === null ? value : JSON.stringify(value)
-  if (texto === null) localStorage.removeItem(key)
-  else localStorage.setItem(key, texto)
+  const text = typeof value === 'string' || value === null ? value : JSON.stringify(value)
+  if (text === null) localStorage.removeItem(key)
+  else localStorage.setItem(key, text)
   act(() => {
-    window.dispatchEvent(new StorageEvent('storage', { key: key, newValue: texto, storageArea: localStorage }))
+    window.dispatchEvent(new StorageEvent('storage', { key: key, newValue: text, storageArea: localStorage }))
   })
 }
 
@@ -27,7 +27,7 @@ describe('duas abas', () => {
     renderApp('/', { alerts })
     outraAbaGrava('tasks', [task('A'), task('B')])
     fireEvent.click(screen.getByRole('button', { name: 'Done: Tarefa B' }))
-    expect(JSON.parse(localStorage.getItem('tasks')).map((t) => [t.id, t.iscompleted])).toEqual([
+    expect(JSON.parse(localStorage.getItem('tasks')).map((t) => [t.id, t.completed])).toEqual([
       ['A', false],
       ['B', true],
     ])
@@ -64,7 +64,7 @@ describe('duas abas', () => {
     const stop = vi.spyOn(window, 'removeEventListener')
     const { unmount } = renderApp('/', { alerts })
     unmount()
-    const count = (espia) => espia.mock.calls.filter(([tipo]) => tipo === 'storage').length
+    const count = (espia) => espia.mock.calls.filter(([type]) => type === 'storage').length
     expect(count(listen)).toBeGreaterThan(0)
     expect(count(stop)).toBe(count(listen))
   })

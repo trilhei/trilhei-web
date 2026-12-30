@@ -4,9 +4,9 @@ import type { ReviewInterval } from '../cards/schedule'
 const BUTTON =
   'min-h-10 rounded-xl px-3 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto'
 
-const labelOf = (dias: ReviewInterval) => (dias === 1 ? 'Tomorrow' : `In ${dias} days`)
+const labelOf = (days: ReviewInterval) => (days === 1 ? 'Tomorrow' : `In ${days} days`)
 
-type Props = { options: ReviewInterval[]; onChoose: (dias: ReviewInterval) => void; onClose: () => void }
+type Props = { options: ReviewInterval[]; onChoose: (days: ReviewInterval) => void; onClose: () => void }
 
 export default function ReviewDialog({ options, onChoose, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
@@ -31,18 +31,18 @@ export default function ReviewDialog({ options, onChoose, onClose }: Props) {
         Review it again?
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {options.map((dias, index) => (
+        {options.map((days, index) => (
           <button
-            key={dias}
+            key={days}
             type="button"
-            onClick={() => onChoose(dias)}
+            onClick={() => onChoose(days)}
             className={`${BUTTON} ${
               index === 0
                 ? 'bg-painel-texto text-painel hover:bg-painel-fraco'
                 : 'bg-painel-texto/10 hover:bg-painel-texto/20'
             }`}
           >
-            {labelOf(dias)}
+            {labelOf(days)}
           </button>
         ))}
         <button type="button" onClick={onClose} className={`${BUTTON} hover:bg-painel-texto/10`}>

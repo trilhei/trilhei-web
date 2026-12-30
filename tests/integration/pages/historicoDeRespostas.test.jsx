@@ -6,37 +6,35 @@ import { loadReadyCards } from '@/cards/catalog'
 import { DEFAULT_PREFERENCES } from '@/cards/storage'
 import ReviewPage from '@/pages/ReviewPage'
 
-let cartoes
+let cards
 beforeAll(async () => {
-  cartoes = (await loadReadyCards())
-    .filter(({ assunto, tipo }) => assunto === 'redes' && tipo === 'alternativas')
-    .slice(0, 10)
+  cards = (await loadReadyCards()).filter(({ topic, type }) => topic === 'redes' && type === 'options').slice(0, 10)
 })
 beforeEach(() => {
   localStorage.clear()
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2027, 2, 10, 9, 0))
-  const vencido = { passo: 4, proxima: '2027-03-10', ultima: '2027-02-08', vezes: 5, erros: 0 }
-  localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(cartoes.map(({ id }) => [id, vencido]))))
+  const vencido = { stage: 4, dueDate: '2027-03-10', lastDate: '2027-02-08', reviews: 5, misses: 0 }
+  localStorage.setItem('cardReviews', JSON.stringify(Object.fromEntries(cards.map(({ id }) => [id, vencido]))))
 })
 afterEach(() => vi.useRealTimers())
 
-const sem = (texto) => texto.replaceAll('`', '')
-const respostas = () => JSON.parse(localStorage.getItem('respostas')) ?? []
+const sem = (text) => text.replaceAll('`', '')
+const reviewAnswers = () => JSON.parse(localStorage.getItem('reviewAnswers')) ?? []
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (seconds) => act(() => vi.advanceTimersByTime(seconds * 1000))
 const cartaoDaTela = () =>
-  cartoes.find(({ pergunta }) => sem(pergunta) === screen.getByRole('heading', { level: 2 }).textContent)
-const answer = (acertar) => clicar(sem(cartaoDaTela().alternativas.find(({ certa }) => certa === acertar).texto))
+  cards.find(({ question }) => sem(question) === screen.getByRole('heading', { level: 2 }).textContent)
+const answer = (acertar) => clicar(sem(cartaoDaTela().options.find(({ correct }) => correct === acertar).text))
 
-async function begin(preferencias) {
-  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...DEFAULT_PREFERENCES, ...preferencias }))
+async function begin(preferences) {
+  localStorage.setItem('reviewPreferences', JSON.stringify({ ...DEFAULT_PREFERENCES, ...preferences }))
   await act(async () => {
     render(
       <AppProviders>
         <MemoryRouter initialEntries={['/review/redes']}>
           <Routes>
-            <Route path="/review/:assunto?" element={<ReviewPage load={async () => cartoes} />} />
+            <Route path="/review/:topic?" element={<ReviewPage load={async () => cards} />} />
           </Routes>
         </MemoryRouter>
       </AppProviders>,
@@ -47,20 +45,20 @@ async function begin(preferencias) {
 
 describe('histórico de respostas', () => {
   it('10 cartões vencidos, com 2 erros repetidos no fim, geram 10 registros', async () => {
-    await begin({ formato: 'alternativas' })
+    await begin({ format: 'multiple-choice' })
     for (let i = 0; i < 12; i += 1) {
       passar(2)
       answer(i >= 2)
       clicar('Next')
     }
     expect(screen.getByRole('heading', { name: 'Session complete' })).toBeInTheDocument()
-    expect(respostas()).toHaveLength(10)
-    expect(respostas().filter(({ certo }) => !certo)).toHaveLength(2)
-    expect(new Set(respostas().map(({ cartao }) => cartao)).size).toBe(10)
+    expect(reviewAnswers()).toHaveLength(10)
+    expect(reviewAnswers().filter(({ correct }) => !correct)).toHaveLength(2)
+    expect(new Set(reviewAnswers().map(({ cardId }) => cardId)).size).toBe(10)
   })
 
-  it.each([true, false])('mede quanto a resposta levou, com o tempo por questão ligado: %s', async (tempo) => {
-    await begin({ formato: 'alternativas', tempo })
+  it.each([true, false])('mede quanto a resposta levou, com o tempo por questão ligado: %s', async (timed) => {
+    await begin({ format: 'multiple-choice', timed })
     const { id } = cartaoDaTela()
     passar(8)
     answer(true)
@@ -68,32 +66,32 @@ describe('histórico de respostas', () => {
     clicar('Next')
     passar(3)
     answer(true)
-    expect(respostas()).toMatchObject([
-      { cartao: id, certo: true, formato: 'alternativas', dias: 30, ms: 8000 },
+    expect(reviewAnswers()).toMatchObject([
+      { cardId: id, correct: true, format: 'multiple-choice', days: 30, ms: 8000 },
       { ms: 3000 },
     ])
   })
 
   it('no flashcard, a medida para ao virar o cartão', async () => {
-    await begin({ formato: 'flashcards' })
+    await begin({ format: 'flashcards' })
     passar(6)
     clicar('Show answer')
     passar(40)
     clicar('I forgot')
-    expect(respostas()).toMatchObject([{ certo: false, formato: 'flashcards', ms: 6000 }])
+    expect(reviewAnswers()).toMatchObject([{ correct: false, format: 'flashcards', ms: 6000 }])
   })
 
   it('no flashcard com o tempo esgotado, vale o que a pessoa disser', async () => {
-    await begin({ formato: 'flashcards', tempo: true })
+    await begin({ format: 'flashcards', timed: true })
     passar(31)
     clicar('I knew it')
-    expect(respostas()).toMatchObject([{ certo: true, ms: 30000 }])
+    expect(reviewAnswers()).toMatchObject([{ correct: true, ms: 30000 }])
   })
 
   it('encerrar a sessão sem responder não gera registro', async () => {
-    await begin({ formato: 'alternativas' })
+    await begin({ format: 'multiple-choice' })
     passar(5)
     clicar('End session')
-    expect(respostas()).toEqual([])
+    expect(reviewAnswers()).toEqual([])
   })
 })

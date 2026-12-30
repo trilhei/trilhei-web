@@ -6,7 +6,7 @@ const config = JSON.parse(readFileSync(resolve(process.cwd(), 'vercel.json'), 'u
 
 const cabecalhosGlobais = () => config.headers.find((regra) => regra.source === '/(.*)').headers
 
-const cabecalho = (nome) => cabecalhosGlobais().find((h) => h.key.toLowerCase() === nome.toLowerCase())?.value
+const cabecalho = (name) => cabecalhosGlobais().find((h) => h.key.toLowerCase() === name.toLowerCase())?.value
 
 const diretivas = () =>
   Object.fromEntries(
@@ -15,8 +15,8 @@ const diretivas = () =>
       .map((d) => d.trim())
       .filter(Boolean)
       .map((d) => {
-        const [nome, ...valores] = d.split(/\s+/)
-        return [nome, valores]
+        const [name, ...valores] = d.split(/\s+/)
+        return [name, valores]
       }),
   )
 

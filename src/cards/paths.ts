@@ -5,53 +5,53 @@ import type { Goal } from '../goals/model'
 import type { Card } from './model'
 import type { CardReviews } from './schedule'
 
-export type Concept = { id: string; assunto: string; tema: string; ajudam: string[] }
+export type Concept = { id: string; topic: string; theme: string; basics: string[] }
 
-export type Path = Omit<(typeof data.trilhas)[number], 'conceitos'> & { conceitos: Concept[] }
+export type Path = Omit<(typeof data.paths)[number], 'concepts'> & { concepts: Concept[] }
 
 export type ConceptStatus = 'new' | 'learning' | 'solid'
 
 // The step of a path, and the theme of a card, are looked up by these two fields
-type Theme = Pick<Concept, 'assunto' | 'tema'>
+type Theme = Pick<Concept, 'topic' | 'theme'>
 
-export const conceptById = (id: string): Concept | undefined => data.conceitos.find((concept) => concept.id === id)
+export const conceptById = (id: string): Concept | undefined => data.concepts.find((concept) => concept.id === id)
 
-const conceitosDe = (ids: string[]) => ids.map(conceptById).filter((concept) => concept !== undefined)
+const conceptsOf = (ids: string[]) => ids.map(conceptById).filter((concept) => concept !== undefined)
 
-export const PATHS: Path[] = data.trilhas.map((path) => ({ ...path, conceitos: conceitosDe(path.conceitos) }))
+export const PATHS: Path[] = data.paths.map((path) => ({ ...path, concepts: conceptsOf(path.concepts) }))
 
 export const pathById = (id: string | null | undefined) => PATHS.find((path) => path.id === id)
 
-export function conceptStatus({ assunto, tema }: Theme, cartoes: Card[], revisoes: CardReviews): ConceptStatus {
-  const ofTheme = cartoes.filter((cartao) => cartao.assunto === assunto && cartao.tema === tema)
-  if (!ofTheme.some(({ id }) => revisoes[id] !== undefined)) return 'new'
-  return isSolid(ofTheme, revisoes) ? 'solid' : 'learning'
+export function conceptStatus({ topic, theme }: Theme, cards: Card[], cardReviews: CardReviews): ConceptStatus {
+  const ofTheme = cards.filter((card) => card.topic === topic && card.theme === theme)
+  if (!ofTheme.some(({ id }) => cardReviews[id] !== undefined)) return 'new'
+  return isSolid(ofTheme, cardReviews) ? 'solid' : 'learning'
 }
 
 // Whoever follows the path gets the order of their own goal, the same as in Today
-type Study = { cartoes: Card[]; revisoes: CardReviews; goal?: Goal | undefined }
+type Study = { cards: Card[]; cardReviews: CardReviews; goal?: Goal | undefined }
 
-export function suggestedConcept({ conceitos }: Path, { cartoes, revisoes, goal }: Study) {
+export function suggestedConcept({ concepts }: Path, { cards, cardReviews, goal }: Study) {
   if (goal === undefined) {
-    return conceitos.find((concept) => conceptStatus(concept, cartoes, revisoes) !== 'solid')
+    return concepts.find((concept) => conceptStatus(concept, cards, cardReviews) !== 'solid')
   }
   return pendingOf(goal)
-    .map(({ conceitoId }) => conceitos.find(({ id }) => id === conceitoId))
+    .map(({ conceptId }) => concepts.find(({ id }) => id === conceptId))
     .find((concept) => concept !== undefined)
 }
 
-export function missingBasics({ assunto, tema }: Theme, cartoes: Card[], revisoes: CardReviews) {
-  const concept = data.conceitos.find((other) => other.assunto === assunto && other.tema === tema)
+export function missingBasics({ topic, theme }: Theme, cards: Card[], cardReviews: CardReviews) {
+  const concept = data.concepts.find((other) => other.topic === topic && other.theme === theme)
   if (concept === undefined) return []
-  return conceitosDe(concept.ajudam).filter((base) => conceptStatus(base, cartoes, revisoes) !== 'solid')
+  return conceptsOf(concept.basics).filter((base) => conceptStatus(base, cards, cardReviews) !== 'solid')
 }
 
 export const pathOfConcept = ({ id }: Pick<Concept, 'id'>) =>
-  PATHS.find(({ conceitos }) => conceitos.some((other) => other.id === id))
+  PATHS.find(({ concepts }) => concepts.some((other) => other.id === id))
 
 export const pathAddress = ({ id }: Pick<Path, 'id'>) => `/review/path/${id}`
 
-export function conceptAddress({ id, assunto }: Pick<Concept, 'id' | 'assunto'>, trilhaId: string | null = null) {
-  const choice = new URLSearchParams({ concept: id, ...(trilhaId !== null && { path: trilhaId }) })
-  return `/review/${assunto}?${choice}`
+export function conceptAddress({ id, topic }: Pick<Concept, 'id' | 'topic'>, pathId: string | null = null) {
+  const choice = new URLSearchParams({ concept: id, ...(pathId !== null && { path: pathId }) })
+  return `/review/${topic}?${choice}`
 }

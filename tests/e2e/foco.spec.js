@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, tarefasSalvas } from './helpers'
+import { card, comTarefas, tarefasSalvas } from './helpers'
 
 const section = (page, name) => page.getByRole('region', { name })
 const NOITE = new Date(2026, 11, 23, 23, 58)
@@ -8,14 +8,14 @@ test('UC-01: escolher o dia, sem limite de tarefas, e reencontrar tudo no dia se
   await page.clock.install({ time: NOITE })
   await comTarefas(
     page,
-    ['A1', 'B2', 'C3', 'D4', 'E5'].map((title) => ({ id: title, title, priority: 'alta' })),
+    ['A1', 'B2', 'C3', 'D4', 'E5'].map((title) => ({ id: title, title, priority: 'high' })),
   )
   await expect(section(page, 'Today')).toContainText('Drag a task here, or tap its sun, to do it today.')
 
-  for (const titulo of ['A1', 'B2', 'C3']) await cartao(page, titulo).getByRole('button', { name: 'Do today' }).click()
-  await cartao(page, 'D4').getByRole('button', { name: 'Do today' }).click()
+  for (const title of ['A1', 'B2', 'C3']) await card(page, title).getByRole('button', { name: 'Do today' }).click()
+  await card(page, 'D4').getByRole('button', { name: 'Do today' }).click()
   await expect(section(page, 'Today')).toContainText('0 of 4 done')
-  await cartao(page, 'D4').getByRole('button', { name: 'Move to Later' }).click()
+  await card(page, 'D4').getByRole('button', { name: 'Move to Later' }).click()
   await expect(section(page, 'Later').getByRole('listitem')).toHaveCount(2)
 
   await page.clock.fastForward(3 * 60_000)
@@ -56,7 +56,7 @@ test('UC-02: concluir as etapas e a tarefa pelo painel, sem sair da lista', asyn
   await expect(painel).toHaveCount(0)
   await expect(page).toHaveURL('/')
   expect((await tarefasSalvas(page))[0]).toMatchObject({
-    iscompleted: true,
+    completed: true,
     subtasks: [{ done: true }, { done: true }],
   })
 })

@@ -8,7 +8,7 @@ function createNext(task: Task, id: string, nowIso: string): Task | null {
   return {
     ...task,
     id,
-    iscompleted: false,
+    completed: false,
     createdAt: nowIso,
     completedAt: null,
     subtasks: task.subtasks.map((sub) => ({ ...sub, done: false })),
@@ -23,22 +23,20 @@ function createNext(task: Task, id: string, nowIso: string): Task | null {
 
 export function complete(tasks: Task[], task: Task, nowIso: string, nextId: string): Task[] {
   const alreadyCreated = task.nextId !== null && tasks.some((other) => other.id === task.nextId)
-  const proxima = task.repeat && !alreadyCreated ? createNext(task, nextId, nowIso) : null
-  const done = { ...task, iscompleted: true, completedAt: nowIso, nextId: proxima ? nextId : task.nextId }
-  return tasks.flatMap((other) => (other.id !== task.id ? [other] : proxima ? [done, proxima] : [done]))
+  const next = task.repeat && !alreadyCreated ? createNext(task, nextId, nowIso) : null
+  const done = { ...task, completed: true, completedAt: nowIso, nextId: next ? nextId : task.nextId }
+  return tasks.flatMap((other) => (other.id !== task.id ? [other] : next ? [done, next] : [done]))
 }
 
-function untouched(proxima: Task, task: Task) {
+function untouched(next: Task, task: Task) {
   if (task.nextId === null || task.completedAt === null) return false
   const original = createNext(task, task.nextId, task.completedAt)
-  return JSON.stringify(proxima) === JSON.stringify(original)
+  return JSON.stringify(next) === JSON.stringify(original)
 }
 
 export function reopen(tasks: Task[], task: Task): Task[] {
-  const proxima = tasks.find(({ id }) => id === task.nextId)
-  const remove = proxima !== undefined && untouched(proxima, task)
-  const reopened = { ...task, iscompleted: false, completedAt: null, nextId: remove ? null : task.nextId }
-  return tasks
-    .filter((other) => !(remove && other === proxima))
-    .map((other) => (other.id === task.id ? reopened : other))
+  const next = tasks.find(({ id }) => id === task.nextId)
+  const remove = next !== undefined && untouched(next, task)
+  const reopened = { ...task, completed: false, completedAt: null, nextId: remove ? null : task.nextId }
+  return tasks.filter((other) => !(remove && other === next)).map((other) => (other.id === task.id ? reopened : other))
 }

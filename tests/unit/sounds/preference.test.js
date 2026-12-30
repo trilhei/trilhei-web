@@ -5,16 +5,16 @@ describe('preferência de som', () => {
   beforeEach(() => localStorage.clear())
 
   it('começa sem som, com volume em 30%', () => {
-    expect(loadSound(localStorage)).toEqual({ tipo: 'nenhum', volume: 30 })
+    expect(loadSound(localStorage)).toEqual({ type: 'none', volume: 30 })
   })
 
   it('guarda e devolve a última escolha', () => {
-    saveSound(localStorage, { tipo: 'rosa', volume: 55 })
-    expect(loadSound(localStorage)).toEqual({ tipo: 'rosa', volume: 55 })
+    saveSound(localStorage, { type: 'pink', volume: 55 })
+    expect(loadSound(localStorage)).toEqual({ type: 'pink', volume: 55 })
   })
 
   it('texto corrompido vira o padrão', () => {
-    localStorage.setItem('som', '{oops')
+    localStorage.setItem('sound', '{oops')
     expect(loadSound(localStorage)).toEqual(DEFAULT_SOUND)
   })
 
@@ -22,20 +22,20 @@ describe('preferência de som', () => {
     [null, DEFAULT_SOUND],
     [[], DEFAULT_SOUND],
     [
-      { tipo: 'chuva', volume: 40 },
-      { tipo: 'nenhum', volume: 40 },
+      { type: 'chuva', volume: 40 },
+      { type: 'none', volume: 40 },
     ],
     [
-      { tipo: 'branco', volume: 500 },
-      { tipo: 'branco', volume: 100 },
+      { type: 'white', volume: 500 },
+      { type: 'white', volume: 100 },
     ],
     [
-      { tipo: 'marrom', volume: -3 },
-      { tipo: 'marrom', volume: 0 },
+      { type: 'brown', volume: -3 },
+      { type: 'brown', volume: 0 },
     ],
     [
-      { tipo: 'rosa', volume: 'alto' },
-      { tipo: 'rosa', volume: 30 },
+      { type: 'pink', volume: 'alto' },
+      { type: 'pink', volume: 30 },
     ],
   ])('normaliza %j', (value, esperado) => {
     expect(normalizeSound(value)).toEqual(esperado)

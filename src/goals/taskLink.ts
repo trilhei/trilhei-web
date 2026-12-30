@@ -6,41 +6,41 @@ import type { Goal } from './model'
 // Computed id: two tabs reach the same one, and the task is not duplicated
 export const stepTaskId = (stepId: string | null) => `step-${stepId}`
 
-export const goalOfStep = (metas: Goal[], stepId: string | null) =>
-  stepId ? metas.find((goal) => stepsOf(goal).some(({ id }) => id === stepId)) : undefined
+export const goalOfStep = (goals: Goal[], stepId: string | null) =>
+  stepId ? goals.find((goal) => stepsOf(goal).some(({ id }) => id === stepId)) : undefined
 
-export const stepOfTask = (metas: Goal[], stepId: string | null) =>
-  stepId ? metas.flatMap(stepsOf).find(({ id }) => id === stepId) : undefined
+export const stepOfTask = (goals: Goal[], stepId: string | null) =>
+  stepId ? goals.flatMap(stepsOf).find(({ id }) => id === stepId) : undefined
 
 // Following a path is having an open goal created by it
-export const goalOfPath = (metas: Goal[], trilhaId: string | null) =>
-  trilhaId ? metas.find((goal) => goal.trilhaId === trilhaId && goal.concluidaEm === null) : undefined
+export const goalOfPath = (goals: Goal[], pathId: string | null) =>
+  pathId ? goals.find((goal) => goal.pathId === pathId && goal.completedAt === null) : undefined
 
-function feitaEm(task: Task) {
-  if (!task.iscompleted) return null
+function doneDate(task: Task) {
+  if (!task.completed) return null
   return localDay(task.completedAt ? Date.parse(task.completedAt) : Date.parse(task.createdAt))
 }
 
 // While the task of a step exists, it says if the step is done
-export function followTasks(metas: Goal[], tasks: Task[]) {
+export function followTasks(goals: Goal[], tasks: Task[]) {
   const byId = new Map(tasks.filter(({ stepId }) => stepId !== null).map((task) => [task.id, task]))
   let changed = false
 
-  const newItems = metas.map((goal) => {
+  const newItems = goals.map((goal) => {
     let changedHere = false
-    const modulos = goal.modulos.map((module) => ({
+    const modules = goal.modules.map((module) => ({
       ...module,
-      etapas: module.etapas.map((step) => {
+      steps: module.steps.map((step) => {
         const task = byId.get(stepTaskId(step.id))
-        if (task === undefined || feitaEm(task) === step.feitaEm) return step
+        if (task === undefined || doneDate(task) === step.doneDate) return step
         changedHere = true
-        return { ...step, feitaEm: feitaEm(task) }
+        return { ...step, doneDate: doneDate(task) }
       }),
     }))
     if (!changedHere) return goal
     changed = true
-    return { ...goal, modulos }
+    return { ...goal, modules }
   })
 
-  return changed ? newItems : metas
+  return changed ? newItems : goals
 }

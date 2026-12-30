@@ -1,36 +1,36 @@
 import { focusMinutesOf } from '../pomodoro/pomodoro'
 import type { FocusMinutes } from '../pomodoro/pomodoro'
 
-export type FocusSession = { id: string; taskId: string; title: string; em: string; minutos: FocusMinutes }
+export type FocusSession = { id: string; taskId: string; title: string; at: string; minutes: FocusMinutes }
 
 const isText = (value: unknown) => typeof value === 'string' && value !== ''
 
-type FinishedFocus = { taskId: string; title: string; instant: number; minutos: FocusMinutes }
+type FinishedFocus = { taskId: string; title: string; instant: number; minutes: FocusMinutes }
 
-export function createFocus({ taskId, title, instant, minutos }: FinishedFocus): FocusSession {
-  return { id: `${taskId}:${instant}`, taskId, title, em: new Date(instant).toISOString(), minutos }
+export function createFocus({ taskId, title, instant, minutes }: FinishedFocus): FocusSession {
+  return { id: `${taskId}:${instant}`, taskId, title, at: new Date(instant).toISOString(), minutes }
 }
 
 export function normalizeFocuses(raw: unknown): FocusSession[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter(
-      (foco) =>
-        typeof foco === 'object' &&
-        foco !== null &&
-        isText(foco.id) &&
-        isText(foco.taskId) &&
-        typeof foco.title === 'string' &&
-        typeof foco.em === 'string' &&
-        !Number.isNaN(Date.parse(foco.em)),
+      (focus) =>
+        typeof focus === 'object' &&
+        focus !== null &&
+        isText(focus.id) &&
+        isText(focus.taskId) &&
+        typeof focus.title === 'string' &&
+        typeof focus.at === 'string' &&
+        !Number.isNaN(Date.parse(focus.at)),
     )
-    .map(({ id, taskId, title, em, minutos }) => ({ id, taskId, title, em, minutos: focusMinutesOf(minutos) }))
+    .map(({ id, taskId, title, at, minutes }) => ({ id, taskId, title, at, minutes: focusMinutesOf(minutes) }))
 }
 
 export function mergeFocuses(currentItems: FocusSession[], newItems: FocusSession[]) {
-  const byId = new Map(currentItems.map((foco) => [foco.id, foco]))
-  for (const foco of newItems) {
-    if (!byId.has(foco.id)) byId.set(foco.id, foco)
+  const byId = new Map(currentItems.map((focus) => [focus.id, focus]))
+  for (const focus of newItems) {
+    if (!byId.has(focus.id)) byId.set(focus.id, focus)
   }
   return byId.size === currentItems.length ? currentItems : [...byId.values()]
 }

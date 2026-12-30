@@ -12,10 +12,10 @@ import type { DaySection, Neighbors } from './planning'
 
 const UNDO_TIME_MS = 8_000
 
-function whenItIs(dias: number) {
-  if (dias === 1) return 'tomorrow'
+function whenItIs(days: number) {
+  if (days === 1) return 'tomorrow'
   const today = localDay(Date.now())
-  const day = addDays(today, dias)
+  const day = addDays(today, days)
   return `${monthAndDay(day)}${yearIfDifferent(day, today)}`
 }
 
@@ -32,7 +32,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     closeCompletedStudy,
   } = useTasks()
   const { keep, restore } = useTimers()
-  const [notice, setNotice] = useState<{ texto: string; undo: () => void } | null>(null)
+  const [notice, setNotice] = useState<{ text: string; undo: () => void } | null>(null)
 
   useEffect(() => {
     if (notice === null) return undefined
@@ -40,7 +40,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(id)
   }, [notice])
 
-  const offerUndo = (texto: string, undo: () => void) => setNotice({ texto, undo })
+  const offerUndo = (text: string, undo: () => void) => setNotice({ text, undo })
 
   function remove(id: string) {
     const index = tasks.findIndex((task) => task.id === id)
@@ -64,13 +64,13 @@ export function UndoProvider({ children }: { children: ReactNode }) {
   }
 
   const studied = completedStudy === null ? undefined : getTask(completedStudy)
-  const revisoes = studied?.iscompleted ? reviewOptions(studied) : []
+  const cardReviews = studied?.completed ? reviewOptions(studied) : []
 
-  function review(dias: ReviewInterval) {
+  function review(days: ReviewInterval) {
     if (studied === undefined) return
-    const id = addReview(studied.id, dias)
+    const id = addReview(studied.id, days)
     closeCompletedStudy()
-    offerUndo(`Review set for ${whenItIs(dias)}`, () => removeTask(id))
+    offerUndo(`Review set for ${whenItIs(days)}`, () => removeTask(id))
   }
 
   function undo() {
@@ -84,7 +84,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
       <div role="status" className="pointer-events-none fixed inset-x-3 top-3 z-30 flex flex-col items-center gap-2">
         {notice && (
           <div className="pointer-events-auto flex items-center gap-4 rounded-2xl bg-painel py-2 pl-4 pr-2 text-sm text-painel-texto shadow-xl">
-            <span>{notice.texto}</span>
+            <span>{notice.text}</span>
             <button
               type="button"
               onClick={undo}
@@ -94,8 +94,8 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
-        {studied !== undefined && revisoes.length > 0 && (
-          <ReviewDialog key={studied.id} options={revisoes} onChoose={review} onClose={closeCompletedStudy} />
+        {studied !== undefined && cardReviews.length > 0 && (
+          <ReviewDialog key={studied.id} options={cardReviews} onChoose={review} onClose={closeCompletedStudy} />
         )}
       </div>
     </UndoContext.Provider>

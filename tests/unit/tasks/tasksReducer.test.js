@@ -15,12 +15,12 @@ describe('tasksReducer', () => {
     const state = tasksReducer(congelar([a]), {
       type: 'add',
       title: 'Nova',
-      description: 'texto',
+      description: 'text',
       now: DEPOIS,
       id: 'n1',
     })
     expect(state).toHaveLength(2)
-    expect(state[1]).toEqual(createTask('Nova', 'texto', DEPOIS, 'n1'))
+    expect(state[1]).toEqual(createTask('Nova', 'text', DEPOIS, 'n1'))
   })
 
   it('add grava o prazo e a repetição escolhidos, com o dia do mês na mensal', () => {
@@ -31,18 +31,18 @@ describe('tasksReducer', () => {
       now: DEPOIS,
       id: 'n1',
       dueDate: '2027-01-08',
-      repeat: 'mensal',
+      repeat: 'monthly',
     })
-    expect(nova).toMatchObject({ dueDate: '2027-01-08', repeat: 'mensal', repeatDay: 8, todaySince: null })
+    expect(nova).toMatchObject({ dueDate: '2027-01-08', repeat: 'monthly', repeatDay: 8, todaySince: null })
   })
 
   it('setFocusMinutes grava só as opções oferecidas, e a próxima ocorrência herda', () => {
-    const list = congelar([{ ...a, dueDate: '2026-12-23', repeat: 'diaria' }])
+    const list = congelar([{ ...a, dueDate: '2026-12-23', repeat: 'daily' }])
     const mudada = tasksReducer(list, { type: 'setFocusMinutes', id: a.id, minutes: 10 })
     expect(mudada[0].focusMinutes).toBe(10)
     expect(tasksReducer(list, { type: 'setFocusMinutes', id: a.id, minutes: 7 })).toBe(list)
-    const [, proxima] = tasksReducer(congelar(mudada), { type: 'toggle', id: a.id, now: DEPOIS, nextId: 'n' })
-    expect(proxima).toMatchObject({ id: 'n', focusMinutes: 10, pomodorosDone: 0 })
+    const [, dueDate] = tasksReducer(congelar(mudada), { type: 'toggle', id: a.id, now: DEPOIS, nextId: 'n' })
+    expect(dueDate).toMatchObject({ id: 'n', focusMinutes: 10, pomodorosDone: 0 })
   })
 
   it('add sem prazo descarta a repetição', () => {
@@ -53,21 +53,21 @@ describe('tasksReducer', () => {
       now: DEPOIS,
       id: 'n1',
       dueDate: null,
-      repeat: 'diaria',
+      repeat: 'daily',
     })
     expect(nova).toMatchObject({ dueDate: null, repeat: null })
   })
 
   it('toggle marca como concluída e grava completedAt com a data atual', () => {
     const [task] = tasksReducer(congelar([a]), { type: 'toggle', id: 'a', now: DEPOIS })
-    expect(task.iscompleted).toBe(true)
+    expect(task.completed).toBe(true)
     expect(task.completedAt).toBe(DEPOIS)
   })
 
   it('toggle de uma tarefa concluída desmarca e volta completedAt para null', () => {
-    const completed = { ...a, iscompleted: true, completedAt: NOW }
+    const completed = { ...a, completed: true, completedAt: NOW }
     const [task] = tasksReducer(congelar([completed]), { type: 'toggle', id: 'a', now: DEPOIS })
-    expect(task.iscompleted).toBe(false)
+    expect(task.completed).toBe(false)
     expect(task.completedAt).toBeNull()
   })
 
@@ -108,13 +108,13 @@ describe('tasksReducer', () => {
     }
 
     it('setPriority grava a prioridade válida', () => {
-      const [t] = tasksReducer(congelar([a]), { type: 'setPriority', id: 'a', priority: 'alta' })
-      expect(t.priority).toBe('alta')
+      const [t] = tasksReducer(congelar([a]), { type: 'setPriority', id: 'a', priority: 'high' })
+      expect(t.priority).toBe('high')
     })
 
     it('setPriority ignora prioridade inválida', () => {
       const [t] = tasksReducer(congelar([a]), { type: 'setPriority', id: 'a', priority: 'urgente' })
-      expect(t.priority).toBe('media')
+      expect(t.priority).toBe('medium')
     })
 
     it.each([
@@ -173,7 +173,7 @@ describe('tasksReducer', () => {
   describe('setTitle e setDescription', () => {
     const completa = {
       ...a,
-      priority: 'alta',
+      priority: 'high',
       subtasks: [{ id: 's1', title: 'Passo', done: true }],
       pomodorosDone: 2,
       description: 'antiga',

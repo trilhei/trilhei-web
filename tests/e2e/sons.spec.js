@@ -35,7 +35,7 @@ const volume = (page) =>
 const ouveSom = (page) => expect.poll(() => volume(page)).toBeGreaterThan(0.005)
 const ouveSilencio = (page) => expect.poll(() => volume(page)).toBeLessThan(0.0001)
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
-const choose = (page, nome) => page.getByText(nome, { exact: true }).click()
+const choose = (page, name) => page.getByText(name, { exact: true }).click()
 
 async function abrir(page) {
   await page.addInitScript(instalarMedidor)
@@ -60,8 +60,8 @@ test.describe('ruído durante o foco', () => {
     await context.setOffline(true)
     await choose(page, 'Pink')
     await botao(page, 'Start').click()
-    for (const ruido of ['White', 'Brown', 'Pink']) {
-      await choose(page, ruido)
+    for (const noise of ['White', 'Brown', 'Pink']) {
+      await choose(page, noise)
       await ouveSom(page)
     }
     await botao(page, 'Pause').click()

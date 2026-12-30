@@ -3,10 +3,10 @@ import { BarChart3Icon, GraduationCapIcon, ListChecksIcon, TargetIcon } from 'lu
 import SettingsMenu from './SettingsMenu'
 
 const SECTIONS = [
-  { path: '/', nome: 'Tasks', Icon: ListChecksIcon },
-  { path: '/goals', nome: 'Goals', Icon: TargetIcon },
-  { path: '/review', nome: 'Review', Icon: GraduationCapIcon },
-  { path: '/summary', nome: 'Summary', Icon: BarChart3Icon },
+  { path: '/', name: 'Tasks', Icon: ListChecksIcon },
+  { path: '/goals', name: 'Goals', Icon: TargetIcon },
+  { path: '/review', name: 'Review', Icon: GraduationCapIcon },
+  { path: '/summary', name: 'Summary', Icon: BarChart3Icon },
 ]
 
 const SECTION =
@@ -16,7 +16,7 @@ export default function AppBar() {
   return (
     <div className="flex items-center gap-3">
       <nav aria-label="Main" className="flex flex-1 rounded-xl bg-cartao p-1">
-        {SECTIONS.map(({ path, nome, Icon }) => (
+        {SECTIONS.map(({ path, name, Icon }) => (
           <NavLink
             key={path}
             to={path}
@@ -26,7 +26,7 @@ export default function AppBar() {
             }
           >
             <Icon className="hidden h-4 w-4 shrink-0 min-[430px]:block" aria-hidden="true" />
-            {nome}
+            {name}
           </NavLink>
         ))}
       </nav>

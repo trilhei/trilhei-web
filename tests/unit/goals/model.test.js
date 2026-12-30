@@ -1,93 +1,93 @@
 import { describe, expect, it } from 'vitest'
 import { readList } from '@/goals/stepList'
-import { createGoal, stepsOf, fimDoPeriodo, normalizeGoal, normalizeGoals } from '@/goals/model'
+import { createGoal, stepsOf, endOfPeriod, normalizeGoal, normalizeGoals } from '@/goals/model'
 
 const AGORA = '2026-12-29T12:00:00.000Z'
 const ids = () => {
   let n = 0
   return () => `id${++n}`
 }
-const base = { id: 'm', nome: 'React', periodo: 'ano', fimDoPeriodo: '2027-12-31', criadaEm: AGORA }
+const base = { id: 'm', name: 'React', period: 'year', endDate: '2027-12-31', createdAt: AGORA }
 
-describe('fimDoPeriodo', () => {
+describe('endDate', () => {
   it.each([
-    ['semana', false, '2027-01-03'],
-    ['mes', false, '2026-12-31'],
-    ['ano', false, '2026-12-31'],
-    ['semana', true, '2027-01-10'],
-    ['mes', true, '2027-01-31'],
-    ['ano', true, '2027-12-31'],
-  ])('em 29/12/2026, %s (próximo: %s) termina em %s', (periodo, next, end) => {
-    expect(fimDoPeriodo(periodo, next, '2026-12-29')).toBe(end)
+    ['week', false, '2027-01-03'],
+    ['month', false, '2026-12-31'],
+    ['year', false, '2026-12-31'],
+    ['week', true, '2027-01-10'],
+    ['month', true, '2027-01-31'],
+    ['year', true, '2027-12-31'],
+  ])('em 29/12/2026, %s (próximo: %s) termina em %s', (period, next, end) => {
+    expect(endOfPeriod(period, next, '2026-12-29')).toBe(end)
   })
 
   it('a semana termina no próprio domingo, e fevereiro respeita o ano bissexto', () => {
-    expect(fimDoPeriodo('semana', false, '2027-01-03')).toBe('2027-01-03')
-    expect(fimDoPeriodo('mes', true, '2028-01-31')).toBe('2028-02-29')
+    expect(endOfPeriod('week', false, '2027-01-03')).toBe('2027-01-03')
+    expect(endOfPeriod('month', true, '2028-01-31')).toBe('2028-02-29')
   })
 })
 
 describe('readList', () => {
   it('conta módulos e etapas, e ignora linhas vazias e marcadores', () => {
-    const { modulos, etapas, erros } = readList(
+    const { modules, steps, errors } = readList(
       '# Basics\n- JSX\n* Props\n1. State\n\n  ## Hooks  \n2) useEffect\n• useMemo\n[ ] useRef\n',
     )
-    expect(modulos).toEqual([
-      { nome: 'Basics', etapas: ['JSX', 'Props', 'State'] },
-      { nome: 'Hooks', etapas: ['useEffect', 'useMemo', 'useRef'] },
+    expect(modules).toEqual([
+      { name: 'Basics', steps: ['JSX', 'Props', 'State'] },
+      { name: 'Hooks', steps: ['useEffect', 'useMemo', 'useRef'] },
     ])
-    expect([etapas, erros]).toEqual([6, []])
+    expect([steps, errors]).toEqual([6, []])
   })
 
   it('sem módulo, as etapas ficam em um de nome vazio. Uma lista vazia não tem módulo', () => {
-    expect(readList('A\nB').modulos).toEqual([{ nome: '', etapas: ['A', 'B'] }])
-    expect(readList(' \n\n')).toEqual({ modulos: [], etapas: 0, erros: [] })
+    expect(readList('A\nB').modules).toEqual([{ name: '', steps: ['A', 'B'] }])
+    expect(readList(' \n\n')).toEqual({ modules: [], steps: 0, errors: [] })
   })
 
   it('não confunde número no título com marcador', () => {
-    expect(readList('3 ways to test\n2.5 update').modulos[0].etapas).toEqual(['3 ways to test', '2.5 update'])
+    expect(readList('3 ways to test\n2.5 update').modules[0].steps).toEqual(['3 ways to test', '2.5 update'])
   })
 
   it('aponta a linha longa demais e o excesso de etapas', () => {
-    expect(readList(`A\n${'x'.repeat(201)}`).erros).toEqual(['Line 2 is longer than 200 characters.'])
-    expect(readList(`# ${'x'.repeat(201)}`).erros).toHaveLength(1)
-    expect(readList(Array(501).fill('A').join('\n')).erros).toEqual(['The list has 501 steps. The limit is 500.'])
-    expect(readList(Array(500).fill('A').join('\n')).erros).toEqual([])
-    expect(readList('A\nB', 499).erros).toEqual(['The goal would have 501 steps. The limit is 500.'])
-    expect(readList('A', 499).erros).toEqual([])
+    expect(readList(`A\n${'x'.repeat(201)}`).errors).toEqual(['Line 2 is longer than 200 characters.'])
+    expect(readList(`# ${'x'.repeat(201)}`).errors).toHaveLength(1)
+    expect(readList(Array(501).fill('A').join('\n')).errors).toEqual(['The list has 501 steps. The limit is 500.'])
+    expect(readList(Array(500).fill('A').join('\n')).errors).toEqual([])
+    expect(readList('A\nB', 499).errors).toEqual(['The goal would have 501 steps. The limit is 500.'])
+    expect(readList('A', 499).errors).toEqual([])
   })
 })
 
 describe('criarMeta e normalizarMeta', () => {
   it('cria a meta com ids, período e ritmo', () => {
     const goal = createGoal({
-      nome: ' React ',
-      periodo: 'mes',
+      name: ' React ',
+      period: 'month',
       next: false,
-      modulos: readList('# A\nx\ny').modulos,
-      ritmo: { porDia: 1, dias: [5, 1, 1] },
+      modules: readList('# A\nx\ny').modules,
+      pace: { perDay: 1, days: [5, 1, 1] },
       today: '2026-12-29',
       now: AGORA,
       makeId: ids(),
     })
     expect(goal).toEqual({
       id: 'id1',
-      nome: 'React',
-      periodo: 'mes',
-      fimDoPeriodo: '2026-12-31',
-      ritmo: { porDia: 1, dias: [1, 5] },
-      pausada: false,
-      criadaEm: AGORA,
-      concluidaEm: null,
-      ultimoDia: null,
-      trilhaId: null,
-      modulos: [
+      name: 'React',
+      period: 'month',
+      endDate: '2026-12-31',
+      pace: { perDay: 1, days: [1, 5] },
+      paused: false,
+      createdAt: AGORA,
+      completedAt: null,
+      lastDate: null,
+      pathId: null,
+      modules: [
         {
           id: 'id2',
-          nome: 'A',
-          etapas: [
-            { id: 'id3', titulo: 'x', feitaEm: null, conceitoId: null },
-            { id: 'id4', titulo: 'y', feitaEm: null, conceitoId: null },
+          name: 'A',
+          steps: [
+            { id: 'id3', title: 'x', doneDate: null, conceptId: null },
+            { id: 'id4', title: 'y', doneDate: null, conceptId: null },
           ],
         },
       ],
@@ -97,41 +97,41 @@ describe('criarMeta e normalizarMeta', () => {
   it('campo inválido vira o padrão, e sem id ou nome a meta é descartada', () => {
     const goal = normalizeGoal({
       ...base,
-      periodo: 'seculo',
-      fimDoPeriodo: 'x',
-      ritmo: { porDia: 9, dias: [8] },
-      pausada: 'sim',
-      modulos: [null, { etapas: [{ titulo: '' }, { titulo: 'ok', feitaEm: 'ontem' }] }],
-      ultimoDia: 3,
+      period: 'seculo',
+      endDate: 'x',
+      pace: { perDay: 9, days: [8] },
+      paused: 'sim',
+      modules: [null, { steps: [{ title: '' }, { title: 'ok', doneDate: 'ontem' }] }],
+      lastDate: 3,
     })
     expect(goal).toMatchObject({
-      periodo: 'mes',
-      fimDoPeriodo: '2026-12-31',
-      ritmo: null,
-      pausada: false,
-      ultimoDia: null,
-      concluidaEm: null,
+      period: 'month',
+      endDate: '2026-12-31',
+      pace: null,
+      paused: false,
+      lastDate: null,
+      completedAt: null,
     })
-    expect(stepsOf(goal)).toEqual([{ id: expect.any(String), titulo: 'ok', feitaEm: null, conceitoId: null }])
-    for (const ruim of [null, [], {}, { ...base, id: '' }, { ...base, nome: '  ' }])
+    expect(stepsOf(goal)).toEqual([{ id: expect.any(String), title: 'ok', doneDate: null, conceptId: null }])
+    for (const ruim of [null, [], {}, { ...base, id: '' }, { ...base, name: '  ' }])
       expect(normalizeGoal(ruim)).toBeNull()
   })
 
   it('a meta de uma trilha guarda a trilha, e a etapa guarda o conceito', () => {
-    const etapas = [{ titulo: 'Memória', conceitoId: 'so-memoria' }, 'Minha etapa']
+    const steps = [{ title: 'Memória', conceptId: 'so-memoria' }, 'Minha etapa']
     const goal = createGoal({
-      nome: 'Concurrency',
-      periodo: 'mes',
+      name: 'Concurrency',
+      period: 'month',
       next: false,
-      ritmo: null,
-      trilhaId: 'concorrencia',
-      modulos: [{ nome: '', etapas }],
+      pace: null,
+      pathId: 'concorrencia',
+      modules: [{ name: '', steps }],
       today: '2026-12-29',
       now: AGORA,
       makeId: ids(),
     })
-    expect(goal.trilhaId).toBe('concorrencia')
-    expect(stepsOf(goal).map(({ titulo, conceitoId }) => [titulo, conceitoId])).toEqual([
+    expect(goal.pathId).toBe('concorrencia')
+    expect(stepsOf(goal).map(({ title, conceptId }) => [title, conceptId])).toEqual([
       ['Memória', 'so-memoria'],
       ['Minha etapa', null],
     ])
@@ -140,36 +140,36 @@ describe('criarMeta e normalizarMeta', () => {
   it.each([undefined, 3, '', '  ', {}, ['a']])(
     'trilha e conceito com o valor %j viram nulo, e o resto fica',
     (ruim) => {
-      const modulos = [{ id: 'a', nome: '', etapas: [{ id: 'e', titulo: '1', conceitoId: ruim }] }]
-      const goal = normalizeGoal({ ...base, trilhaId: ruim, modulos })
-      expect(goal).toMatchObject({ nome: 'React', trilhaId: null })
-      expect(stepsOf(goal)).toEqual([{ id: 'e', titulo: '1', feitaEm: null, conceitoId: null }])
+      const modules = [{ id: 'a', name: '', steps: [{ id: 'e', title: '1', conceptId: ruim }] }]
+      const goal = normalizeGoal({ ...base, pathId: ruim, modules })
+      expect(goal).toMatchObject({ name: 'React', pathId: null })
+      expect(stepsOf(goal)).toEqual([{ id: 'e', title: '1', doneDate: null, conceptId: null }])
     },
   )
 
   it('um conceito que saiu do app é mantido', () => {
-    const modulos = [{ id: 'a', nome: '', etapas: [{ id: 'e', titulo: '1', conceitoId: 'saiu' }] }]
-    expect(stepsOf(normalizeGoal({ ...base, modulos }))[0].conceitoId).toBe('saiu')
+    const modules = [{ id: 'a', name: '', steps: [{ id: 'e', title: '1', conceptId: 'saiu' }] }]
+    expect(stepsOf(normalizeGoal({ ...base, modules }))[0].conceptId).toBe('saiu')
   })
 
   it('ritmo sem nenhum dia é o mesmo que sem ritmo', () => {
-    expect(normalizeGoal({ ...base, ritmo: { porDia: 1, dias: [] } }).ritmo).toBeNull()
+    expect(normalizeGoal({ ...base, pace: { perDay: 1, days: [] } }).pace).toBeNull()
   })
 
   it('uma meta repetida entra uma vez só, e cada etapa com id repetido ganha um id novo, sem se perder', () => {
-    const modulos = [
+    const modules = [
       {
         id: 'a',
-        nome: '',
-        etapas: [
-          { id: 'e', titulo: '1' },
-          { id: 'e', titulo: '2' },
+        name: '',
+        steps: [
+          { id: 'e', title: '1' },
+          { id: 'e', title: '2' },
         ],
       },
     ]
-    const metas = normalizeGoals([{ ...base, modulos }, base, { ...base, id: 'n', modulos }])
-    expect(metas.map(({ id }) => id)).toEqual(['m', 'n'])
-    const todas = metas.flatMap(stepsOf).map(({ id }) => id)
+    const goals = normalizeGoals([{ ...base, modules }, base, { ...base, id: 'n', modules }])
+    expect(goals.map(({ id }) => id)).toEqual(['m', 'n'])
+    const todas = goals.flatMap(stepsOf).map(({ id }) => id)
     expect([todas.length, new Set(todas).size]).toEqual([4, 4])
     expect(normalizeGoals('x')).toEqual([])
   })

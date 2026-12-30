@@ -6,7 +6,7 @@ import type { ProviderProps } from '../tasks/TasksContext'
 import type { ThemeId } from './theme'
 
 export function ThemeProvider({ storage = window.localStorage, children }: ProviderProps) {
-  const [tema, setTheme] = useState(() => loadTheme(storage))
+  const [theme, setTheme] = useState(() => loadTheme(storage))
 
   const changeTheme = useCallback(
     (newItem: ThemeId) => {
@@ -16,9 +16,9 @@ export function ThemeProvider({ storage = window.localStorage, children }: Provi
     [storage],
   )
 
-  useOtherTab(storage, 'tema', (value) => setTheme(normalizeTheme(value)))
-  useLayoutEffect(() => applyTheme(tema), [tema])
+  useOtherTab(storage, 'theme', (value) => setTheme(normalizeTheme(value)))
+  useLayoutEffect(() => applyTheme(theme), [theme])
 
-  const value = useMemo(() => ({ tema, changeTheme }), [tema, changeTheme])
+  const value = useMemo(() => ({ theme, changeTheme }), [theme, changeTheme])
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

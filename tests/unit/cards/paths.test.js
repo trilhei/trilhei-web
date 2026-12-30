@@ -11,29 +11,29 @@ import {
   pathById,
 } from '@/cards/paths'
 
-let cartoes
+let cards
 beforeAll(async () => {
-  cartoes = await loadReadyCards()
+  cards = await loadReadyCards()
 })
 
 const path = pathById('concorrencia')
 const ofTheme = (id) =>
-  cartoes.filter(({ assunto, tema }) => assunto === conceptById(id).assunto && tema === conceptById(id).tema)
+  cards.filter(({ topic, theme }) => topic === conceptById(id).topic && theme === conceptById(id).theme)
 // passo 0 quer dizer que a última revisão foi um erro
-const answeredItems = (id, acertos, erros = 0) =>
+const answeredItems = (id, acertos, misses = 0) =>
   Object.fromEntries(
     ofTheme(id)
-      .slice(0, acertos + erros)
-      .map((cartao, i) => [cartao.id, { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 }]),
+      .slice(0, acertos + misses)
+      .map((card, i) => [card.id, { stage: i < acertos ? 1 : 0, reviews: 1, misses: i < acertos ? 0 : 1 }]),
   )
-const status = (id, revisoes, list = cartoes) => conceptStatus(conceptById(id), list, revisoes)
-const suggested = (revisoes) => suggestedConcept(path, { cartoes, revisoes })?.id
+const status = (id, cardReviews, list = cards) => conceptStatus(conceptById(id), list, cardReviews)
+const suggested = (cardReviews) => suggestedConcept(path, { cards, cardReviews })?.id
 
 describe('conteúdo das trilhas', () => {
   it('a primeira trilha tem os seis conceitos na ordem aprovada', () => {
     expect(PATHS).toHaveLength(1)
-    expect(path.nome).toBe('Concurrency in practice')
-    expect(path.conceitos.map(({ tema }) => tema)).toEqual([
+    expect(path.name).toBe('Concurrency in practice')
+    expect(path.concepts.map(({ theme }) => theme)).toEqual([
       'Processos e threads',
       'Memória',
       'Concorrência',
@@ -44,16 +44,16 @@ describe('conteúdo das trilhas', () => {
   })
 
   it('todo conceito aponta para um tema que tem cartões', () => {
-    for (const { conceitos } of PATHS) {
-      for (const { id } of conceitos) expect(ofTheme(id).length, id).toBeGreaterThan(0)
+    for (const { concepts } of PATHS) {
+      for (const { id } of concepts) expect(ofTheme(id).length, id).toBeGreaterThan(0)
     }
   })
 
   it('a base existe e vem sempre antes de quem se apoia nela, então não há ciclo', () => {
-    for (const { conceitos } of PATHS) {
-      const order = conceitos.map(({ id }) => id)
-      conceitos.forEach(({ id, ajudam }, i) => {
-        for (const base of ajudam) expect(order.slice(0, i), `${base} antes de ${id}`).toContain(base)
+    for (const { concepts } of PATHS) {
+      const order = concepts.map(({ id }) => id)
+      concepts.forEach(({ id, basics }, i) => {
+        for (const base of basics) expect(order.slice(0, i), `${base} antes de ${id}`).toContain(base)
       })
     }
   })
@@ -72,8 +72,8 @@ describe('conceptStatus', () => {
     ['só um erro', [0, 1], 'learning'],
     ['5 respondidos, 3 certos', [3, 2], 'learning'],
     ['5 respondidos, 4 certos', [4, 1], 'solid'],
-  ])('%s', (_, [acertos, erros], esperado) => {
-    expect(status('so-processos', answeredItems('so-processos', acertos, erros))).toBe(esperado)
+  ])('%s', (_, [acertos, misses], esperado) => {
+    expect(status('so-processos', answeredItems('so-processos', acertos, misses))).toBe(esperado)
   })
 
   it('um conceito sem cartões é novo, e não firme', () => {
@@ -81,9 +81,9 @@ describe('conceptStatus', () => {
   })
 
   it('conta os cartões da pessoa no mesmo tema, e não os de outros', () => {
-    const { assunto, tema } = conceptById('so-processos')
-    const dela = { id: 'dela', assunto, tema }
-    expect(status('so-processos', { dela: { passo: 1 } }, [...cartoes, dela])).toBe('learning')
+    const { topic, theme } = conceptById('so-processos')
+    const dela = { id: 'dela', topic, theme }
+    expect(status('so-processos', { dela: { stage: 1 } }, [...cards, dela])).toBe('learning')
     expect(status('so-processos', answeredItems('so-memoria', 6))).toBe('new')
   })
 })
@@ -97,10 +97,10 @@ describe('suggestedConcept', () => {
 
   describe('para quem segue', () => {
     const TODAY = '2026-12-29'
-    const doConceito = (id, feitaEm = null) => ({ id: `e-${id}`, titulo: id, conceitoId: id, feitaEm })
-    const seguindo = (...etapas) => {
-      const goal = normalizeGoal({ id: 'm', nome: 'T', trilhaId: path.id, modulos: [{ id: 'x', nome: '', etapas }] })
-      return suggestedConcept(path, { cartoes, revisoes: answeredItems('so-memoria', 6), goal })?.id
+    const doConceito = (id, doneDate = null) => ({ id: `e-${id}`, title: id, conceptId: id, doneDate })
+    const seguindo = (...steps) => {
+      const goal = normalizeGoal({ id: 'm', name: 'T', pathId: path.id, modules: [{ id: 'x', name: '', steps }] })
+      return suggestedConcept(path, { cards, cardReviews: answeredItems('so-memoria', 6), goal })?.id
     }
 
     it('é a próxima etapa pendente da meta, na ordem dela', () => {
@@ -111,21 +111,21 @@ describe('suggestedConcept', () => {
     })
 
     it('pula as etapas próprias e as de um conceito que saiu do app', () => {
-      expect(seguindo({ id: 'e', titulo: 'Minha' }, doConceito('saiu'), doConceito('py-tarefas'))).toBe('py-tarefas')
+      expect(seguindo({ id: 'e', title: 'Minha' }, doConceito('saiu'), doConceito('py-tarefas'))).toBe('py-tarefas')
     })
 
     it('sem etapa pendente com conceito, não sugere nada', () => {
-      expect(seguindo(doConceito('so-memoria', TODAY), { id: 'e', titulo: 'Minha' })).toBeUndefined()
+      expect(seguindo(doConceito('so-memoria', TODAY), { id: 'e', title: 'Minha' })).toBeUndefined()
     })
   })
 
   it('com todos firmes, não sugere nada', () => {
-    expect(suggested(Object.assign({}, ...path.conceitos.map(({ id }) => answeredItems(id, 6))))).toBeUndefined()
+    expect(suggested(Object.assign({}, ...path.concepts.map(({ id }) => answeredItems(id, 6))))).toBeUndefined()
   })
 })
 
 describe('missingBasics', () => {
-  const missingItems = (id, revisoes) => missingBasics(conceptById(id), cartoes, revisoes).map((base) => base.id)
+  const missingItems = (id, cardReviews) => missingBasics(conceptById(id), cards, cardReviews).map((base) => base.id)
 
   it('traz a base que ainda não está firme, e só ela', () => {
     expect(missingItems('so-concorrencia', {})).toEqual(['so-processos'])
@@ -139,7 +139,7 @@ describe('missingBasics', () => {
 
   it('não traz nada para um tema sem base, fora das trilhas ou não escolhido', () => {
     expect(missingItems('so-processos', {})).toEqual([])
-    for (const tema of ['DNS', null]) expect(missingBasics({ assunto: 'redes', tema }, cartoes, {})).toEqual([])
+    for (const theme of ['DNS', null]) expect(missingBasics({ topic: 'redes', theme }, cards, {})).toEqual([])
   })
 })
 

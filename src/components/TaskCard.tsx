@@ -11,11 +11,11 @@ import type { LucideIcon } from 'lucide-react'
 import type { Task } from '../tasks/model'
 import type { DaySection } from '../tasks/planning'
 
-export type TimerStatus = 'rodando' | 'pausada'
+export type TimerStatus = 'running' | 'paused'
 
-type Info = { texto: string; highlight?: boolean; nome?: boolean }
+type Info = { text: string; highlight?: boolean; name?: boolean }
 
-const PROGRESS_LABEL: Record<TimerStatus, string> = { rodando: 'In progress', pausada: 'Paused' }
+const PROGRESS_LABEL: Record<TimerStatus, string> = { running: 'In progress', paused: 'Paused' }
 
 type Destination = { section: DaySection; label: string; Icon: LucideIcon }
 
@@ -24,7 +24,7 @@ const GO_TO: Record<DaySection, Destination> = {
   later: { section: 'later', label: 'Move to Later', Icon: ClockIcon },
 }
 
-const lowerFirst = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1)
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 
 type DetailsProps = {
   task: Task
@@ -37,15 +37,15 @@ type DetailsProps = {
 
 function details({ task, now, today, progress, badge, goal }: DetailsProps): Info[] {
   const due = dueBadge(task, today)
-  const dias = task.todaySince || task.dueDate ? null : daysPending(task, now)
+  const days = task.todaySince || task.dueDate ? null : daysPending(task, now)
   return [
-    progress && { texto: PROGRESS_LABEL[progress], highlight: true },
-    due && { texto: due.texto, highlight: due.texto === 'Overdue' },
-    badge && { texto: badge },
-    dias !== null && { texto: `Pending for ${dias} ${dias === 1 ? 'day' : 'days'}` },
-    task.repeat && { texto: REPETITIONS[task.repeat] },
-    task.focusMinutes !== DEFAULT_FOCUS && { texto: `${task.focusMinutes} min` },
-    goal && { texto: goal, nome: true },
+    progress && { text: PROGRESS_LABEL[progress], highlight: true },
+    due && { text: due.text, highlight: due.text === 'Overdue' },
+    badge && { text: badge },
+    days !== null && { text: `Pending for ${days} ${days === 1 ? 'day' : 'days'}` },
+    task.repeat && { text: REPETITIONS[task.repeat] },
+    task.focusMinutes !== DEFAULT_FOCUS && { text: `${task.focusMinutes} min` },
+    goal && { text: goal, name: true },
   ].filter((info) => typeof info === 'object' && info !== null)
 }
 
@@ -75,7 +75,7 @@ export default function TaskCard({
 
   return (
     <div className="flex min-w-0 flex-1 items-center">
-      <CompleteCircle titulo={task.title} done={task.iscompleted} onClick={() => onToggle(task.id)} />
+      <CompleteCircle title={task.title} done={task.completed} onClick={() => onToggle(task.id)} />
 
       <Link
         to={`/task/${encodeURIComponent(task.id)}`}
@@ -83,25 +83,25 @@ export default function TaskCard({
       >
         <span
           className={`line-clamp-2 break-words font-medium leading-snug ${
-            task.iscompleted ? 'text-tinta-fraca line-through' : 'text-tinta'
+            task.completed ? 'text-tinta-fraca line-through' : 'text-tinta'
           }`}
         >
           {task.title}
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-tinta-fraca">
           <PriorityDot priority={task.priority} />
-          {infos.map(({ texto, highlight, nome }, index) => (
-            <span key={texto}>
+          {infos.map(({ text, highlight, name }, index) => (
+            <span key={text}>
               {index > 0 && ', '}
               <span className={highlight ? 'font-semibold text-tomate-escuro' : ''}>
-                {index > 0 && !nome ? lowerFirst(texto) : texto}
+                {index > 0 && !name ? lowerFirst(text) : text}
               </span>
             </span>
           ))}
         </span>
       </Link>
 
-      {!task.iscompleted && (
+      {!task.completed && (
         <button
           type="button"
           aria-label={change.label}

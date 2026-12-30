@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, tarefasSalvas } from './helpers'
+import { card, comTarefas, tarefasSalvas } from './helpers'
 
 const TERCA = new Date(2026, 11, 29, 9, 0)
 const DIA = 24 * 60 * 60_000
@@ -28,8 +28,8 @@ test('CU-01 e CU-02: colar um curso, focar na etapa do dia e receber a próxima 
 
   await page.goto('/')
   await expect(section(page, 'Today').getByRole('listitem')).toHaveCount(1)
-  await expect(cartao(page, 'JSX')).toContainText('React course')
-  await cartao(page, 'JSX').getByRole('link').click()
+  await expect(card(page, 'JSX')).toContainText('React course')
+  await card(page, 'JSX').getByRole('link').click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.clock.fastForward(10 * 60_000)
   await page.getByRole('button', { name: 'Back', exact: true }).click()
@@ -59,7 +59,7 @@ test('duas abas abertas na virada do dia mantêm uma tarefa por etapa', async ({
   await page.goto('/')
   const other = await context.newPage()
   await other.goto('/')
-  await cartao(other, 'JSX').getByRole('button', { name: 'Done: JSX' }).click()
+  await card(other, 'JSX').getByRole('button', { name: 'Done: JSX' }).click()
   await context.clock.fastForward(DIA)
   for (const aba of [page, other]) await expect(section(aba, 'Today').getByRole('link')).toHaveText([/^Props/])
   expect((await tarefasSalvas(page)).map(({ id }) => id).length).toBe(2)
@@ -118,18 +118,18 @@ test('CU-05: o calendário mostra o que foi feito e recalcula o que vem', async 
 test('a meta não passa de 500 etapas, somando as que já existem', async ({ page }) => {
   await page.goto('/goals')
   await page.evaluate(() => {
-    const etapas = Array.from({ length: 499 }, (_, i) => ({ id: `e${i}`, titulo: `Step ${i}`, feitaEm: null }))
+    const steps = Array.from({ length: 499 }, (_, i) => ({ id: `e${i}`, title: `Step ${i}`, doneDate: null }))
     const goal = {
       id: 'm',
-      nome: 'Big',
-      periodo: 'ano',
-      fimDoPeriodo: '2099-12-31',
-      ritmo: null,
-      modulos: [{ id: 'x', nome: '', etapas }],
+      name: 'Big',
+      period: 'year',
+      endDate: '2099-12-31',
+      pace: null,
+      modules: [{ id: 'x', name: '', steps }],
     }
-    localStorage.setItem('metas', JSON.stringify([goal]))
+    localStorage.setItem('goals', JSON.stringify([goal]))
   })
-  const total = () => page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.length)
+  const total = () => page.evaluate(() => JSON.parse(localStorage.getItem('goals'))[0].modules[0].steps.length)
   await page.goto('/goals/m')
   await page.getByRole('button', { name: 'Edit steps' }).click()
   await page.getByLabel('New steps').fill('A\nB')

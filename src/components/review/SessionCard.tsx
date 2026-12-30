@@ -19,12 +19,12 @@ import type { SessionItem } from '../../cards/session'
 const OPTION =
   'min-h-12 w-full break-words rounded-xl bg-fundo px-4 py-3 text-left transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta'
 
-type ResultProps = { certo: boolean; children: ReactNode }
+type ResultProps = { correct: boolean; children: ReactNode }
 
-function Result({ certo, children }: ResultProps) {
-  const Icon = certo ? CheckIcon : XIcon
+function Result({ correct, children }: ResultProps) {
+  const Icon = correct ? CheckIcon : XIcon
   return (
-    <p className={`flex items-center gap-2 font-semibold ${certo ? 'text-folha-escuro' : 'text-tomate-escuro'}`}>
+    <p className={`flex items-center gap-2 font-semibold ${correct ? 'text-folha-escuro' : 'text-tomate-escuro'}`}>
       <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
@@ -46,29 +46,29 @@ function Progress({ doneCount, total }: ProgressProps) {
   )
 }
 
-type AnswerFooterProps = { cartao: Card; nivel: CardLevel | null; onLevelChange: (nivel: CardLevel) => void }
+type AnswerFooterProps = { card: Card; level: CardLevel | null; onLevelChange: (level: CardLevel) => void }
 
-function AnswerFooter({ cartao, nivel, onLevelChange }: AnswerFooterProps) {
+function AnswerFooter({ card, level, onLevelChange }: AnswerFooterProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-fraca">
-      {cartao.fonte && (
+      {card.source && (
         <a
-          href={cartao.fonte.url}
+          href={card.source.url}
           target="_blank"
           rel="noreferrer"
           className="min-w-0 break-words underline underline-offset-2 hover:text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
         >
-          Source: <span lang="pt-BR">{cartao.fonte.titulo}</span>
+          Source: <span lang="pt-BR">{card.source.title}</span>
         </a>
       )}
       <label className="flex items-center gap-2">
         <span className="shrink-0">Card level</span>
         <select
-          value={nivel ?? ''}
+          value={level ?? ''}
           onChange={(event) => onLevelChange(event.target.value as CardLevel)}
           className={`${FIELD} text-tinta`}
         >
-          {nivel === null && <option value="">No level</option>}
+          {level === null && <option value="">No level</option>}
           {Object.entries(LEVEL_NAMES).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -83,48 +83,48 @@ function AnswerFooter({ cartao, nivel, onLevelChange }: AnswerFooterProps) {
 type SessionCardProps = {
   item: SessionItem
   session: SessionProgress
-  formato: CardFormat
+  format: CardFormat
   seconds: number | null
-  nivel: CardLevel | null
-  onAnswer: (certo: boolean, ms: number) => void
+  level: CardLevel | null
+  onAnswer: (correct: boolean, ms: number) => void
   onTimeOut: () => void
   onAdvance: () => void
-  onLevelChange: (nivel: CardLevel) => void
+  onLevelChange: (level: CardLevel) => void
   onEnd: () => void
 }
 
 export default function SessionCard({
-  item: { cartao, order, shown, practice },
+  item: { card, order, shown, practice },
   session,
-  formato,
+  format,
   seconds,
-  nivel,
+  level,
   onAnswer,
   onTimeOut,
   onAdvance,
   onLevelChange,
   onEnd,
 }: SessionCardProps) {
-  const answered = session.resposta !== null
+  const answered = session.answer !== null
   const [flipped, setFlipped] = useState(false)
   const [chosen, setChosen] = useState<number | null>(null)
   const duration = useDuration()
   const msUntilFlip = useRef(0)
-  const pergunta = useRef<HTMLHeadingElement>(null)
-  const resposta = useRef<HTMLDivElement>(null)
+  const question = useRef<HTMLHeadingElement>(null)
+  const answerArea = useRef<HTMLDivElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => pergunta.current?.focus(), [])
+  useEffect(() => question.current?.focus(), [])
   // Without scrolling: the result and the explanation come before the button that gets the focus
   useEffect(() => {
     if (answered) next.current?.focus({ preventScroll: true })
   }, [answered])
   useEffect(() => {
-    if (flipped) resposta.current?.focus({ preventScroll: true })
+    if (flipped) answerArea.current?.focus({ preventScroll: true })
   }, [flipped])
 
-  const flashcard = formato === 'flashcards'
-  const afirmacao = formato === 'verdadeiro-falso' && shown !== null ? cartao.alternativas[shown] : undefined
+  const flashcard = format === 'flashcards'
+  const statement = format === 'true-false' && shown !== null ? card.options[shown] : undefined
   const revealed = flashcard ? flipped : answered
 
   const withTime = seconds !== null
@@ -141,11 +141,11 @@ export default function SessionCard({
     setFlipped(true)
   }
 
-  const answer = (certo: boolean) => onAnswer(certo, flashcard ? msUntilFlip.current : duration())
+  const answer = (correct: boolean) => onAnswer(correct, flashcard ? msUntilFlip.current : duration())
 
-  function choose(index: number, { certa }: CardOption) {
+  function choose(index: number, { correct }: CardOption) {
     setChosen(index)
-    answer(certa)
+    answer(correct)
   }
 
   return (
@@ -155,63 +155,63 @@ export default function SessionCard({
         {withTime && <TimeBar remaining={remaining} seconds={seconds} />}
         <div className="space-y-2">
           <p className="text-sm text-tinta-fraca">
-            {topicName(cartao.assunto)}, <span lang="pt-BR">{cartao.tema}</span>
+            {topicName(card.topic)}, <span lang="pt-BR">{card.theme}</span>
           </p>
           <h2
-            ref={pergunta}
+            ref={question}
             tabIndex={-1}
             lang="pt-BR"
             className="break-words text-lg font-semibold leading-snug outline-none"
           >
-            <TextWithCode texto={afirmacao ? afirmacao.afirmacao : cartao.pergunta} />
+            <TextWithCode text={statement ? statement.statement : card.question} />
           </h2>
-          {flashcard && cartao.dica !== '' && (
+          {flashcard && card.hint !== '' && (
             <p lang="pt-BR" className="break-words text-tinta-fraca">
-              {cartao.dica}
+              {card.hint}
             </p>
           )}
           {practice && <p className="text-sm text-tinta-fraca">Practice: the review date stays the same.</p>}
         </div>
 
         <div role="status" aria-label="Result" className="empty:hidden">
-          {session.resposta !== null && (
-            <Result certo={session.resposta}>
-              {finished ? 'Time is up' : session.resposta ? 'Correct' : 'Not quite'}
-              {afirmacao && `. The answer is ${afirmacao.certa}`}
+          {session.answer !== null && (
+            <Result correct={session.answer}>
+              {finished ? 'Time is up' : session.answer ? 'Correct' : 'Not quite'}
+              {statement && `. The answer is ${statement.correct}`}
             </Result>
           )}
           {flashcard && flipped && finished && <p className="font-semibold">Time is up</p>}
         </div>
 
         {revealed && (
-          <div ref={resposta} tabIndex={-1} className="space-y-4 outline-none">
-            {afirmacao && (
+          <div ref={answerArea} tabIndex={-1} className="space-y-4 outline-none">
+            {statement && (
               <p lang="pt-BR" className="break-words font-medium">
-                <TextWithCode texto={cartao.pergunta} />
+                <TextWithCode text={card.question} />
               </p>
             )}
-            <Explanations cartao={cartao} order={formato === 'alternativas' ? order : undefined} chosen={chosen} />
-            <AnswerFooter cartao={cartao} nivel={nivel} onLevelChange={onLevelChange} />
+            <Explanations card={card} order={format === 'multiple-choice' ? order : undefined} chosen={chosen} />
+            <AnswerFooter card={card} level={level} onLevelChange={onLevelChange} />
           </div>
         )}
 
-        {formato === 'alternativas' && !answered && (
+        {format === 'multiple-choice' && !answered && (
           <ul className="space-y-2">
-            {inOrder(cartao, order).map(({ option, index }) => (
+            {inOrder(card, order).map(({ option, index }) => (
               <li key={index}>
                 <button type="button" lang="pt-BR" className={OPTION} onClick={() => choose(index, option)}>
-                  <TextWithCode texto={option.texto} />
+                  <TextWithCode text={option.text} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {afirmacao && !answered && (
+        {statement && !answered && (
           <div className="grid grid-cols-2 gap-2">
-            <Button className="min-h-12" onClick={() => answer(afirmacao.certa)}>
+            <Button className="min-h-12" onClick={() => answer(statement.correct)}>
               True
             </Button>
-            <Button className="min-h-12" onClick={() => answer(!afirmacao.certa)}>
+            <Button className="min-h-12" onClick={() => answer(!statement.correct)}>
               False
             </Button>
           </div>

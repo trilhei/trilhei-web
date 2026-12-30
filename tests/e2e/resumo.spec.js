@@ -28,23 +28,23 @@ test('UC-06 e UC-10: escolher 10 minutos; o foco feito hoje aparece no resumo, c
 
 test('UC-12: a rotina da semana vira uma linha, e a tarefa excluída continua no resumo', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 25, 18, 0) })
-  const dias = [21, 22, 23, 24, 25]
-  const em = (day) => new Date(2026, 11, day, 9).toISOString()
+  const days = [21, 22, 23, 24, 25]
+  const at = (day) => new Date(2026, 11, day, 9).toISOString()
   await comTarefas(page, [
-    ...dias.map((day) => ({
+    ...days.map((day) => ({
       id: `d${day}`,
       title: 'Duolingo',
-      iscompleted: true,
-      completedAt: em(day),
+      completed: true,
+      completedAt: at(day),
       pomodorosDone: 1,
     })),
     { id: 'x', title: 'Old idea' },
   ])
   await page.evaluate(
-    (focos) => localStorage.setItem('focos', JSON.stringify(focos)),
+    (focusSessions) => localStorage.setItem('focusSessions', JSON.stringify(focusSessions)),
     [
-      ...dias.map((day) => ({ id: `d${day}:1`, taskId: `d${day}`, title: 'Duolingo', em: em(day), minutos: 10 })),
-      { id: 'x:1', taskId: 'x', title: 'Old idea', em: em(22) },
+      ...days.map((day) => ({ id: `d${day}:1`, taskId: `d${day}`, title: 'Duolingo', at: at(day), minutes: 10 })),
+      { id: 'x:1', taskId: 'x', title: 'Old idea', at: at(22) },
     ],
   )
   await page.goto('/task/x')

@@ -4,15 +4,15 @@ import { renderApp } from '../../helpers/renderApp'
 
 const TODAY = '2026-12-23'
 const section = (name) => screen.queryByRole('region', { name })
-const titulos = (nome) =>
-  section(nome)
-    ? within(section(nome))
+const titulos = (name) =>
+  section(name)
+    ? within(section(name))
         .queryAllByRole('listitem')
         .map((li) => li.querySelector('.font-medium').textContent)
     : []
-const action = (titulo, name) =>
+const action = (title, name) =>
   fireEvent.click(
-    within(screen.getByRole('button', { name: `Drag: ${titulo}` }).closest('li')).getByRole('button', { name }),
+    within(screen.getByRole('button', { name: `Drag: ${title}` }).closest('li')).getByRole('button', { name }),
   )
 const notice = () => screen.queryByText('Moved to tomorrow')
 const saved = () => JSON.parse(localStorage.getItem('tasks'))
@@ -25,7 +25,7 @@ describe('planejar pelos botões', () => {
     localStorage.setItem(
       'tasks',
       JSON.stringify([
-        { id: 'a', title: 'A', dueDate: '2026-12-20', repeat: 'semanal' },
+        { id: 'a', title: 'A', dueDate: '2026-12-20', repeat: 'weekly' },
         { id: 'b', title: 'B', todaySince: TODAY },
         { id: 'c', title: 'C' },
       ]),

@@ -36,11 +36,11 @@ export const routes: RouteObject[] = [
     element: <CardsPage />,
   },
   {
-    path: '/review/path/:trilhaId',
+    path: '/review/path/:pathId',
     element: <PathPage />,
   },
   {
-    path: '/review/:assunto?',
+    path: '/review/:topic?',
     element: <ReviewPage />,
   },
   {

@@ -19,7 +19,7 @@ const last = ({ play, stop }) => {
 
 function abrir(sound) {
   localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Ler', focusMinutes: 5 }]))
-  if (sound) localStorage.setItem('som', JSON.stringify(sound))
+  if (sound) localStorage.setItem('sound', JSON.stringify(sound))
   const player = tocadorFalso()
   return { player, ...renderApp('/task/a', { player }) }
 }
@@ -47,20 +47,20 @@ describe('ruído durante o foco', () => {
     await p.click(option('Pink'))
     expect(last(player)).toBe('silêncio')
     await p.click(botao('Start'))
-    expect(last(player)).toBe('rosa')
+    expect(last(player)).toBe('pink')
     await p.click(botao('Pause'))
     expect(last(player)).toBe('silêncio')
     await p.click(botao('Resume'))
-    expect(last(player)).toBe('rosa')
+    expect(last(player)).toBe('pink')
     await p.click(botao('Restart'))
     expect(last(player)).toBe('silêncio')
   })
 
   it('para no fim do foco e continua parado com o descanso rodando', async () => {
-    const { player } = abrir({ tipo: 'marrom', volume: 40 })
+    const { player } = abrir({ type: 'brown', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    expect(last(player)).toBe('marrom')
+    expect(last(player)).toBe('brown')
     act(() => vi.advanceTimersByTime(5 * 60_000 + 500))
     expect(last(player)).toBe('silêncio')
     await p.click(botao('Start'))
@@ -70,7 +70,7 @@ describe('ruído durante o foco', () => {
   })
 
   it('pular o foco para o ruído', async () => {
-    const { player } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player } = abrir({ type: 'pink', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
     await p.click(botao('Skip to break'))
@@ -78,20 +78,20 @@ describe('ruído durante o foco', () => {
   })
 
   it('trocar o ruído com o foco rodando não mexe no tempo', async () => {
-    const { player } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player } = abrir({ type: 'pink', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    const before = JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm
+    const before = JSON.parse(localStorage.getItem('pomodoro')).byTask.a.endsAt
     await p.click(option('White'))
-    expect(last(player)).toBe('branco')
-    expect(JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm).toBe(before)
+    expect(last(player)).toBe('white')
+    expect(JSON.parse(localStorage.getItem('pomodoro')).byTask.a.endsAt).toBe(before)
     await p.click(option('Off'))
     expect(last(player)).toBe('silêncio')
     expect(botao('Pause')).toBeInTheDocument()
   })
 
   it('o volume muda na hora e fica guardado para a próxima vez', async () => {
-    const { player, unmount } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player, unmount } = abrir({ type: 'pink', volume: 40 })
     fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '75' } })
     expect(player.changeVolume).toHaveBeenLastCalledWith(75)
     unmount()
@@ -101,7 +101,7 @@ describe('ruído durante o foco', () => {
   })
 
   it('ir para a lista mantém o som, e concluir a tarefa o encerra', async () => {
-    const { player } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player } = abrir({ type: 'pink', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
     player.stop.mockClear()
@@ -116,21 +116,21 @@ describe('ruído durante o foco', () => {
     localStorage.setItem(
       'pomodoro',
       JSON.stringify({
-        ativa: 'a',
-        porTarefa: {
+        active: 'a',
+        byTask: {
           a: {
-            periodo: 'foco',
-            rodando: true,
-            fimEm: now + 200_000,
-            restanteMs: 300_000,
-            focosConcluidos: 0,
-            minutos: 5,
+            period: 'focus',
+            running: true,
+            endsAt: now + 200_000,
+            remainingMs: 300_000,
+            completedFocuses: 0,
+            minutes: 5,
           },
         },
       }),
     )
-    const { player } = abrir({ tipo: 'rosa', volume: 40 })
-    expect(last(player)).toBe('rosa')
+    const { player } = abrir({ type: 'pink', volume: 40 })
+    expect(last(player)).toBe('pink')
     expect(player.wake).not.toHaveBeenCalled()
     fireEvent.pointerUp(document.body)
     expect(player.wake).toHaveBeenCalled()
@@ -138,9 +138,9 @@ describe('ruído durante o foco', () => {
 
   it('a escolha feita em outra aba aparece nesta', () => {
     abrir()
-    const newValue = JSON.stringify({ tipo: 'branco', volume: 20 })
+    const newValue = JSON.stringify({ type: 'white', volume: 20 })
     act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: 'som', newValue, storageArea: localStorage }))
+      window.dispatchEvent(new StorageEvent('storage', { key: 'sound', newValue, storageArea: localStorage }))
     })
     expect(option('White')).toBeChecked()
   })

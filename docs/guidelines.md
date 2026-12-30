@@ -6,12 +6,12 @@ How to write code in this project. The limits of what an AI assistant can do are
 
 | What it is | Where it goes |
 | ---------- | ------------- |
-| Business rule (math, dates, validation) | A pure function in the folder of its subject: `src/tasks/`, `src/pomodoro/`, `src/focos/`, `src/backup/` |
+| Business rule (math, dates, validation) | A pure function in the folder of its subject: `src/tasks/`, `src/pomodoro/`, `src/focuses/`, `src/backup/` |
 | Change to the task list | An action in `src/tasks/tasksReducer.js`, exposed by `useTasks` |
-| Reading and writing in the browser | The `storage.js` of the folder |
+| Reading and writing in the browser | The `storage.ts` of the folder |
 | Clock, events and effects | Provider or hook |
 | Looks and clicks | Component in `src/components/`, with no business rule inside |
-| Screen with an address | `src/pages/`, with the route in `src/router.jsx` |
+| Screen with an address | `src/pages/`, with the route in `src/router.tsx` |
 
 ## Code
 
@@ -23,7 +23,7 @@ How to write code in this project. The limits of what an AI assistant can do are
 - An effect that creates an interval or listens to an event returns the cleanup.
 - Existing names stay in Portuguese until their file is converted to TypeScript (decision 70). A new file is born with English names from the [glossary](specs/14-engineering-rules.md#glossary). Follow the style of the file you are editing, including quotes and semicolons.
 - A comment only explains a reason the code does not show.
-- Reuse what exists before creating: `Button`, `Input`, `PageHeader`, `SortableList`, `src/lib/datas.js`.
+- Reuse what exists before creating: `Button`, `Input`, `PageHeader`, `SortableList`, `src/lib/dates.ts`.
 - Change only what the task asks for. An improvement found on the way is reported, and becomes another commit or another branch.
 
 ## Interface and accessibility
@@ -43,7 +43,7 @@ How to write code in this project. The limits of what an AI assistant can do are
 - The person's text is shown by React as text. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are forbidden.
 - No data leaves the device: no external request, usage tracking, font or script from another site.
 - The CSP in `vercel.json` is never loosened for a feature to pass. Find another way.
-- An imported file has a size limit, is validated and goes through `normalizar()`.
+- An imported file has a size limit, is validated and goes through `normalize`.
 - Passwords, tokens, `.env` and personal data never go into code, tests, commits or PRs.
 
 ## Tests

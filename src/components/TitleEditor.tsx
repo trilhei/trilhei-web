@@ -31,7 +31,7 @@ export default function TitleEditor({ title: current, onSave, onCancel }: Props)
         <Input
           type="text"
           autoFocus
-          maxLength={LIMITS.titulo}
+          maxLength={LIMITS.title}
           value={title}
           onChange={(event) => {
             setTitle(event.target.value)

@@ -17,7 +17,7 @@ export default function MissingBasics({ basics, addressOfBasic }: Props) {
             lang="pt-BR"
             className="inline-block rounded py-2.5 font-medium text-tinta underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
           >
-            {base.tema}
+            {base.theme}
           </Link>
         </Fragment>
       ))}

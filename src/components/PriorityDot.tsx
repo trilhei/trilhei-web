@@ -1,22 +1,22 @@
 import type { Priority } from '../tasks/model'
 
 const DOTS = {
-  alta: { color: 'bg-tomate', texto: 'High priority' },
-  media: { color: 'bg-ambar', texto: 'Medium priority' },
-  baixa: { color: 'bg-ceu', texto: 'Low priority' },
+  high: { color: 'bg-tomate', text: 'High priority' },
+  medium: { color: 'bg-ambar', text: 'Medium priority' },
+  low: { color: 'bg-ceu', text: 'Low priority' },
 }
 
 type Props = { priority: Priority }
 
 export default function PriorityDot({ priority }: Props) {
-  const { color, texto } = DOTS[priority]
+  const { color, text } = DOTS[priority]
   return (
     <span
-      data-prioridade={priority}
-      title={texto}
+      data-priority={priority}
+      title={text}
       className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-full ${color}`}
     >
-      <span className="sr-only">{texto}</span>
+      <span className="sr-only">{text}</span>
     </span>
   )
 }

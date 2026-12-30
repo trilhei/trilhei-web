@@ -1,12 +1,12 @@
 import type { TextStorage } from '../lib/textStorage'
 
-const KEY = 'tema'
+const KEY = 'theme'
 
 export const COLOR_THEMES = [
-  { id: 'padrao', nome: 'Gray' },
-  { id: 'claro', nome: 'Light' },
-  { id: 'escuro', nome: 'Dark' },
-  { id: 'dracula', nome: 'Dracula' },
+  { id: 'default', name: 'Gray' },
+  { id: 'light', name: 'Light' },
+  { id: 'dark', name: 'Dark' },
+  { id: 'dracula', name: 'Dracula' },
 ] as const
 
 export type ThemeId = (typeof COLOR_THEMES)[number]['id']
@@ -24,9 +24,9 @@ export function loadTheme(storage: TextStorage) {
   }
 }
 
-export function saveTheme(storage: TextStorage, tema: ThemeId) {
+export function saveTheme(storage: TextStorage, theme: ThemeId) {
   try {
-    storage.setItem(KEY, JSON.stringify(tema))
+    storage.setItem(KEY, JSON.stringify(theme))
     return true
   } catch (error) {
     console.error('Could not save the chosen theme.', error)
@@ -34,8 +34,8 @@ export function saveTheme(storage: TextStorage, tema: ThemeId) {
   }
 }
 
-export function applyTheme(tema: ThemeId, page = document) {
-  page.documentElement.dataset.tema = tema
+export function applyTheme(theme: ThemeId, page = document) {
+  page.documentElement.dataset.theme = theme
   const background = getComputedStyle(page.body).backgroundColor
   // The phone's bar follows the background of the app
   if (background) page.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)

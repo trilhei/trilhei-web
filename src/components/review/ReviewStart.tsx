@@ -17,7 +17,7 @@ import type { ReactNode } from 'react'
 import type { CardFormat, CardLevel } from '../../cards/model'
 
 // What the app says about each topic, and about each theme of it
-const introductions: Record<string, { texto: string; temas: Record<string, string> }> = introduction
+const introductions: Record<string, { text: string; themes: Record<string, string> }> = introduction
 
 const ALL = ''
 const LEVELS: InlineOption<CardLevel | ''>[] = [
@@ -26,10 +26,10 @@ const LEVELS: InlineOption<CardLevel | ''>[] = [
 ]
 const FORMATS: InlineOption<CardFormat>[] = [
   { value: 'flashcards', label: 'Flashcards' },
-  { value: 'alternativas', label: 'Multiple choice' },
-  { value: 'verdadeiro-falso', label: 'True or false' },
+  { value: 'multiple-choice', label: 'Multiple choice' },
+  { value: 'true-false', label: 'True or false' },
 ]
-const COUNTS: InlineOption<ReviewPreferences['quantidade']>[] = [
+const COUNTS: InlineOption<ReviewPreferences['count']>[] = [
   ...([10, 20, 30] as const).map((value) => ({ value, label: value, description: `${value} cards` })),
   { value: 0, label: 'All', description: 'All cards' },
 ]
@@ -38,21 +38,21 @@ const TIME = [
   { value: 'on', label: 'On' },
 ]
 
-type Theme = { value: string | null; nome: string; total: number; language?: string }
+type Theme = { value: string | null; name: string; total: number; language?: string }
 
 // What the session is made of. The format here is one that fits the chosen cards
-export type SessionCards = { cartoes: Card[]; formato: CardFormat }
+export type SessionCards = { cards: Card[]; format: CardFormat }
 
-type ThemesProps = { cartoes: Card[]; value: string | null; onChange: (tema: string | null) => void }
+type ThemesProps = { cards: Card[]; value: string | null; onChange: (theme: string | null) => void }
 
-function Themes({ cartoes, value, onChange }: ThemesProps) {
-  const nomes = [...new Set(cartoes.map(({ tema }) => tema))]
-  const temas: Theme[] = [
-    { value: null, nome: 'All themes', total: cartoes.length },
-    ...nomes.map((nome) => ({
-      value: nome,
-      nome,
-      total: cartoes.filter(({ tema }) => tema === nome).length,
+function Themes({ cards, value, onChange }: ThemesProps) {
+  const names = [...new Set(cards.map(({ theme }) => theme))]
+  const themes: Theme[] = [
+    { value: null, name: 'All themes', total: cards.length },
+    ...names.map((name) => ({
+      value: name,
+      name,
+      total: cards.filter(({ theme }) => theme === name).length,
       language: 'pt-BR',
     })),
   ]
@@ -60,19 +60,19 @@ function Themes({ cartoes, value, onChange }: ThemesProps) {
     <fieldset className="min-w-0 text-sm">
       <legend className="mb-1 font-medium text-tinta-fraca">Theme</legend>
       <div className="flex flex-wrap gap-2">
-        {temas.map(({ value: tema, nome, total, language }) => (
-          <label key={nome} className="relative max-w-full cursor-pointer">
+        {themes.map(({ value: theme, name, total, language }) => (
+          <label key={name} className="relative max-w-full cursor-pointer">
             <input
               type="radio"
-              name="tema"
-              aria-label={nome}
+              name="theme"
+              aria-label={name}
               lang={language}
-              checked={value === tema}
-              onChange={() => onChange(tema)}
+              checked={value === theme}
+              onChange={() => onChange(theme)}
               className="peer sr-only"
             />
             <span className="flex min-h-10 items-center gap-2 rounded-xl bg-fundo px-3 font-medium transition-colors hover:bg-apagado peer-checked:bg-destaque peer-checked:text-sobre peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-tinta">
-              <span lang={language}>{nome}</span>
+              <span lang={language}>{name}</span>
               <span className="tabular-nums opacity-80">{total}</span>
             </span>
           </label>
@@ -82,23 +82,23 @@ function Themes({ cartoes, value, onChange }: ThemesProps) {
   )
 }
 
-type ParagraphProps = { texto: string | undefined }
+type ParagraphProps = { text: string | undefined }
 
-function Paragraph({ texto }: ParagraphProps) {
-  if (!texto) return null
+function Paragraph({ text }: ParagraphProps) {
+  if (!text) return null
   return (
     <p lang="pt-BR" className="text-tinta">
-      <TextWithCode texto={texto} />
+      <TextWithCode text={text} />
     </p>
   )
 }
 
-type OptionsProps<T> = InlineOptionsProps<T> & { titulo: string; help?: ReactNode }
+type OptionsProps<T> = InlineOptionsProps<T> & { title: string; help?: ReactNode }
 
-function Options<T extends string | number>({ titulo, help, ...props }: OptionsProps<T>) {
+function Options<T extends string | number>({ title, help, ...props }: OptionsProps<T>) {
   return (
     <fieldset className="min-w-0 text-sm">
-      <legend className="mb-1 font-medium text-tinta-fraca">{titulo}</legend>
+      <legend className="mb-1 font-medium text-tinta-fraca">{title}</legend>
       <InlineOptions {...props} />
       {help && <p className="mt-1 text-tinta-fraca">{help}</p>}
     </fieldset>
@@ -106,102 +106,99 @@ function Options<T extends string | number>({ titulo, help, ...props }: OptionsP
 }
 
 type ReviewStartProps = {
-  cartoes: Card[]
-  revisoes: CardReviews
+  cards: Card[]
+  cardReviews: CardReviews
   basics: ReactNode
-  assunto: string | null
-  tema: string | null
-  preferencias: ReviewPreferences
+  topic: string | null
+  theme: string | null
+  preferences: ReviewPreferences
   today: string
   onPreferencesChange: (part: Partial<ReviewPreferences>) => void
-  onThemeChange: (tema: string | null) => void
+  onThemeChange: (theme: string | null) => void
   onHide?: (() => void) | undefined
   onStart: (choice: SessionCards) => void
 }
 
 export default function ReviewStart({
-  cartoes,
-  revisoes,
+  cards,
+  cardReviews,
   basics,
-  assunto,
-  tema,
-  preferencias,
+  topic,
+  theme,
+  preferences,
   today,
   onPreferencesChange,
   onThemeChange,
   onHide,
   onStart,
 }: ReviewStartProps) {
-  const { nivel, quantidade, tempo, niveis } = preferencias
-  const ofTopic = cartoes.filter((cartao) => cartao.assunto === assunto)
+  const { level, count, timed, levels } = preferences
+  const ofTopic = cards.filter((card) => card.topic === topic)
 
-  const chosenItems = filterCards(cartoes, { ...preferencias, assunto, tema })
-  const isUnused = (value: CardFormat) =>
-    chosenItems.length > 0 && !chosenItems.some((cartao) => fitsFormat(value, cartao))
-  const formato = isUnused(preferencias.formato) ? 'flashcards' : preferencias.formato
-  const ofSession = chosenItems.filter((cartao) => fitsFormat(formato, cartao))
-  const leftOut = chosenItems.filter((cartao) => !fitsFormat(formato, cartao))
-  const openLeftOut = leftOut.filter(({ tipo }) => tipo === 'aberta').length
+  const chosenItems = filterCards(cards, { ...preferences, topic, theme })
+  const isUnused = (value: CardFormat) => chosenItems.length > 0 && !chosenItems.some((card) => fitsFormat(value, card))
+  const format = isUnused(preferences.format) ? 'flashcards' : preferences.format
+  const ofSession = chosenItems.filter((card) => fitsFormat(format, card))
+  const leftOut = chosenItems.filter((card) => !fitsFormat(format, card))
+  const openLeftOut = leftOut.filter(({ type }) => type === 'open').length
   const withoutStatements = leftOut.length - openLeftOut
-  const forToday = ofSession.filter(({ id }) => status(revisoes[id], today) === 'due').length
+  const forToday = ofSession.filter(({ id }) => status(cardReviews[id], today) === 'due').length
 
   function levelHelp() {
-    if (assunto === null) return 'Follows your past answers in each topic.'
-    return `Your level in ${topicName(assunto)}: ${LEVEL_NAMES[currentLevel(ofTopic, revisoes, niveis)]}`
+    if (topic === null) return 'Follows your past answers in each topic.'
+    return `Your level in ${topicName(topic)}: ${LEVEL_NAMES[currentLevel(ofTopic, cardReviews, levels)]}`
   }
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
-      {assunto !== null && (
+      {topic !== null && (
         <>
-          <Paragraph texto={introductions[assunto]?.texto} />
-          <Themes cartoes={ofTopic} value={tema} onChange={onThemeChange} />
+          <Paragraph text={introductions[topic]?.text} />
+          <Themes cards={ofTopic} value={theme} onChange={onThemeChange} />
           <div aria-live="polite" className="empty:hidden">
-            {tema !== null && <Paragraph texto={introductions[assunto]?.temas[tema]} />}
+            {theme !== null && <Paragraph text={introductions[topic]?.themes[theme]} />}
             {basics}
           </div>
         </>
       )}
       <Progress
-        cartoes={
-          assunto === null ? cartoes.filter((cartao) => !preferencias.escondidos.includes(cartao.assunto)) : ofTopic
-        }
-        revisoes={revisoes}
-        byTopic={assunto === null}
+        cards={topic === null ? cards.filter((card) => !preferences.hidden.includes(card.topic)) : ofTopic}
+        cardReviews={cardReviews}
+        byTopic={topic === null}
         today={today}
         onChooseTheme={onThemeChange}
       />
       <Options
-        titulo="Level"
-        help={nivel === null && levelHelp()}
-        nome="nivel"
+        title="Level"
+        help={level === null && levelHelp()}
+        name="level"
         layout="grid grid-cols-2 sm:grid-cols-4"
         options={LEVELS}
-        value={nivel ?? ALL}
-        onChange={(newItem) => onPreferencesChange({ nivel: newItem || null })}
+        value={level ?? ALL}
+        onChange={(newItem) => onPreferencesChange({ level: newItem || null })}
       />
       <Options
-        titulo="Format"
-        nome="formato"
+        title="Format"
+        name="format"
         layout="grid grid-cols-3"
         options={FORMATS.map((option) => ({ ...option, disabled: isUnused(option.value) }))}
-        value={formato}
-        onChange={(newItem) => onPreferencesChange({ formato: newItem })}
+        value={format}
+        onChange={(newItem) => onPreferencesChange({ format: newItem })}
       />
       <Options
-        titulo="Cards"
-        nome="quantidade"
+        title="Cards"
+        name="count"
         options={COUNTS}
-        value={quantidade}
-        onChange={(newItem) => onPreferencesChange({ quantidade: newItem })}
+        value={count}
+        onChange={(newItem) => onPreferencesChange({ count: newItem })}
       />
       <Options
-        titulo="Time limit"
-        help={tempo && `${secondsPerCard(formato)} seconds per card`}
-        nome="tempo"
+        title="Time limit"
+        help={timed && `${secondsPerCard(format)} seconds per card`}
+        name="timed"
         options={TIME}
-        value={tempo ? 'on' : 'off'}
-        onChange={(newItem) => onPreferencesChange({ tempo: newItem === 'on' })}
+        value={timed ? 'on' : 'off'}
+        onChange={(newItem) => onPreferencesChange({ timed: newItem === 'on' })}
       />
 
       <div aria-live="polite" className="text-sm text-tinta-fraca">
@@ -225,15 +222,15 @@ export default function ReviewStart({
       </div>
 
       <Button
-        variant="foco"
+        variant="focus"
         className="w-full"
         disabled={ofSession.length === 0}
-        onClick={() => onStart({ cartoes: chosenItems, formato })}
+        onClick={() => onStart({ cards: chosenItems, format })}
       >
         Start
       </Button>
 
-      {assunto !== null && onHide && (
+      {topic !== null && onHide && (
         <Button variant="subtle" className="w-full text-sm" onClick={onHide}>
           Hide this topic
         </Button>
