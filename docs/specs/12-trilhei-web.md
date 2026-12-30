@@ -42,21 +42,28 @@ Nada se perde. Ele muda de papel em três momentos (decisão 64):
 | Parte | O que entra | Dados reais? |
 | ----- | ----------- | ------------ |
 | 1 | Repositório na organização, com o código atual, a verificação, a `main` protegida e um endereço de teste | Não |
-| 2 | TypeScript, uma pasta por vez | Não |
+| 2 | TypeScript em todo o código, da base para a tela | Não |
 | 3 | Nome, ícone e endereço definitivos, e a passagem dos dados | Sim |
 | 4 | Encerramento do repositório atual | Sim, no app novo |
 
 ### Ordem do TypeScript
 
-Cada linha é um PR. A ordem vai do que não depende de ninguém ao que depende de tudo.
+No fim, o código inteiro está em TypeScript: o app, os testes e a configuração. A conversão vai da base para a tela, e cada etapa usa só tipos que já existem.
 
-| Ordem | Pastas | Por que nesta posição |
-| ----- | ------ | --------------------- |
-| 1 | Configuração, `src/lib/` | São 82 linhas, e servem para acertar o `tsconfig` e a verificação |
-| 2 | `src/tasks/`, `src/focos/`, `src/metas/` | Formatos e regras que o servidor vai receber primeiro |
-| 3 | `src/cards/`, `src/backup/` | A cópia usa os formatos de todas as outras |
-| 4 | `src/pomodoro/`, `src/sons/`, `src/tema/`, `src/hooks/`, `src/pwa/` | Regras que ficam só no aparelho |
-| 5 | `src/components/`, `src/pages/` | Usam os tipos de todas as anteriores |
+| Etapa | O que é convertido | Tamanho em `src/` | Por que nesta posição |
+| ----- | ------------------ | ----------------- | --------------------- |
+| 1. Base | Configuração do TypeScript, `src/lib/` e `src/hooks/` | 4 arquivos, 116 linhas | Não dependem de nada. Servem para acertar a verificação |
+| 2. Formatos e regras | Os arquivos sem React de `tasks`, `metas`, `pomodoro` e `focos`. Depois, os de `cards`, `backup`, `sons`, `tema` e `pwa` | 43 arquivos, 2.646 linhas | Definem os dados que todo o resto usa e que o servidor vai receber |
+| 3. Estado | Os providers, os contextos e os hooks de cada área | 16 arquivos, 750 linhas | Ligam as regras à tela |
+| 4. Componentes | `src/components/` | 63 arquivos, 3.684 linhas | Recebem os tipos prontos das etapas anteriores |
+| 5. Páginas e rotas | `src/pages/`, `router`, `AppProviders` e `main` | 13 arquivos, 1.059 linhas | Juntam tudo |
+| 6. Testes e ferramentas | `tests/`, `pwa/plugin.js` e as configurações do Vite, do Playwright e do Tailwind | 117 arquivos de teste | Até aqui eles ficam iguais, e por isso provam que o app não mudou |
+
+- **Por camada:** `tasks` e `metas` usam as regras uma da outra, então converter uma pasta inteira por vez deixaria tipos faltando. Pelas camadas, só `DesfazerProvider` usa algo de uma etapa posterior.
+- **Tamanho do PR:** cada etapa tem um ou mais PRs. A 2 é dividida nos dois grupos da tabela, e a 4 e a 6, por área.
+- **Só a conversão:** o PR não muda regra, nome nem visual. Um erro achado no caminho vira um PR separado, com teste.
+- **Durante a passagem:** JavaScript e TypeScript convivem, e os dois passam pelos mesmos testes.
+- **O que continua em JavaScript:** `public/tema.js` e `pwa/sw.js`, que chegam ao navegador sem compilação, e `postcss.config.js`, que pediria mais uma biblioteca.
 
 ## Premissas e dúvidas
 
@@ -64,7 +71,7 @@ Cada linha é um PR. A ordem vai do que não depende de ninguém ao que depende 
 | ------------------ | ------- | ----- | ----------- |
 | Repositório atual | Fica no ar durante a construção | Serve de cópia de segurança e de comparação | s |
 | Dono dos repositórios | Uma organização, com os dois públicos | Decisão 58 | s |
-| TypeScript | Estrito, uma pasta por vez | Decisão 62 | s |
+| TypeScript | Estrito, em todo o código e em etapas, começando pela base | Decisão 62 | s |
 | Ponto de partida | O código atual, com o histórico de commits | Traz os 993 testes e os 187 de navegador, que mostram se algo mudou | s |
 | Autoria no histórico novo | Só o e-mail privado do GitHub | O repositório nasce público | s |
 | Funções novas durante a construção | Esperam a parte 3 | Mantém os dois apps comparáveis | n |
@@ -103,8 +110,9 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 1. QUANDO um PR é aberto o sistema DEVE conferir os tipos com `tsc --noEmit`
 2. O sistema DEVE usar o modo estrito, e cada `any` DEVE ter o motivo escrito ao lado
 3. QUANDO um dado é lido do aparelho ou de um arquivo o sistema DEVE continuar passando pelas funções `normalizar`
-4. QUANDO uma pasta é convertida o sistema DEVE passar nos mesmos testes, sem mudar o que eles conferem
+4. QUANDO uma etapa é convertida o sistema DEVE passar nos mesmos testes, sem mudar o que eles conferem
 5. O sistema DEVE manter o pacote principal com no máximo 180 KB comprimidos
+6. QUANDO a etapa 6 termina o sistema DEVE recusar arquivo JavaScript novo fora das três exceções da [ordem](#ordem-do-typescript)
 
 **Teste independente**: trocar o tipo de um campo de tarefa em uma cópia faz a verificação falhar.
 
@@ -163,4 +171,4 @@ As linhas com `n` são perguntadas uma por vez antes da aprovação.
 
 - O arquivo exportado depois da passagem é igual ao de antes
 - 30 dias de uso no endereço novo sem precisar voltar ao antigo
-- Todas as pastas de `src/` em TypeScript, sem teste apagado nem afrouxado
+- Todo o código em TypeScript, fora as três exceções, sem teste apagado nem afrouxado

@@ -49,7 +49,7 @@ Uma entrega por vez, cada uma com branch própria. As da revisão e das metas fo
 | 27 | Base que ajuda a entender um conceito | [11, parte 3](specs/11-learning-paths.md) | No ar |
 | 28 | Cartões de lógica e matemática | [7, parte 6](specs/07-review-cards.md#lógica-e-matemática) | No ar |
 | 29 | O mesmo app em `trilhei-web` | [12, parte 1](specs/12-trilhei-web.md) | Aguarda aprovação |
-| 30 | TypeScript, uma pasta por vez | [12, parte 2](specs/12-trilhei-web.md#ordem-do-typescript) | Depois da 29 (decisão 62) |
+| 30 | TypeScript em todo o código, da base para a tela | [12, parte 2](specs/12-trilhei-web.md#ordem-do-typescript) | Depois da 29 (decisão 62) |
 | 31 | Nome, endereço e passagem dos dados | [12, parte 3](specs/12-trilhei-web.md) | Depois da 30 |
 | 32 | Encerrar o repositório atual | [12, parte 4](specs/12-trilhei-web.md) | Depois da convivência (decisão 64) |
 
