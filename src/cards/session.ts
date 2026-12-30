@@ -43,6 +43,13 @@ export function filterCards(cartoes: Card[], { assunto, tema, nivel, escondidos,
   )
 }
 
+// The options with their place in the card, in the order drawn for the session
+export const inOrder = ({ alternativas }: Pick<Card, 'alternativas'>, order: number[]) =>
+  order.flatMap((index) => {
+    const option = alternativas[index]
+    return option === undefined ? [] : [{ option, index }]
+  })
+
 const hasStatement = (certa: boolean) => (option: CardOption) => option.certa === certa && option.afirmacao !== ''
 
 // True or false needs a sentence written for it. An option alone is not a statement

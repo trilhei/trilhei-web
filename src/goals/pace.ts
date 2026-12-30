@@ -62,11 +62,12 @@ export function forecast(goal: Goal, today: string) {
 
 export function paceSummary(goal: Goal, today: string) {
   const dias = [...forecast(goal, today).values()]
-  if (dias.length === 0) return null
+  const endDay = dias.at(-1)
+  if (endDay === undefined) return null
   const sunday = endOfWeek(today)
   const monday = addDays(sunday, -6)
   const doneItems = stepsOf(goal).filter(({ feitaEm }) => feitaEm !== null && feitaEm >= monday && feitaEm <= sunday)
-  return { inWeek: doneItems.length + dias.filter((day) => day <= sunday).length, endDay: dias.at(-1) }
+  return { inWeek: doneItems.length + dias.filter((day) => day <= sunday).length, endDay }
 }
 
 function dayNames(dias: number[]) {
