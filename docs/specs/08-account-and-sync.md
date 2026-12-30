@@ -1,360 +1,360 @@
-# Conta e sincronização
+# Account and sync
 
-**Situação:** aprovada, ainda não construída. Volta ao plano depois do [app novo](12-trilhei-web.md) (decisão 65)
-**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](13-trilhei-api.md)
+**Status:** approved, not built yet. It comes after the [new app](12-trilhei-web.md) (decision 65)
+**Approval:** Dec 30, 2026 (decision 76). Python with FastAPI (decision 29), the two repositories (58), the server pattern (59) and the account and sync rules (65 to 68 and 73) had already been chosen. The server base is in [spec 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md)
 
-## Problema
+## Problem
 
-Os dados ficam presos a um aparelho. Quem usa o celular e o computador precisa exportar e importar à mão, e a revisão de cartões perderia o sentido: uma resposta dada no celular não chegaria ao computador. Também não há cópia se o aparelho for perdido.
+The data is stuck on one device. Whoever uses a phone and a computer has to export and import by hand, and card review would lose its meaning: an answer given on the phone would not reach the computer. There is also no backup if the device is lost.
 
-## Objetivos
+## Goals
 
-- Ver as mesmas tarefas e focos em todos os aparelhos da pessoa. Depois, as metas e os cartões
-- Atender a pessoa responsável e até 10 convidados adultos
-- Impedir que outra pessoa leia ou altere esses dados
-- Continuar usando o app sem internet, sem esperar pelo servidor
-- Servir de estudo: cada parte pequena, explicada e com testes que mostram o que ela garante
+- See the same tasks and focuses on all of the person's devices. Later, goals and cards
+- Serve the person responsible and up to 10 adult guests
+- Keep anyone else from reading or changing this data
+- Keep using the app offline, without waiting for the server
+- Serve as study: each part small, explained and with tests that show what it guarantees
 
-## Fora do escopo
+## Out of scope
 
-| Item | Por que ficou de fora |
-| ---- | --------------------- |
-| Cadastro aberto | Só entra quem tem convite. Abrir ao público pede outra especificação, com proteção contra abuso e revisão jurídica |
-| Entrar com Google ou outra rede | Depende de outra empresa, e quem não tem conta lá ficaria de fora |
-| Recuperar a senha por e-mail | Exige serviço de e-mail. Com até 10 convidados, a pessoa responsável gera o link |
-| Compartilhar tarefa, meta ou cartão entre contas | Cada conta só vê o que é dela (decisão 65) |
-| Menores de 18 anos | A lei tem regras próprias para esses dados |
-| Dados que nem quem administra consegue ler | Quem esquecesse a senha perderia tudo. O aviso de privacidade diz que há acesso técnico ao banco |
-| Tela para ver as versões guardadas de um conflito | A recuperação é feita por comando. Vira tela se for usada |
-| Timer em andamento e ruído escolhido em outro aparelho | O foco acontece em um aparelho por vez. O foco concluído sincroniza |
-| Aviso com o app fechado | Exige Web Push. Pode vir depois, com especificação própria |
-| Dividir em vários serviços | Um servidor só atende, e é mais fácil de entender e manter |
-| Chave de IA | Fica só no aparelho, fora da sincronização e do Export (decisão 75) |
-
-## Princípio que muda
-
-A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita também este texto. O princípio 6 muda antes, com a [especificação 13](13-trilhei-api.md#princípio-que-muda):
-
-| Princípio | Hoje | Proposta |
-| --------- | ---- | -------- |
-| 3. Os dados são da pessoa | Ficam no aparelho. O app não envia, não mede uso e não carrega nada de outros sites | Sem entrar na conta, nada sai do aparelho. Com a conta, os dados vão só para o servidor do próprio app, e a pessoa pode exportar e excluir tudo. O app não mede uso e não carrega nada de outros sites |
-
-A pergunta 7 do [plano](../roadmap.md) acompanha a mudança: "Funciona sem enviar dado para fora do aparelho, a não ser para a conta da própria pessoa?".
-
-## Quem participa
-
-| Quem | O que faz |
-| ---- | --------- |
-| Pessoa responsável | Convida, gera link de senha, desliga autenticador perdido e recupera cópia, por comando |
-| Convidado | Cria a própria conta com o convite. Não vê nem administra outra conta |
-| Pessoa sem conta | Usa o app só no aparelho, como hoje |
-
-## Casos de uso
-
-### UC-01: Convidar alguém
-
-- **Quem:** pessoa responsável e convidado
-- **Começa quando:** há menos de 10 convidados, e tudo o que vem [antes do primeiro](#antes-do-primeiro-convidado) está pronto
-- **Caminho principal:** 1. A pessoa responsável gera o convite por comando. 2. Envia o link por onde já conversa com o convidado. 3. Ele abre, lê o aviso de privacidade, confirma que tem 18 anos ou mais e cria a senha. 4. Decide se liga o autenticador
-- **Se o link venceu ou já foi usado:** o app diz para pedir outro
-- **Termina quando:** o convidado entra na conta
-
-### UC-02: Entrar em um segundo aparelho
-
-- **Quem:** pessoa com conta
-- **Começa quando:** ela abre o app em outro aparelho
-- **Caminho principal:** 1. Entra. 2. As tarefas da conta aparecem
-- **Se o aparelho já tem tarefas sem conta:** o app guarda uma cópia, mostra quantas há em cada lado e pergunta: juntar tudo ou usar só as da conta
-- **Termina quando:** os dois aparelhos mostram a mesma lista
-
-### UC-03: Sair da conta e emprestar o aparelho
-
-- **Quem:** duas pessoas com conta, no mesmo aparelho
-- **Começa quando:** a primeira escolhe sair
-- **Caminho principal:** 1. Se falta enviar algo, o app avisa quantas mudanças são. 2. Ela sai, e aparece a tela de entrar. 3. A segunda entra e vê só as tarefas dela
-- **Quando a primeira volta:** as tarefas dela continuam no aparelho, com o que faltava enviar
-- **Termina quando:** cada uma vê só o que é seu, e nada foi apagado
+| Item | Why it stays out |
+| ---- | ---------------- |
+| Open sign-up | Only invited people get in. Opening to the public needs another spec, with protection against abuse and a legal review |
+| Signing in with Google or another network | It depends on another company, and whoever has no account there would be left out |
+| Recovering the password by e-mail | It needs an e-mail service. With up to 10 guests, the person responsible generates the link |
+| Sharing a task, goal or card between accounts | Each account only sees what is theirs (decision 65) |
+| People under 18 | The law has its own rules for their data |
+| Data that not even the administrator can read | Whoever forgot the password would lose everything. The privacy notice says there is technical access to the database |
+| Screen to see the versions kept from a conflict | Recovery is done by command. It becomes a screen if it is used |
+| Running timer and chosen noise on another device | A focus happens on one device at a time. A finished focus syncs |
+| Alerts with the app closed | They need Web Push. They can come later, with their own spec |
+| Splitting into several services | A single server is enough, and is easier to understand and maintain |
+| AI key | It stays only on the device, out of sync and Export (decision 75) |
+
+## Principle that changes
+
+The [constitution](../constitution.md) only changes with approval. This text was accepted and enters it with the delivery (decision 76). Principle 6 changes earlier, with [spec 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md#princípio-que-muda):
+
+| Principle | Today | Accepted text |
+| --------- | ----- | ------------- |
+| 3. The data belongs to the person | It stays on the device. The app does not send data, does not measure usage and loads nothing from other sites | Without signing in, nothing leaves the device. With an account, the data only goes to the app's own server, and the person can export and delete everything. The app does not measure usage and loads nothing from other sites |
+
+Question 7 of the [roadmap](../roadmap.md) follows the change: "Does it work without sending data off the device, except to the person's own account?".
+
+## Who takes part
+
+| Who | What they do |
+| --- | ------------ |
+| Person responsible | Invites, generates password links, turns off a lost authenticator and recovers a backup, by command |
+| Guest | Creates their own account with the invitation. Does not see or manage another account |
+| Person with no account | Uses the app only on the device, as today |
+
+## Use cases
+
+### UC-01: Invite someone
+
+- **Who:** person responsible and guest
+- **Starts when:** there are fewer than 10 guests, and everything that comes [before the first one](#before-the-first-guest) is ready
+- **Main path:** 1. The person responsible generates the invitation by command. 2. Sends the link wherever they already talk to the guest. 3. The guest opens it, reads the privacy notice, confirms they are 18 or older and creates the password. 4. Decides whether to turn on the authenticator
+- **If the link expired or was already used:** the app says to ask for another
+- **Ends when:** the guest signs in
+
+### UC-02: Sign in on a second device
+
+- **Who:** person with an account
+- **Starts when:** they open the app on another device
+- **Main path:** 1. Signs in. 2. The account's tasks appear
+- **If the device already has tasks with no account:** the app keeps a copy, shows how many there are on each side and asks: merge everything or use only the account's
+- **Ends when:** both devices show the same list
+
+### UC-03: Log out and lend the device
+
+- **Who:** two people with accounts, on the same device
+- **Starts when:** the first one chooses to log out
+- **Main path:** 1. If something is still to be sent, the app says how many changes. 2. They log out, and the sign-in screen appears. 3. The second one signs in and only sees their own tasks
+- **When the first one comes back:** their tasks are still on the device, with what was still to be sent
+- **Ends when:** each one only sees what is theirs, and nothing was deleted
 
-### UC-04: Esquecer a senha
+### UC-04: Forget the password
 
-- **Quem:** convidado e pessoa responsável
-- **Começa quando:** o convidado avisa que não consegue entrar
-- **Caminho principal:** 1. A pessoa responsável confirma, por outro meio, que é ele pedindo. 2. Gera um link por comando. 3. O convidado cria outra senha, e todas as sessões dele terminam
-- **Se ele perdeu o autenticador:** a pessoa responsável o desliga por comando, com a mesma confirmação
-- **Termina quando:** ele entra com a senha nova
-
-## Entregas
-
-Cada parte tem branch e PR próprios.
-
-| Parte | O que entra | Dados reais? |
-| ----- | ----------- | ------------ |
-| 1 | Proteção do repositório atual: testes a cada PR, `main` protegida e alerta de biblioteca vulnerável | Não |
-| 2 | Base do servidor, na [especificação 13](13-trilhei-api.md) | Não |
-| 3 | Convite, entrar, sair, ver e encerrar sessões, exportar e excluir a conta | Só e-mail e senha da pessoa responsável |
-| 4 | Sincronizar tarefas e focos, com a cópia diária | Sim, depois da revisão de segurança |
-| 5 | Abrir para os convidados | Sim, quando a [lista](#antes-do-primeiro-convidado) estiver completa |
-| 6 | Sincronizar metas | Sim |
-| 7 | Sincronizar cartões, revisões e respostas | Sim |
-
-### Antes do primeiro convidado
+- **Who:** guest and person responsible
+- **Starts when:** the guest says they cannot sign in
+- **Main path:** 1. The person responsible confirms, through another channel, that the guest is the one asking. 2. Generates a link by command. 3. The guest creates another password, and all their sessions end
+- **If they lost the authenticator:** the person responsible turns it off by command, with the same confirmation
+- **Ends when:** they sign in with the new password
+
+## Deliveries
+
+Each part has its own branch and PR.
+
+| Part | What gets in | Real data? |
+| ---- | ------------ | ---------- |
+| 1 | Repository protection: tests on every PR, protected `main` and vulnerable library alerts | No |
+| 2 | Server base, in [spec 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) | No |
+| 3 | Invitation, signing in, logging out, seeing and ending sessions, exporting and deleting the account | Only the e-mail and password of the person responsible |
+| 4 | Sync tasks and focuses, with the daily backup | Yes, after the security review |
+| 5 | Open to guests | Yes, when the [list](#before-the-first-guest) is complete |
+| 6 | Sync goals | Yes |
+| 7 | Sync cards, reviews and answers | Yes |
+
+### Before the first guest
 
-- [ ] Tarefas e focos sincronizando, com as partes 3 e 4 no ar
-- [ ] App em português e inglês
-- [ ] Cópia diária funcionando, com um ensaio de recuperação feito
-- [ ] Exclusão da conta testada
-- [ ] Aviso de privacidade no app, nos dois idiomas, com um contato para pedidos
-- [ ] Base legal, contratos com os fornecedores e dados fora do Brasil conferidos por alguém da área jurídica
-- [ ] Plano escrito do que fazer se houver um vazamento
-
-A pessoa responsável usa a sincronização desde a parte 4, e não há prazo de espera entre ela e os convidados.
-
-## Premissas e dúvidas
+- [ ] Tasks and focuses syncing, with parts 3 and 4 live
+- [ ] App in Portuguese and English
+- [ ] Daily backup working, with one recovery rehearsal done
+- [ ] Account deletion tested
+- [ ] Privacy notice in the app, in both languages, with a contact for requests
+- [ ] Legal basis, contracts with providers and data outside Brazil checked by someone from the legal field
+- [ ] Written plan of what to do if there is a leak
+
+The person responsible uses sync from part 4 on, and there is no waiting period between them and the guests.
+
+## Assumptions and doubts
 
-| Premissa / decisão | Escolha | Razão | Confirmado? |
-| ------------------ | ------- | ----- | ----------- |
-| Linguagem | Python com FastAPI | Validação e documentação da API já vêm prontas. O ganho do Go aparece com muitos acessos ao mesmo tempo | s |
-| Repositórios | Dois, públicos e na mesma organização: `trilhei-web` e `trilhei-api` | Decisão 58 | s |
-| Padrão do servidor | Monólito modular, com uma pasta por domínio | Decisão 59 | s |
-| Banco | PostgreSQL no Neon, em São Paulo | Decisão 61. Tem plano gratuito, dorme sem uso e tem [região no Brasil](https://neon.com/docs/introduction/regions) | s |
-| Hospedagem no começo | Vercel, no mesmo endereço do app, em São Paulo | [Um projeto gratuito usa uma região](https://vercel.com/docs/functions/configuring-functions/region.md), e o mesmo endereço evita liberar acesso entre sites | s |
-| Mudança para a AWS | Só o servidor, depois de 30 dias de sincronização sem problema. O app fica na Vercel | Decisão 71. O endereço do app não muda | s |
-| Quem usa | A pessoa responsável e até 10 convidados adultos | Decisão 65 | s |
-| Uso sem conta | Continua igual ao de hoje | Ninguém é obrigado a enviar dados, e o app abre sem servidor | s |
-| Criação da conta | Por convite, com um link que vale uma vez | Quem não tem convite não cria conta | s |
-| Forma de entrar | E-mail e senha. O aplicativo autenticador é obrigatório para a pessoa responsável e opcional para os convidados | Decisão 66 | s |
-| Duração da sessão | 7 dias sem uso, no máximo 30 | Decisão 66 | s |
-| Senha esquecida e autenticador perdido | Só pela pessoa responsável, sem códigos de reserva | Decisão 66 | s |
-| Sair e sessão vencida | A tela de entrar cobre as tarefas, e nada é apagado do aparelho | Decisão 67 | s |
-| Sessão vencida sem internet | O app abre com as tarefas e pede a senha quando a internet voltar | A senha só pode ser conferida no servidor | s |
-| Mesma tarefa alterada em dois aparelhos | Junta campo por campo. No mesmo campo vale o mais recente, e o outro valor fica guardado por 30 dias | Decisão 68 | s |
-| Tarefa excluída em um aparelho e alterada em outro | Continua excluída, e a versão alterada fica guardada por 30 dias | Decisão 68 | s |
-| Custo | Zero, com alerta. A cópia diária pode custar centavos | O plano gratuito do banco [suspende o serviço em vez de cobrar](https://neon.com/faqs/free-plan-limits-and-quotas) | s |
-| Medir uso | Só a data da última sincronização de cada conta | Decisão 73 | s |
-| Tamanho da senha | 15 caracteres ou mais, sem exigir símbolo | Uma frase longa é mais fácil de lembrar e mais difícil de adivinhar. Vale mais para quem não liga o autenticador | s |
-| Validade dos links | Convite por 7 dias, e senha nova por 1 hora | Dá tempo de o convidado abrir, e um link de senha esquecido em uma conversa deixa de valer | s |
-| Depois de sair, usar sem conta | A tela de entrar tem essa opção, que abre um espaço separado e vazio | Mantém a conta opcional sem mostrar as tarefas de quem saiu | s |
-| Versão antiga do app | O servidor a aceita por 30 dias depois de uma mudança | Cobre quem abre o app pouco | s |
-
-Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
-
-## Um ou dois repositórios
-
-A escolha foi pela terceira opção (decisão 58).
-
-| Opção | Ganho | Preço |
-| ----- | ----- | ----- |
-| Um repositório, um projeto | Uma mudança nas duas partes cabe em um PR | Python e JavaScript dividem as verificações, e o recurso da Vercel que junta os dois [está em beta](https://vercel.com/docs/services) |
-| Um repositório, dois projetos | Um PR, com publicações separadas | Um push pode publicar os dois. Pular o que não mudou [depende de workspaces do JavaScript](https://vercel.com/docs/monorepos) |
-| **Dois repositórios, mesmo endereço (escolhida)** | Testes, versões e histórico próprios. Só a API muda de lugar na ida para a AWS | Dois PRs, em ordem, quando a mudança atravessa as partes. A API precisa [recusar quem não vem pelo app](https://vercel.com/docs/routing/rewrites) |
-| Dois repositórios, dois endereços | A API pode atender outros apps | O navegador trata [cada endereço da Vercel como um site](https://vercel.com/kb/guide/can-i-set-a-cookie-from-my-vercel-project-subdomain-to-vercel-app), e o cookie de login precisaria de regras mais frouxas |
+| Assumption / decision | Choice | Reason | Confirmed? |
+| --------------------- | ------ | ------ | ---------- |
+| Language | Python with FastAPI | API validation and documentation come ready. Go's gain shows up with many requests at the same time | y |
+| Repositories | Two, public and in the same organization: `trilhei-web` and `trilhei-api` | Decision 58 | y |
+| Server pattern | Modular monolith, with one folder per domain | Decision 59 | y |
+| Database | PostgreSQL on Neon, in São Paulo | Decision 61. It has a free plan, sleeps when unused and has a [region in Brazil](https://neon.com/docs/introduction/regions) | y |
+| Hosting at first | Vercel, at the same address as the app, in São Paulo | [A free project uses one region](https://vercel.com/docs/functions/configuring-functions/region.md), and the same address avoids allowing access between sites | y |
+| Moving to AWS | Only the server, after 30 days of sync with no problem. The app stays on Vercel | Decision 71. The app address does not change | y |
+| Who uses it | The person responsible and up to 10 adult guests | Decision 65 | y |
+| Use with no account | Stays the same as today | Nobody has to send data, and the app opens with no server | y |
+| Creating the account | By invitation, with a link that works once | Whoever has no invitation cannot create an account | y |
+| Signing in | E-mail and password. The authenticator app is required for the person responsible and optional for guests | Decision 66 | y |
+| Session length | 7 days without use, 30 at most | Decision 66 | y |
+| Forgotten password and lost authenticator | Only through the person responsible, with no backup codes | Decision 66 | y |
+| Logging out and expired session | The sign-in screen covers the tasks, and nothing is deleted from the device | Decision 67 | y |
+| Expired session offline | The app opens with the tasks and asks for the password when the internet comes back | The password can only be checked on the server | y |
+| Same task changed on two devices | Merges field by field. In the same field the most recent wins, and the other value is kept for 30 days | Decision 68 | y |
+| Task deleted on one device and changed on another | Stays deleted, and the changed version is kept for 30 days | Decision 68 | y |
+| Cost | Zero, with an alert. The daily backup may cost cents | The free database plan [suspends the service instead of charging](https://neon.com/faqs/free-plan-limits-and-quotas) | y |
+| Measuring usage | Only the last sync date of each account | Decision 73 | y |
+| Password size | 15 characters or more, with no required symbol | A long phrase is easier to remember and harder to guess. It matters more for those who do not turn on the authenticator | y |
+| Link expiry | Invitation for 7 days, and new password for 1 hour | It gives the guest time to open it, and a password link forgotten in a chat stops working | y |
+| Using it with no account after logging out | The sign-in screen has this option, which opens a separate, empty space | It keeps the account optional without showing the tasks of whoever logged out | y |
+| Old app version | The server accepts it for 30 days after a change | It covers people who rarely open the app | y |
+
+Everything in this table was accepted on Dec 30, 2026 (decision 76).
+
+## One or two repositories
+
+The third option was chosen (decision 58).
+
+| Option | Gain | Price |
+| ------ | ---- | ----- |
+| One repository, one project | A change to both parts fits in one PR | Python and JavaScript share the checks, and the Vercel feature that joins the two [is in beta](https://vercel.com/docs/services) |
+| One repository, two projects | One PR, with separate deployments | A push can deploy both. Skipping what did not change [depends on JavaScript workspaces](https://vercel.com/docs/monorepos) |
+| **Two repositories, same address (chosen)** | Own tests, versions and history. Only the API moves when going to AWS | Two PRs, in order, when a change crosses the parts. The API has to [refuse whoever does not come through the app](https://vercel.com/docs/routing/rewrites) |
+| Two repositories, two addresses | The API can serve other apps | The browser treats [each Vercel address as a site](https://vercel.com/kb/guide/can-i-set-a-cookie-from-my-vercel-project-subdomain-to-vercel-app), and the login cookie would need looser rules |
 
-Em qualquer opção o servidor é um serviço só. Na [especificação 13](13-trilhei-api.md), um teste confirma que o cookie passa pelo repasse antes de o login ser escrito.
+In any option the server is a single service. In [spec 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md), a test confirms that the cookie goes through the forwarding before login is written.
 
-## Histórias de usuário
-
-### P1: Repositório protegido
-
-**História**: Como pessoa responsável pelo projeto, quero que um erro ou uma biblioteca vulnerável seja barrado antes de publicar.
-
-**Critérios de aceite**:
-
-1. QUANDO um PR é aberto ou atualizado o sistema DEVE rodar lint, testes, build e testes de navegador
-2. SE uma verificação falha o sistema DEVE impedir o merge na `main`
-3. O sistema DEVE recusar push direto e push forçado na `main`
-4. QUANDO uma biblioteca usada tem falha conhecida o sistema DEVE abrir um alerta e propor a correção
-5. SE um segredo aparece em um commit o sistema DEVE recusar o push
-
-**Teste independente**: um PR com um teste quebrado de propósito não pode ser mesclado.
-
-### P1: Entrar e sair
-
-**História**: Como pessoa com conta, quero que só eu consiga entrar nela.
-
-**Critérios de aceite**:
-
-1. QUANDO e-mail e senha estão certos, e também o código para quem ligou o autenticador, o sistema DEVE abrir a sessão e mostrar as tarefas
-2. SE qualquer um deles está errado o sistema DEVE responder 401 com o mesmo texto, sem dizer qual
-3. SE há 5 erros seguidos na mesma conta o sistema DEVE responder 429 e dobrar a espera a cada novo erro, até 15 minutos
-4. ENQUANTO a conta está em espera o sistema DEVE manter funcionando as sessões já abertas
-5. O sistema DEVE guardar da senha só o resultado do Argon2id e da sessão só o hash do identificador
-6. QUANDO a pessoa sai o sistema DEVE invalidar a sessão no servidor
-7. QUANDO a pessoa escolhe "Log out everywhere" o sistema DEVE encerrar todas as sessões
-8. QUANDO a senha muda o sistema DEVE encerrar todas as sessões
-9. SE um código do autenticador já foi usado o sistema DEVE recusá-lo
-10. SE a conta da pessoa responsável não tem autenticador o sistema DEVE exigir que ela o ligue antes de abrir a sessão
-11. SE a sessão passa 7 dias sem uso ou completa 30 dias o sistema DEVE encerrá-la
-12. SE a sessão venceu e há internet o sistema DEVE mostrar a tela de entrar antes das tarefas
-13. SE a sessão venceu e não há internet o sistema DEVE abrir as tarefas com um aviso, e pedir a senha quando a internet voltar
-14. QUANDO a pessoa sai o sistema DEVE cobrir as tarefas com a tela de entrar, sem apagar nada do aparelho
-15. QUANDO outra conta entra no mesmo aparelho o sistema DEVE mostrar só os dados dela
-
-**Teste independente**: copiar o cookie, sair da conta e usar o cookie copiado responde 401.
-
-### P1: Convidar
-
-**História**: Como pessoa responsável, quero escolher quem entra para saber de quem são os dados que guardo.
-
-**Critérios de aceite**:
-
-1. QUANDO um convite é gerado o sistema DEVE criar um link que vale uma vez, por 7 dias
-2. SE o convite venceu, foi usado ou não existe o sistema DEVE responder com o mesmo texto nos três casos
-3. SE já há 10 convidados o sistema DEVE recusar um convite novo
-4. O sistema DEVE mostrar o aviso de privacidade e pedir a confirmação de 18 anos ou mais antes de criar a conta
-5. QUANDO um link de senha nova é gerado o sistema DEVE aceitá-lo uma vez, por 1 hora, e encerrar todas as sessões depois da troca
-6. O sistema DEVE guardar de cada link só o hash
-
-**Teste independente**: abrir o mesmo convite pela segunda vez não cria conta.
-
-### P1: Meus dados
-
-**História**: Como pessoa dona dos dados, quero levá-los embora ou apagá-los quando quiser.
-
-**Critérios de aceite**:
-
-1. QUANDO a pessoa exporta o sistema DEVE entregar tudo o que o servidor guarda dela, sem senha nem sessão
-2. QUANDO a pessoa pede para excluir a conta o sistema DEVE pedir a senha e avisar que não há volta
-3. QUANDO a exclusão é confirmada o sistema DEVE apagar conta, sessões, tarefas, focos e versões guardadas
-4. QUANDO a conta é excluída o sistema DEVE manter as tarefas do aparelho até a pessoa decidir apagá-las
-
-**Teste independente**: depois da exclusão, nenhuma tabela tem linha ligada à conta.
-
-### P1: Sincronizar
-
-**História**: Como pessoa que usa celular e computador, quero encontrar a mesma lista nos dois.
-
-**Critérios de aceite**:
-
-1. QUANDO uma tarefa muda com internet o sistema DEVE gravar no aparelho na hora e enviar em até 5 segundos
-2. ENQUANTO não há internet o sistema DEVE funcionar como hoje e guardar o que falta enviar
-3. QUANDO a internet volta ou o app ganha a tela o sistema DEVE enviar e buscar as mudanças
-4. QUANDO aparelhos mudam tarefas diferentes o sistema DEVE manter todas as mudanças
-5. QUANDO aparelhos mudam campos diferentes da mesma tarefa o sistema DEVE manter as duas mudanças
-6. SE o mesmo envio chega duas vezes o sistema DEVE gravar uma vez só
-7. QUANDO a pessoa entra em um aparelho que já tem tarefas o sistema DEVE guardar uma cópia local, mostrar quantas há no aparelho e na conta e perguntar entre juntar e usar só as da conta
-8. O sistema DEVE sincronizar a ordem da lista sem perder tarefa quando dois aparelhos a mudam
-9. SE o envio falha o sistema DEVE tentar de novo sem travar a tela, e só mostrar o aviso depois de um dia sem conseguir
-10. QUANDO a pessoa sai com mudanças não enviadas o sistema DEVE avisar quantas são e guardá-las para quando ela voltar
-11. QUANDO aparelhos mudam o mesmo campo o sistema DEVE ficar com o valor mais recente e guardar o outro por 30 dias
-12. SE uma tarefa foi excluída em um aparelho e alterada em outro o sistema DEVE mantê-la excluída e guardar a versão alterada por 30 dias
-13. QUANDO a mesma ocorrência de uma tarefa que se repete é concluída em dois aparelhos o sistema DEVE criar uma próxima só
-14. QUANDO um foco termina o sistema DEVE contá-lo uma vez em todos os aparelhos. Um foco em andamento não aparece nos outros
-15. O sistema DEVE mostrar no menu da engrenagem a hora da última sincronização
-
-**Teste independente**: dois navegadores sem internet mudam a mesma lista. Ao reconectar, ficam iguais e nenhuma tarefa some.
-
-## Segurança
-
-O servidor segue o [OWASP ASVS 5.0](https://owasp.org/projects/asvs), nível 2, nos itens que se aplicam. O nível 2 é o indicado para aplicações que guardam dados pessoais.
-
-| Ameaça | Proteção | Como é testada |
-| ------ | -------- | -------------- |
-| Adivinhar a senha | Senha longa, código do autenticador e [espera que dobra, contada por conta](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) | Seis tentativas erradas, e uma sessão aberta continua valendo |
-| Roubar o banco | [Argon2id](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) na senha, hash na sessão e chave do autenticador cifrada | Leitura direta das tabelas depois de criar a conta |
-| Roubar a sessão por script | [Cookie `__Host-`, `Secure`, `HttpOnly` e `SameSite=Strict`](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), e a CSP atual sem afrouxar | O cookie não aparece em `document.cookie` |
-| Outro site agir pela pessoa (CSRF) | [Conferir `Sec-Fetch-Site`, com `Origin` como reserva](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) | Pedido vindo de outra origem responde 403 |
-| Pegar o link de convite ou de senha | Uso único, prazo curto e só o hash no banco. A pessoa responsável confirma por outro meio quem pediu | Link usado, vencido e inventado recebem a mesma resposta |
-| Pegar o aparelho | A tela de entrar cobre as tarefas depois de sair ou de a sessão vencer | Teste de navegador. **O que não protege:** os dados do aparelho não são cifrados, e quem desliga a internet ou sabe abrir o armazenamento do navegador consegue lê-los |
-| Ler dados de outra conta | Toda consulta filtra pela conta da sessão | Duas contas de teste: a segunda recebe 404 em cada endereço |
-| Injeção no banco | Consultas sempre com parâmetros, e entrada validada com campos e tamanhos fixos | Textos maliciosos ficam guardados como texto |
-| Derrubar por excesso | Limite de tamanho e de pedidos por conta | Pedido acima do limite responde 413 ou 429 |
-| Vazar nos registros | Registro só com horário, rota, resultado e duração | Busca por e-mail, senha e título nos registros dos testes |
-| Biblioteca vulnerável | Versões travadas e verificação a cada PR | Alerta do repositório e auditoria no CI |
-
-**Antes dos dados reais:** análise do código, varredura do OWASP ZAP em um ambiente de teste nosso e revisão da lista do ASVS. Falha alta ou crítica impede a parte 4 de ir ao ar. Nenhum teste garante ausência total de falhas, e o resultado diz o que não foi coberto.
-
-## Dados pessoais e LGPD
-
-A lei [não se aplica ao uso por uma pessoa para fins particulares e não econômicos](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (art. 4º, I). Com convidados, o app guarda dados de outras pessoas, e a especificação **trata a lei como aplicável**. A conferência jurídica entra antes do primeiro convite.
-
-| Dado | Para que serve | Até quando |
+## User stories
+
+### P1: Protected repository
+
+**Story**: As the person responsible for the project, I want an error or a vulnerable library to be stopped before release.
+
+**Acceptance criteria**:
+
+1. WHEN a PR is opened or updated the system SHALL run lint, tests, build and browser tests
+2. IF a check fails the system SHALL block the merge into `main`
+3. The system SHALL refuse a direct push and a forced push to `main`
+4. WHEN a library in use has a known flaw the system SHALL open an alert and propose the fix
+5. IF a secret appears in a commit the system SHALL refuse the push
+
+**Independent test**: a PR with a test broken on purpose cannot be merged.
+
+### P1: Sign in and log out
+
+**Story**: As a person with an account, I want only me to be able to get into it.
+
+**Acceptance criteria**:
+
+1. WHEN e-mail and password are right, and also the code for whoever turned on the authenticator, the system SHALL open the session and show the tasks
+2. IF any of them is wrong the system SHALL answer 401 with the same text, without saying which
+3. IF there are 5 errors in a row on the same account the system SHALL answer 429 and double the wait with each new error, up to 15 minutes
+4. WHILE the account is waiting the system SHALL keep sessions already open working
+5. The system SHALL store only the Argon2id result of the password and only the hash of the session identifier
+6. WHEN the person logs out the system SHALL invalidate the session on the server
+7. WHEN the person chooses "Log out everywhere" the system SHALL end all sessions
+8. WHEN the password changes the system SHALL end all sessions
+9. IF an authenticator code was already used the system SHALL refuse it
+10. IF the account of the person responsible has no authenticator the system SHALL require turning it on before opening the session
+11. IF a session goes 7 days without use or reaches 30 days the system SHALL end it
+12. IF the session expired and there is internet the system SHALL show the sign-in screen before the tasks
+13. IF the session expired and there is no internet the system SHALL open the tasks with a notice, and ask for the password when the internet comes back
+14. WHEN the person logs out the system SHALL cover the tasks with the sign-in screen, without deleting anything from the device
+15. WHEN another account signs in on the same device the system SHALL show only its data
+
+**Independent test**: copying the cookie, logging out and using the copied cookie answers 401.
+
+### P1: Invite
+
+**Story**: As the person responsible, I want to choose who gets in, to know whose data I keep.
+
+**Acceptance criteria**:
+
+1. WHEN an invitation is generated the system SHALL create a link that works once, for 7 days
+2. IF the invitation expired, was used or does not exist the system SHALL answer with the same text in all three cases
+3. IF there are already 10 guests the system SHALL refuse a new invitation
+4. The system SHALL show the privacy notice and ask for confirmation of being 18 or older before creating the account
+5. WHEN a new password link is generated the system SHALL accept it once, for 1 hour, and end all sessions after the change
+6. The system SHALL store only the hash of each link
+
+**Independent test**: opening the same invitation a second time does not create an account.
+
+### P1: My data
+
+**Story**: As the owner of the data, I want to take it with me or delete it whenever I want.
+
+**Acceptance criteria**:
+
+1. WHEN the person exports the system SHALL deliver everything the server stores about them, without password or session
+2. WHEN the person asks to delete the account the system SHALL ask for the password and warn that there is no way back
+3. WHEN the deletion is confirmed the system SHALL delete the account, sessions, tasks, focuses and kept versions
+4. WHEN the account is deleted the system SHALL keep the tasks on the device until the person decides to delete them
+
+**Independent test**: after the deletion, no table has a row linked to the account.
+
+### P1: Sync
+
+**Story**: As a person who uses a phone and a computer, I want to find the same list on both.
+
+**Acceptance criteria**:
+
+1. WHEN a task changes with internet the system SHALL save it on the device at once and send it within 5 seconds
+2. WHILE there is no internet the system SHALL work as today and keep what is still to be sent
+3. WHEN the internet comes back or the app gets the screen the system SHALL send and fetch the changes
+4. WHEN devices change different tasks the system SHALL keep all the changes
+5. WHEN devices change different fields of the same task the system SHALL keep both changes
+6. IF the same submission arrives twice the system SHALL save it only once
+7. WHEN the person signs in on a device that already has tasks the system SHALL keep a local copy, show how many there are on the device and in the account and ask between merging and using only the account's
+8. The system SHALL sync the list order without losing a task when two devices change it
+9. IF sending fails the system SHALL try again without blocking the screen, and only show the notice after a day without success
+10. WHEN the person logs out with unsent changes the system SHALL say how many there are and keep them for when they come back
+11. WHEN devices change the same field the system SHALL keep the most recent value and store the other for 30 days
+12. IF a task was deleted on one device and changed on another the system SHALL keep it deleted and store the changed version for 30 days
+13. WHEN the same occurrence of a repeating task is completed on two devices the system SHALL create a single next one
+14. WHEN a focus ends the system SHALL count it once on all devices. A running focus does not appear on the others
+15. The system SHALL show in the gear menu the time of the last sync
+
+**Independent test**: two offline browsers change the same list. When they reconnect, they are equal and no task disappears.
+
+## Security
+
+The server follows [OWASP ASVS 5.0](https://owasp.org/projects/asvs), level 2, in the items that apply. Level 2 is the one indicated for applications that store personal data.
+
+| Threat | Protection | How it is tested |
+| ------ | ---------- | ---------------- |
+| Guessing the password | Long password, authenticator code and a [doubling wait, counted per account](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) | Six wrong attempts, and an open session still works |
+| Stealing the database | [Argon2id](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) for the password, a hash for the session and an encrypted authenticator key | Direct reading of the tables after creating the account |
+| Stealing the session by script | [`__Host-`, `Secure`, `HttpOnly` and `SameSite=Strict` cookie](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), and the current CSP without loosening | The cookie does not appear in `document.cookie` |
+| Another site acting for the person (CSRF) | [Checking `Sec-Fetch-Site`, with `Origin` as a fallback](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) | A request from another origin answers 403 |
+| Getting the invitation or password link | Single use, short expiry and only the hash in the database. The person responsible confirms through another channel who asked | A used, an expired and an invented link get the same answer |
+| Getting the device | The sign-in screen covers the tasks after logging out or when the session expires | Browser test. **What it does not protect:** data on the device is not encrypted, and whoever turns off the internet or knows how to open the browser storage can read it |
+| Reading another account's data | Every query filters by the session's account | Two test accounts: the second gets 404 at every address |
+| Database injection | Queries always with parameters, and input validated with fixed fields and sizes | Malicious texts are stored as text |
+| Taking it down with excess | Size limit and request limit per account | A request over the limit answers 413 or 429 |
+| Leaking in the logs | Logs only with time, route, result and duration | Search for e-mail, password and title in the test logs |
+| Vulnerable library | Pinned versions and checks on every PR | Repository alert and audit in CI |
+
+**Before real data:** code analysis, an OWASP ZAP scan in our own test environment and a review of the ASVS list. A high or critical flaw keeps part 4 from going live. No test guarantees a total absence of flaws, and the result says what was not covered.
+
+## Personal data and the LGPD
+
+The Brazilian law [does not apply to use by a person for private and non-economic purposes](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (art. 4, I). With guests, the app stores other people's data, and the spec **treats the law as applicable**. The legal check comes before the first invitation.
+
+| Data | What it is for | Until when |
 | ---- | -------------- | ---------- |
-| E-mail | Identificar a conta | Até excluir a conta |
-| Senha e chave do autenticador, protegidas | Entrar | Até trocar ou excluir a conta |
-| Aceite do aviso de privacidade e confirmação de idade, com data | Mostrar que a pessoa foi avisada | Até excluir a conta |
-| Data da última sincronização | Saber se a conta está em uso | Até excluir a conta |
-| Sessões: criação, último uso e nome do navegador | Reconhecer e encerrar acessos | Até 30 dias |
-| Tarefas | Sincronizar | Até a pessoa excluir |
-| Focos | Resumo da semana | 12 meses, como hoje |
-| Valor que perdeu um conflito | Recuperar um texto | 30 dias |
-| Cópia diária cifrada | Recuperar o banco | 30 dias |
-| Número da conta excluída, sem outro dado | Não trazê-la de volta ao recuperar uma cópia | 30 dias |
-| Id e data de tarefa excluída, sem o texto | Avisar os outros aparelhos | 12 meses |
-| Registros do servidor | Achar erros | O prazo do plano da hospedagem, conferido na parte 2 |
+| E-mail | Identify the account | Until the account is deleted |
+| Password and authenticator key, protected | Sign in | Until they change or the account is deleted |
+| Acceptance of the privacy notice and age confirmation, with the date | Show that the person was informed | Until the account is deleted |
+| Last sync date | Know if the account is in use | Until the account is deleted |
+| Sessions: creation, last use and browser name | Recognize and end accesses | Up to 30 days |
+| Tasks | Sync | Until the person deletes them |
+| Focuses | Weekly summary | 12 months, as today |
+| Value that lost a conflict | Recover a text | 30 days |
+| Encrypted daily backup | Recover the database | 30 days |
+| Number of a deleted account, with no other data | Not bring it back when recovering a backup | 30 days |
+| Id and date of a deleted task, without the text | Tell the other devices | 12 months |
+| Server logs | Find errors | The period of the hosting plan, checked in part 2 |
 
-**O aviso de privacidade diz,** em linguagem simples e nos dois idiomas: o que é guardado, por quanto tempo, em quais empresas, que quem administra tem acesso técnico ao banco e como pedir uma cópia ou a exclusão. O contato vem da configuração da hospedagem, e nunca do repositório, que é público.
+**The privacy notice says,** in simple language and in both languages: what is stored, for how long, in which companies, that whoever administers has technical access to the database and how to ask for a copy or the deletion. The contact comes from the hosting configuration, and never from the repository, which is public.
 
-## Versão antiga do app
+## Old app versions
 
-O app se atualiza na abertura seguinte (decisão 72), então por algum tempo há duas versões em uso.
+The app updates at the next opening (decision 72), so for some time there are two versions in use.
 
-- O app manda a versão dele em cada pedido
-- Depois de uma mudança de formato, o servidor aceita a versão anterior por 30 dias
-- Passado o prazo, a sincronização para, e o app pede para fechar e abrir de novo. Ele continua funcionando no aparelho, e o que falta enviar é enviado depois
+- The app sends its version in every request
+- After a format change, the server accepts the previous version for 30 days
+- After that, sync stops, and the app asks to be closed and opened again. It keeps working on the device, and what is still to be sent is sent later
 
-## Aviso de erro no servidor
+## Server error alerts
 
-Uma execução agendada no GitHub Actions chama `/api/health` e confere se a cópia do dia foi feita. Se algo falha, o GitHub avisa por e-mail. Nenhum dado de pessoa entra nos registros da execução, que são públicos.
+A scheduled run in GitHub Actions calls `/api/health` and checks if the day's backup was made. If something fails, GitHub sends an e-mail. No personal data goes into the run logs, which are public.
 
-O GitHub [desliga execuções agendadas de um repositório público depois de 60 dias sem atividade](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). O plano da parte 4 precisa resolver isso, porque sem a execução não há cópia nem aviso.
+GitHub [turns off scheduled runs in a public repository after 60 days without activity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). The plan of part 4 has to solve this, because without the run there is no backup or alert.
 
-## Desempenho
+## Performance
 
-- A tela nunca espera o servidor: ela lê e grava no aparelho, e a sincronização roda por trás
-- Com 1.000 tarefas, uma sincronização sem mudanças responde em até 300 ms em 95% das vezes, com o servidor já acordado
-- Só o que mudou é enviado
-- O banco gratuito [dorme depois de 5 minutos parado](https://neon.com/faqs/free-plan-limits-and-quotas). O primeiro acesso demora mais, e a pessoa vê a lista do aparelho enquanto isso
+- The screen never waits for the server: it reads and writes on the device, and sync runs behind it
+- With 1,000 tasks, a sync with no changes answers within 300 ms 95% of the time, with the server already awake
+- Only what changed is sent
+- The free database [sleeps after 5 idle minutes](https://neon.com/faqs/free-plan-limits-and-quotas). The first access takes longer, and the person sees the device's list in the meantime
 
-## Ferramentas a aprovar
+## Tools to approve
 
-São as que a conta acrescenta às da [base do servidor](13-trilhei-api.md#ferramentas-a-aprovar).
+These are the ones the account adds to those of the [server base](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md#ferramentas-a-aprovar).
 
-| Ferramenta | Para que serve |
-| ---------- | -------------- |
-| pwdlib com Argon2 | Guardar a senha |
-| pyotp e cryptography | Código do autenticador e proteção da chave dele |
-| OWASP ZAP | Varredura da API |
+| Tool | What it is for |
+| ---- | -------------- |
+| pwdlib with Argon2 | Store the password |
+| pyotp and cryptography | Authenticator code and protection of its key |
+| OWASP ZAP | API scan |
 
-## Casos de borda
+## Edge cases
 
-- SE o relógio de um aparelho está adiantado o sistema DEVE limitar a hora da mudança à hora do servidor
-- SE um aparelho com versão antiga do app envia um formato antigo o sistema DEVE aceitá-lo e completar os campos novos
-- SE um aparelho com versão antiga recebe um campo que não conhece o sistema DEVE devolvê-lo sem apagar
-- SE a sessão vence com o app aberto o sistema DEVE guardar o que está sendo escrito antes de mostrar a tela de entrar
-- SE há um foco rodando quando a sessão vence o sistema DEVE esperar o fim do foco para pedir a senha
-- SE dois aparelhos sem internet mudam a mesma etapa de uma tarefa o sistema DEVE tratar cada etapa como um campo
-- SE o servidor ou o banco está fora o sistema DEVE continuar funcionando no aparelho
-- SE um aparelho fica mais de 12 meses sem sincronizar o sistema DEVE tratá-lo como novo e pedir confirmação antes de juntar
-- SE a pessoa perde o autenticador o sistema DEVE permitir desligá-lo só por comando, feito pela pessoa responsável
-- SE a pessoa troca de endereço o sistema DEVE pedir para entrar de novo, e só o que ainda não sincroniza precisa de Export e Import
-- O sistema DEVE deixar respostas da API fora do cache do service worker
+- IF a device's clock is ahead the system SHALL limit the time of the change to the server time
+- IF a device with an old app version sends an old format the system SHALL accept it and fill in the new fields
+- IF a device with an old version receives a field it does not know the system SHALL return it without deleting it
+- IF the session expires with the app open the system SHALL save what is being written before showing the sign-in screen
+- IF a focus is running when the session expires the system SHALL wait for the end of the focus to ask for the password
+- IF two offline devices change the same step of a task the system SHALL treat each step as a field
+- IF the server or the database is down the system SHALL keep working on the device
+- IF a device goes more than 12 months without syncing the system SHALL treat it as new and ask for confirmation before merging
+- IF the person loses the authenticator the system SHALL allow turning it off only by command, done by the person responsible
+- IF the person changes address the system SHALL ask to sign in again, and only what does not sync yet needs Export and Import
+- The system SHALL keep API answers out of the service worker cache
 
-## Cópia de segurança
+## Backup
 
-O plano gratuito do banco volta no tempo [só até 6 horas](https://neon.com/faqs/free-plan-limits-and-quotas). Um erro percebido no dia seguinte já teria chegado a todos os aparelhos.
+The free database plan goes back in time [only up to 6 hours](https://neon.com/faqs/free-plan-limits-and-quotas). An error noticed the next day would have already reached every device.
 
-- **Cópia diária:** cifrada antes de sair da execução e guardada por 30 dias fora do banco, em um armazenamento privado
-- **Chave:** a execução só sabe cifrar. A chave que abre a cópia fica com a pessoa responsável, fora do GitHub e da hospedagem
-- **Nunca como artefato do GitHub:** o repositório é público, e o artefato poderia ser baixado por outras pessoas
-- **Conta excluída:** sai das cópias em até 30 dias. Ao recuperar uma cópia, as contas excluídas depois dela são apagadas de novo, antes de o servidor abrir
-- **Ensaio:** antes do primeiro convidado, uma cópia é recuperada em um banco vazio, e o tempo que levou fica escrito
+- **Daily backup:** encrypted before leaving the run and kept for 30 days outside the database, in private storage
+- **Key:** the run can only encrypt. The key that opens the backup stays with the person responsible, outside GitHub and the hosting
+- **Never as a GitHub artifact:** the repository is public, and other people could download the artifact
+- **Deleted account:** it leaves the backups within 30 days. When a backup is recovered, accounts deleted after it are deleted again, before the server opens
+- **Rehearsal:** before the first guest, a backup is recovered in an empty database, and the time it took is written down
 
-## Rastreio dos requisitos
+## Requirement tracking
 
-| Requisito | História | Parte | Situação |
-| --------- | -------- | ----- | -------- |
-| CONTA-01 | P1: Repositório protegido | 1 | Pendente |
-| CONTA-02 | Virou API-01 a API-03, na [especificação 13](13-trilhei-api.md) | 2 | Movido |
-| CONTA-03 | P1: Entrar e sair | 3 | Pendente |
-| CONTA-04 | P1: Meus dados | 3 | Pendente |
-| CONTA-05 | P1: Sincronizar | 4 | Pendente |
-| CONTA-06 | P1: Convidar | 3 e 5 | Pendente |
+| Requirement | Story | Part | Status |
+| ----------- | ----- | ---- | ------ |
+| CONTA-01 | P1: Protected repository | 1 | In progress, with WEB-01 |
+| CONTA-02 | Became API-01 to API-03, in [spec 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) | 2 | Moved |
+| CONTA-03 | P1: Sign in and log out | 3 | Pending |
+| CONTA-04 | P1: My data | 3 | Pending |
+| CONTA-05 | P1: Sync | 4 | Pending |
+| CONTA-06 | P1: Invite | 3 and 5 | Pending |
 
-## Critérios de sucesso
+## Success criteria
 
-- Uma semana de uso no celular e no computador sem exportar arquivo e sem perder tarefa
-- Todos os itens da tabela de ameaças com teste passando
-- Nenhuma falha alta ou crítica em aberto ao publicar
-- Custo mensal zero, fora os centavos da cópia
+- One week of use on the phone and the computer without exporting a file and without losing a task
+- Every item of the threat table with a passing test
+- No high or critical flaw open at release
+- Zero monthly cost, apart from the cents of the backup
 
-**O Trilhei vira produto** quando, por 3 meses seguidos, a pessoa responsável e pelo menos 3 convidados o usam toda semana, com tudo sincronizado e nenhum dado perdido. Uma vez por semana, ela confere a data da última sincronização de cada conta. Aí entram o domínio próprio, o app no CloudFront e a especificação para abrir ao público (decisão 65).
+**Trilhei becomes a product** when, for 3 months in a row, the person responsible and at least 3 guests use it every week, with everything synced and no data lost. Once a week, the person responsible checks the last sync date of each account. Then come the own domain, the app on CloudFront and the spec to open to the public (decision 65).
