@@ -11,9 +11,9 @@ The principles that stay the same from one delivery to the next. Every spec, dec
 5. **It works for everyone.** From 320 px to a desktop, with mouse, touch or keyboard, with readable contrast and no motion for those who prefer it that way.
 6. **Simple to maintain.** Rules live in pure functions, with no server and no new library that was not explained and approved.
 7. **Test before code.** Every acceptance criterion has a test. What was not tested is said clearly.
-8. **Each language in its place.** The app speaks English. Code, documents, commits and branch names are in English. Conversation, PR descriptions and the summary for each approval are in Portuguese. Study content is in Portuguese.
+8. **Each language in its place.** The app speaks English. Code, documents, commits and branch names are in English. Conversation, PR descriptions and the summary for each approval are in Portuguese.
 
-Principles 3, 4, 6 and the interface part of 8 have approved changes in specs [8](specs/08-account-and-sync.md#principle-that-changes) and [12](specs/12-trilhei-web.md#principles-that-change). Each new text enters here in the same PR that changes the behavior (decision 76).
+Principles 3, 4, 6 and the interface part of 8 have approved changes in specs [8](specs/08-account-and-sync.md#principle-that-changes), [12](specs/12-trilhei-web.md#principles-that-change) and [13, in Portuguese](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md#princípio-que-muda). Each new text enters here in the same PR that changes the behavior (decision 76).
 
 ## Simple on screen
 
@@ -42,7 +42,7 @@ When two documents disagree, the higher one wins:
 | 2 | [`docs/decisions.md`](decisions.md) | What was decided and why. A newer decision wins over an older one |
 | 3 | [`docs/product.md`](product.md) | How the app behaves today |
 | 4 | [`docs/architecture.md`](architecture.md) and [`docs/guidelines.md`](guidelines.md) | How the code is organized and written |
-| 5 | [`docs/specs/`](specs/README.md) | What was approved for each delivery |
+| 5 | [`docs/specs/`](specs/README.md) | What was approved for each delivery, as a record of its time |
 | 6 | [`docs/roadmap.md`](roadmap.md) | Where the app is going and in what order |
 
 [`CLAUDE.md`](../CLAUDE.md) says how an AI assistant works here and follows this same order. If code and documents disagree, the difference is reported and fixed, never settled in silence.

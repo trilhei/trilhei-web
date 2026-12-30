@@ -29,7 +29,7 @@ Numbers follow the original list, and only what is not finished is here. What is
 | 13 | Sync tasks and focuses, with a daily backup | [8, part 4](specs/08-account-and-sync.md) | After 12 |
 | 34 | Open to guests | [8, part 5](specs/08-account-and-sync.md#before-the-first-guest) | After 13 and the legal check |
 | 35 | Sync goals, then cards and reviews | [8, parts 6 and 7](specs/08-account-and-sync.md) | After 13 |
-| 32 | Close the previous repository | [12, part 5](specs/12-trilhei-web.md) | After both apps have run side by side (decision 64) |
+| 32 | Close the previous repository | [12, part 5](specs/12-trilhei-web.md) | After the time side by side (decision 64) |
 | 21 | Server on AWS | No spec | After 30 days of sync with no problem (decision 71) |
 | 36 | Own domain and app on CloudFront | No spec | When it becomes a product (decision 65) |
 | 37 | Create cards from a text with AI | No spec | After 35 (decision 75) |

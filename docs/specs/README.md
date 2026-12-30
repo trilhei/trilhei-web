@@ -33,7 +33,7 @@ Spec 13, about the server, moves to `trilhei-api` when that repository exists. U
 
 ## Criteria and tests
 
-A criterion says the rule, and a test shows one example of it. Criteria use EARS (Easy Approach to Requirements Syntax), and tests use Given, When, Then.
+A criterion says the rule, and a test shows one example of it. Criteria use EARS (Easy Approach to Requirements Syntax), and new tests use Given, When, Then.
 
 | When the rule applies | Criterion |
 | --------------------- | --------- |
@@ -43,12 +43,12 @@ A criterion says the rule, and a test shows one example of it. Criteria use EARS
 | Only where a condition exists | WHERE [condition], the system SHALL [response] |
 | Always | The system SHALL [response] |
 
-The plan turns each criterion into at least one test. **Given** is the state before, which a criterion says with WHILE or leaves to the story. **When** is the event. **Then** is what SHALL happen. Example, with `WEB-03.4`:
+The plan turns each criterion into at least one test. **Given** is the state before, which a criterion says with WHILE or WHERE, or leaves to the story. **When** is the event or the problem in the IF. **Then** is what SHALL happen. Example, with `WEB-03.4`:
 
 - **Criterion:** IF the file is refused, THEN the system SHALL keep what was there before and say why
 - **Given** an app with 3 tasks
 - **When** the person imports a file that is not a backup
-- **Then** the 3 tasks are still there, and the screen says "This file is not a Task Manager backup."
+- **Then** the 3 tasks are still there, and the screen says the file is not a backup of the app
 
 ## Questions before the spec
 
@@ -81,4 +81,4 @@ A fix skips the questions when the rule is clear. If the rule allows two reading
 3. Include problem, goals, out of scope, assumptions, stories with acceptance criteria, edge cases and requirement tracking.
 4. Do not write anyone's name, contact or life details: the repository is public.
 5. After approval, write the [plan](../plans/README.md) and only start the code when it is accepted.
-6. When a decision changes something already delivered, add a line in "What changed later", without rewriting the old text. The exception is an ambiguous text: fix it and say so in the line.
+6. When a decision changes something already delivered, add a line in "What changed later", a table at the start of the spec, without rewriting the old text. The exception is an ambiguous text: fix it and say so in the line. For the specs that stayed in Portuguese, record the decision and update `docs/product.md`.

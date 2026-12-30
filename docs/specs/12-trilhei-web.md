@@ -58,7 +58,7 @@ The part of principle 8 about code and documents already applies. The part about
 
 | Who | What they do |
 | --- | ------------ |
-| Person who uses it | Works in the previous app while the new one is built and moves the data |
+| Person who uses it | Works in the previous app while the new one is built, and then moves the data |
 | Person responsible | Approves each part, creates the organization, tests on an Android phone and asks for each merge |
 | Agent | Writes tests, code and documents inside the approved plan |
 
@@ -208,7 +208,7 @@ Each layer only imports the ones below. A rule does not know React exists, and a
 | Files from the old app | Accepted forever | Decision 70 | y |
 | Languages | English and Portuguese, from the device and with a switch in the menu | Decision 69 | y |
 | Update | A new version enters at the next opening | Decision 72 | y |
-| Name of the free address | `trilhei.vercel.app` | It did not answer on Dec 30, 2026, and is only guaranteed when the project is created. If it is not free, the person chooses another | y |
+| Name of the free address | `trilhei.vercel.app` | It did not answer on Dec 30, 2026, and is only guaranteed when the project is created. If it is taken, the person chooses another | y |
 | Time side by side after the switch | 30 days of use with no problem | It covers a cycle of goals and long reviews | y |
 | Previous repository after being archived | Public or private, decided in part 5 | It only matters when it is no longer used | y |
 | Icon and colors | The current ones, with the new name | The request was to change the name | y |
@@ -233,6 +233,7 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 5. The system SHALL refuse a direct push and a forced push to `main`
 6. IF a secret appears in a commit, THEN the system SHALL refuse the push
 7. WHILE the address is a test one, the system SHALL ask search engines not to list it
+8. WHILE the address is a test one, the system SHALL warn on every screen that the data there can be deleted
 
 **Independent test**: a PR with a test broken on purpose cannot be merged, and the previous app still opens with its data.
 
@@ -321,7 +322,7 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 1. WHEN the time side by side ends with no open problem, the system SHALL have a notice in the old README with the link to the new one
 2. The system SHALL leave the old repository archived, without deleting it
-3. IF the person opens the old address, THEN the system SHALL show the app with the data from that address and the way to the new one
+3. WHEN the person opens the old address, the system SHALL show the app with the data from that address and the way to the new one
 
 **Independent test**: opening the old address on a device that has not moved its data still allows exporting.
 
@@ -337,12 +338,11 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 ## Edge cases
 
 - The color theme, the language, the chosen noise and the running timer [are not in the backup](../architecture.md#data-in-localstorage). The person chooses theme and noise again and moves with no focus running
-- IF the person uses the app on two devices, THEN the system SHALL require the move on each, because the data does not sync yet
+- WHEN the person uses the app on two devices, the system SHALL require the move on each, because the data does not sync yet
 - IF the app stays open for days, THEN the system SHALL stay on the version in use until it is closed. If the server no longer accepts it, the rule for an [old version](08-account-and-sync.md#old-app-versions) applies
-- IF the person keeps using the old address after the move, THEN the system SHALL allow importing again with "Merge"
+- WHILE the person keeps using the old address after the move, the system SHALL allow importing again with "Merge"
 - The app installed on the phone points to the old address. The person installs the new one and only removes the old one after checking the data
 - IF the exported file is over 5 MB, THEN the system SHALL refuse it with the reason, as today, and this SHALL be solved before the switch
-- IF the person opens the test address, THEN the system SHALL warn that the data there can be deleted
 
 ## Sweep of what usually stays implicit
 

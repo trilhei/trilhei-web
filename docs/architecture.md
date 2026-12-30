@@ -21,7 +21,7 @@ A single-page app, with no server. Rules live in pure functions, and components 
 
 Order of the providers, in `src/AppProviders.jsx`: `TemaProvider` → `TasksProvider` → `MetasProvider` → `PomodoroProvider` → `SomProvider` → `DesfazerProvider`. Tests use the same setup through `tests/helpers/renderApp.jsx`.
 
-`TestSiteNotice.jsx` only appears when the build receives `VITE_TEST_SITE=true`. It leaves together with the test address, in part 4 of [spec 12](specs/12-trilhei-web.md).
+`TestSiteNotice.jsx` only appears when the build receives `VITE_TEST_SITE=true`. The notice and the `X-Robots-Tag: noindex` header in `vercel.json` leave together with the test address, in part 4 of [spec 12](specs/12-trilhei-web.md).
 
 ## Data in localStorage
 
@@ -137,5 +137,5 @@ Ready-made ones are in one file per subject in `src/cards/prontos/`, with one ca
 - Run `npm test` and `npm run test:e2e` one after the other. Together, they overload the machine and time out.
 - Browser tests do not use system notifications (`playwright.config.js`). On Linux, the desktop sometimes closed one of them in the middle of a test.
 - The `iphone` profile of Playwright needs system packages. Without them, use `--project=desktop --project=android` and record that the profile did not run on the machine. The automatic checks run all three profiles on every PR.
-- **WebKit is not Safari on an iPhone:** the `iphone` profile uses the Safari engine on Linux. Installation, sound and a locked screen need a real device.
+- **WebKit is not Safari on an iPhone:** the `iphone` profile uses the Safari engine on Linux. Installation, sound and a screen that is off need a real device.
 - **Automatic checks:** they run in UTC, with actions pinned by commit and a token that can only read the repository. A flaky test fails the first time, with no retry.

@@ -227,7 +227,7 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 
 1. WHEN a task changes with internet, the system SHALL save it on the device at once and send it within 5 seconds
 2. WHILE there is no internet, the system SHALL work as today and keep what is still to be sent
-3. WHEN the internet comes back or the app gets the screen, the system SHALL send and fetch the changes
+3. WHEN the internet comes back or the app comes to the foreground, the system SHALL send and fetch the changes
 4. WHEN devices change different tasks, the system SHALL keep all the changes
 5. WHEN devices change different fields of the same task, the system SHALL keep both changes
 6. IF the same submission arrives twice, THEN the system SHALL save it only once
@@ -238,7 +238,7 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 11. WHEN devices change the same field, the system SHALL keep the most recent value and store the other for 30 days
 12. IF a task was deleted on one device and changed on another, THEN the system SHALL keep it deleted and store the changed version for 30 days
 13. WHEN the same occurrence of a repeating task is completed on two devices, the system SHALL create a single next one
-14. WHEN a focus ends, the system SHALL count it once on all devices. A running focus does not appear on the others
+14. WHEN a focus ends, the system SHALL count it once on all devices, and SHALL keep a running focus out of the others
 15. The system SHALL show in the gear menu the time of the last sync
 
 **Independent test**: two offline browsers change the same list. When they reconnect, they are equal and no task disappears.
@@ -326,7 +326,7 @@ These are the ones the account adds to those of the [server base](https://github
 - IF the server or the database is down, THEN the system SHALL keep working on the device
 - IF a device goes more than 12 months without syncing, THEN the system SHALL treat it as new and ask for confirmation before merging
 - IF the person loses the authenticator, THEN the system SHALL allow turning it off only by command, done by the person responsible
-- IF the person changes address, THEN the system SHALL ask to sign in again, and only what does not sync yet needs Export and Import
+- WHEN the person moves to a new app address, the system SHALL ask to sign in again, and only what does not sync yet needs Export and Import
 - The system SHALL keep API answers out of the service worker cache
 
 ## Backup

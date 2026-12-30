@@ -143,8 +143,8 @@ The whole app is in English. What the person writes is never translated, and dat
 
 - **Colors** changes the app colors, with a sample of each theme: "Gray" (the default), "Light", "Dark" and "Dracula". It applies at once, in all tabs, and is saved on the device.
 - **Export** downloads a JSON backup. **Import** shows a preview and offers Merge or Replace.
-- Merge never changes a task that already exists. Replace asks for confirmation and keeps the previous list.
-- The backup also has the goals. Merge only adds the new ones, and Replace changes all of them and keeps the previous ones. An old backup, with no goals, does not touch the current ones.
+- Merge never changes a task that already exists. Replace asks for confirmation and saves a copy of the previous list.
+- The backup also has the goals. Merge only adds the new ones, and Replace swaps all of them and saves a copy of the previous ones. An old backup, with no goals, does not touch the current ones.
 - The backup has the person's cards, and none is deleted. For the same card, Merge keeps the text on the device, and Replace uses the one in the backup.
 - The backup also has the review progress and the answer history. In both modes, the most recent review of each card wins, answers are added without repeating, and nothing is deleted.
 - **About** (`/sobre`): how to use it.

@@ -20,7 +20,7 @@ Read what the task asks for, before changing the code:
 Did the behavior, the data format or a decision change? Update the matching file in the same PR.
 
 ## What the agent can do
-**Alone**, inside an approved plan: create a branch, edit, test, commit, push the branch and open the PR.
+**Alone**, inside an approved plan or request: create a branch, edit, test, commit, push the branch and open the PR.
 
 **Asks first:**
 - merging into `main`;
@@ -28,6 +28,8 @@ Did the behavior, the data format or a decision change? Update the matching file
 - deleting or overwriting what it did not create;
 - changing the scope, a contract or a data format, creating a feature nobody asked for or going against `docs/decisions.md`;
 - creating a paid resource or touching production.
+
+An approval is only valid for what was asked at that moment.
 
 **Never:**
 - `git push --force`, `git reset --hard`, `git clean` or rewriting history already pushed;
@@ -62,7 +64,7 @@ Ambiguous request that changes the result: ask. If code and documents disagree, 
 - Spec 12, part 1 (same app in this repository): in progress.
 - Next: spec 12, part 2 (TypeScript and English names). It needs its own approved plan.
 - The full order is in `docs/roadmap.md`. One delivery at a time. Update this section after each one.
-- The previous app and its site stay live until both have run side by side (decision 64). They are not changed from here.
+- The previous app and its site stay live until the end of the time side by side (decision 64). They are not changed from here.
 
 ## Product and look
 - **The rule is the section "Simple on screen" of `docs/constitution.md` (decision 44).** Before proposing or writing anything:
@@ -79,14 +81,14 @@ Ambiguous request that changes the result: ask. If code and documents disagree, 
 - State is always immutable (spread, map, filter; copy before sort/splice).
 - Ids in keys (`key={task.id}`), never the index.
 - Tests live in `tests/`: `unit/`, `integration/`, `helpers/` and `e2e/`. Code is imported through the alias `@/`.
-- During a task, run the tests of what changed. At the end of the delivery, run `npm test`, `npm run lint` and `npm run build`, and also `npm run test:e2e` when the change is visible (decision 36).
+- During a task, run the tests of what changed. At the end of the delivery, and always before a push or PR, run `npm test`, `npm run lint` and `npm run build`, and also `npm run test:e2e` when the change is visible (decision 36).
 - See in the browser what changed (`npm run dev`) and say what to check.
 - No new library without explaining the reason and asking.
 
 ## Git
 - One branch per delivery, from `main`: `type/short-description`, as in `feat/language-menu`.
 - Commits: `type(scope): description`, in English, simple and objective, in the imperative, up to 72 characters. A short body only when the reason is not obvious. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore.
-- PR: title in the commit format. Description in Portuguese with: problem, use cases and requirements covered, type of change, what was done, how to test, test results, checklist and notes. What was not done stays unchecked.
+- PR: title in the commit format. Description in Portuguese with: problem, use cases and requirements covered, type of change, what was done, how to test, test results, checklist and notes. When the screen changes, add an image in phone and desktop sizes. What was not done stays unchecked.
 - A second agent, which did not see the conversation, reviews before the merge request ([how](docs/specs/14-engineering-rules.md#second-agent-review)).
 - `main` only accepts a PR with the four jobs passing. GitHub deletes the branch on merge: do not reuse it.
 - Each push creates a Vercel deployment. Group commits and push once per delivery.
