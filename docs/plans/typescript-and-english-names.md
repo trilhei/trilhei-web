@@ -4,7 +4,7 @@
 
 **Spec:** [12, part 2](../specs/12-trilhei-web.md#typescript-order) (WEB-02 and WEB-05) and [14](../specs/14-engineering-rules.md) (COM-02)
 
-**Status:** waiting for approval
+**Status:** approved on 2026-12-30, in progress
 
 **Architecture:** the conversion goes from the base to the screen, one layer at a time. The saved format changes in a single task, after every screen has types, so the compiler finds each place that reads a field.
 
@@ -22,7 +22,7 @@ All three are used only in development. Nothing is added to what the person down
 
 ## Three points that change the approved text
 
-Approving this plan approves them, and the spec is corrected in task 1.
+They were approved with this plan, and the spec was corrected in task 1.
 
 1. **The saved fields change after the screens have types, not in stage 2.** Untyped screens would read a renamed field as `undefined` and show nothing, without any error. The cost is touching those lines twice (decision 70 expected once). The gain: until then the exported file stays equal to the one from the previous app, which makes every PR easy to compare.
 2. **There are 18 forbidden imports, not 15.** `tema/tema.js`, `sons/preferencia.js` and `pwa/atualizacao.js` also talk to the browser or to storage, and three components import them. The list starts with 18 and still ends empty.

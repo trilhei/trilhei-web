@@ -5,7 +5,7 @@ The [spec](../specs/README.md) says what the app has to do. The plan says how to
 | Plan | Spec | Status |
 | ---- | ---- | ------ |
 | [Trilhei Web, part 1, in Portuguese](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/plans/trilhei-web-setup.md) | [12](../specs/12-trilhei-web.md) | In progress |
-| [TypeScript and English names](typescript-and-english-names.md) | [12, part 2](../specs/12-trilhei-web.md#typescript-order) | Waiting for approval |
+| [TypeScript and English names](typescript-and-english-names.md) | [12, part 2](../specs/12-trilhei-web.md#typescript-order) | Approved on 2026-12-30, in progress |
 
 Plans already delivered are in the [original folder, in Portuguese](https://github.com/trilhei/trilhei-web/tree/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/plans).
 

@@ -53,7 +53,7 @@ Ambiguous request that changes the result: ask. If code and documents disagree, 
 - Code, documents, commits and branch names in English. PR descriptions in Portuguese (decision 74).
 - App texts in simple, short English, saying what the person can do. Portuguese on the screen comes in part 3 of spec 12.
 - Study content (questions, options, explanations) stays in Portuguese (decision 69).
-- Existing code still has Portuguese names. Each file changes once, in its TypeScript stage (decision 70).
+- Existing code still has Portuguese names. Each file gets types and English names in its own stage, and the saved fields change after the screens have types ([plan](docs/plans/typescript-and-english-names.md)).
 
 ## Stack
 - React 19 + Vite 8, JSX, Tailwind CSS 3, React Router 7 (`react-router-dom`), dnd-kit, lucide-react, uuid.
@@ -62,7 +62,7 @@ Ambiguous request that changes the result: ask. If code and documents disagree, 
 
 ## Where the plan is
 - Spec 12, part 1 (same app in this repository): in progress.
-- Next: spec 12, part 2 (TypeScript and English names). The [plan](docs/plans/typescript-and-english-names.md) waits for approval.
+- Next: spec 12, part 2 (TypeScript and English names). The [plan](docs/plans/typescript-and-english-names.md) was approved on 2026-12-30.
 - The full order is in `docs/roadmap.md`. One delivery at a time. Update this section after each one.
 - The previous app and its site stay live until the end of the time side by side (decision 64). They are not changed from here.
 
