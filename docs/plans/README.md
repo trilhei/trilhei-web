@@ -11,6 +11,6 @@ Plans already delivered are in the [original folder, in Portuguese](https://gith
 ## What a plan has
 
 - The spec it implements, the files that change and the tasks in order
-- For each task, the test that has to fail first, the command that checks it and what is expected
+- For each task, the test that has to fail first, as [Given, When, Then](../specs/README.md#criteria-and-tests), the command that checks it and what is expected
 - What needs the person, and what cannot be tested
 - During a task, only the tests of what changed run. At the end of the delivery, everything runs (decision 36)

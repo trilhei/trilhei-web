@@ -159,11 +159,11 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 
 **Acceptance criteria**:
 
-1. WHEN a PR is opened or updated the system SHALL run lint, tests, build and browser tests
-2. IF a check fails the system SHALL block the merge into `main`
+1. WHEN a PR is opened or updated, the system SHALL run lint, tests, build and browser tests
+2. IF a check fails, THEN the system SHALL block the merge into `main`
 3. The system SHALL refuse a direct push and a forced push to `main`
-4. WHEN a library in use has a known flaw the system SHALL open an alert and propose the fix
-5. IF a secret appears in a commit the system SHALL refuse the push
+4. WHEN a library in use has a known flaw, the system SHALL open an alert and propose the fix
+5. IF a secret appears in a commit, THEN the system SHALL refuse the push
 
 **Independent test**: a PR with a test broken on purpose cannot be merged.
 
@@ -174,20 +174,20 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 **Acceptance criteria**:
 
 1. WHEN e-mail and password are right, and also the code for whoever turned on the authenticator, the system SHALL open the session and show the tasks
-2. IF any of them is wrong the system SHALL answer 401 with the same text, without saying which
-3. IF there are 5 errors in a row on the same account the system SHALL answer 429 and double the wait with each new error, up to 15 minutes
-4. WHILE the account is waiting the system SHALL keep sessions already open working
+2. IF any of them is wrong, THEN the system SHALL answer 401 with the same text, without saying which
+3. IF there are 5 errors in a row on the same account, THEN the system SHALL answer 429 and double the wait with each new error, up to 15 minutes
+4. WHILE the account is waiting, the system SHALL keep sessions already open working
 5. The system SHALL store only the Argon2id result of the password and only the hash of the session identifier
-6. WHEN the person logs out the system SHALL invalidate the session on the server
-7. WHEN the person chooses "Log out everywhere" the system SHALL end all sessions
-8. WHEN the password changes the system SHALL end all sessions
-9. IF an authenticator code was already used the system SHALL refuse it
-10. IF the account of the person responsible has no authenticator the system SHALL require turning it on before opening the session
-11. IF a session goes 7 days without use or reaches 30 days the system SHALL end it
-12. IF the session expired and there is internet the system SHALL show the sign-in screen before the tasks
-13. IF the session expired and there is no internet the system SHALL open the tasks with a notice, and ask for the password when the internet comes back
-14. WHEN the person logs out the system SHALL cover the tasks with the sign-in screen, without deleting anything from the device
-15. WHEN another account signs in on the same device the system SHALL show only its data
+6. WHEN the person logs out, the system SHALL invalidate the session on the server
+7. WHEN the person chooses "Log out everywhere", the system SHALL end all sessions
+8. WHEN the password changes, the system SHALL end all sessions
+9. IF an authenticator code was already used, THEN the system SHALL refuse it
+10. IF the account of the person responsible has no authenticator, THEN the system SHALL require turning it on before opening the session
+11. IF a session goes 7 days without use or reaches 30 days, THEN the system SHALL end it
+12. IF the session expired and there is internet, THEN the system SHALL show the sign-in screen before the tasks
+13. IF the session expired and there is no internet, THEN the system SHALL open the tasks with a notice, and ask for the password when the internet comes back
+14. WHEN the person logs out, the system SHALL cover the tasks with the sign-in screen, without deleting anything from the device
+15. WHEN another account signs in on the same device, the system SHALL show only its data
 
 **Independent test**: copying the cookie, logging out and using the copied cookie answers 401.
 
@@ -197,11 +197,11 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 
 **Acceptance criteria**:
 
-1. WHEN an invitation is generated the system SHALL create a link that works once, for 7 days
-2. IF the invitation expired, was used or does not exist the system SHALL answer with the same text in all three cases
-3. IF there are already 10 guests the system SHALL refuse a new invitation
+1. WHEN an invitation is generated, the system SHALL create a link that works once, for 7 days
+2. IF the invitation expired, was used or does not exist, THEN the system SHALL answer with the same text in all three cases
+3. IF there are already 10 guests, THEN the system SHALL refuse a new invitation
 4. The system SHALL show the privacy notice and ask for confirmation of being 18 or older before creating the account
-5. WHEN a new password link is generated the system SHALL accept it once, for 1 hour, and end all sessions after the change
+5. WHEN a new password link is generated, the system SHALL accept it once, for 1 hour, and end all sessions after the change
 6. The system SHALL store only the hash of each link
 
 **Independent test**: opening the same invitation a second time does not create an account.
@@ -212,10 +212,10 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 
 **Acceptance criteria**:
 
-1. WHEN the person exports the system SHALL deliver everything the server stores about them, without password or session
-2. WHEN the person asks to delete the account the system SHALL ask for the password and warn that there is no way back
-3. WHEN the deletion is confirmed the system SHALL delete the account, sessions, tasks, focuses and kept versions
-4. WHEN the account is deleted the system SHALL keep the tasks on the device until the person decides to delete them
+1. WHEN the person exports, the system SHALL deliver everything the server stores about them, without password or session
+2. WHEN the person asks to delete the account, the system SHALL ask for the password and warn that there is no way back
+3. WHEN the deletion is confirmed, the system SHALL delete the account, sessions, tasks, focuses and kept versions
+4. WHEN the account is deleted, the system SHALL keep the tasks on the device until the person decides to delete them
 
 **Independent test**: after the deletion, no table has a row linked to the account.
 
@@ -225,20 +225,20 @@ In any option the server is a single service. In [spec 13](https://github.com/tr
 
 **Acceptance criteria**:
 
-1. WHEN a task changes with internet the system SHALL save it on the device at once and send it within 5 seconds
-2. WHILE there is no internet the system SHALL work as today and keep what is still to be sent
-3. WHEN the internet comes back or the app gets the screen the system SHALL send and fetch the changes
-4. WHEN devices change different tasks the system SHALL keep all the changes
-5. WHEN devices change different fields of the same task the system SHALL keep both changes
-6. IF the same submission arrives twice the system SHALL save it only once
-7. WHEN the person signs in on a device that already has tasks the system SHALL keep a local copy, show how many there are on the device and in the account and ask between merging and using only the account's
+1. WHEN a task changes with internet, the system SHALL save it on the device at once and send it within 5 seconds
+2. WHILE there is no internet, the system SHALL work as today and keep what is still to be sent
+3. WHEN the internet comes back or the app gets the screen, the system SHALL send and fetch the changes
+4. WHEN devices change different tasks, the system SHALL keep all the changes
+5. WHEN devices change different fields of the same task, the system SHALL keep both changes
+6. IF the same submission arrives twice, THEN the system SHALL save it only once
+7. WHEN the person signs in on a device that already has tasks, the system SHALL keep a local copy, show how many there are on the device and in the account and ask between merging and using only the account's
 8. The system SHALL sync the list order without losing a task when two devices change it
-9. IF sending fails the system SHALL try again without blocking the screen, and only show the notice after a day without success
-10. WHEN the person logs out with unsent changes the system SHALL say how many there are and keep them for when they come back
-11. WHEN devices change the same field the system SHALL keep the most recent value and store the other for 30 days
-12. IF a task was deleted on one device and changed on another the system SHALL keep it deleted and store the changed version for 30 days
-13. WHEN the same occurrence of a repeating task is completed on two devices the system SHALL create a single next one
-14. WHEN a focus ends the system SHALL count it once on all devices. A running focus does not appear on the others
+9. IF sending fails, THEN the system SHALL try again without blocking the screen, and only show the notice after a day without success
+10. WHEN the person logs out with unsent changes, the system SHALL say how many there are and keep them for when they come back
+11. WHEN devices change the same field, the system SHALL keep the most recent value and store the other for 30 days
+12. IF a task was deleted on one device and changed on another, THEN the system SHALL keep it deleted and store the changed version for 30 days
+13. WHEN the same occurrence of a repeating task is completed on two devices, the system SHALL create a single next one
+14. WHEN a focus ends, the system SHALL count it once on all devices. A running focus does not appear on the others
 15. The system SHALL show in the gear menu the time of the last sync
 
 **Independent test**: two offline browsers change the same list. When they reconnect, they are equal and no task disappears.
@@ -317,16 +317,16 @@ These are the ones the account adds to those of the [server base](https://github
 
 ## Edge cases
 
-- IF a device's clock is ahead the system SHALL limit the time of the change to the server time
-- IF a device with an old app version sends an old format the system SHALL accept it and fill in the new fields
-- IF a device with an old version receives a field it does not know the system SHALL return it without deleting it
-- IF the session expires with the app open the system SHALL save what is being written before showing the sign-in screen
-- IF a focus is running when the session expires the system SHALL wait for the end of the focus to ask for the password
-- IF two offline devices change the same step of a task the system SHALL treat each step as a field
-- IF the server or the database is down the system SHALL keep working on the device
-- IF a device goes more than 12 months without syncing the system SHALL treat it as new and ask for confirmation before merging
-- IF the person loses the authenticator the system SHALL allow turning it off only by command, done by the person responsible
-- IF the person changes address the system SHALL ask to sign in again, and only what does not sync yet needs Export and Import
+- IF a device's clock is ahead, THEN the system SHALL limit the time of the change to the server time
+- IF a device with an old app version sends an old format, THEN the system SHALL accept it and fill in the new fields
+- IF a device with an old version receives a field it does not know, THEN the system SHALL return it without deleting it
+- IF the session expires with the app open, THEN the system SHALL save what is being written before showing the sign-in screen
+- IF a focus is running when the session expires, THEN the system SHALL wait for the end of the focus to ask for the password
+- IF two offline devices change the same step of a task, THEN the system SHALL treat each step as a field
+- IF the server or the database is down, THEN the system SHALL keep working on the device
+- IF a device goes more than 12 months without syncing, THEN the system SHALL treat it as new and ask for confirmation before merging
+- IF the person loses the authenticator, THEN the system SHALL allow turning it off only by command, done by the person responsible
+- IF the person changes address, THEN the system SHALL ask to sign in again, and only what does not sync yet needs Export and Import
 - The system SHALL keep API answers out of the service worker cache
 
 ## Backup

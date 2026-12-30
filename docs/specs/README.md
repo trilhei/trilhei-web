@@ -21,15 +21,34 @@ Spec 13, about the server, moves to `trilhei-api` when that repository exists. U
 | 5 | [Focus sounds and session alerts](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md). Parts 1 and 2 |
 | 6 | [Study support](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/06-study-support.md) |
 | 7 | [Review cards](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/07-review-cards.md) |
-| 9 | [Goals with a daily pace](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md). Parts 1 to 3 |
+| 9 | [Goals with a daily pace](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md). Parts 1 to 3. Part 4 waits for the server |
 | 10 | [Answer history and timeouts](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/10-answer-history.md) |
 | 11 | [Knowledge paths](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/11-learning-paths.md) |
 
 ## How to read
 
-- **Acceptance criteria** use fixed words: WHEN something happens, WHILE a state lasts, IF something goes wrong or WHERE a condition exists, the system SHALL do what is written.
-- **"Confirmed?"** with `y` was answered by the person. With `n`, it was a choice of the assistant, accepted with the whole text.
+- **Acceptance criteria** follow [EARS](#criteria-and-tests), with fixed words.
+- **"Confirmed?"** with `y` was answered by the person. With `n`, it was a choice of the assistant, accepted with the whole text and not confirmed one by one.
 - **P1, P2 and P3** are the priority, and **AC** is the number of the acceptance criterion.
+
+## Criteria and tests
+
+A criterion says the rule, and a test shows one example of it. Criteria use EARS (Easy Approach to Requirements Syntax), and tests use Given, When, Then.
+
+| When the rule applies | Criterion |
+| --------------------- | --------- |
+| Something happens | WHEN [event], the system SHALL [response] |
+| While a state lasts | WHILE [state], the system SHALL [response] |
+| Something goes wrong | IF [problem], THEN the system SHALL [response] |
+| Only where a condition exists | WHERE [condition], the system SHALL [response] |
+| Always | The system SHALL [response] |
+
+The plan turns each criterion into at least one test. **Given** is the state before, which a criterion says with WHILE or leaves to the story. **When** is the event. **Then** is what SHALL happen. Example, with `WEB-03.4`:
+
+- **Criterion:** IF the file is refused, THEN the system SHALL keep what was there before and say why
+- **Given** an app with 3 tasks
+- **When** the person imports a file that is not a backup
+- **Then** the 3 tasks are still there, and the screen says "This file is not a Task Manager backup."
 
 ## Questions before the spec
 

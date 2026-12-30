@@ -188,11 +188,11 @@ They run in GitHub Actions on every PR, in both repositories (decision 63). Each
 
 **Acceptance criteria**:
 
-1. WHEN a new feature is requested the agent SHALL ask until no doubt that changes the screen, the data or the contract is left
-2. WHILE the spec or the plan is not approved the agent SHALL leave the code unchanged
+1. WHEN a new feature is requested, the agent SHALL ask until no doubt that changes the screen, the data or the contract is left
+2. WHILE the spec or the plan is not approved, the agent SHALL leave the code unchanged
 3. The system SHALL have at least one test with the number of each acceptance criterion in its name, like `WEB-03.2`
-4. IF a criterion cannot have an automatic test the PR SHALL say how it was checked and by whom
-5. WHEN a PR is opened a second agent SHALL review it before the person is called
+4. IF a criterion cannot have an automatic test, THEN the PR SHALL say how it was checked and by whom
+5. WHEN a PR is opened, a second agent SHALL review it before the person is called
 6. The agent SHALL wait for the person's request for each merge
 
 **Independent test**: take any delivered criterion and find its test by searching for the number.
@@ -203,11 +203,11 @@ They run in GitHub Actions on every PR, in both repositories (decision 63). Each
 
 **Acceptance criteria**:
 
-1. IF a file imports a layer it cannot the system SHALL fail in the checks, with the names of both files
-2. IF a secret appears in a commit the system SHALL refuse the push
-3. IF a job fails the system SHALL block the merge into `main`
+1. IF a file imports a layer it cannot, THEN the system SHALL fail in the checks, with the names of both files
+2. IF a secret appears in a commit, THEN the system SHALL refuse the push
+3. IF a job fails, THEN the system SHALL block the merge into `main`
 4. The system SHALL refuse a direct push and a forced push to `main`
-5. WHEN a library in use has a known flaw the system SHALL open an alert
+5. WHEN a library in use has a known flaw, the system SHALL open an alert
 
 **Independent test**: in a copy, importing React in a rules file makes the checks fail.
 
@@ -218,8 +218,8 @@ They run in GitHub Actions on every PR, in both repositories (decision 63). Each
 **Acceptance criteria**:
 
 1. The system SHALL have in `CLAUDE.md` where each document is and when to read it
-2. WHEN a delivery ends the PR SHALL update its status in `docs/roadmap.md`
-3. IF two documents disagree the agent SHALL say so and follow the order in the [constitution](../constitution.md#which-document-wins)
+2. WHEN a delivery ends, the PR SHALL update its status in `docs/roadmap.md`
+3. IF two documents disagree, THEN the agent SHALL say so and follow the order in the [constitution](../constitution.md#which-document-wins)
 
 **Independent test**: a new session, with only the repository, answers what the next delivery is and what is missing for it.
 

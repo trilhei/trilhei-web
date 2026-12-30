@@ -33,7 +33,7 @@ The whole app is in English. What the person writes is never translated, and dat
 - When cards are due, Today ends with the line "Review N cards", which opens the session with them. It is not part of the count, disappears when the day's review is over and appears right after importing a backup with due cards.
 - A completed task stays visible until the day ends.
 - Dragging reorders within the section and moves a task from Today to Later and back, to the position where it was dropped. The buttons "Do today" and "Move to Later" do the same.
-- Moving to Today does not change the due date. Moving to Later only changes tasks due today or overdue, to tomorrow, with "Moved to tomorrow" and Undo for 8 seconds.
+- Moving to Today does not change the due date. Moving to Later only changes the due date of tasks due today or overdue, to tomorrow, with "Moved to tomorrow" and Undo for 8 seconds.
 - Dropping outside the sections or pressing Esc changes nothing. A completed task does not change section.
 - The badge "Pending for N days" appears after 24 hours or more, and only outside Today and with no due date.
 - The information line shows priority by color and, when they exist, progress, due date, badges and repetition.
@@ -123,7 +123,7 @@ The whole app is in English. What the person writes is never translated, and dat
 - The due date is only a date. Repetition only exists with a due date: every day, weekdays, every week or every month.
 - A daily task that was not completed is still a single one, with "Overdue", and does not become copies. Deleting the open task ends the repetition.
 - Completing creates a single next task, always after today, with steps unchecked and zero focuses.
-- Postponing a weekly or monthly task only changes that time. The next one goes back to the usual day, and changing the due date in the details resets that day.
+- Postponing a weekly or monthly task only changes that occurrence. The next one goes back to the usual day, and changing the due date in the details resets that day.
 - A monthly task on day 31 uses the last day of short months and goes back to day 31 afterwards.
 - Reopening removes the next one if nobody touched it. If someone did, both stay.
 

@@ -16,7 +16,7 @@ Where the app is going and in what order. What it does today is in [`product.md`
 
 One delivery at a time. A new feature waits until Trilhei is in use at its new address, except for the two languages. Until then, the previous app only receives fixes for serious errors (decision 64).
 
-Numbers follow the original list, and only what is not finished is here. What is already live, items 1 to 9, 14 to 18, 23 to 28, is in [`product.md`](product.md).
+Numbers follow the original list, and only what is not finished is here. What is already live, items 1 to 9, 14 to 18 and 23 to 28, is in [`product.md`](product.md). Item 10, automatic checks and a protected `main`, is now part of 29.
 
 | No. | Delivery | Spec | Status |
 | --- | -------- | ---- | ------ |

@@ -36,12 +36,12 @@ Nothing is lost. It changes role in three moments (decision 64):
 | Moment | `curso_react_yt` and its address | `trilhei-web` |
 | ------ | -------------------------------- | ------------- |
 | Building (parts 1 to 3) | Live, with the person's data. It is the version in use | At a test address, only with sample data |
-| Change (part 4) | Live, with the data from the day of the change | At the free address, with the data moved by Export and Import |
+| Switch (part 4) | Live, with the data from the day of the switch | At the free address, with the data moved by Export and Import |
 | After (part 5) | Archived: it can be read, and nothing changes | The only version that evolves |
 
 **While building, the previous app only receives fixes** for errors that lose data or prevent its use, and the same fix goes into the new one. A feature made in both places would cost twice and get in the way of the comparison.
 
-**The change goes one way only.** Trilhei opens files from the previous app, and the previous app does not open files from Trilhei, because the saved names become English (decision 70).
+**The switch goes one way only.** Trilhei opens files from the previous app, and the previous app does not open files from Trilhei, because the saved names become English (decision 70).
 
 ## Principles that change
 
@@ -136,7 +136,7 @@ In the end, all the code is in TypeScript: the app, the tests and the configurat
 | 4. Components | `src/components/` | 63 files, 3,684 lines | They get the types from the previous stages |
 | 5. Pages and routes | `src/pages/`, `router`, `AppProviders` and `main` | 13 files, 1,059 lines | They put everything together |
 | 6. Tests and tools | `tests/`, `pwa/plugin.js` and the Vite, Playwright and Tailwind configurations | 117 test files | Until here they only change names, imports and fields, so they show if the behavior changed |
-| 7. Layers | The 15 imports that break the layers: 13 in screens, which start using a hook, and 2 in rules, which lose the storage | 11 files | It needs the types ready, for the change to be safe |
+| 7. Layers | The 15 imports that break the layers: 13 in screens, which start using a hook, and 2 in rules, which stop using storage | 11 files | It needs the types ready, for the change to be safe |
 
 - **By layer:** `tasks` and `metas` use each other's rules, so converting a whole folder at a time would leave types missing. By layers, only `DesfazerProvider` uses something from a later stage.
 - **PR size:** each stage has one or more PRs. Stage 2 is split into the two groups of the table, and 4 and 6, by area.
@@ -202,14 +202,14 @@ Each layer only imports the ones below. A rule does not know React exists, and a
 | Starting point | The current code, with the commit history | It brings the 993 tests and the 187 browser ones, which show if something changed | y |
 | Authorship in the new history | Only the private GitHub e-mail | The repository is born public | y |
 | New features while building | They wait for part 4, except the two languages and the automatic update | It keeps both apps comparable | y |
-| Order | TypeScript, then translation, then the address change | A conversion error appears without affecting data in use, and texts leave the screens already typed | y |
+| Order | TypeScript, then translation, then the switch to the new address | A conversion error appears without affecting data in use, and texts leave the screens already typed | y |
 | Address | Free, on Vercel. The own domain, `trilhei.app.br`, only when it becomes a product | Decision 71. A `vercel.app` address [cannot move to CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html), so the app changes address one more time. By then the data already syncs | y |
 | Names in the code and in the saved format | English, changed together with TypeScript | Decision 70 | y |
 | Files from the old app | Accepted forever | Decision 70 | y |
 | Languages | English and Portuguese, from the device and with a switch in the menu | Decision 69 | y |
 | Update | A new version enters at the next opening | Decision 72 | y |
 | Name of the free address | `trilhei.vercel.app` | It did not answer on Dec 30, 2026, and is only guaranteed when the project is created. If it is not free, the person chooses another | y |
-| Time side by side after the change | 30 days of use with no problem | It covers a cycle of goals and long reviews | y |
+| Time side by side after the switch | 30 days of use with no problem | It covers a cycle of goals and long reviews | y |
 | Previous repository after being archived | Public or private, decided in part 5 | It only matters when it is no longer used | y |
 | Icon and colors | The current ones, with the new name | The request was to change the name | y |
 | Short name on the phone | "Trilhei" | It fits under the icon | y |
@@ -228,11 +228,11 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 1. The system SHALL have in `trilhei-web` the same code and the same tests as the previous repository, all passing
 2. The system SHALL show in the history only authorship with the private GitHub e-mail
-3. WHEN a PR is opened the system SHALL run lint, tests, build and browser
-4. IF one of the jobs fails the system SHALL block the merge into `main`
+3. WHEN a PR is opened, the system SHALL run lint, tests, build and browser
+4. IF one of the jobs fails, THEN the system SHALL block the merge into `main`
 5. The system SHALL refuse a direct push and a forced push to `main`
-6. IF a secret appears in a commit the system SHALL refuse the push
-7. WHILE the address is a test one the system SHALL ask search engines not to list it
+6. IF a secret appears in a commit, THEN the system SHALL refuse the push
+7. WHILE the address is a test one, the system SHALL ask search engines not to list it
 
 **Independent test**: a PR with a test broken on purpose cannot be merged, and the previous app still opens with its data.
 
@@ -242,14 +242,14 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 **Acceptance criteria**:
 
-1. WHEN a PR is opened the system SHALL check the types with `tsc --noEmit`
+1. WHEN a PR is opened, the system SHALL check the types with `tsc --noEmit`
 2. The system SHALL use strict mode, and each `any` SHALL have the reason written next to it
-3. WHEN data is read from the device or a file the system SHALL still go through the `normalizar` functions
-4. WHEN a stage is converted the system SHALL pass the same test cases, with the same expected results
+3. WHEN data is read from the device or a file, the system SHALL still go through the `normalizar` functions
+4. WHEN a stage is converted, the system SHALL pass the same test cases, with the same expected results
 5. The system SHALL keep the main bundle at 180 KB compressed or less
-6. WHEN stage 6 ends the system SHALL refuse new JavaScript files outside the three exceptions of the [order](#typescript-order)
-7. WHEN a sample file from the old app is converted the system SHALL keep every item, id, date and text
-8. WHEN part 2 ends the system SHALL have old names only in the converter, the messages and the sample files
+6. WHEN stage 6 ends, the system SHALL refuse new JavaScript files outside the three exceptions of the [order](#typescript-order)
+7. WHEN a sample file from the old app is converted, the system SHALL keep every item, id, date and text
+8. WHEN part 2 ends, the system SHALL have old names only in the converter, the messages and the sample files
 
 **Independent test**: changing the type of a task field in a copy makes the checks fail.
 
@@ -259,10 +259,10 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 **Acceptance criteria**:
 
-1. IF a file imports a forbidden layer the system SHALL fail in the checks, with the name of both files
+1. IF a file imports a forbidden layer, THEN the system SHALL fail in the checks, with the name of both files
 2. The system SHALL accept only the exceptions in the list, and a PR SHALL only shrink it
-3. WHEN stage 7 ends the system SHALL have an empty exception list, apart from `DesfazerProvider`
-4. WHEN stage 7 ends the system SHALL pass the same browser tests
+3. WHEN stage 7 ends, the system SHALL have an empty exception list, apart from `DesfazerProvider`
+4. WHEN stage 7 ends, the system SHALL pass the same browser tests
 
 **Independent test**: in a copy, importing `storage` in a component makes the checks fail.
 
@@ -272,13 +272,13 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 **Acceptance criteria**:
 
-1. WHEN the app opens for the first time on a device in Portuguese the system SHALL show the texts in Portuguese, and in English for other languages
-2. WHEN the person changes the language the system SHALL change the screen without reloading and save the choice on the device
-3. IF a translation is missing the system SHALL fail in the checks, with the name of the text
-4. WHEN the language changes the system SHALL also change dates, plurals, screen reader texts and the page's `lang` attribute
-5. WHEN the interface is in English the system SHALL still show all study content in Portuguese, marked with that language for the screen reader
+1. WHEN the app opens for the first time on a device in Portuguese, the system SHALL show the texts in Portuguese, and in English for other languages
+2. WHEN the person changes the language, the system SHALL change the screen without reloading and save the choice on the device
+3. IF a translation is missing, THEN the system SHALL fail in the checks, with the name of the text
+4. WHEN the language changes, the system SHALL also change dates, plurals, screen reader texts and the page's `lang` attribute
+5. WHEN the interface is in English, the system SHALL still show all study content in Portuguese, marked with that language for the screen reader
 6. The system SHALL keep the person's texts as they wrote them
-7. WHEN the person changes the language offline the system SHALL work
+7. WHEN the person changes the language offline, the system SHALL show the screen in the chosen language
 
 **Independent test**: the browser tests of the main screens pass in both languages.
 
@@ -288,10 +288,10 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 **Acceptance criteria**:
 
-1. WHEN there is a new version the system SHALL download it without showing a notice
-2. WHEN the person opens the app after the download the system SHALL open the new version, with the same data
-3. WHILE the app is open in any tab the system SHALL keep the version in use in it
-4. IF the download fails the system SHALL stay on the current version and try again at the next opening
+1. WHEN there is a new version, the system SHALL download it without showing a notice
+2. WHEN the person opens the app after the download, the system SHALL open the new version, with the same data
+3. WHILE the app is open in any tab, the system SHALL keep the version in use in it
+4. IF the download fails, THEN the system SHALL stay on the current version and try again at the next opening
 
 **Independent test**: with a focus running, releasing a new version does not change the screen. After closing and opening, the version is the new one.
 
@@ -302,14 +302,14 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 **Acceptance criteria**:
 
 1. The system SHALL show "Trilhei" in the title, in the installed app and in the messages, with no "Task Manager" on any screen
-2. WHEN a file exported by the previous app is imported the system SHALL accept it, even with the old identifier, `gerenciador-de-tarefas`
-3. WHEN the import ends the system SHALL have the same tasks, focuses, goals, cards, reviews, answers and preferences
-4. IF the file is refused the system SHALL keep what was there before and say why
+2. WHEN a file exported by the previous app is imported, the system SHALL accept it, even with the old identifier, `gerenciador-de-tarefas`
+3. WHEN the import ends, the system SHALL have the same tasks, focuses, goals, cards, reviews, answers and preferences
+4. IF the file is refused, THEN the system SHALL keep what was there before and say why
 5. The system SHALL keep the previous app live, unchanged, until the end of the time side by side
-6. WHEN Trilhei releases a format change the previous version SHALL be able to read what the new one writes
+6. WHEN Trilhei releases a format change, the previous Trilhei version SHALL be able to read what the new one writes
 7. WHEN the app is opened for the first time at the new address, with no data, the system SHALL show how to bring the data from the old app
-8. IF there is no room for part of the file the system SHALL say what got in and what was left out, and accept the same file again
-9. WHEN the person imports or starts using the app the system SHALL stop showing that notice
+8. IF there is no room for part of the file, THEN the system SHALL say what got in and what was left out, and accept the same file again
+9. WHEN the person imports or starts using the app, the system SHALL stop showing that notice
 
 **Independent test**: exporting from the previous app, importing in the new one and exporting again gives the same content as the converted old file, apart from the export date.
 
@@ -319,9 +319,9 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
 **Acceptance criteria**:
 
-1. WHEN the time side by side ends with no open problem the system SHALL have a notice in the old README with the link to the new one
+1. WHEN the time side by side ends with no open problem, the system SHALL have a notice in the old README with the link to the new one
 2. The system SHALL leave the old repository archived, without deleting it
-3. IF the person opens the old address the system SHALL show the app with the data from that address and the way to the new one
+3. IF the person opens the old address, THEN the system SHALL show the app with the data from that address and the way to the new one
 
 **Independent test**: opening the old address on a device that has not moved its data still allows exporting.
 
@@ -337,12 +337,12 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 ## Edge cases
 
 - The color theme, the language, the chosen noise and the running timer [are not in the backup](../architecture.md#data-in-localstorage). The person chooses theme and noise again and moves with no focus running
-- IF the person uses the app on two devices the system SHALL require the move on each, because the data does not sync yet
-- IF the app stays open for days the system SHALL stay on the version in use until it is closed. If the server no longer accepts it, the rule for an [old version](08-account-and-sync.md#old-app-versions) applies
-- IF the person keeps using the old address after the move the system SHALL allow importing again with "Merge"
+- IF the person uses the app on two devices, THEN the system SHALL require the move on each, because the data does not sync yet
+- IF the app stays open for days, THEN the system SHALL stay on the version in use until it is closed. If the server no longer accepts it, the rule for an [old version](08-account-and-sync.md#old-app-versions) applies
+- IF the person keeps using the old address after the move, THEN the system SHALL allow importing again with "Merge"
 - The app installed on the phone points to the old address. The person installs the new one and only removes the old one after checking the data
-- IF the exported file is over 5 MB the system SHALL refuse it with the reason, as today, and the move SHALL be solved before the change
-- IF the person opens the test address the system SHALL warn that the data there can be deleted
+- IF the exported file is over 5 MB, THEN the system SHALL refuse it with the reason, as today, and this SHALL be solved before the switch
+- IF the person opens the test address, THEN the system SHALL warn that the data there can be deleted
 
 ## Sweep of what usually stays implicit
 
@@ -364,7 +364,7 @@ Everything in this table was accepted on Dec 30, 2026 (decision 76).
 | Risk | What reduces it |
 | ---- | --------------- |
 | Data lost in the move | Old app live, file kept and both compared |
-| A serious problem after the change, with no way back to the old app | Going back to the previous deployment, and a new format always read before it is written |
+| A serious problem after the switch, with no way back to the old app | Going back to the previous deployment, and a new format always read before it is written |
 | Name and type changed in the same stage hide an error | Separate commits, and tests with the same expected results |
 | The two apps drift apart | No new feature, and fixes taken to both |
 | The conversion changes a rule | The test cases and the expected results do not change |
