@@ -112,11 +112,6 @@ const reviewPreferences = object({
   niveis: ['levels', byId(level)],
 })
 
-const cardsFile = object({
-  cartoes: ['cards', listOf(card)],
-  revisoes: ['cardReviews', byId(cardReview)],
-})
-
 const backup = object({
   app: ['app', () => 'trilhei'],
   // A versão 1 do app anterior é a versão 2 aqui
@@ -177,17 +172,19 @@ const progressFromStudyPage = byId((value) => {
   return { stage: record.lv, dueDate: record.due, lastDate: record.last, reviews: record.n, misses: record.miss }
 })
 
-function studyPage(raw: RawObject, names: RawObject) {
-  const cards = Object.entries(names).flatMap(([id, name]) => {
+function studyPageCards(raw: RawObject, names: RawObject) {
+  return Object.entries(names).flatMap(([id, name]) => {
     const known = TOPICS.some((topic) => topic.id === id)
     return list(raw[id]).map((item) => fromStudyPage(item, known ? id : text(name)))
   })
-  return { cards, cardReviews: progressFromStudyPage(raw.progresso) }
 }
 
-// A pessoa pode ter arquivos de cartões do app anterior, ou da página de estudos que veio antes dele
+// A pessoa pode ter arquivos de cartões do app anterior, ou da página de estudos que veio antes dele.
+// O app anterior aceitava o progresso de um formato com os cartões do outro
 export function convertLegacyCards(raw: unknown): unknown {
   if (!isObject(raw)) return raw
-  if (Array.isArray(raw.cartoes)) return cardsFile(raw)
-  return isObject(raw.nomes) ? studyPage(raw, raw.nomes) : raw
+  const { cartoes, nomes, progresso, revisoes } = raw
+  const cardReviews = isObject(progresso) ? progressFromStudyPage(progresso) : byId(cardReview)(revisoes)
+  if (Array.isArray(cartoes)) return { cards: cartoes.map(card), cardReviews }
+  return isObject(nomes) ? { cards: studyPageCards(raw, nomes), cardReviews } : raw
 }

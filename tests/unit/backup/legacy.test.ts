@@ -378,6 +378,19 @@ describe('convertLegacyCards', () => {
     })
   })
 
+  it('mantém as revisões quando o arquivo mistura os dois formatos antigos', () => {
+    const page = { lv: 2, due: '2027-01-05', last: '2026-12-29', n: 3, miss: 1 }
+    const app = { passo: 2, proxima: '2027-01-05', ultima: '2026-12-29', vezes: 3, erros: 1 }
+    const expected = { q1: review(2, '2027-01-05', '2026-12-29', 3, 1) }
+    const card = { id: 'q1', assunto: 'docker', tema: 'Imagens', pergunta: 'O que é?', resposta: 'Um modelo' }
+    const names = { docker: 'Docker' }
+
+    expect(convertLegacyCards({ cartoes: [card], progresso: { q1: page } })).toMatchObject({ cardReviews: expected })
+    expect(convertLegacyCards({ nomes: names, docker: [], revisoes: { q1: app } })).toMatchObject({
+      cardReviews: expected,
+    })
+  })
+
   it('não mexe em um arquivo no formato novo', () => {
     const raw = { cards: [{ id: 'a', topic: 'docker' }] }
     expect(convertLegacyCards(raw)).toBe(raw)
