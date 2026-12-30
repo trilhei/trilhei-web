@@ -62,7 +62,7 @@ Ambiguous request that changes the result: ask. If code and documents disagree, 
 
 ## Where the plan is
 - Spec 12, part 1 (same app in this repository): in progress.
-- Next: spec 12, part 2 (TypeScript and English names). It needs its own approved plan.
+- Next: spec 12, part 2 (TypeScript and English names). The [plan](docs/plans/typescript-and-english-names.md) waits for approval.
 - The full order is in `docs/roadmap.md`. One delivery at a time. Update this section after each one.
 - The previous app and its site stay live until the end of the time side by side (decision 64). They are not changed from here.
 
