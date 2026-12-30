@@ -10,8 +10,8 @@ const VARIANTS = {
 
 type Props = ComponentProps<'button'> & { variant?: keyof typeof VARIANTS }
 
-// Takes className out of the props to join it with the default classes,
-// instead of one replacing the other. The children go along in {...props}.
+// Tira className das props para juntá-la às classes padrão,
+// em vez de uma substituir a outra. Os filhos vão junto em {...props}.
 export default function Button({ className = '', variant = 'secondary', type = 'button', ...props }: Props) {
   return (
     <button

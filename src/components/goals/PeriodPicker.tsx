@@ -25,7 +25,7 @@ function endOptions(period: GoalPeriod, end: string, today: string) {
       </span>
     ),
   }))
-  // A period that has passed stays in view, so editing the name does not change it by accident
+  // Um período que já passou continua à vista, para que editar o nome não o troque sem querer
   if (options.some(({ value }) => value === end)) return options
   const previous = `Until ${shortDate(end, today)}`
   return [{ value: end, label: previous, description: previous }, ...options]

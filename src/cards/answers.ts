@@ -27,7 +27,7 @@ export function createAnswer(
     at: new Date(now).toISOString(),
     correct,
     format,
-    // The device clock may have gone back since the last review
+    // O relógio do aparelho pode ter voltado desde a última revisão
     days: record === undefined ? null : Math.max(0, daysBetween(record.lastDate, today)),
     ms: Math.round(ms),
   }

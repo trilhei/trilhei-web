@@ -6,7 +6,7 @@ export const PERIODS = ['week', 'month', 'year'] as const
 
 export type GoalPeriod = (typeof PERIODS)[number]
 
-// 0 is Sunday in `days`
+// 0 é domingo em `days`
 export type Pace = { perDay: number; days: number[] }
 
 export type Step = { id: string; title: string; doneDate: string | null; conceptId: string | null }
@@ -27,7 +27,7 @@ export type Goal = {
   modules: GoalModule[]
 }
 
-// Each step is its title, or `{ title, conceptId }` when it comes from a path
+// Cada etapa é o próprio título, ou `{ title, conceptId }` quando vem de uma trilha
 export type StepDraft = string | { title: string; conceptId?: string | null }
 
 export type ModuleDraft = { name: string; steps: StepDraft[] }
@@ -44,7 +44,7 @@ const textOrNull = (value: unknown) => text(value) || null
 const list = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter(isObject) : [])
 const isMoment = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-// 0 is Sunday
+// 0 é domingo
 export const weekdayOf = (day: string) => new Date(msOfDay(day)).getUTCDay()
 
 export const endOfWeek = (day: string) => addDays(day, (7 - weekdayOf(day)) % 7)
@@ -55,7 +55,7 @@ export function endOfPeriod(period: GoalPeriod, next: boolean, today: string) {
   const year = Number(today.slice(0, 4))
   const month = Number(today.slice(5, 7))
   if (period === 'year') return `${year + jump}-12-31`
-  // Day zero of a month is the last one of the previous month
+  // O dia zero de um mês é o último do mês anterior
   return dayOf(Date.UTC(year, month + jump, 0))
 }
 

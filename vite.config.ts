@@ -6,7 +6,7 @@ import { serviceWorker } from './pwa/plugin.ts'
 
 type HeaderRule = { source: string; headers: { key: string; value: string }[] }
 
-// The local preview answers with the same security headers as the published site
+// O preview local responde com os mesmos cabeçalhos de segurança do site publicado
 const vercel: { headers: HeaderRule[] } = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'))
 const allPages = vercel.headers.find((rule) => rule.source === '/(.*)')
 const securityHeaders = Object.fromEntries((allPages?.headers ?? []).map(({ key, value }) => [key, value]))

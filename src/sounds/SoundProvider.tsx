@@ -47,7 +47,7 @@ export function SoundProvider({ storage = window.localStorage, player = defaultP
 
   useEffect(() => () => player.stop(), [player])
 
-  // The browser blocks sound before the first tap, and the phone can interrupt it
+  // O navegador bloqueia o som antes do primeiro toque, e o celular pode interrompê-lo
   useEffect(() => {
     if (!playing) return undefined
     const wake = () => player.wake()

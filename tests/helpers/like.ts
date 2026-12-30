@@ -1,2 +1,2 @@
-// A test writes only the fields its rule reads. `like<Task>({ ... })` says the others are missing on purpose
+// Um teste escreve só os campos que a regra dele lê. `like<Task>({ ... })` diz que os outros faltam de propósito
 export const like = <T>(value: unknown) => value as T

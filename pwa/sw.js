@@ -1,4 +1,4 @@
-// The build fills in the version and the list of files (pwa/plugin.ts)
+// O build preenche a versão e a lista de arquivos (pwa/plugin.ts)
 const PREFIX = 'trilhei-'
 const CACHE = `${PREFIX}__VERSION__`
 const FILES = __FILES__

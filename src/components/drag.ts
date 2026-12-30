@@ -21,10 +21,10 @@ import type { DaySection } from '../tasks/planning'
 
 export type DropTarget = { section: DaySection; beforeId: string | null; afterId: string | null }
 
-// The ids of the tasks in each section of the page
+// Os ids das tarefas em cada seção da página
 export type SectionIds = Record<DaySection, string[]>
 
-// A section says its name and if it is empty. A task says the list it is in
+// A seção diz o próprio nome e se está vazia. A tarefa diz em que lista está
 type AreaData = { section?: string; empty?: boolean; sortable?: { containerId: UniqueIdentifier } }
 
 export function useDragSensors(coordinateGetter = sortableKeyboardCoordinates) {

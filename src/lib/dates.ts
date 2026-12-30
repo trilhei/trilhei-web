@@ -75,7 +75,7 @@ export function daysPending(task: { completed: boolean; createdAt: string }, now
 
 const MONTHS_KEPT = 12
 
-// For the histories, where each record has the instant in `em`
+// Para os históricos, em que cada registro tem o momento em `at`
 export function discardOld<T extends { at: string }>(records: readonly T[], now: number) {
   const limit = new Date(now)
   limit.setMonth(limit.getMonth() - MONTHS_KEPT)

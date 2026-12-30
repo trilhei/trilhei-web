@@ -15,7 +15,7 @@ const dayOfMonth = (day: string) => Number(day.slice(8, 10))
 
 const weekdayOf = (day: string) => new Date(msOfDay(day)).getUTCDay()
 
-// The day the routine happens. Postponing only changes the due date, and the next one goes back to this day
+// O dia em que a rotina acontece. Adiar só muda o prazo, e a próxima volta para este dia
 export function routineDay(repeat: Repetition | null, dueDate: string | null) {
   return {
     repeatDay: repeat === 'monthly' && dueDate !== null ? dayOfMonth(dueDate) : null,

@@ -14,7 +14,7 @@ export type Priority = (typeof PRIORITIES)[number]
 
 export type Subtask = { id: string; title: string; done: boolean }
 
-// A day is a text such as 2026-12-30, and a moment is an ISO text
+// Um dia é um texto como 2026-12-30, e um momento é um texto ISO
 export type Task = {
   id: string
   title: string

@@ -7,13 +7,13 @@ export type ReviewInterval = (typeof STAGES)[number]
 
 export type CardReview = { stage: number; dueDate: string; lastDate: string; reviews: number; misses: number }
 
-// By card id. A card with no answer yet is not here
+// Por id do cartão. Um cartão ainda sem resposta não aparece aqui
 export type CardReviews = Record<string, CardReview>
 
 export type ReviewStatus = 'new' | 'due' | 'practice'
 
 const LAST_STAGE = STAGES.length - 1
-// Half of the guesses are right in true or false, so it does not take a card beyond 7 days
+// Metade dos chutes acerta no verdadeiro ou falso, então ele não leva um cartão além de 7 dias
 const TRUE_FALSE_LIMIT = 2
 
 export function status(record: CardReview | undefined, today: string): ReviewStatus {
@@ -43,7 +43,7 @@ export function answer(
   }
 }
 
-// Reading slowly is not forgetting: the stage stays. It comes back tomorrow because the person has just read the answer
+// Ler devagar não é esquecer: o passo fica. Ele volta amanhã porque a pessoa acabou de ler a resposta
 export function runOutOfTime(record: CardReview | undefined, today: string) {
   if (record === undefined || status(record, today) !== 'due') return record
   return { ...record, dueDate: addDays(today, 1), lastDate: today }

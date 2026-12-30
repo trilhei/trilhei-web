@@ -15,7 +15,7 @@ export function useCountdown({ connected, seconds, onFinish }: Countdown) {
     let last = performance.now()
     let onScreen = !document.hidden
 
-    // Only counts time with the app on screen. Off screen, the browser delays the interval
+    // Só conta o tempo com o app na tela. Fora dela, o navegador atrasa o intervalo
     function count() {
       const now = performance.now()
       if (onScreen) missing = Math.max(0, missing - (now - last))

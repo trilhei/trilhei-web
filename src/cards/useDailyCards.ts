@@ -13,7 +13,7 @@ const read = (storage: TextStorage) => ({
   hidden: loadPreferences(storage).hidden,
 })
 
-// Cards are only downloaded when something is due, and after the task list is on the screen
+// Os cartões só são baixados quando algo venceu, e depois de a lista de tarefas estar na tela
 export function useDailyCards(today: string, storage: Storage = window.localStorage) {
   const [data, setData] = useState(() => read(storage))
   const [cards, setCards] = useState<Card[]>([])
@@ -24,7 +24,7 @@ export function useDailyCards(today: string, storage: Storage = window.localStor
   )
   useEffect(() => onImported(() => setData(read(storage))), [storage])
 
-  // Depends on `data` because an imported backup can also bring the person's cards
+  // Depende de `data` porque uma cópia importada também pode trazer os cartões da pessoa
   useEffect(() => {
     if (!hasDue) return undefined
     let active = true

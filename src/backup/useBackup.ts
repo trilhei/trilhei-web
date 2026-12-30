@@ -23,7 +23,7 @@ import type { ImportMode } from '../tasks/tasksReducer'
 
 export type ImportResult = 'imported' | 'without-reviews' | 'nothing-changed'
 
-// No card is deleted. For the same id, Merge keeps the text on the device and Replace uses the one in the backup
+// Nenhum cartão é apagado. Para o mesmo id, Merge mantém o texto do aparelho e Replace usa o da cópia
 function importCards(storage: TextStorage, cards: Card[], mode: ImportMode) {
   const currentItems = loadCards(storage)
   const merged = mergeCards(currentItems, cards)

@@ -9,8 +9,8 @@ import { readCardsFile } from '@/cards/import'
 const sample = (name: string) => readFileSync(`tests/fixtures/${name}.json`, 'utf8')
 const NOW = '2026-12-30T12:00:00.000Z'
 
-describe('sample files from the previous app', () => {
-  it('opens a full backup with every item', () => {
+describe('arquivos de exemplo do app anterior', () => {
+  it('abre uma cópia completa com todos os itens', () => {
     const backup = readBackup(sample('backup-v1-full'), NOW)
     expect(backup.tasks).toHaveLength(13)
     expect(backup.focusSessions).toHaveLength(3)
@@ -21,20 +21,20 @@ describe('sample files from the previous app', () => {
     expect(backup.reviewPreferences!.hidden).toEqual(['nextjs', 'ia'])
   })
 
-  it('exports exactly what the converter produced, and opens it again without any difference', () => {
+  it('exporta exatamente o que o conversor produziu, e abre de novo sem nenhuma diferença', () => {
     const text = sample('backup-v1-full')
     const exported = createBackup({ ...like<AppData>(readBackup(text, NOW)), nowIso: NOW })
     expect(exported).toBe(JSON.stringify(convertLegacyBackup(JSON.parse(text)), null, 2))
     expect(createBackup({ ...like<AppData>(readBackup(exported, NOW)), nowIso: NOW })).toBe(exported)
   })
 
-  it('a value the app does not know becomes the default one', () => {
+  it('um valor que o app não conhece vira o padrão', () => {
     const raw = JSON.parse(sample('backup-v1-tasks-only'))
     raw.tasks[1].priority = 'urgente'
     expect(readBackup(JSON.stringify(raw), NOW).tasks[1]).toMatchObject({ id: 'media', priority: 'medium' })
   })
 
-  it('opens a backup from before goals and cards, without inventing them', () => {
+  it('abre uma cópia de antes das metas e dos cartões, sem inventá-los', () => {
     const backup = readBackup(sample('backup-v1-tasks-only'), NOW)
     expect(backup.tasks).toHaveLength(13)
     expect(backup.goals).toBeUndefined()
@@ -42,14 +42,14 @@ describe('sample files from the previous app', () => {
     expect(backup.reviewPreferences).toBeUndefined()
   })
 
-  it('opens the cards file of the app, with its reviews', () => {
+  it('abre o arquivo de cartões do app, com as revisões', () => {
     const { cards, cardReviews, incomplete } = readCardsFile(sample('cards-v1'))
     expect(cards.map(({ id }) => id)).toEqual(['exemplo-1', 'exemplo-2'])
     expect(Object.keys(cardReviews)).toEqual(['exemplo-1'])
     expect(incomplete).toBe(0)
   })
 
-  it('opens the cards file of the study page, with its progress', () => {
+  it('abre o arquivo de cartões da página de estudos, com o progresso', () => {
     const { cards, cardReviews, incomplete } = readCardsFile(sample('cards-study-page'))
     expect(cards.map(({ id }) => id)).toEqual(['q1', 'q2', 'i1'])
     expect(Object.keys(cardReviews)).toEqual(['q1', 'i1'])

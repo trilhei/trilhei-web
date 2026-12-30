@@ -9,7 +9,7 @@ const SUGGESTIONS = [
   'Close your eyes for a minute',
 ]
 
-// The number of focuses only changes at the end of each one, so the suggestion stays the same for the whole break
+// A quantidade de focos só muda no fim de cada um, então a sugestão fica igual durante toda a pausa
 export function breakSuggestion(completedFocuses: number) {
   const turn = Math.max(0, completedFocuses - 1) % SUGGESTIONS.length
   return `${SUGGESTIONS[turn]}. Leave the feeds for later.`
@@ -17,9 +17,9 @@ export function breakSuggestion(completedFocuses: number) {
 
 export function sessionMessage(state: TimerState, { touch, study }: { touch: boolean; study: boolean }) {
   if (state.period !== 'focus') {
-    // Remember first, while the content is fresh. Resting comes after Start
+    // Primeiro lembrar, enquanto o conteúdo está fresco. O descanso vem depois do Start
     return study && notStarted(state) ? INVITATION : breakSuggestion(state.completedFocuses)
   }
-  // With the app open on the phone itself, moving it away would make the timer useless
+  // Com o app aberto no próprio celular, afastá-lo deixaria o timer sem utilidade
   return touch ? 'Put your phone face down' : 'Keep your phone out of reach'
 }

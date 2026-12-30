@@ -10,7 +10,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
-    // Without this, Linux gets the notifications of the tests and sometimes closes them before the check
+    // Sem isto, o Linux recebe as notificações dos testes e às vezes as fecha antes da conferência
     launchOptions: { env: { ...(process.env as Record<string, string>), DBUS_SESSION_BUS_ADDRESS: 'disabled:' } },
   },
   webServer: {

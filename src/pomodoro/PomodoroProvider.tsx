@@ -74,7 +74,7 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
     }
   }, [])
 
-  // The sound may come from another tab. So every tab is told, and the one playing noise lowers it
+  // O som pode sair de outra aba. Por isso todas são avisadas, e a que toca o ruído abaixa o volume
   const announce = useCallback(() => listeners.current.forEach((listener) => listener()), [])
 
   const checkLastStretch = useCallback(

@@ -2,12 +2,12 @@ import { DEFAULT_SOUND, gainOf } from './focusSound'
 import { generateNoise } from './noise'
 import type { NoiseType } from './noise'
 
-// `audioSession` exists in Safari and is not in the TypeScript definitions
+// `audioSession` existe no Safari e não está nas definições do TypeScript
 type PlayerWindow = Pick<typeof globalThis, 'AudioContext'> & {
   navigator: Pick<Navigator, 'locks'> & { audioSession?: { type: string } }
 }
 
-// The three parts of the open audio are created together
+// As três partes do áudio aberto são criadas juntas
 type OpenAudio = { context: AudioContext; mainVolume: GainNode; damping: GainNode }
 
 type Turn = { reached: boolean; restore: () => void }
@@ -42,7 +42,7 @@ export function createPlayer(win: PlayerWindow) {
       mainVolume.connect(damping)
       damping.connect(context.destination)
       audio = { context, mainVolume, damping }
-      // On the iPhone, tells the system it is continuous sound, and not a short effect
+      // No iPhone, diz ao sistema que o som é contínuo, e não um efeito curto
       if (win.navigator.audioSession) win.navigator.audioSession.type = 'playback'
     } catch {
       audio = null
@@ -103,7 +103,7 @@ export function createPlayer(win: PlayerWindow) {
     current = { type: request, source, entry }
   }
 
-  // With the app in two tabs, the lock lets only one play. The other takes over when this one stops
+  // Com o app em duas abas, a trava deixa só uma tocar. A outra assume quando esta para
   function requestTurn() {
     const { locks } = win.navigator
     if (locks === undefined) {
@@ -144,7 +144,7 @@ export function createPlayer(win: PlayerWindow) {
       turn = null
       shutdown = setTimeout(() => context.suspend().catch(() => {}), FADE_OUT_MS)
     },
-    // The start notice comes before the noise, so its time is kept for when the noise opens
+    // O aviso do começo vem antes do ruído, então a hora dele fica guardada para quando o ruído abrir
     lower() {
       noticeUntil = Date.now() + NOTICE_MS
       soften()

@@ -2,14 +2,14 @@ import { status } from './schedule'
 import type { Card, CardFormat, CardLevel, CardOption, CardLevels, ReviewPreferences } from './model'
 import type { CardReviews, ReviewStatus } from './schedule'
 
-// Math.random in the app, and a fixed sequence in the tests
+// Math.random no app, e uma sequência fixa nos testes
 export type Random = () => number
 
 export type SessionItem = { card: Card; practice: boolean; order: number[]; shown: number | null }
 
 const MIN_TO_BALANCE = 10
 
-// Reading four options, or remembering without them, takes longer than judging a sentence
+// Ler quatro alternativas, ou lembrar sem elas, demora mais do que julgar uma frase
 export const secondsPerCard = (format: CardFormat) => (format === 'true-false' ? 15 : 30)
 
 const integerUpTo = (limit: number, draw: Random) => Math.floor(draw() * limit)
@@ -43,7 +43,7 @@ export function filterCards(cards: Card[], { topic, theme, level, hidden, levels
   )
 }
 
-// The options with their place in the card, in the order drawn for the session
+// As alternativas com a posição delas no cartão, na ordem sorteada para a sessão
 export const inOrder = ({ options }: Pick<Card, 'options'>, order: number[]) =>
   order.flatMap((index) => {
     const option = options[index]
@@ -52,7 +52,7 @@ export const inOrder = ({ options }: Pick<Card, 'options'>, order: number[]) =>
 
 const hasStatement = (correct: boolean) => (option: CardOption) => option.correct === correct && option.statement !== ''
 
-// True or false needs a sentence written for it. An option alone is not a statement
+// O verdadeiro ou falso precisa de uma frase escrita para ele. Uma alternativa sozinha não é uma afirmação
 export function fitsFormat(format: CardFormat, { type, options }: Pick<Card, 'type' | 'options'>) {
   if (format === 'flashcards') return true
   if (format === 'true-false') return [true, false].every((correct) => options.some(hasStatement(correct)))
@@ -65,7 +65,7 @@ export function dailyCards(cards: Card[], { cardReviews, hidden, today }: DueFil
   return cards.filter(({ id, topic }) => !hidden.includes(topic) && status(cardReviews[id], today) === 'due')
 }
 
-// Tells, for each position of the session, if the statement shown will be the true one
+// Diz, para cada posição da sessão, se a afirmação mostrada será a verdadeira
 function drawTrueOnes(total: number, draw: Random) {
   if (total < MIN_TO_BALANCE) return Array.from({ length: total }, () => draw() < 0.5)
   const minimum = Math.ceil(total * 0.4)
@@ -103,7 +103,7 @@ export function buildSession({ cards, cardReviews, format, count, today, draw, p
       usable.filter(({ id }) => status(cardReviews[id], today) === name),
       draw,
     )
-  // Sorting keeps the draw among cards of the same priority. Due cards do not wait for a level
+  // A ordenação mantém o sorteio entre cartões da mesma prioridade. Cartões vencidos não esperam por um nível
   const byPriority = (list: Card[]) => list.toSorted((a, b) => priority(a) - priority(b))
   const sorted = [...group('due'), ...byPriority(group('new')), ...byPriority(group('practice'))]
   const chosenItems = count === 0 ? sorted : sorted.slice(0, count)

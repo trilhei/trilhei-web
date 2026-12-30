@@ -59,7 +59,7 @@ export function addAnswers(storage: TextStorage, newItems: AnswerRecord[], now: 
   return merged === currentItems || write(storage, ANSWERS, discardOld(merged, now))
 }
 
-// Reads again before writing, so an answer given in another tab is not erased
+// Lê de novo antes de gravar, para não apagar uma resposta dada em outra aba
 function changeReview(
   storage: TextStorage,
   id: string,
@@ -75,7 +75,7 @@ function changeReview(
   return true
 }
 
-// The history comes after the progress: without space for it, the review still counts
+// O histórico vem depois do progresso: sem espaço para ele, a revisão ainda conta
 export function recordAnswer(storage: TextStorage, id: string, given: Answer) {
   return changeReview(
     storage,
@@ -106,7 +106,7 @@ export function savePreferences(storage: TextStorage, preferences: ReviewPrefere
   return write(storage, PREFERENCES, preferences)
 }
 
-// Only the person's cards. The ready ones come with the app and are never saved here
+// Só os cartões da pessoa. Os prontos vêm com o app e nunca são gravados aqui
 export function loadCards(storage: TextStorage) {
   const text = storage.getItem(CARDS)
   if (text === null) return []
@@ -120,7 +120,7 @@ export function saveCards(storage: TextStorage, cards: Card[]) {
   return write(storage, CARDS, cards)
 }
 
-// The ready ones come first and are never replaced by a card of the person with the same id
+// Os prontos vêm primeiro e nunca são trocados por um cartão da pessoa com o mesmo id
 export function withOwnCards(readyCards: Card[], storage: TextStorage) {
   const ids = new Set(readyCards.map(({ id }) => id))
   return [...readyCards, ...loadCards(storage).filter(({ id }) => !ids.has(id))]

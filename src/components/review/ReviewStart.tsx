@@ -16,7 +16,7 @@ import type { InlineOption, InlineOptionsProps } from '../InlineOptions'
 import type { ReactNode } from 'react'
 import type { CardFormat, CardLevel } from '../../cards/model'
 
-// What the app says about each topic, and about each theme of it
+// O que o app diz sobre cada assunto, e sobre cada tema dele
 const introductions: Record<string, { text: string; themes: Record<string, string> }> = introduction
 
 const ALL = ''
@@ -40,7 +40,7 @@ const TIME = [
 
 type Theme = { value: string | null; name: string; total: number; language?: string }
 
-// What the session is made of. The format here is one that fits the chosen cards
+// Do que a sessão é feita. O formato aqui é um que serve aos cartões escolhidos
 export type SessionCards = { cards: Card[]; format: CardFormat }
 
 type ThemesProps = { cards: Card[]; value: string | null; onChange: (theme: string | null) => void }

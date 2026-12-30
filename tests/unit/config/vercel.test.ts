@@ -55,7 +55,7 @@ describe('vercel.json', () => {
     expect(headerOf('Referrer-Policy')).toBe('no-referrer')
   })
 
-  it('WEB-01.7: asks search engines not to list the test site', () => {
+  it('WEB-01.7: pede aos buscadores que não listem o endereço de teste', () => {
     expect(headerOf('X-Robots-Tag')).toBe('noindex')
   })
 

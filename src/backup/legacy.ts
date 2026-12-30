@@ -1,13 +1,13 @@
 import { TOPICS } from '../cards/catalog'
 
-// The only place that knows the format of the previous app, with its names in Portuguese.
-// It changes names and values, and `normalize` still decides what is valid
+// O único lugar que conhece o formato do app anterior, com os nomes em português.
+// Ele troca nomes e valores, e o `normalize` continua decidindo o que é válido
 
 type RawObject = Record<string, unknown>
 
 type Convert = (value: unknown) => unknown
 
-// For each old field, its new name and how to convert what is inside it
+// Para cada campo antigo, o nome novo e como converter o que está dentro dele
 type Fields = Record<string, [name: string, convert?: Convert]>
 
 const PREVIOUS_APP = 'gerenciador-de-tarefas'
@@ -37,7 +37,7 @@ const listOf =
   (value) =>
     Array.isArray(value) ? value.map(convert) : value
 
-// The keys are ids, and never change
+// As chaves são ids, e nunca mudam
 const byId =
   (convert: Convert): Convert =>
   (value) =>
@@ -119,7 +119,7 @@ const cardsFile = object({
 
 const backup = object({
   app: ['app', () => 'trilhei'],
-  // Version 1 of the previous app is version 2 here
+  // A versão 1 do app anterior é a versão 2 aqui
   versao: ['version', (value) => (Number.isInteger(value) ? Number(value) + 1 : value)],
   exportadoEm: ['exportedAt'],
   tasks: ['tasks', listOf(task)],
@@ -150,7 +150,7 @@ function replaceWithBlank(sentence: string, word: string) {
   return sentence.replace(new RegExp(`(?<![A-Za-z])${escaped}(?![A-Za-z'])`), () => '_____')
 }
 
-// The study page uses one-letter names: q is a question with options, f is open and w is a word
+// A página de estudos usa nomes de uma letra: q é uma pergunta com alternativas, f é aberta e w é uma palavra
 function fromStudyPage(raw: unknown, topic: string): RawObject | null {
   if (!isObject(raw)) return null
   const base = { id: raw.id, topic, theme: raw.t }
@@ -185,7 +185,7 @@ function studyPage(raw: RawObject, names: RawObject) {
   return { cards, cardReviews: progressFromStudyPage(raw.progresso) }
 }
 
-// The person may have cards files of the previous app, or of the study page that came before it
+// A pessoa pode ter arquivos de cartões do app anterior, ou da página de estudos que veio antes dele
 export function convertLegacyCards(raw: unknown): unknown {
   if (!isObject(raw)) return raw
   if (Array.isArray(raw.cartoes)) return cardsFile(raw)

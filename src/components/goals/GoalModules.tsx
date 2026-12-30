@@ -38,7 +38,7 @@ export default function GoalModules({ goal, today }: GoalModulesProps) {
   const { getTask } = useTasks()
   const { markStep } = useGoals()
   const dates = forecast(goal, today)
-  // Chosen only when the screen opens: closing the module on its last step would make the list jump under the finger
+  // Escolhido só quando a tela abre: fechar o módulo na última etapa dele faria a lista pular debaixo do dedo
   const [open] = useState(() => goal.modules.find(({ steps }) => steps.some(({ doneDate }) => doneDate === null))?.id)
 
   function whenText({ id, doneDate }: Step) {

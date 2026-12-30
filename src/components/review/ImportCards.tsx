@@ -82,7 +82,7 @@ export default function ImportCards({ readCards, loadReadyCards, onImport }: Imp
     } catch (error) {
       setMessage((error as Error).message)
     }
-    // Without this, choosing the same file again does not notify the screen
+    // Sem isto, escolher o mesmo arquivo de novo não avisa a tela
     field.value = ''
   }
 

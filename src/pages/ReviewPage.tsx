@@ -46,11 +46,11 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
     const concept = conceptById(choice.get('concept') ?? '')
     const ofTopic = concept?.topic === topic ? concept : undefined
     const path = pathById(choice.get('path'))
-    // Hiding tidies the catalog. Whoever comes from a path chose to study this concept
+    // Esconder arruma o catálogo. Quem vem de uma trilha escolheu estudar este conceito
     const isHidden = hidden.includes(topic)
     const available = !isHidden || (ofTopic !== undefined && path !== undefined)
     const exists = everyTopic || (available && cards.some((card) => card.topic === topic))
-    // A hidden topic only opens through a path, so its basics lead to the path they are in
+    // Um assunto escondido só abre por uma trilha, então a base dele leva à trilha em que ela está
     const addressOfBasic = (base: Concept) =>
       conceptAddress(base, (path ?? (hidden.includes(base.topic) ? pathOfConcept(base) : undefined))?.id)
     function hide() {

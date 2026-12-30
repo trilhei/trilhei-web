@@ -15,7 +15,7 @@ const ALLOWED = {
 
 const PAGES = ['router', 'main', 'AppProviders']
 
-// Files that talk to storage or to the browser
+// Arquivos que falam com o armazenamento ou com o navegador
 const STORAGE = [
   'tasks/storage',
   'goals/storage',
@@ -30,7 +30,7 @@ const STORAGE = [
   'pwa/update',
 ]
 
-// Undoing needs a dialog. No other file may join this list
+// Desfazer precisa de um diálogo. Nenhum outro arquivo pode entrar nesta lista
 const EXCEPTIONS = ['tasks/UndoProvider -> components/ReviewDialog']
 
 const files = readdirSync('src', { recursive: true })
@@ -61,20 +61,20 @@ const forbidden = files.flatMap((file) =>
     .map((target) => `${file.name} -> ${target.name}`),
 )
 
-describe('layers', () => {
-  it('COM-02.1 WEB-05.1: a file only imports the layers below it', () => {
+describe('camadas', () => {
+  it('COM-02.1 WEB-05.1: um arquivo só importa as camadas abaixo dele', () => {
     expect(forbidden.filter((item) => !EXCEPTIONS.includes(item))).toEqual([])
   })
 
-  it('WEB-05.2: an exception that was solved leaves the list', () => {
+  it('WEB-05.2: uma exceção resolvida sai da lista', () => {
     expect(EXCEPTIONS.filter((item) => !forbidden.includes(item))).toEqual([])
   })
 
-  it('every file of the storage layer exists', () => {
+  it('todo arquivo da camada de armazenamento existe', () => {
     expect(STORAGE.filter((name) => !byName.has(name))).toEqual([])
   })
 
-  it('a rule does not use the browser or the clock', () => {
+  it('uma regra não usa o navegador nem o relógio', () => {
     const uses = /\b(window|document|localStorage|navigator)\.|\bDate\.now\(|\bnew Date\(\)/
     expect(files.filter((file) => layerOf(file) === 'rule' && uses.test(file.text)).map(({ name }) => name)).toEqual([])
   })

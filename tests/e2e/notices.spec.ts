@@ -102,7 +102,7 @@ test.describe('avisos do Pomodoro', () => {
     await expect.poll(() => shownNotifications(page)).toHaveLength(1)
 
     const [worker] = context.serviceWorkers()
-    // This part runs inside the service worker
+    // Esta parte roda dentro do service worker
     const focused = await worker.evaluate(async () => {
       const urls: string[] = []
       WindowClient.prototype.focus = async function () {

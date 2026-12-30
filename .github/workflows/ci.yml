@@ -5,16 +5,16 @@ on:
   push:
     branches: [main]
 
-# Code from a PR runs here, so the token can only read the repository
+# O código de um PR roda aqui, então o token só pode ler o repositório
 permissions:
   contents: read
 
-# A new push to the same PR cancels the previous run. On main, every run finishes
+# Um push novo no mesmo PR cancela a execução anterior. Na main, toda execução termina
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Actions are pinned by commit, because whoever publishes a tag can move it
+# As actions são fixadas por commit, porque quem publica uma tag pode movê-la
 jobs:
   lint:
     name: Lint

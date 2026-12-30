@@ -35,7 +35,7 @@ const KEYS: Record<string, (day: string) => string> = {
 
 type MarkProps = { done?: boolean; highlighted?: boolean }
 
-// Filled for done and hollow for planned: the shape says the same as the color
+// Cheio para feito e vazado para planejado: a forma diz o mesmo que a cor
 function Mark({ done = false, highlighted = false }: MarkProps) {
   const color = highlighted ? 'border-sobre' : done ? 'border-folha' : 'border-borda'
   const background = done ? (highlighted ? 'bg-sobre' : 'bg-folha') : ''

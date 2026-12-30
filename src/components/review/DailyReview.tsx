@@ -14,7 +14,7 @@ type BuildProps = { cardReviews: CardReviews; cards: Card[]; preferences: Review
 function build({ cardReviews, cards, preferences }: BuildProps) {
   const today = localDay(Date.now())
   const ofDay = dailyCards(cards, { cardReviews, hidden: preferences.hidden, today })
-  // Every card works as a flashcard. Without this change, the ones that do not fit the format would never leave the daily list
+  // Todo cartão funciona como flashcard. Sem esta troca, os que não servem ao formato nunca sairiam da lista do dia
   const format = ofDay.some((card) => fitsFormat(preferences.format, card)) ? preferences.format : 'flashcards'
   const { count } = preferences
   return { ...buildSession({ cards: ofDay, cardReviews, format, count, today, draw: Math.random }), format }

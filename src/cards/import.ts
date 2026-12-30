@@ -5,7 +5,7 @@ import { normalizeReviews } from './schedule'
 import type { Card } from './model'
 import type { CardReviews } from './schedule'
 
-// What the file brings, before the checks of `normalizeCard`
+// O que o arquivo traz, antes das conferências de `normalizeCard`
 type RawCard = Record<string, unknown>
 
 const NO_CARDS = 'This file has no cards the app can read.'
@@ -14,7 +14,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
-// A topic that exists in the app receives the card. A new one uses its own name, with a capital first letter
+// Um assunto que existe no app recebe o cartão. Um novo usa o próprio nome, com a primeira letra maiúscula
 function topicOf(name: unknown) {
   const clean = text(name)
   const wanted = clean.toLowerCase()

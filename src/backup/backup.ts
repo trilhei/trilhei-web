@@ -22,7 +22,7 @@ export type AppData = {
   reviewPreferences: ReviewPreferences
 }
 
-// An older file may not have the newer fields
+// Um arquivo antigo pode não ter os campos mais novos
 export type ReadBackup = Pick<AppData, 'tasks' | 'focusSessions'> & {
   [field in Exclude<keyof AppData, 'tasks' | 'focusSessions'>]: AppData[field] | undefined
 }
@@ -91,7 +91,7 @@ export function readBackup(text: string, nowIso: string): ReadBackup {
   return {
     tasks: withoutDuplicates(normalizeTasks(raw.tasks, nowIso)),
     focusSessions: normalizeFocuses(raw.focusSessions),
-    // An older backup may not have these fields: undefined means "no data", and not "delete"
+    // Uma cópia antiga pode não ter estes campos: undefined quer dizer "sem dado", e não "apagar"
     goals: raw.goals === undefined ? undefined : normalizeGoals(raw.goals),
     cards: raw.cards === undefined ? undefined : normalizeCards(raw.cards),
     cardReviews: raw.cardReviews === undefined ? undefined : normalizeReviews(raw.cardReviews),

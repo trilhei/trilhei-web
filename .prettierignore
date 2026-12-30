@@ -1,4 +1,4 @@
-# Study content and documents keep the form in which they were written
+# O conteúdo de estudo e os documentos mantêm a forma em que foram escritos
 *.json
 *.md
 dist
