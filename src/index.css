@@ -4,7 +4,7 @@
 
 @layer base {
   :root,
-  [data-tema='padrao'] {
+  [data-tema="padrao"] {
     color-scheme: light;
     --fundo: 233 237 244;
     --cartao: 255 255 255;
@@ -33,7 +33,7 @@
     --painel-pausa: 127 209 169;
   }
 
-  [data-tema='claro'] {
+  [data-tema="claro"] {
     color-scheme: light;
     --fundo: 255 255 255;
     --cartao: 241 245 252;
@@ -62,7 +62,7 @@
     --painel-pausa: 134 221 178;
   }
 
-  [data-tema='escuro'] {
+  [data-tema="escuro"] {
     color-scheme: dark;
     --fundo: 15 20 29;
     --cartao: 27 34 48;
@@ -91,7 +91,7 @@
     --painel-pausa: 127 209 169;
   }
 
-  [data-tema='dracula'] {
+  [data-tema="dracula"] {
     color-scheme: dark;
     --fundo: 40 42 54;
     --cartao: 52 55 70;
