@@ -9,7 +9,7 @@ A [especificação](../specs/README.md) diz o que o app deve fazer. O plano diz 
 | [Histórico de respostas e tempo esgotado](answer-history.md) | [10](../specs/10-answer-history.md) | Feito em 30/12/2026 |
 | [Foco, revisão do dia e tarefa de estudo](focus-and-study.md) | [5](../specs/05-focus-sounds.md), [6](../specs/06-study-support.md) e [7](../specs/07-review-cards.md) | Feito em 30/12/2026 |
 | [Trilhas de conhecimento](learning-paths.md) | [11](../specs/11-learning-paths.md) | Feito em 30/12/2026 |
-| [Trilhei Web, parte 1: o mesmo app em um repositório novo](trilhei-web-setup.md) | [12](../specs/12-trilhei-web.md) | Aguarda aprovação |
+| [Trilhei Web, parte 1: o mesmo app em um repositório novo](trilhei-web-setup.md) | [12](../specs/12-trilhei-web.md) | Aprovado em 30/12/2026, em andamento |
 
 ## Ordem
 

@@ -4,6 +4,8 @@
 
 **Especificações:** [12, parte 1](../specs/12-trilhei-web.md) (WEB-01 e casos de borda do endereço de teste) e [14](../specs/14-engineering-rules.md) (COM-01 a COM-03)
 
+**Aprovação:** em 30/12/2026
+
 **Arquitetura:** o código vai como está, com o histórico de commits. O que muda é o que fica em volta dele: nome do pacote, verificação em inglês, proteção da `main`, aviso de endereço de teste e documentos em inglês.
 
 **Tecnologia:** a que o projeto já usa. Nenhuma biblioteca nova. A limpeza do histórico usa o próprio Git.
@@ -68,14 +70,14 @@ O script e a lista do que ele padroniza ficam em `.specs/`, que o Git ignora. El
 
 **Entrega:** a pasta `trilhei-web`, ao lado desta, com a `main` limpa e sem ligação com o repositório atual. Nada sai da máquina.
 
-- [ ] Atualizar a `main` daqui e rodar `.specs/trilhei-web/prepare-history.sh . main ../trilhei-web`, que já foi ensaiado. Ele trabalha em uma pasta temporária e recusa uma pasta de destino que já existe
+- [ ] Rodar `.specs/trilhei-web/prepare-history.sh . <branch> ../trilhei-web`, que já foi ensaiado. A origem é a `main` daqui. Se o PR 28 e os documentos ainda não estiverem nela, vale a branch `docs/especificacoes-dos-repositorios`, que contém a `main` e os dois. Ele trabalha em uma pasta temporária e recusa uma pasta de destino que já existe
 - [ ] O script padroniza autoria e textos. Também troca `#22` por `Nicholasnas/curso_react_yt#22`, para o número não apontar para um PR do repositório novo
 - [ ] O script termina com uma branch só, `main`, sem `origin`, e com `user.name` e `user.email` configurados **nessa pasta**. Hoje o e-mail privado vale só para o repositório atual, e uma pasta nova usaria o e-mail geral da máquina
 - [ ] Conferir:
 
 | Conferência | Resultado esperado |
 | ----------- | ------------------ |
-| `git rev-list --count main` | O mesmo número da `main` daqui |
+| `git rev-list --count main` | O mesmo número da branch de origem |
 | `git rev-parse main^{tree}` nos dois | Iguais |
 | `git log --format='%ae%n%ce' \| sort -u` | Só `users.noreply.github.com` e `noreply@github.com`, que é o do botão de merge |
 | Versões antigas do mapa, com `git cat-file -e`, e mensagens antigas | Nenhuma existe na pasta |
