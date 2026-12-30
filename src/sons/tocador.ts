@@ -1,5 +1,20 @@
 import { SOM_PADRAO, ganhoDe } from './preferencia'
 import { gerarRuido } from './ruido'
+import type { NoiseType } from './ruido'
+
+// `audioSession` exists in Safari and is not in the TypeScript definitions
+type PlayerWindow = Pick<typeof globalThis, 'AudioContext'> & {
+  navigator: Pick<Navigator, 'locks'> & { audioSession?: { type: string } }
+}
+
+// The three parts of the open audio are created together
+type OpenAudio = { contexto: AudioContext; volumeGeral: GainNode; atenuacao: GainNode }
+
+type Turn = { chegou: boolean; devolver: () => void }
+
+type Sound = { tipo: NoiseType; fonte: AudioBufferSourceNode; entrada: GainNode }
+
+export type Player = ReturnType<typeof criarTocador>
 
 const TRAVA = 'som-de-foco'
 const TRANSICAO = 0.3
@@ -7,63 +22,63 @@ const DESLIGAR_MS = 1_000
 const AVISO_MS = 1_200
 const VOLUME_NO_AVISO = 0.2
 
-export function criarTocador(win) {
-  let contexto = null
-  let volumeGeral = null
-  let atenuacao = null
+export function criarTocador(win: PlayerWindow) {
+  let audio: OpenAudio | null = null
   let avisoAte = 0
   let volume = SOM_PADRAO.volume
-  let pedido = null
-  let turn = null
-  let current = null
-  let desligamento = null
-  const prontos = new Map()
+  let pedido: NoiseType | null = null
+  let turn: Turn | null = null
+  let current: Sound | null = null
+  let desligamento: ReturnType<typeof setTimeout> | undefined
+  const prontos = new Map<NoiseType, AudioBuffer>()
 
   function abrirAudio() {
-    if (contexto || typeof win.AudioContext !== 'function') return contexto
+    if (audio || typeof win.AudioContext !== 'function') return audio
     try {
-      contexto = new win.AudioContext()
-      volumeGeral = contexto.createGain()
+      const contexto = new win.AudioContext()
+      const volumeGeral = contexto.createGain()
       volumeGeral.gain.value = ganhoDe(volume)
-      atenuacao = contexto.createGain()
+      const atenuacao = contexto.createGain()
       volumeGeral.connect(atenuacao)
       atenuacao.connect(contexto.destination)
+      audio = { contexto, volumeGeral, atenuacao }
       // No iPhone, diz ao sistema que é som contínuo, e não um efeito curto
       if (win.navigator.audioSession) win.navigator.audioSession.type = 'playback'
     } catch {
-      contexto = null
+      audio = null
     }
-    return contexto
+    return audio
   }
 
   function wake() {
-    if (pedido === null || contexto === null || contexto.state === 'running') return
-    contexto.resume().catch(() => {})
+    if (pedido === null || audio === null || audio.contexto.state === 'running') return
+    audio.contexto.resume().catch(() => {})
   }
 
   function atenuar() {
     const faltaMs = avisoAte - Date.now()
-    if (atenuacao === null || faltaMs <= 0) return
+    if (audio === null || faltaMs <= 0) return
+    const { contexto, atenuacao } = audio
     const now = contexto.currentTime
     atenuacao.gain.cancelScheduledValues(now)
     atenuacao.gain.setTargetAtTime(VOLUME_NO_AVISO, now, 0.03)
     atenuacao.gain.setTargetAtTime(1, now + faltaMs / 1_000, 0.2)
   }
 
-  function amostrasDe(tipo) {
-    if (!prontos.has(tipo)) {
-      const amostras = gerarRuido(tipo, { taxa: contexto.sampleRate })
-      const buffer = contexto.createBuffer(1, amostras.length, contexto.sampleRate)
-      buffer.copyToChannel(amostras, 0)
-      prontos.set(tipo, buffer)
-    }
-    return prontos.get(tipo)
+  function amostrasDe(contexto: AudioContext, tipo: NoiseType) {
+    const pronto = prontos.get(tipo)
+    if (pronto !== undefined) return pronto
+    const amostras = gerarRuido(tipo, { taxa: contexto.sampleRate })
+    const buffer = contexto.createBuffer(1, amostras.length, contexto.sampleRate)
+    buffer.copyToChannel(amostras, 0)
+    prontos.set(tipo, buffer)
+    return buffer
   }
 
   function calar() {
-    if (current === null) return
+    if (current === null || audio === null) return
     const { fonte, entrada } = current
-    const now = contexto.currentTime
+    const now = audio.contexto.currentTime
     entrada.gain.cancelScheduledValues(now)
     entrada.gain.setValueAtTime(entrada.gain.value, now)
     entrada.gain.linearRampToValueAtTime(0, now + TRANSICAO)
@@ -72,12 +87,13 @@ export function criarTocador(win) {
   }
 
   function sound() {
-    if (current?.tipo === pedido) return
+    if (audio === null || pedido === null || current?.tipo === pedido) return
+    const { contexto, volumeGeral } = audio
     calar()
     const now = contexto.currentTime
     const fonte = contexto.createBufferSource()
     const entrada = contexto.createGain()
-    fonte.buffer = amostrasDe(pedido)
+    fonte.buffer = amostrasDe(contexto, pedido)
     fonte.loop = true
     entrada.gain.setValueAtTime(0, now)
     entrada.gain.linearRampToValueAtTime(1, now + TRANSICAO)
@@ -95,10 +111,10 @@ export function criarTocador(win) {
       return
     }
     const desistencia = new AbortController()
-    const minha = { chegou: false, devolver: () => desistencia.abort() }
+    const minha: Turn = { chegou: false, devolver: () => desistencia.abort() }
     turn = minha
     const guardar = () =>
-      new Promise((release) => {
+      new Promise<void>((release) => {
         minha.devolver = release
         minha.chegou = true
         if (turn === minha) sound()
@@ -109,19 +125,20 @@ export function criarTocador(win) {
 
   return {
     wake,
-    play(tipo) {
+    play(tipo: NoiseType) {
       pedido = tipo
       clearTimeout(desligamento)
-      if (contexto === null && abrirAudio() !== null) atenuar()
-      if (contexto === null) return
+      if (audio === null && abrirAudio() !== null) atenuar()
+      if (audio === null) return
       wake()
       if (turn === null) pedirVez()
-      if (turn.chegou) sound()
+      if (turn?.chegou) sound()
     },
     parar() {
       if (pedido === null) return
       pedido = null
-      if (contexto === null) return
+      if (audio === null) return
+      const { contexto } = audio
       calar()
       turn?.devolver()
       turn = null
@@ -132,9 +149,9 @@ export function criarTocador(win) {
       avisoAte = Date.now() + AVISO_MS
       atenuar()
     },
-    mudarVolume(newItem) {
+    mudarVolume(newItem: number) {
       volume = newItem
-      volumeGeral?.gain.setTargetAtTime(ganhoDe(volume), contexto.currentTime, 0.05)
+      audio?.volumeGeral.gain.setTargetAtTime(ganhoDe(volume), audio.contexto.currentTime, 0.05)
     },
   }
 }

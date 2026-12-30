@@ -5,16 +5,18 @@ import { carregarProntos } from './catalogo'
 import { situacao } from './revisao'
 import { cartoesDoDia } from './sessao'
 import { carregarPreferencias, carregarRevisoes, comOsDaPessoa, normalizarRevisoes } from './storage'
+import type { TextStorage } from '../lib/textStorage'
+import type { Card } from './model'
 
-const ler = (storage) => ({
+const ler = (storage: TextStorage) => ({
   revisoes: carregarRevisoes(storage),
   escondidos: carregarPreferencias(storage).escondidos,
 })
 
 // Os cartões só são baixados quando há algo vencido, e depois de a lista de tarefas já estar na tela
-export function useCartoesDoDia(today, storage = window.localStorage) {
+export function useCartoesDoDia(today: string, storage: Storage = window.localStorage) {
   const [dados, setDados] = useState(() => ler(storage))
-  const [cartoes, setCartoes] = useState([])
+  const [cartoes, setCartoes] = useState<Card[]>([])
   const temVencidos = Object.values(dados.revisoes).some((record) => situacao(record, today) === 'vencido')
 
   useOtherTab(storage, 'revisoes', (value) =>

@@ -1,3 +1,5 @@
+import type { TextStorage } from '../lib/textStorage'
+
 const KEY = 'tema'
 
 export const TEMAS = [
@@ -5,21 +7,23 @@ export const TEMAS = [
   { id: 'claro', nome: 'Light' },
   { id: 'escuro', nome: 'Dark' },
   { id: 'dracula', nome: 'Dracula' },
-]
+] as const
 
-export const TEMA_PADRAO = TEMAS[0].id
+export type ThemeId = (typeof TEMAS)[number]['id']
 
-export const normalizarTema = (raw) => (TEMAS.some(({ id }) => id === raw) ? raw : TEMA_PADRAO)
+export const TEMA_PADRAO: ThemeId = TEMAS[0].id
 
-export function carregarTema(storage) {
+export const normalizarTema = (raw: unknown): ThemeId => TEMAS.find(({ id }) => id === raw)?.id ?? TEMA_PADRAO
+
+export function carregarTema(storage: TextStorage) {
   try {
-    return normalizarTema(JSON.parse(storage.getItem(KEY)))
+    return normalizarTema(JSON.parse(storage.getItem(KEY) ?? 'null'))
   } catch {
     return TEMA_PADRAO
   }
 }
 
-export function salvarTema(storage, tema) {
+export function salvarTema(storage: TextStorage, tema: ThemeId) {
   try {
     storage.setItem(KEY, JSON.stringify(tema))
     return true
@@ -29,7 +33,7 @@ export function salvarTema(storage, tema) {
   }
 }
 
-export function aplicarTema(tema, pagina = document) {
+export function aplicarTema(tema: ThemeId, pagina = document) {
   pagina.documentElement.dataset.tema = tema
   const fundo = getComputedStyle(pagina.body).backgroundColor
   // A barra do celular acompanha o fundo do app

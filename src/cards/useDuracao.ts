@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react'
 
 // Diz há quantos milissegundos o cartão está à vista. Com o app fora da tela, a conta pausa
 export function useDuracao() {
-  const medida = useRef({ total: 0, desde: null })
+  const medida = useRef<{ total: number; desde: number | null }>({ total: 0, desde: null })
 
   const ler = useCallback(() => {
     const { total, desde } = medida.current

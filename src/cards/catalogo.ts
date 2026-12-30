@@ -1,6 +1,9 @@
 import { normalizarCartao } from './model'
+import type { Card } from './model'
 
-export const ASSUNTOS = [
+export type Topic = { id: string; nome: string }
+
+export const ASSUNTOS: Topic[] = [
   { id: 'redes', nome: 'Networks' },
   { id: 'web', nome: 'Web, HTML and CSS' },
   { id: 'javascript', nome: 'JavaScript' },
@@ -23,11 +26,14 @@ export const ASSUNTOS = [
 ]
 
 // Cada arquivo vira um pedaço separado do build, baixado só quando a revisão abre
-const ARQUIVOS = import.meta.glob('./prontos/*.json', { import: 'default' })
+const ARQUIVOS = import.meta.glob<unknown[]>('./prontos/*.json', { import: 'default' })
 
-export const nomeDoAssunto = (id) => ASSUNTOS.find((assunto) => assunto.id === id)?.nome ?? id
+export const nomeDoAssunto = (id: string) => ASSUNTOS.find((assunto) => assunto.id === id)?.nome ?? id
 
-export async function carregarProntos() {
+export async function carregarProntos(): Promise<Card[]> {
   const listas = await Promise.all(Object.values(ARQUIVOS).map((carregar) => carregar()))
-  return listas.flat().map(normalizarCartao).filter(Boolean)
+  return listas
+    .flat()
+    .map(normalizarCartao)
+    .filter((cartao) => cartao !== null)
 }

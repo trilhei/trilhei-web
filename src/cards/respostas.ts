@@ -1,9 +1,27 @@
 import { daysBetween } from '../lib/dates'
+import { isOneOf } from '../lib/isOneOf'
 import { FORMATOS } from './model'
+import type { CardFormat } from './model'
+import type { CardReview } from './revisao'
 
-const inteiro = (value) => Number.isInteger(value) && value >= 0
+export type Answer = { certo: boolean; formato: CardFormat; today: string; now: number; ms: number }
 
-export function criarResposta(cartao, record, { certo, formato, today, now, ms }) {
+export type AnswerRecord = {
+  cartao: string
+  em: string
+  certo: boolean
+  formato: CardFormat
+  dias: number | null
+  ms: number
+}
+
+const inteiro = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0
+
+export function criarResposta(
+  cartao: string,
+  record: CardReview | undefined,
+  { certo, formato, today, now, ms }: Answer,
+): AnswerRecord {
   return {
     cartao,
     em: new Date(now).toISOString(),
@@ -15,31 +33,32 @@ export function criarResposta(cartao, record, { certo, formato, today, now, ms }
   }
 }
 
-function ehResposta(raw) {
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+
+function ehResposta(raw: unknown): raw is AnswerRecord {
   return (
-    typeof raw === 'object' &&
-    raw !== null &&
+    isObject(raw) &&
     typeof raw.cartao === 'string' &&
     raw.cartao !== '' &&
     typeof raw.em === 'string' &&
     !Number.isNaN(Date.parse(raw.em)) &&
     typeof raw.certo === 'boolean' &&
-    FORMATOS.includes(raw.formato) &&
+    isOneOf(FORMATOS, raw.formato) &&
     (raw.dias === null || inteiro(raw.dias)) &&
     inteiro(raw.ms)
   )
 }
 
-export function normalizarRespostas(raw) {
+export function normalizarRespostas(raw: unknown): AnswerRecord[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter(ehResposta)
     .map(({ cartao, em, certo, formato, dias, ms }) => ({ cartao, em, certo, formato, dias, ms }))
 }
 
-const chaveDe = ({ cartao, em }) => `${cartao} ${em}`
+const chaveDe = ({ cartao, em }: AnswerRecord) => `${cartao} ${em}`
 
-export function juntarRespostas(currentItems, newItems) {
+export function juntarRespostas(currentItems: AnswerRecord[], newItems: AnswerRecord[]) {
   const porChave = new Map(currentItems.map((resposta) => [chaveDe(resposta), resposta]))
   for (const resposta of newItems) {
     if (!porChave.has(chaveDe(resposta))) porChave.set(chaveDe(resposta), resposta)

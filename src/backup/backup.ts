@@ -3,6 +3,27 @@ import { normalizarCartoes, normalizarPreferencias, normalizarRevisoes } from '.
 import { normalizeFocuses } from '../focuses/focuses'
 import { normalizeGoals } from '../goals/model'
 import { normalizeTasks } from '../tasks/model'
+import type { Card, ReviewPreferences } from '../cards/model'
+import type { AnswerRecord } from '../cards/respostas'
+import type { CardReviews } from '../cards/revisao'
+import type { FocusSession } from '../focuses/focuses'
+import type { Goal } from '../goals/model'
+import type { Task } from '../tasks/model'
+
+export type AppData = {
+  tasks: Task[]
+  focos: FocusSession[]
+  metas: Goal[]
+  cartoes: Card[]
+  revisoes: CardReviews
+  respostas: AnswerRecord[]
+  preferencias: ReviewPreferences
+}
+
+// An older file may not have the newer fields
+export type ReadBackup = Pick<AppData, 'tasks' | 'focos'> & {
+  [field in Exclude<keyof AppData, 'tasks' | 'focos'>]: AppData[field] | undefined
+}
 
 const APP = 'gerenciador-de-tarefas'
 const VERSAO = 1
@@ -11,13 +32,22 @@ export const LIMITE_BYTES = 5 * 1024 * 1024
 
 const NAO_E_COPIA = 'This file is not a Task Manager backup.'
 
-const twoDigits = (n) => String(n).padStart(2, '0')
+const twoDigits = (n: number) => String(n).padStart(2, '0')
 
-export function nomeDoArquivo(data) {
+export function nomeDoArquivo(data: Date) {
   return `tasks-${data.getFullYear()}-${twoDigits(data.getMonth() + 1)}-${twoDigits(data.getDate())}.json`
 }
 
-export function criarCopia({ tasks, focos, metas, cartoes, revisoes, respostas, preferencias, nowIso }) {
+export function criarCopia({
+  tasks,
+  focos,
+  metas,
+  cartoes,
+  revisoes,
+  respostas,
+  preferencias,
+  nowIso,
+}: AppData & { nowIso: string }) {
   return JSON.stringify(
     {
       app: APP,
@@ -36,7 +66,9 @@ export function criarCopia({ tasks, focos, metas, cartoes, revisoes, respostas, 
   )
 }
 
-function parseJson(texto) {
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+
+function parseJson(texto: string): unknown {
   try {
     return JSON.parse(texto)
   } catch {
@@ -44,15 +76,15 @@ function parseJson(texto) {
   }
 }
 
-function semRepetir(tasks) {
-  const seen = new Set()
+function semRepetir(tasks: Task[]) {
+  const seen = new Set<string>()
   return tasks.filter(({ id }) => !seen.has(id) && seen.add(id))
 }
 
-export function lerCopia(texto, nowIso) {
+export function lerCopia(texto: string, nowIso: string): ReadBackup {
   const raw = parseJson(texto)
-  if (raw?.app !== APP || !Number.isInteger(raw.versao)) throw new Error(NAO_E_COPIA)
-  if (raw.versao > VERSAO) throw new Error('This file is from a newer version of the app.')
+  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.versao)) throw new Error(NAO_E_COPIA)
+  if (Number(raw.versao) > VERSAO) throw new Error('This file is from a newer version of the app.')
   if (!Array.isArray(raw.tasks)) throw new Error(NAO_E_COPIA)
   return {
     tasks: semRepetir(normalizeTasks(raw.tasks, nowIso)),

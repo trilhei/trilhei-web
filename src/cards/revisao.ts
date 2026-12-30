@@ -1,12 +1,14 @@
 import { addDays } from '../lib/dates'
+import type { CardFormat } from './model'
 
 export const STAGES = [1, 3, 7, 15, 30, 60] as const
 
 export type ReviewInterval = (typeof STAGES)[number]
 
-export type CardFormat = 'alternativas' | 'verdadeiro-falso' | 'flashcards'
-
 export type CardReview = { passo: number; proxima: string; ultima: string; vezes: number; erros: number }
+
+// By card id. A card with no answer yet is not here
+export type CardReviews = Record<string, CardReview>
 
 export type ReviewStatus = 'new' | 'vencido' | 'treino'
 
@@ -43,6 +45,6 @@ export function responder(
 
 // Ler devagar não é esquecer: o passo fica. Volta só amanhã porque a pessoa acabou de ler a resposta
 export function esgotarTempo(record: CardReview | undefined, today: string) {
-  if (situacao(record, today) !== 'vencido') return record
+  if (record === undefined || situacao(record, today) !== 'vencido') return record
   return { ...record, proxima: addDays(today, 1), ultima: today }
 }

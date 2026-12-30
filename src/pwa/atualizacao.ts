@@ -1,15 +1,17 @@
-export function vigiarVersao(container, aoHaverNova, pagina = document) {
-  let record = null
+type OnNewVersion = (record: ServiceWorkerRegistration) => void
+
+export function vigiarVersao(container: ServiceWorkerContainer, aoHaverNova: OnNewVersion, pagina = document) {
+  let record: ServiceWorkerRegistration | null = null
   let ativo = true
   // Sem uma versão instalada antes desta página, o que termina de instalar é a primeira, e não uma nova
   const jaInstalado = Boolean(container.controller)
 
   function notify() {
-    if (ativo && jaInstalado && record.waiting) aoHaverNova(record)
+    if (ativo && jaInstalado && record?.waiting) aoHaverNova(record)
   }
 
   function acompanhar() {
-    record.installing?.addEventListener('statechange', notify)
+    record?.installing?.addEventListener('statechange', notify)
   }
 
   function procurar() {
@@ -35,7 +37,11 @@ export function vigiarVersao(container, aoHaverNova, pagina = document) {
   }
 }
 
-export function aplicarVersao(container, record, recarregar) {
+export function aplicarVersao(
+  container: Pick<ServiceWorkerContainer, 'addEventListener'>,
+  record: ServiceWorkerRegistration,
+  recarregar: () => void,
+) {
   if (!record.waiting) {
     recarregar()
     return

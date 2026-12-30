@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { comOsDaPessoa } from './storage'
+import type { TextStorage } from '../lib/textStorage'
+import type { Card } from './model'
 
-const CARREGANDO = { cartoes: null, falhou: false }
+type CardsState = { cartoes: Card[] | null; falhou: boolean }
 
-export function useCartoes(carregar, storage) {
-  const [state, setEstado] = useState(CARREGANDO)
+const CARREGANDO: CardsState = { cartoes: null, falhou: false }
+
+export function useCartoes(carregar: () => Promise<Card[]>, storage: TextStorage) {
+  const [state, setEstado] = useState<CardsState>(CARREGANDO)
   const { cartoes, falhou } = state
 
   useEffect(() => {

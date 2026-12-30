@@ -2,7 +2,9 @@ import { useEffect, useEffectEvent, useState } from 'react'
 
 const PASSO_MS = 200
 
-export function useTempo({ ligado, seconds, aoAcabar }) {
+type Countdown = { ligado: boolean; seconds: number; aoAcabar: () => void }
+
+export function useTempo({ ligado, seconds, aoAcabar }: Countdown) {
   const [faltaMs, setFaltaMs] = useState(seconds * 1000)
   const acabar = useEffectEvent(aoAcabar)
   const quantoFalta = useEffectEvent(() => faltaMs)
