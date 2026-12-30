@@ -8,9 +8,9 @@ const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 
 function abrir(extra) {
   localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Ler', focusMinutes: 5, ...extra }]))
-  const alertas = alertasFalsos()
-  renderApp('/task/a', { alertas })
-  return alertas
+  const alerts = alertasFalsos()
+  renderApp('/task/a', { alerts })
+  return alerts
 }
 
 beforeEach(() => {
@@ -47,10 +47,10 @@ describe('mensagem da sessão', () => {
   })
 
   it('a notificação do fim do foco traz a mesma sugestão da tela', () => {
-    const alertas = abrir()
+    const alerts = abrir()
     fireEvent.click(botao('Start'))
     passar(5 * 60_000 + 250)
-    const [{ body }] = alertas.notify.mock.calls[0]
+    const [{ body }] = alerts.notify.mock.calls[0]
     expect(body).toBe('Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.')
     expect(screen.getByText('Stretch or walk a little. Leave the feeds for later.')).toBeInTheDocument()
   })

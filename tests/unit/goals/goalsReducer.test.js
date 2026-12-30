@@ -37,9 +37,9 @@ describe('goalsReducer', () => {
       normalizeGoal({ id: 'm', nome: 'T', trilhaId: 't', modulos: [{ id: 'x', nome: '', etapas }] }),
     ])
     for (const action of [
-      { type: 'renomearEtapa', stepId: 'a', titulo: 'Outro' },
-      { type: 'moverEtapa', moduleId: 'x', from: 0, to: 2 },
-      { type: 'removerEtapa', stepId: 'b' },
+      { type: 'renameStep', stepId: 'a', titulo: 'Outro' },
+      { type: 'moveStep', moduleId: 'x', from: 0, to: 2 },
+      { type: 'removeStep', stepId: 'b' },
       { type: 'rename', nome: 'Outra' },
     ])
       state = congelar(goalsReducer(state, { id: 'm', ...action }))
@@ -73,42 +73,42 @@ describe('goalsReducer', () => {
 
   it('acrescentar etapas só zera o último dia quando não havia nada pendente', () => {
     const modulos = [{ id: 'z', nome: 'Z', etapas: [step('d')] }]
-    const comPendente = change({ type: 'acrescentar', modulos })
+    const comPendente = change({ type: 'append', modulos })
     expect([order(comPendente), comPendente.ultimoDia]).toEqual(['abcd', '2026-12-29'])
     const tudoFeito = congelar([
       { ...metas()[0], modulos: [{ id: 'x', nome: 'X', etapas: [step('a', '2026-12-28')] }] },
     ])
-    expect(change({ type: 'acrescentar', modulos }, tudoFeito).ultimoDia).toBeNull()
+    expect(change({ type: 'append', modulos }, tudoFeito).ultimoDia).toBeNull()
   })
 
   it('etapas sem nome de módulo entram no último módulo', () => {
-    const goal = change({ type: 'acrescentar', modulos: [{ id: 'z', nome: '', etapas: [step('d')] }] })
+    const goal = change({ type: 'append', modulos: [{ id: 'z', nome: '', etapas: [step('d')] }] })
     expect(goal.modulos.map((m) => m.etapas.length)).toEqual([2, 2])
   })
 
   it('renomeia, move e remove etapas e módulos', () => {
-    expect(stepsOf(change({ type: 'renomearEtapa', stepId: 'b', titulo: ' new ' }))[1].titulo).toBe('new')
-    expect(stepsOf(change({ type: 'renomearEtapa', stepId: 'b', titulo: '' }))[1].titulo).toBe('B')
-    expect(order(change({ type: 'moverEtapa', moduleId: 'x', from: 0, to: 1 }))).toBe('bac')
-    expect(order(change({ type: 'removerEtapa', stepId: 'a' }))).toBe('bc')
-    expect(change({ type: 'renomearModulo', moduleId: 'x', nome: 'Novo' }).modulos[0].nome).toBe('Novo')
-    expect(order(change({ type: 'moverModulo', from: 1, to: 0 }))).toBe('cab')
-    expect(order(change({ type: 'removerModulo', moduleId: 'x' }))).toBe('c')
+    expect(stepsOf(change({ type: 'renameStep', stepId: 'b', titulo: ' new ' }))[1].titulo).toBe('new')
+    expect(stepsOf(change({ type: 'renameStep', stepId: 'b', titulo: '' }))[1].titulo).toBe('B')
+    expect(order(change({ type: 'moveStep', moduleId: 'x', from: 0, to: 1 }))).toBe('bac')
+    expect(order(change({ type: 'removeStep', stepId: 'a' }))).toBe('bc')
+    expect(change({ type: 'renameModule', moduleId: 'x', nome: 'Novo' }).modulos[0].nome).toBe('Novo')
+    expect(order(change({ type: 'moveModule', from: 1, to: 0 }))).toBe('cab')
+    expect(order(change({ type: 'removeModule', moduleId: 'x' }))).toBe('c')
   })
 
   it('marcar e desmarcar uma etapa guarda o dia, e a última não conclui a meta', () => {
-    expect(stepsOf(change({ type: 'marcarEtapa', stepId: 'b', day: '2026-12-29' }))[1].feitaEm).toBe('2026-12-29')
-    expect(stepsOf(change({ type: 'marcarEtapa', stepId: 'a', day: null }))[0].feitaEm).toBeNull()
+    expect(stepsOf(change({ type: 'markStep', stepId: 'b', day: '2026-12-29' }))[1].feitaEm).toBe('2026-12-29')
+    expect(stepsOf(change({ type: 'markStep', stepId: 'a', day: null }))[0].feitaEm).toBeNull()
     const ultima = [
-      { type: 'marcarEtapa', stepId: 'b', day: '2026-12-29' },
-      { type: 'marcarEtapa', stepId: 'c', day: '2026-12-29' },
+      { type: 'markStep', stepId: 'b', day: '2026-12-29' },
+      { type: 'markStep', stepId: 'c', day: '2026-12-29' },
     ].reduce((state, action) => goalsReducer(state, { id: 'm', ...action }), metas())
     expect(ultima[0].concluidaEm).toBeNull()
   })
 
   it('excluir e devolver mantém a posição, e devolver duas vezes não repete', () => {
     const [goal] = metas()
-    const vazio = goalsReducer(metas(), { type: 'excluir', id: 'm' })
+    const vazio = goalsReducer(metas(), { type: 'remove', id: 'm' })
     expect(vazio).toEqual([])
     const devolvida = goalsReducer(vazio, { type: 'restore', goal, index: 0 })
     expect(goalsReducer(devolvida, { type: 'restore', goal, index: 0 })).toEqual([goal])

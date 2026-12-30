@@ -5,10 +5,10 @@ import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
 const DIA = 24 * 60 * 60 * 1000
-const alertas = alertasFalsos()
+const alerts = alertasFalsos()
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const write = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
-const abrir = (caminho = '/') => renderApp(caminho, { alertas })
+const abrir = (caminho = '/') => renderApp(caminho, { alerts })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 const section = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>

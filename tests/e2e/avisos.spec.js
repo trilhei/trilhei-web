@@ -22,9 +22,9 @@ const espionarAvisos = () => {
     await exibir.apply(this, args)
     window.__avisos.exibidas += 1
   }
-  const criar = AudioContext.prototype.createOscillator
+  const create = AudioContext.prototype.createOscillator
   AudioContext.prototype.createOscillator = function () {
-    const oscillator = criar.call(this)
+    const oscillator = create.call(this)
     const start = oscillator.start.bind(oscillator)
     oscillator.start = (...args) => {
       window.__avisos.bipes += 1
@@ -34,10 +34,10 @@ const espionarAvisos = () => {
   }
 }
 
-const avisos = (page) => page.evaluate(() => window.__avisos)
+const notices = (page) => page.evaluate(() => window.__avisos)
 
 // O Chromium descarta a notificação se a lista for consultada enquanto ela ainda está sendo exibida
-const esperarExibir = (page, howMany = 1) => expect.poll(async () => (await avisos(page)).exibidas).toBe(howMany)
+const esperarExibir = (page, howMany = 1) => expect.poll(async () => (await notices(page)).exibidas).toBe(howMany)
 
 const notificacoes = (page) =>
   page.evaluate(async () => {
@@ -70,7 +70,7 @@ test.describe('avisos do Pomodoro', () => {
           body: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
         },
       ])
-    expect((await avisos(page)).bipes).toBe(TONS_DO_INICIO + 3)
+    expect((await notices(page)).bipes).toBe(TONS_DO_INICIO + 3)
   })
 
   test('o fim da pausa avisa para voltar ao foco', async ({ page, context }) => {
@@ -117,9 +117,9 @@ test.describe('avisos do Pomodoro', () => {
 
   test('com a permissão pendente, o pedido só acontece no clique em Iniciar', async ({ page }) => {
     await page.goto('/task/luz')
-    expect((await avisos(page)).pedidosDePermissao).toBe(0)
+    expect((await notices(page)).pedidosDePermissao).toBe(0)
     await page.getByRole('button', { name: 'Start', exact: true }).click()
-    expect((await avisos(page)).pedidosDePermissao).toBe(1)
+    expect((await notices(page)).pedidosDePermissao).toBe(1)
   })
 
   test('com a permissão já concedida, não pede de novo', async ({ page, context }) => {
@@ -128,7 +128,7 @@ test.describe('avisos do Pomodoro', () => {
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await page.getByRole('button', { name: 'Pause' }).click()
     await page.getByRole('button', { name: /^(Start|Resume)$/ }).click()
-    expect((await avisos(page)).pedidosDePermissao).toBe(0)
+    expect((await notices(page)).pedidosDePermissao).toBe(0)
   })
 
   test('com a permissão negada, o som toca mesmo assim e nada quebra', async ({ page }) => {
@@ -140,7 +140,7 @@ test.describe('avisos do Pomodoro', () => {
     await page.clock.fastForward(25 * 60_000 + 1_000)
     await expect(page.getByText('Short break')).toBeVisible()
     expect(await notificacoes(page)).toEqual([])
-    expect((await avisos(page)).bipes).toBe(TONS_DO_INICIO + 3)
+    expect((await notices(page)).bipes).toBe(TONS_DO_INICIO + 3)
   })
 
   test('o título da aba mostra a contagem enquanto roda e volta ao normal ao pausar', async ({ page }) => {

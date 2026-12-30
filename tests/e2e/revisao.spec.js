@@ -16,7 +16,7 @@ const revisoesSalvas = (page) => page.evaluate(() => JSON.parse(localStorage.get
 for (const formato of ['flashcards', 'alternativas', 'verdadeiro-falso']) {
   test(`CU-01: uma sessão inteira só com o teclado, em ${formato}`, async ({ page }) => {
     const violacoes = []
-    page.on('console', (aviso) => aviso.text().includes('Content Security Policy') && violacoes.push(aviso.text()))
+    page.on('console', (notice) => notice.text().includes('Content Security Policy') && violacoes.push(notice.text()))
     await comTarefas(page, [{ id: 'a', title: 'Read' }])
     const total = await prepararRevisao(page, { tema: 'DNS', formato })
 

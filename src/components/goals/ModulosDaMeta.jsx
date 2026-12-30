@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMetas } from '../../metas/metasContexto'
+import { useGoals } from '../../goals/goalsContext'
 import { stepTaskId } from '../../goals/taskLink'
 import { countDone, stepsOf } from '../../goals/model'
 import { forecast } from '../../goals/pace'
@@ -31,7 +31,7 @@ function Etapa({ step, quando, onMarcar }) {
 
 export default function ModulosDaMeta({ goal, today }) {
   const { getTask } = useTasks()
-  const { marcarEtapa } = useMetas()
+  const { markStep } = useGoals()
   const datas = forecast(goal, today)
   // Escolhido só ao abrir a tela: fechar o módulo na última etapa faria a lista pular debaixo do dedo
   const [open] = useState(() => goal.modulos.find(({ etapas }) => etapas.some(({ feitaEm }) => feitaEm === null))?.id)
@@ -55,7 +55,7 @@ export default function ModulosDaMeta({ goal, today }) {
             key={step.id}
             step={step}
             quando={quando(step)}
-            onMarcar={(done) => marcarEtapa(goal.id, step.id, done)}
+            onMarcar={(done) => markStep(goal.id, step.id, done)}
           />
         ))}
       </ul>

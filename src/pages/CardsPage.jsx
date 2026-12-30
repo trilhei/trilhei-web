@@ -8,7 +8,7 @@ import { contarCartoes } from '../components/review/rotulos'
 import { loadReadyCards, topicName } from '../cards/catalog'
 import { mergeCards } from '../cards/model'
 import { loadCards, saveCards } from '../cards/storage'
-import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
+import { useActionsWithUndo } from '../tasks/undoContext'
 
 function BotaoExcluir({ nome, onClick }) {
   return (
@@ -20,10 +20,10 @@ function BotaoExcluir({ nome, onClick }) {
 
 export default function CardsPage({ storage = window.localStorage }) {
   const [cartoes, setCards] = useState(() => loadCards(storage))
-  const { oferecerDesfazer } = useAcoesComDesfazer()
+  const { offerUndo } = useActionsWithUndo()
   const update = () => setCards(loadCards(storage))
 
-  function excluir(texto, sai) {
+  function remove(texto, sai) {
     const before = loadCards(storage)
     if (
       !saveCards(
@@ -33,7 +33,7 @@ export default function CardsPage({ storage = window.localStorage }) {
     )
       return
     update()
-    oferecerDesfazer(texto, () => {
+    offerUndo(texto, () => {
       // Junta com o que entrou depois da exclusão, em vez de trocar a lista toda
       saveCards(storage, mergeCards(before, loadCards(storage)))
       update()
@@ -58,7 +58,7 @@ export default function CardsPage({ storage = window.localStorage }) {
                 </div>
                 <BotaoExcluir
                   nome={`Delete topic: ${topicName(assunto)}`}
-                  onClick={() => excluir('Topic deleted', (cartao) => cartao.assunto === assunto)}
+                  onClick={() => remove('Topic deleted', (cartao) => cartao.assunto === assunto)}
                 />
               </div>
               <details className="text-sm">
@@ -73,7 +73,7 @@ export default function CardsPage({ storage = window.localStorage }) {
                       </span>
                       <BotaoExcluir
                         nome={`Delete card: ${pergunta}`}
-                        onClick={() => excluir('Card deleted', (cartao) => cartao.id === id)}
+                        onClick={() => remove('Card deleted', (cartao) => cartao.id === id)}
                       />
                     </li>
                   ))}

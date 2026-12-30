@@ -4,10 +4,10 @@ import { step, metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
-const alertas = alertasFalsos()
+const alerts = alertasFalsos()
 const abrir = (metas) => {
   localStorage.setItem('metas', JSON.stringify(metas))
-  return renderApp('/goals/calendar', { alertas })
+  return renderApp('/goals/calendar', { alerts })
 }
 const day = (name) => screen.getByRole('button', { name })
 const ofDay = () =>
@@ -85,11 +85,11 @@ describe('calendário das metas', () => {
 
   it('a tela das metas leva ao calendário quando existe alguma etapa', async () => {
     localStorage.setItem('metas', JSON.stringify([metaDeTeste({ modulos: [] })]))
-    const { unmount } = renderApp('/goals', { alertas })
+    const { unmount } = renderApp('/goals', { alerts })
     expect(screen.queryByRole('link', { name: 'Calendar' })).toBeNull()
     unmount()
     localStorage.setItem('metas', JSON.stringify(metas()))
-    const { router } = renderApp('/goals', { alertas })
+    const { router } = renderApp('/goals', { alerts })
     await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Calendar' })))
     expect(router.state.location.pathname).toBe('/goals/calendar')
   })

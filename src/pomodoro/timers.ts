@@ -29,7 +29,7 @@ export function emptyTimers(): Timers {
   return { ativa: null, porTarefa: {} }
 }
 
-export function timerDe(timers: Timers, id: string, minutos?: FocusMinutes) {
+export function timerOf(timers: Timers, id: string, minutos?: FocusMinutes) {
   const state = Object.hasOwn(timers.porTarefa, id) ? timers.porTarefa[id] : undefined
   if (state === undefined) return initialState(minutos)
   return minutos === undefined ? state : withMinutes(state, minutos)
@@ -41,7 +41,7 @@ export function changeTimer(
   change: (state: TimerState) => TimerState,
   minutos?: FocusMinutes,
 ): Timers {
-  return { ...timers, porTarefa: { ...timers.porTarefa, [id]: change(timerDe(timers, id, minutos)) } }
+  return { ...timers, porTarefa: { ...timers.porTarefa, [id]: change(timerOf(timers, id, minutos)) } }
 }
 
 export function startTimer(timers: Timers, id: string, now: number, minutos?: FocusMinutes): Timers {
@@ -58,7 +58,7 @@ export function resetTimer(timers: Timers, id: string) {
 
 export function keepTimer(timers: Timers, id: string, now: number): KeptTimer | null {
   if (!Object.hasOwn(timers.porTarefa, id)) return null
-  return { state: pause(timerDe(timers, id), now), ativa: timers.ativa === id }
+  return { state: pause(timerOf(timers, id), now), ativa: timers.ativa === id }
 }
 
 export function restoreTimer(timers: Timers, id: string, kept: KeptTimer | null): Timers {
@@ -70,9 +70,9 @@ export function restoreTimer(timers: Timers, id: string, kept: KeptTimer | null)
 }
 
 export function skipTimer(timers: Timers, id: string, minutos?: FocusMinutes) {
-  const previous = timerDe(timers, id, minutos)
+  const previous = timerOf(timers, id, minutos)
   const { state, focusCompleted } = skip(previous)
-  const otherRunning = timers.ativa !== null && timers.ativa !== id && timerDe(timers, timers.ativa).rodando
+  const otherRunning = timers.ativa !== null && timers.ativa !== id && timerOf(timers, timers.ativa).rodando
   return {
     timers: { ...changeTimer(timers, id, () => state), ativa: otherRunning ? timers.ativa : id },
     focusCompleted,
@@ -83,7 +83,7 @@ export function skipTimer(timers: Timers, id: string, minutos?: FocusMinutes) {
 export function advanceTimers(timers: Timers, now: number): { timers: Timers; event: FinishedPeriod | null } {
   const { ativa } = timers
   if (ativa === null) return { timers, event: null }
-  const previous = timerDe(timers, ativa)
+  const previous = timerOf(timers, ativa)
   const { state, focusCompleted } = advance(previous, now)
   if (state === previous || !previous.rodando || previous.fimEm === null) return { timers, event: null }
   return {

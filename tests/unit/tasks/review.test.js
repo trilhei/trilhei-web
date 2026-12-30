@@ -6,7 +6,7 @@ import { tasksReducer } from '@/tasks/tasksReducer'
 const AGORA = '2026-12-30T12:00:00.000Z'
 const HOJE = '2026-12-30'
 const study = (extra) => ({ ...createTask('Redes', 'capítulo 2', AGORA, 'a'), study: true, ...extra })
-const revisar = (task, dias) => createReview(task, { id: 'r', dias, today: HOJE, now: AGORA })
+const review = (task, dias) => createReview(task, { id: 'r', dias, today: HOJE, now: AGORA })
 
 describe('campos de estudo', () => {
   it('a tarefa no formato antigo abre com estudo desligado e sem intervalo', () => {
@@ -55,7 +55,7 @@ describe('reviewOptions', () => {
 describe('createReview', () => {
   it('cria uma tarefa de estudo com prazo no dia, sem repetição e com a mesma descrição', () => {
     const task = study({ dueDate: HOJE, repeat: 'diaria', iscompleted: true, completedAt: AGORA, pomodorosDone: 3 })
-    expect(revisar(task, 3)).toMatchObject({
+    expect(review(task, 3)).toMatchObject({
       id: 'r',
       title: 'Review: Redes',
       description: 'capítulo 2',
@@ -70,12 +70,12 @@ describe('createReview', () => {
   })
 
   it('não repete "Review:" no título', () => {
-    expect(revisar(revisar(study(), 1), 3).title).toBe('Review: Redes')
+    expect(review(review(study(), 1), 3).title).toBe('Review: Redes')
   })
 
   it('corta o excesso do título sem mudar a original nem deixar meio emoji', () => {
     const task = study({ title: `${'a'.repeat(191)}😀 fim` })
-    const { title } = revisar(task, 1)
+    const { title } = review(task, 1)
     expect(title).toBe(`Review: ${'a'.repeat(191)}`)
     expect(task.title).toHaveLength(197)
   })

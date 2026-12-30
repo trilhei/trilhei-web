@@ -108,26 +108,26 @@ describe('PomodoroTimer', () => {
     expect(pomodorosSalvos()).toBe(2)
   })
 
-  describe('avisos', () => {
+  describe('notices', () => {
     afterEach(() => {
       document.title = 'Task Manager'
     })
 
     it('clicar em Iniciar prepara os avisos (permissão e áudio) dentro do clique', () => {
-      const alertas = alertasFalsos()
-      renderComTimer(PomodoroTimer, task, alertas)
-      expect(alertas.prepareOnGesture).not.toHaveBeenCalled()
+      const alerts = alertasFalsos()
+      renderComTimer(PomodoroTimer, task, alerts)
+      expect(alerts.prepareOnGesture).not.toHaveBeenCalled()
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
-      expect(alertas.prepareOnGesture).toHaveBeenCalledTimes(1)
+      expect(alerts.prepareOnGesture).toHaveBeenCalledTimes(1)
     })
 
     it('no fim do foco avisa uma vez com a mensagem da pausa curta', () => {
-      const alertas = alertasFalsos()
-      renderComTimer(PomodoroTimer, task, alertas)
+      const alerts = alertasFalsos()
+      renderComTimer(PomodoroTimer, task, alerts)
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
-      expect(alertas.notify).toHaveBeenCalledTimes(1)
-      expect(alertas.notify).toHaveBeenCalledWith(
+      expect(alerts.notify).toHaveBeenCalledTimes(1)
+      expect(alerts.notify).toHaveBeenCalledWith(
         {
           titulo: 'Focus complete!',
           body: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
@@ -137,13 +137,13 @@ describe('PomodoroTimer', () => {
     })
 
     it('no fim da pausa avisa para voltar ao foco', () => {
-      const alertas = alertasFalsos()
-      renderComTimer(PomodoroTimer, task, alertas)
+      const alerts = alertasFalsos()
+      renderComTimer(PomodoroTimer, task, alerts)
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
-      expect(alertas.notify).toHaveBeenLastCalledWith(
+      expect(alerts.notify).toHaveBeenLastCalledWith(
         { titulo: 'Break is over!', body: 'Time to focus again for 25 minutes.' },
         expect.any(Number),
       )
@@ -174,23 +174,23 @@ describe('PomodoroTimer', () => {
   })
 
   describe('pular e voltar ao foco', () => {
-    const alertas = alertasFalsos
+    const alerts = alertasFalsos
 
     it('na pausa troca "Skip to break" por "Back to focus"', () => {
-      renderComTimer(PomodoroTimer, task, alertas())
+      renderComTimer(PomodoroTimer, task, alerts())
       fireEvent.click(screen.getByRole('button', { name: 'Skip to break' }))
       expect(screen.getByRole('button', { name: 'Back to focus' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Skip to break' })).not.toBeInTheDocument()
     })
 
     it('no foco mostra "Skip to break" e não mostra "Back to focus"', () => {
-      renderComTimer(PomodoroTimer, task, alertas())
+      renderComTimer(PomodoroTimer, task, alerts())
       expect(screen.getByRole('button', { name: 'Skip to break' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Back to focus' })).not.toBeInTheDocument()
     })
 
     it('pular no meio do foco conta o pomodoro e mostra a pausa curta em 05:00, sem aviso', () => {
-      const a = alertas()
+      const a = alerts()
       renderComTimer(PomodoroTimer, task, a)
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(12 * MIN))
@@ -202,7 +202,7 @@ describe('PomodoroTimer', () => {
     })
 
     it('na pausa, "Back to focus" recomeça 25:00 sem contar outro pomodoro', () => {
-      renderComTimer(PomodoroTimer, task, alertas())
+      renderComTimer(PomodoroTimer, task, alerts())
       fireEvent.click(screen.getByRole('button', { name: 'Skip to break' }))
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(3 * MIN))

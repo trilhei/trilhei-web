@@ -1,5 +1,5 @@
 import { COLOR_THEMES } from '../theme/theme'
-import { useTema } from '../tema/temaContexto'
+import { useTheme } from '../theme/themeContext'
 
 function Amostra({ tema }) {
   return (
@@ -22,7 +22,7 @@ function Amostra({ tema }) {
 }
 
 export default function EscolhaDeCores() {
-  const { tema, mudarTema } = useTema()
+  const { tema, changeTheme } = useTheme()
 
   return (
     <fieldset className="min-w-0 px-2 pb-2 pt-1">
@@ -35,7 +35,7 @@ export default function EscolhaDeCores() {
               name="tema"
               value={id}
               checked={tema === id}
-              onChange={() => mudarTema(id)}
+              onChange={() => changeTheme(id)}
               className="peer sr-only"
             />
             <Amostra tema={id} />

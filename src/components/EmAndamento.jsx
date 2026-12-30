@@ -16,11 +16,11 @@ function status(state) {
 }
 
 export default function EmAndamento({ task }) {
-  const { state, restanteMs, start, pause, encerrar } = usePomodoro(task)
+  const { state, restanteMs, start, pause, endSession } = usePomodoro(task)
   const { toggleTask, toggleSubtask } = useTasks()
   const daRevisao = task.id === REVIEW.id
   const step = task.subtasks.findIndex((sub) => !sub.done)
-  const emFoco = state.periodo === 'foco'
+  const focused = state.periodo === 'foco'
   const Icone = state.rodando ? PauseIcon : PlayIcon
   const linkDaTarefa = (
     <Link
@@ -35,7 +35,7 @@ export default function EmAndamento({ task }) {
     <aside
       aria-label="In progress"
       className={`fixed inset-x-3 bottom-3 z-20 rounded-2xl p-4 text-painel-texto lg:sticky lg:inset-auto lg:top-6 lg:w-full lg:max-w-80 lg:p-5 ${
-        emFoco ? 'bg-painel' : 'bg-painel-descanso'
+        focused ? 'bg-painel' : 'bg-painel-descanso'
       }`}
     >
       <div className="flex items-baseline justify-between gap-3">
@@ -61,14 +61,14 @@ export default function EmAndamento({ task }) {
       <Tracos
         duracaoMs={durationOf(state)}
         restanteMs={restanteMs}
-        tom={emFoco ? 'focoNoEscuro' : 'descansoNoEscuro'}
+        tom={focused ? 'focoNoEscuro' : 'descansoNoEscuro'}
         className="my-3 h-5 lg:my-5 lg:h-7"
       />
 
       <div className="flex flex-wrap gap-2">
         {daRevisao ? (
-          <button type="button" onClick={encerrar} className={`${botao} bg-painel-texto/10 hover:bg-painel-texto/20`}>
-            {emFoco ? 'End focus' : 'End break'}
+          <button type="button" onClick={endSession} className={`${botao} bg-painel-texto/10 hover:bg-painel-texto/20`}>
+            {focused ? 'End focus' : 'End break'}
           </button>
         ) : (
           <button

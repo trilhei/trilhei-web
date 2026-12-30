@@ -20,8 +20,8 @@ const last = ({ play, stop }) => {
 function abrir(sound) {
   localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Ler', focusMinutes: 5 }]))
   if (sound) localStorage.setItem('som', JSON.stringify(sound))
-  const tocador = tocadorFalso()
-  return { tocador, ...renderApp('/task/a', { tocador }) }
+  const player = tocadorFalso()
+  return { player, ...renderApp('/task/a', { player }) }
 }
 
 describe('ruído durante o foco', () => {
@@ -42,73 +42,73 @@ describe('ruído durante o foco', () => {
   })
 
   it('toca só com o foco rodando: para no Pause, volta no Resume e para no Restart', async () => {
-    const { tocador } = abrir()
+    const { player } = abrir()
     const p = pessoa()
     await p.click(opcao('Pink'))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
     await p.click(botao('Start'))
-    expect(last(tocador)).toBe('rosa')
+    expect(last(player)).toBe('rosa')
     await p.click(botao('Pause'))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
     await p.click(botao('Resume'))
-    expect(last(tocador)).toBe('rosa')
+    expect(last(player)).toBe('rosa')
     await p.click(botao('Restart'))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
   })
 
   it('para no fim do foco e continua parado com o descanso rodando', async () => {
-    const { tocador } = abrir({ tipo: 'marrom', volume: 40 })
+    const { player } = abrir({ tipo: 'marrom', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    expect(last(tocador)).toBe('marrom')
+    expect(last(player)).toBe('marrom')
     act(() => vi.advanceTimersByTime(5 * 60_000 + 500))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
     await p.click(botao('Start'))
     expect(screen.getByText('Short break')).toBeInTheDocument()
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
     expect(screen.queryByRole('radio', { name: 'Pink' })).not.toBeInTheDocument()
   })
 
   it('pular o foco para o ruído', async () => {
-    const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player } = abrir({ tipo: 'rosa', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
     await p.click(botao('Skip to break'))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
   })
 
   it('trocar o ruído com o foco rodando não mexe no tempo', async () => {
-    const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player } = abrir({ tipo: 'rosa', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
     const before = JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm
     await p.click(opcao('White'))
-    expect(last(tocador)).toBe('branco')
+    expect(last(player)).toBe('branco')
     expect(JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm).toBe(before)
     await p.click(opcao('Off'))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
     expect(botao('Pause')).toBeInTheDocument()
   })
 
   it('o volume muda na hora e fica guardado para a próxima vez', async () => {
-    const { tocador, unmount } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player, unmount } = abrir({ tipo: 'rosa', volume: 40 })
     fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '75' } })
-    expect(tocador.changeVolume).toHaveBeenLastCalledWith(75)
+    expect(player.changeVolume).toHaveBeenLastCalledWith(75)
     unmount()
-    renderApp('/task/a', { tocador: tocadorFalso() })
+    renderApp('/task/a', { player: tocadorFalso() })
     expect(opcao('Pink')).toBeChecked()
     expect(screen.getByRole('slider', { name: 'Volume' })).toHaveValue('75')
   })
 
   it('ir para a lista mantém o som, e concluir a tarefa o encerra', async () => {
-    const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
+    const { player } = abrir({ tipo: 'rosa', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    tocador.stop.mockClear()
+    player.stop.mockClear()
     await p.click(botao('Back'))
-    expect(tocador.stop).not.toHaveBeenCalled()
+    expect(player.stop).not.toHaveBeenCalled()
     await p.click(botao('Complete task'))
-    expect(last(tocador)).toBe('silêncio')
+    expect(last(player)).toBe('silêncio')
   })
 
   it('reaberto com o foco rodando, o primeiro toque acorda o som', async () => {
@@ -129,11 +129,11 @@ describe('ruído durante o foco', () => {
         },
       }),
     )
-    const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
-    expect(last(tocador)).toBe('rosa')
-    expect(tocador.wake).not.toHaveBeenCalled()
+    const { player } = abrir({ tipo: 'rosa', volume: 40 })
+    expect(last(player)).toBe('rosa')
+    expect(player.wake).not.toHaveBeenCalled()
     fireEvent.pointerUp(document.body)
-    expect(tocador.wake).toHaveBeenCalled()
+    expect(player.wake).toHaveBeenCalled()
   })
 
   it('a escolha feita em outra aba aparece nesta', () => {

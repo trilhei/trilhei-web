@@ -4,7 +4,7 @@ import type { KeptTimer, Timers } from './timers'
 export type TimersValue = {
   timers: Timers
   // Returns the function that stops listening
-  ouvirAvisos: (ouvinte: () => void) => () => void
+  listenToNotices: (listener: () => void) => () => void
   start: (id: string) => void
   pause: (id: string) => void
   reset: (id: string) => void
@@ -12,8 +12,8 @@ export type TimersValue = {
   keep: (id: string) => KeptTimer | null
   restore: (id: string, kept: KeptTimer | null) => void
   backToFocus: (id: string) => void
-  encerrar: (id: string) => void
+  endSession: (id: string) => void
 }
 
 export const TimersContext = createContext<TimersValue | null>(null)
-export const RelogioContext = createContext(0)
+export const ClockContext = createContext(0)

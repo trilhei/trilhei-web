@@ -4,7 +4,7 @@ const cartoesSalvos = (page) => page.evaluate(() => JSON.parse(localStorage.getI
 
 test('CU-06: importar o arquivo de exemplo, revisar um cartão próprio, excluir e desfazer', async ({ page }) => {
   const violacoes = []
-  page.on('console', (aviso) => aviso.text().includes('Content Security Policy') && violacoes.push(aviso.text()))
+  page.on('console', (notice) => notice.text().includes('Content Security Policy') && violacoes.push(notice.text()))
   await page.goto('/review')
   await page.getByRole('link', { name: 'Your cards' }).click()
 

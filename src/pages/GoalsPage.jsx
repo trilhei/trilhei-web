@@ -8,16 +8,16 @@ import CartaoDaMeta from '../components/goals/CartaoDaMeta'
 import FormularioDaMeta from '../components/goals/FormularioDaMeta'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
-import { useMetas } from '../metas/metasContexto'
+import { useGoals } from '../goals/goalsContext'
 import { stepsOf } from '../goals/model'
 
 const aberta = ({ concluidaEm }) => concluidaEm === null
 
 function secoesDas(metas, today) {
-  const abertas = metas.filter(aberta)
-  const noPrazo = abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
+  const openItems = metas.filter(aberta)
+  const noPrazo = openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
   return [
-    ['Not finished', abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo < today)],
+    ['Not finished', openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo < today)],
     ['Week', noPrazo.filter(({ periodo }) => periodo === 'semana')],
     ['Month', noPrazo.filter(({ periodo }) => periodo === 'mes')],
     ['Year', noPrazo.filter(({ periodo }) => periodo === 'ano')],
@@ -25,7 +25,7 @@ function secoesDas(metas, today) {
 }
 
 export default function GoalsPage() {
-  const { metas, corrupted, criar, complete, reopen } = useMetas()
+  const { metas, corrupted, create, complete, reopen } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [criando, setCriando] = useState(false)
@@ -76,7 +76,7 @@ export default function GoalsPage() {
         {criando && (
           <FormularioDaMeta
             today={today}
-            onSalvar={(data) => navigate(`/goals/${criar(data)}`)}
+            onSalvar={(data) => navigate(`/goals/${create(data)}`)}
             onCancelar={() => setCriando(false)}
           />
         )}

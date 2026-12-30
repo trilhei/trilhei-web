@@ -12,10 +12,10 @@ import { useCards } from '../cards/useCards'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { goalOfPath } from '../goals/taskLink'
-import { useMetas } from '../metas/metasContexto'
+import { useGoals } from '../goals/goalsContext'
 
 function Conteudo({ path, cartoes, revisoes }) {
-  const { metas, criar } = useMetas()
+  const { metas, create } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [escolhendo, setEscolhendo] = useState(false)
@@ -28,7 +28,7 @@ function Conteudo({ path, cartoes, revisoes }) {
         cartoes={cartoes}
         revisoes={revisoes}
         today={today}
-        onSalvar={(data) => navigate(`/goals/${criar(data)}`)}
+        onSalvar={(data) => navigate(`/goals/${create(data)}`)}
         onCancelar={() => setEscolhendo(false)}
       />
     )

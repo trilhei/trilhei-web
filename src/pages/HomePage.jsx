@@ -8,24 +8,24 @@ import { REVIEW } from '../focuses/reviewFocus'
 import { useNow } from '../hooks/useNow'
 import { weekdayAndDate, localDay } from '../lib/dates'
 import { goalOfStep } from '../goals/taskLink'
-import { useMetas } from '../metas/metasContexto'
-import { timerDe } from '../pomodoro/timers'
+import { useGoals } from '../goals/goalsContext'
+import { timerOf } from '../pomodoro/timers'
 import { useTimers } from '../pomodoro/usePomodoro'
-import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
+import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
 
 function HomePage() {
   const { tasks, getTask, addTask, toggleTask } = useTasks()
-  const { plan } = useAcoesComDesfazer()
+  const { plan } = useActionsWithUndo()
   const { timers } = useTimers()
-  const { metas } = useMetas()
+  const { metas } = useGoals()
   const today = localDay(useNow())
   const emAndamento = timers.ativa === REVIEW.id ? REVIEW : getTask(timers.ativa)
   const paraRevisar = useDailyCards(today)
 
   function andamentoDe(id) {
     if (id !== emAndamento?.id) return null
-    return timerDe(timers, id).rodando ? 'rodando' : 'pausada'
+    return timerOf(timers, id).rodando ? 'rodando' : 'pausada'
   }
 
   return (

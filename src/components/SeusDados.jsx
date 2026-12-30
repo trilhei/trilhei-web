@@ -16,7 +16,7 @@ import {
   savePreferences,
 } from '../cards/storage'
 import { addFocuses, loadFocuses } from '../focuses/storage'
-import { useMetas } from '../metas/metasContexto'
+import { useGoals } from '../goals/goalsContext'
 import { saveGoalsBackup } from '../goals/storage'
 import { saveBackup } from '../tasks/storage'
 import { ITEM_DE_MENU } from './itemDeMenu'
@@ -64,7 +64,7 @@ function importarRevisao(storage, { cartoes, revisoes, respostas, preferencias }
 
 export default function SeusDados({ storage = window.localStorage }) {
   const { tasks, getTask, importTasks } = useTasks()
-  const { metas, importarMetas } = useMetas()
+  const { metas, importGoals } = useGoals()
   const [copy, setCopia] = useState(null)
   const [confirmando, setConfirmando] = useState(false)
   const [message, setMensagem] = useState('')
@@ -118,7 +118,7 @@ export default function SeusDados({ storage = window.localStorage }) {
     }
     addFocuses(storage, copy.focos)
     importTasks(copy.tasks, mode)
-    if (copy.metas !== undefined) importarMetas(copy.metas, mode)
+    if (copy.metas !== undefined) importGoals(copy.metas, mode)
     const comRevisao = importarRevisao(storage, copy, mode)
     announceImport()
     limpar(comRevisao ? 'Backup imported.' : 'Tasks imported, but there was no space for the card reviews.')

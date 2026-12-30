@@ -10,15 +10,15 @@ import ModulosDaMeta from '../components/goals/ModulosDaMeta'
 import { count, dataCurta, previsao, progress } from '../components/goals/rotulos'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
-import { useMetas } from '../metas/metasContexto'
+import { useGoals } from '../goals/goalsContext'
 import { countDone, stepsOf } from '../goals/model'
 import { nextStep, paceSummary, paceText } from '../goals/pace'
-import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
+import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
 
 function Resumo({ goal, today }) {
   const { tasks } = useTasks()
-  const { pause, complete, reopen, trazerMaisUma } = useMetas()
+  const { pause, complete, reopen, bringOneMore } = useGoals()
   const etapas = stepsOf(goal)
   const doneItems = countDone(etapas)
   const resumo = paceSummary(goal, today)
@@ -64,7 +64,7 @@ function Resumo({ goal, today }) {
         )}
         {!concluida && !tudoFeito && (
           <>
-            <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => trazerMaisUma(goal)}>
+            <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => bringOneMore(goal)}>
               One more step
             </Button>
             {goal.ritmo !== null && (
@@ -78,8 +78,8 @@ function Resumo({ goal, today }) {
 }
 
 function Detalhes({ goal }) {
-  const { metas, editar, excluir, restore } = useMetas()
-  const { oferecerDesfazer } = useAcoesComDesfazer()
+  const { metas, edit, remove, restore } = useGoals()
+  const { offerUndo } = useActionsWithUndo()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [editando, setEditando] = useState(false)
@@ -88,9 +88,9 @@ function Detalhes({ goal }) {
 
   function apagar() {
     const index = metas.indexOf(goal)
-    oferecerDesfazer('Goal deleted', () => restore(goal, index))
+    offerUndo('Goal deleted', () => restore(goal, index))
     navigate('/goals')
-    excluir(goal.id)
+    remove(goal.id)
   }
 
   return (
@@ -119,7 +119,7 @@ function Detalhes({ goal }) {
           goal={goal}
           today={today}
           onSalvar={(data) => {
-            editar(goal.id, data)
+            edit(goal.id, data)
             setEditando(false)
           }}
           onCancelar={() => setEditando(false)}
@@ -145,7 +145,7 @@ function Detalhes({ goal }) {
 
 export default function GoalPage() {
   const { id } = useParams()
-  const { metas } = useMetas()
+  const { metas } = useGoals()
   const navigate = useNavigate()
   const goal = metas.find((other) => other.id === id)
 

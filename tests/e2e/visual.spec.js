@@ -69,7 +69,7 @@ const medir = (page) =>
     }
   })
 
-async function conferir(page) {
+async function check(page) {
   const { textos, ...problemas } = await medir(page)
   expect(textos).toBeGreaterThan(1)
   expect(problemas).toEqual({ sobraNaLargura: 0, poucoContraste: [], botoesPequenos: [] })
@@ -78,24 +78,24 @@ async function conferir(page) {
 async function conferirRevisao(page) {
   await page.goto('/review/path/concorrencia')
   await expect(page.getByText('Suggested next')).toBeVisible()
-  await conferir(page)
+  await check(page)
   await page.getByRole('button', { name: 'Follow this path' }).click()
-  await conferir(page)
+  await check(page)
   for (const topico of await page.getByRole('group', { name: 'Topics' }).getByRole('checkbox').all())
     await topico.uncheck()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
-  await conferir(page)
+  await check(page)
   await page.goto('/review/sistemas?concept=so-concorrencia')
   await expect(page.getByText(/^Builds on:/)).toBeVisible()
-  await conferir(page)
+  await check(page)
   await page.goto('/review/docker')
   await page.getByRole('button', { name: 'Hide this topic' }).click()
   await page.getByText('Hidden topics').click()
-  await conferir(page)
+  await check(page)
   await page.getByRole('link', { name: /^React/ }).click()
   await page.getByText('On', { exact: true }).click()
-  await conferir(page)
+  await check(page)
   for (const [formato, resposta] of [
     ['Flashcards', 'Show answer'],
     ['True or false', 'True'],
@@ -103,19 +103,19 @@ async function conferirRevisao(page) {
   ]) {
     await page.getByText(formato, { exact: true }).click()
     await page.getByRole('button', { name: 'Start' }).click()
-    await conferir(page)
+    await check(page)
     const botoes = resposta
       ? page.getByRole('button', { name: resposta })
       : page.getByRole('listitem').getByRole('button').first()
     await botoes.click()
-    await conferir(page)
+    await check(page)
     await page.getByRole('button', { name: 'End session' }).click()
   }
 }
 
 async function conferirCartoes(page) {
   await page.goto('/cards')
-  await conferir(page)
+  await check(page)
   const cartoes = ['x'.repeat(200), 'Qual é a rede padrão?'].map((pergunta, i) => ({
     id: `${i}`,
     assunto: 'y'.repeat(60),
@@ -129,38 +129,38 @@ async function conferirCartoes(page) {
   }
   await page.getByLabel('Choose file').setInputFiles(arquivo)
   await expect(page.getByText('2 new, 0 changed, 0 repeated.')).toBeVisible()
-  await conferir(page)
+  await check(page)
   await page.getByRole('button', { name: 'Import' }).click()
   await page.getByText('Show cards').click()
-  await conferir(page)
+  await check(page)
   await page.goto('/review')
-  await conferir(page)
+  await check(page)
 }
 
 async function conferirMetas(page) {
   await page.goto('/goals')
-  await conferir(page)
+  await check(page)
   await page.getByRole('button', { name: 'New goal' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await page.getByLabel('Name').fill('Learn everything about React and write it down with my own words')
   await page.getByLabel('Steps', { exact: true }).fill(`# Basics\n${'x'.repeat(200)}\nProps\n${'y'.repeat(201)}`)
-  await conferir(page)
+  await check(page)
   await page
     .getByLabel('Steps', { exact: true })
     .fill(`# Basics\n${'x'.repeat(200)}\nProps\n# ${'z'.repeat(200)}\nState`)
-  await conferir(page)
+  await check(page)
   await page.getByRole('button', { name: 'Save' }).click()
   await page.getByRole('checkbox').first().check()
-  await conferir(page)
+  await check(page)
   await page.getByRole('button', { name: 'Edit goal' }).click()
   await page.getByRole('button', { name: 'Edit steps' }).click()
-  await conferir(page)
+  await check(page)
   await page.goto('/goals')
-  await conferir(page)
+  await check(page)
   await page.getByRole('link', { name: 'Calendar' }).click()
-  await conferir(page)
+  await check(page)
   await page.goto('/')
-  await conferir(page)
+  await check(page)
 }
 
 async function conferirEstudo(page) {
@@ -176,21 +176,21 @@ async function conferirEstudo(page) {
   await expect(page.getByRole('link', { name: 'Review 1 card' })).toBeVisible()
   await page.getByRole('button', { name: 'Done: Review: Redes' }).click()
   await expect(page.getByRole('group', { name: 'Review it again?' })).toBeVisible()
-  await conferir(page)
+  await check(page)
   await page.getByRole('button', { name: 'In 15 days' }).click()
-  await conferir(page)
+  await check(page)
   for (const rota of ['/review/redes', '/review/all']) {
     await page.goto(rota)
     await page.getByText('Your progress').click()
-    await conferir(page)
+    await check(page)
   }
   await page.getByRole('button', { name: 'Focus for 25 min' }).click()
-  await conferir(page)
+  await check(page)
   await page.goto('/')
-  await conferir(page)
+  await check(page)
   await page.goto('/review/today')
   await expect(page.getByText('0 of 1 done')).toBeVisible()
-  await conferir(page)
+  await check(page)
 }
 
 const CASOS = [
@@ -209,29 +209,29 @@ for (const { largura, tema } of CASOS) {
     await comTarefas(page, TAREFAS)
     await expect(page.locator('html')).toHaveAttribute('data-tema', tema)
     await page.getByText(/^Completed/).click()
-    await conferir(page)
+    await check(page)
     await page.getByRole('button', { name: 'Settings' }).click()
-    await conferir(page)
+    await check(page)
 
     for (const rota of ['/task/a', '/task/b', '/task/nope', '/resumo', '/sobre']) {
       await page.goto(rota)
-      await conferir(page)
+      await check(page)
     }
     await conferirRevisao(page)
     await conferirCartoes(page)
     await conferirMetas(page)
     await page.goto('/task/a')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
-    await conferir(page)
+    await check(page)
     await page.getByRole('button', { name: 'Back', exact: true }).click()
-    await conferir(page)
+    await check(page)
     await page.goto('/task/a')
     await page.getByRole('button', { name: 'Skip to break' }).click()
-    await conferir(page)
+    await check(page)
     await page.getByRole('button', { name: 'Edit title' }).click()
-    await conferir(page)
+    await check(page)
     await page.goto('/')
-    await conferir(page)
+    await check(page)
     await conferirEstudo(page)
   })
 }

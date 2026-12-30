@@ -14,7 +14,7 @@ export const tarefasSalvas = (page) => page.evaluate(() => JSON.parse(localStora
 
 export const cartao = (page, titulo) => page.getByRole('listitem').filter({ hasText: titulo })
 
-export async function excluir(page, titulo) {
+export async function remove(page, titulo) {
   await cartao(page, titulo).getByRole('link').click()
   await page.getByRole('button', { name: 'Delete task' }).click()
 }

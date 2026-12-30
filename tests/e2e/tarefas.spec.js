@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, excluir, tarefasSalvas } from './helpers'
+import { cartao, comTarefas, remove, tarefasSalvas } from './helpers'
 
 test.describe('lista de tarefas', () => {
   test('lista vazia mostra o convite para criar a primeira', async ({ page }) => {
@@ -60,7 +60,7 @@ test.describe('lista de tarefas', () => {
       { id: 'a', title: 'Lavar louça' },
       { id: 'b', title: 'Estudar React' },
     ])
-    await excluir(page, 'Lavar louça')
+    await remove(page, 'Lavar louça')
     await expect(cartao(page, 'Lavar louça')).toHaveCount(0)
     await page.reload()
     await expect(cartao(page, 'Estudar React')).toBeVisible()

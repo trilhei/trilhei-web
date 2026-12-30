@@ -151,12 +151,12 @@ describe('tempo por questão', () => {
 
   it('avisa o leitor de tela uma vez, aos 5 segundos', async () => {
     await comecar({ formato: 'verdadeiro-falso' })
-    const aviso = screen.getByRole('status', { name: 'Time left' })
+    const notice = screen.getByRole('status', { name: 'Time left' })
     passar(9)
-    expect(aviso).toBeEmptyDOMElement()
+    expect(notice).toBeEmptyDOMElement()
     passar(1)
-    expect(aviso).toHaveTextContent('5 seconds left')
+    expect(notice).toHaveTextContent('5 seconds left')
     passar(3)
-    expect(aviso).toHaveTextContent('5 seconds left')
+    expect(notice).toHaveTextContent('5 seconds left')
   })
 })

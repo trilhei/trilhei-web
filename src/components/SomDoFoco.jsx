@@ -1,6 +1,6 @@
 import { Volume2Icon } from 'lucide-react'
 import { hasSound } from '../sounds/preference'
-import { useSom } from '../sons/somContexto'
+import { useSound } from '../sounds/soundContext'
 import OpcoesEmLinha from './OpcoesEmLinha'
 
 const OPCOES = [
@@ -11,13 +11,13 @@ const OPCOES = [
 ]
 
 export default function SomDoFoco() {
-  const { sound, mudarSom } = useSom()
+  const { sound, changeSound } = useSound()
 
   return (
     <fieldset className="mt-4 min-w-0 border-t border-apagado pt-4 text-sm">
       <legend className="float-left mb-2 w-full text-tinta-fraca">Background noise</legend>
       <div className="clear-both">
-        <OpcoesEmLinha nome="som" options={OPCOES} value={sound.tipo} onChange={(tipo) => mudarSom({ tipo })} />
+        <OpcoesEmLinha nome="som" options={OPCOES} value={sound.tipo} onChange={(tipo) => changeSound({ tipo })} />
       </div>
       {hasSound(sound) && (
         <label className="mt-1 flex min-h-11 items-center gap-3">
@@ -29,7 +29,7 @@ export default function SomDoFoco() {
             step="5"
             aria-label="Volume"
             value={sound.volume}
-            onChange={(event) => mudarSom({ volume: Number(event.target.value) })}
+            onChange={(event) => changeSound({ volume: Number(event.target.value) })}
             className="h-10 min-w-0 flex-1 cursor-pointer accent-destaque"
           />
         </label>

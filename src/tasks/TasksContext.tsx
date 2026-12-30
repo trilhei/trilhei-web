@@ -17,12 +17,12 @@ type NewTaskFields = { description?: string; dueDate?: string | null; repeat?: R
 
 export type TasksValue = {
   tasks: Task[]
-  naoSalvo: boolean
+  notSaved: boolean
   getTask: (id: string) => Task | undefined
   addTask: (title: string, fields?: NewTaskFields) => void
   // The study task just completed, which waits for the choice of a review
-  estudoConcluido: string | null
-  fecharEstudoConcluido: () => void
+  completedStudy: string | null
+  closeCompletedStudy: () => void
   toggleTask: (id: string) => void
   addReview: (id: string, dias: ReviewInterval) => string
   removeTask: (id: string) => void
@@ -50,52 +50,52 @@ const TasksContext = createContext<TasksValue | null>(null)
 
 export type ProviderProps = { storage?: Storage | undefined; children?: ReactNode }
 
-const agoraIso = () => new Date().toISOString()
+const nowIso = () => new Date().toISOString()
 
 export function TasksProvider({ storage = window.localStorage, children }: ProviderProps) {
-  const [tasks, dispatch] = useReducer(tasksReducer, storage, (s) => loadTasks(s, agoraIso()))
+  const [tasks, dispatch] = useReducer(tasksReducer, storage, (s) => loadTasks(s, nowIso()))
 
-  const [naoSalvo, setNaoSalvo] = useState(false)
-  const [estudoConcluido, setEstudoConcluido] = useState<string | null>(null)
+  const [notSaved, setNotSaved] = useState(false)
+  const [completedStudy, setCompletedStudy] = useState<string | null>(null)
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- o resultado só existe depois de gravar no navegador
-    setNaoSalvo(!saveTasks(storage, tasks))
+    // oxlint-disable-next-line react/set-state-in-effect -- the result only exists after writing to the browser
+    setNotSaved(!saveTasks(storage, tasks))
   }, [storage, tasks])
 
   useOtherTab(storage, 'tasks', (value) => {
-    if (Array.isArray(value)) dispatch({ type: 'sync', tasks: normalizeTasks(value, agoraIso()) })
+    if (Array.isArray(value)) dispatch({ type: 'sync', tasks: normalizeTasks(value, nowIso()) })
   })
 
-  const fecharEstudoConcluido = useCallback(() => setEstudoConcluido(null), [])
+  const closeCompletedStudy = useCallback(() => setCompletedStudy(null), [])
 
   const placeSteps = useCallback(
-    (etapas: StepToPlace[]) => dispatch({ type: 'placeSteps', etapas, today: localDay(Date.now()), now: agoraIso() }),
+    (etapas: StepToPlace[]) => dispatch({ type: 'placeSteps', etapas, today: localDay(Date.now()), now: nowIso() }),
     [],
   )
 
   const value = useMemo<TasksValue>(
     () => ({
       tasks,
-      naoSalvo,
+      notSaved,
       getTask: (id) => tasks.find((task) => task.id === id),
       addTask: (title, { description = '', dueDate = null, repeat = null } = {}) =>
-        dispatch({ type: 'add', title, description, dueDate, repeat, now: agoraIso(), id: v4() }),
-      estudoConcluido,
-      fecharEstudoConcluido,
+        dispatch({ type: 'add', title, description, dueDate, repeat, now: nowIso(), id: v4() }),
+      completedStudy,
+      closeCompletedStudy,
       toggleTask(id) {
         const task = tasks.find((other) => other.id === id)
-        setEstudoConcluido(task?.study && !task.iscompleted ? id : null)
-        dispatch({ type: 'toggle', id, now: agoraIso(), nextId: v4() })
+        setCompletedStudy(task?.study && !task.iscompleted ? id : null)
+        dispatch({ type: 'toggle', id, now: nowIso(), nextId: v4() })
       },
       addReview(id, dias) {
         const newId = v4()
-        dispatch({ type: 'addReview', id, dias, newId, today: localDay(Date.now()), now: agoraIso() })
+        dispatch({ type: 'addReview', id, dias, newId, today: localDay(Date.now()), now: nowIso() })
         return newId
       },
       removeTask: (id) => dispatch({ type: 'remove', id }),
       restoreTask: (task, index) => dispatch({ type: 'restore', task, index }),
-      importTasks: (importadas, mode) => dispatch({ type: 'import', tasks: importadas, mode }),
+      importTasks: (imported, mode) => dispatch({ type: 'import', tasks: imported, mode }),
       setTitle: (id, title) => dispatch({ type: 'setTitle', id, title }),
       setDescription: (id, description) => dispatch({ type: 'setDescription', id, description }),
       placeSteps,
@@ -114,7 +114,7 @@ export function TasksProvider({ storage = window.localStorage, children }: Provi
       moveSubtask: (id, from, to) => dispatch({ type: 'moveSubtask', id, from, to }),
       incrementPomodoro: (id) => dispatch({ type: 'incrementPomodoro', id }),
     }),
-    [tasks, naoSalvo, estudoConcluido, fecharEstudoConcluido, placeSteps],
+    [tasks, notSaved, completedStudy, closeCompletedStudy, placeSteps],
   )
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>

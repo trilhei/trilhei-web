@@ -6,12 +6,12 @@ import { formatMmSs, notStarted, startLabel } from '../../pomodoro/pomodoro'
 import { usePomodoro } from '../../pomodoro/usePomodoro'
 
 export default function FocoDaRevisao() {
-  const { state, restanteMs, start, pause, encerrar } = usePomodoro(REVIEW)
-  const emFoco = state.periodo === 'foco'
+  const { state, restanteMs, start, pause, endSession } = usePomodoro(REVIEW)
+  const focused = state.periodo === 'foco'
 
   return (
     <section aria-label="Focus timer" className="flex min-h-10 flex-wrap items-center gap-x-3 text-sm">
-      {emFoco && notStarted(state) ? (
+      {focused && notStarted(state) ? (
         <Button variante="discreto" className="-ml-2 px-3 hover:bg-apagado" onClick={start}>
           <TimerIcon className="h-4 w-4" aria-hidden="true" />
           Focus for {state.minutos} min
@@ -26,8 +26,8 @@ export default function FocoDaRevisao() {
             <Button variante="discreto" className="px-3 hover:bg-apagado" onClick={state.rodando ? pause : start}>
               {state.rodando ? 'Pause' : startLabel(state)}
             </Button>
-            <Button variante="discreto" className="px-3 hover:bg-apagado" onClick={encerrar}>
-              {emFoco ? 'End focus' : 'End break'}
+            <Button variante="discreto" className="px-3 hover:bg-apagado" onClick={endSession}>
+              {focused ? 'End focus' : 'End break'}
             </Button>
           </div>
         </>

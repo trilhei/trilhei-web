@@ -68,9 +68,9 @@ describe('createAlerts', () => {
 
     it('libera o áudio uma vez só, mesmo clicando várias vezes', () => {
       const n = navegadorFalso()
-      const alertas = createAlerts(n.win)
-      alertas.prepareOnGesture()
-      alertas.prepareOnGesture()
+      const alerts = createAlerts(n.win)
+      alerts.prepareOnGesture()
+      alerts.prepareOnGesture()
       expect(n.contextos).toHaveLength(1)
       expect(n.contextos[0].resume).toHaveBeenCalled()
     })
@@ -119,9 +119,9 @@ describe('createAlerts', () => {
 
     it('toca três bipes', () => {
       const n = navegadorFalso()
-      const alertas = createAlerts(n.win)
-      alertas.prepareOnGesture()
-      alertas.notify(MENSAGEM)
+      const alerts = createAlerts(n.win)
+      alerts.prepareOnGesture()
+      alerts.notify(MENSAGEM)
       expect(n.osciladores).toHaveLength(3)
       for (const o of n.osciladores) {
         expect(o.start).toHaveBeenCalledTimes(1)
@@ -142,18 +142,18 @@ describe('createAlerts', () => {
       }
       Recusa.permission = 'granted'
       n.win.Notification = Recusa
-      const alertas = createAlerts(n.win)
-      alertas.prepareOnGesture()
-      expect(() => alertas.notify(MENSAGEM)).not.toThrow()
+      const alerts = createAlerts(n.win)
+      alerts.prepareOnGesture()
+      expect(() => alerts.notify(MENSAGEM)).not.toThrow()
       expect(n.osciladores).toHaveLength(3)
       expect(n.win.navigator.vibrate).toHaveBeenCalled()
     })
 
     it('navegador sem áudio, notificação nem vibração não quebra o app', () => {
       const n = navegadorFalso({ withAudio: false, comNotificacao: false, comVibracao: false })
-      const alertas = createAlerts(n.win)
-      expect(() => alertas.prepareOnGesture()).not.toThrow()
-      expect(() => alertas.notify(MENSAGEM)).not.toThrow()
+      const alerts = createAlerts(n.win)
+      expect(() => alerts.prepareOnGesture()).not.toThrow()
+      expect(() => alerts.notify(MENSAGEM)).not.toThrow()
     })
   })
 
@@ -161,38 +161,38 @@ describe('createAlerts', () => {
     const frequencias = ({ osciladores }) => osciladores.map((o) => o.frequency.value)
 
     function pronto(n = navegadorFalso()) {
-      const alertas = createAlerts(n.win)
-      alertas.prepareOnGesture()
-      return { ...n, alertas }
+      const alerts = createAlerts(n.win)
+      alerts.prepareOnGesture()
+      return { ...n, alerts }
     }
 
     it('o início do foco sobe, e o do descanso desce', () => {
       const foco = pronto()
-      foco.alertas.play('foco')
+      foco.alerts.play('foco')
       const [grave, agudo] = frequencias(foco)
       expect(frequencias(foco)).toHaveLength(2)
       expect(agudo).toBeGreaterThan(grave)
       const rest = pronto()
-      rest.alertas.play('rest')
+      rest.alerts.play('rest')
       expect(frequencias(rest)).toEqual([agudo, grave])
     })
 
     it('a reta final é um tom só', () => {
       const n = pronto()
-      n.alertas.play('stretch')
+      n.alerts.play('stretch')
       expect(n.osciladores).toHaveLength(1)
     })
 
     it('sem áudio liberado, o aviso é deixado de lado e não toca atrasado', async () => {
       vi.useFakeTimers()
       const n = navegadorFalso()
-      const alertas = createAlerts(n.win)
-      alertas.prepareOnGesture()
+      const alerts = createAlerts(n.win)
+      alerts.prepareOnGesture()
       const [context] = n.contextos
       context.state = 'suspended'
       let liberar
       context.resume = vi.fn(() => new Promise((ok) => (liberar = ok)))
-      alertas.play('stretch', 1)
+      alerts.play('stretch', 1)
       await vi.advanceTimersByTimeAsync(10_000)
       liberar()
       await vi.advanceTimersByTimeAsync(0)
@@ -220,7 +220,7 @@ describe('createAlerts', () => {
       return Array.from({ length: howMany }, () => {
         const n = navegadorFalso({ permissao: 'granted' })
         n.win.navigator.locks = locks
-        return { ...n, alertas: createAlerts(n.win) }
+        return { ...n, alerts: createAlerts(n.win) }
       })
     }
 
@@ -229,11 +229,11 @@ describe('createAlerts', () => {
 
     it('o fim da sessão toca e notifica em uma aba só, mesmo com a outra atrasada', async () => {
       const [a, b] = abas(2)
-      a.alertas.prepareOnGesture()
-      b.alertas.prepareOnGesture()
-      a.alertas.notify(MENSAGEM, 1_000)
+      a.alerts.prepareOnGesture()
+      b.alerts.prepareOnGesture()
+      a.alerts.notify(MENSAGEM, 1_000)
       await vi.advanceTimersByTimeAsync(60_000)
-      b.alertas.notify(MENSAGEM, 1_000)
+      b.alerts.notify(MENSAGEM, 1_000)
       await vi.advanceTimersByTimeAsync(0)
       expect([a, b].map((aba) => aba.osciladores.length)).toEqual([3, 0])
       expect([a, b].map((aba) => aba.notificacoes.length)).toEqual([1, 0])
@@ -241,21 +241,21 @@ describe('createAlerts', () => {
 
     it('a aba sem áudio liberado não fica com a vez de tocar', async () => {
       const [muda, withAudio] = abas(2)
-      muda.alertas.prepareOnGesture()
+      muda.alerts.prepareOnGesture()
       muda.contextos[0].state = 'suspended'
       muda.contextos[0].resume = () => new Promise(() => {})
-      withAudio.alertas.prepareOnGesture()
-      muda.alertas.play('stretch', 1_000)
-      withAudio.alertas.play('stretch', 1_000)
+      withAudio.alerts.prepareOnGesture()
+      muda.alerts.play('stretch', 1_000)
+      withAudio.alerts.play('stretch', 1_000)
       await vi.advanceTimersByTimeAsync(0)
       expect(withAudio.osciladores).toHaveLength(1)
     })
 
     it('a sessão seguinte volta a avisar', async () => {
       const [a] = abas(1)
-      a.alertas.prepareOnGesture()
-      a.alertas.play('stretch', 1_000)
-      a.alertas.play('stretch', 2_000)
+      a.alerts.prepareOnGesture()
+      a.alerts.play('stretch', 1_000)
+      a.alerts.play('stretch', 2_000)
       await vi.advanceTimersByTimeAsync(0)
       expect(a.osciladores).toHaveLength(2)
     })

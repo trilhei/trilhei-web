@@ -8,7 +8,7 @@ const INICIO = new Date(2026, 11, 23, 9, 0).getTime()
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 const read = (key) => JSON.parse(localStorage.getItem(key))
-const alertas = alertasFalsos()
+const alerts = alertasFalsos()
 
 describe('histórico de focos', () => {
   beforeEach(() => {
@@ -24,7 +24,7 @@ describe('histórico de focos', () => {
   })
 
   it('o foco que termina gera um registro com o horário do fim, e a pausa não gera', () => {
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     clicar('Start')
     passar(25 * MIN + 1_000)
     clicar('Start')
@@ -41,7 +41,7 @@ describe('histórico de focos', () => {
   })
 
   it('o foco pulado também gera registro', () => {
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     clicar('Start')
     passar(10 * MIN)
     clicar('Skip to break')
@@ -50,7 +50,7 @@ describe('histórico de focos', () => {
   })
 
   it('se outra aba já registrou o mesmo foco, o pomodoro não é somado de novo', () => {
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     clicar('Start')
     localStorage.setItem(
       'focos',
@@ -66,14 +66,14 @@ describe('histórico de focos', () => {
   it('com navigator.locks, a contagem acontece dentro da trava', async () => {
     const request = vi.fn(async (_, task) => task())
     Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true })
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     await act(async () => clicar('Skip to break'))
-    expect(request).toHaveBeenCalledExactlyOnceWith('pomodoro-focos', expect.any(Function))
+    expect(request).toHaveBeenCalledExactlyOnceWith('pomodoro-focuses', expect.any(Function))
     expect(read('tasks')[0].pomodorosDone).toBe(1)
   })
 
   it('excluir a tarefa mantém os focos registrados', async () => {
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     clicar('Skip to break')
     await act(async () => clicar('Delete task'))
     expect(read('tasks')).toEqual([])

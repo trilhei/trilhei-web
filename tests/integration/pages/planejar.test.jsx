@@ -14,7 +14,7 @@ const action = (titulo, name) =>
   fireEvent.click(
     within(screen.getByRole('button', { name: `Drag: ${titulo}` }).closest('li')).getByRole('button', { name }),
   )
-const aviso = () => screen.queryByText('Moved to tomorrow')
+const notice = () => screen.queryByText('Moved to tomorrow')
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 
 describe('planejar pelos botões', () => {
@@ -39,20 +39,20 @@ describe('planejar pelos botões', () => {
     action('A', 'Move to Later')
     expect(titulos('Later')).toEqual(['A', 'C'])
     expect(salvas()[0]).toMatchObject({ dueDate: '2026-12-24', repeatWeekday: 0 })
-    expect(aviso()).toBeInTheDocument()
+    expect(notice()).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(salvas()).toEqual(before)
     expect(titulos('Today')).toEqual(['A', 'B'])
-    expect(aviso()).toBeNull()
+    expect(notice()).toBeNull()
   })
 
   it('o aviso some depois de 8 segundos, e o prazo novo fica', () => {
     renderApp('/')
     action('A', 'Move to Later')
     act(() => vi.advanceTimersByTime(7_900))
-    expect(aviso()).toBeInTheDocument()
+    expect(notice()).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(200))
-    expect(aviso()).toBeNull()
+    expect(notice()).toBeNull()
     expect(salvas()[0].dueDate).toBe('2026-12-24')
   })
 
@@ -60,7 +60,7 @@ describe('planejar pelos botões', () => {
     renderApp('/')
     action('B', 'Move to Later')
     expect(titulos('Today')).toEqual(['A'])
-    expect(aviso()).toBeNull()
+    expect(notice()).toBeNull()
   })
 
   it('o timer continua rodando quando a tarefa muda de seção', () => {

@@ -1,34 +1,34 @@
-import AvisoNaoSalvo from './components/AvisoNaoSalvo'
-import AvisoNovaVersao from './components/AvisoNovaVersao'
+import NotSavedNotice from './components/AvisoNaoSalvo'
+import NewVersionNotice from './components/AvisoNovaVersao'
 import TestSiteNotice from './components/TestSiteNotice'
-import { MetasProvider } from './metas/MetasProvider'
+import { GoalsProvider } from './goals/GoalsProvider'
 import { PomodoroProvider } from './pomodoro/PomodoroProvider'
-import { SomProvider } from './sons/SomProvider'
-import { DesfazerProvider } from './tasks/DesfazerProvider'
+import { SoundProvider } from './sounds/SoundProvider'
+import { UndoProvider } from './tasks/UndoProvider'
 import { TasksProvider } from './tasks/TasksContext'
-import { TemaProvider } from './tema/TemaProvider'
+import { ThemeProvider } from './theme/ThemeProvider'
 import type { ComponentProps } from 'react'
 import type { ProviderProps } from './tasks/TasksContext'
 
 type Props = ProviderProps &
-  Pick<ComponentProps<typeof PomodoroProvider>, 'alertas'> &
-  Pick<ComponentProps<typeof SomProvider>, 'tocador'>
+  Pick<ComponentProps<typeof PomodoroProvider>, 'alerts'> &
+  Pick<ComponentProps<typeof SoundProvider>, 'player'>
 
-export function AppProviders({ storage, alertas, tocador, children }: Props) {
+export function AppProviders({ storage, alerts, player, children }: Props) {
   return (
-    <TemaProvider storage={storage}>
+    <ThemeProvider storage={storage}>
       <TasksProvider storage={storage}>
-        <MetasProvider storage={storage}>
-          <PomodoroProvider storage={storage} alertas={alertas}>
-            <SomProvider storage={storage} tocador={tocador}>
+        <GoalsProvider storage={storage}>
+          <PomodoroProvider storage={storage} alerts={alerts}>
+            <SoundProvider storage={storage} player={player}>
               <TestSiteNotice />
-              <AvisoNaoSalvo />
-              <AvisoNovaVersao />
-              <DesfazerProvider>{children}</DesfazerProvider>
-            </SomProvider>
+              <NotSavedNotice />
+              <NewVersionNotice />
+              <UndoProvider>{children}</UndoProvider>
+            </SoundProvider>
           </PomodoroProvider>
-        </MetasProvider>
+        </GoalsProvider>
       </TasksProvider>
-    </TemaProvider>
+    </ThemeProvider>
   )
 }

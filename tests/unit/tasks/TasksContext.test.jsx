@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { TasksProvider, useTasks } from '@/tasks/TasksContext'
 
-function criarStorageFalso(inicial = {}) {
-  const data = new Map(Object.entries(inicial))
+function criarStorageFalso(initial = {}) {
+  const data = new Map(Object.entries(initial))
   return {
     data,
     getItem: (key) => (data.has(key) ? data.get(key) : null),

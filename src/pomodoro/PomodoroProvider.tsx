@@ -6,7 +6,7 @@ import { useOtherTab } from '../hooks/useOtherTab'
 import { useTasks } from '../tasks/TasksContext'
 import { createAlerts } from './alerts'
 import { noticeMessage, tabTitle } from './notices'
-import { RelogioContext, TimersContext } from './contextos'
+import { ClockContext, TimersContext } from './contexts'
 import { DEFAULT_FOCUS, initialState, inLastStretch, notStarted, pause, remaining, backToFocus } from './pomodoro'
 import { loadTimers, saveTimers } from './storage'
 import {
@@ -19,120 +19,120 @@ import {
   normalizeTimers,
   skipTimer,
   resetTimer,
-  timerDe,
+  timerOf,
 } from './timers'
 import type { ProviderProps } from '../tasks/TasksContext'
 import type { Alerts } from './alerts'
-import type { TimersValue } from './contextos'
+import type { TimersValue } from './contexts'
 import type { FocusMinutes } from './pomodoro'
 import type { Timers } from './timers'
 
 const TICK_MS = 250
 
-let alertasDoNavegador: Alerts | null = null
-const alertasPadrao = () => (alertasDoNavegador ??= createAlerts(window))
+let browserAlerts: Alerts | null = null
+const defaultAlerts = () => (browserAlerts ??= createAlerts(window))
 
-function comTrava(task: () => void) {
+function withLock(task: () => void) {
   if (navigator.locks === undefined) task()
-  else navigator.locks.request('pomodoro-focos', task).catch(task)
+  else navigator.locks.request('pomodoro-focuses', task).catch(task)
 }
 
-type Props = ProviderProps & { alertas?: Alerts | undefined }
+type Props = ProviderProps & { alerts?: Alerts | undefined }
 
-export function PomodoroProvider({ storage = window.localStorage, alertas, children }: Props) {
-  const avisos = alertas ?? alertasPadrao()
+export function PomodoroProvider({ storage = window.localStorage, alerts, children }: Props) {
+  const notices = alerts ?? defaultAlerts()
   const { tasks, getTask, incrementPomodoro } = useTasks()
   const [timers, setTimers] = useState(() => loadTimers(storage, Date.now()))
   const [now, setNow] = useState(() => Date.now())
   const timersRef = useRef(timers)
-  const tituloOriginal = useRef<string | null>(null)
-  const retaAvisada = useRef<number | null>(null)
-  const ouvintes = useRef(new Set<() => void>())
+  const originalTitle = useRef<string | null>(null)
+  const stretchNotified = useRef<number | null>(null)
+  const listeners = useRef(new Set<() => void>())
 
-  const definir = useCallback((newItem: Timers) => {
+  const applyTimers = useCallback((newItem: Timers) => {
     timersRef.current = newItem
     setTimers(newItem)
   }, [])
 
-  const itemDe = useCallback((id: string) => (id === REVIEW.id ? REVIEW : getTask(id)), [getTask])
-  const minutosDe = useCallback((id: string) => itemDe(id)?.focusMinutes ?? DEFAULT_FOCUS, [itemDe])
+  const itemOf = useCallback((id: string) => (id === REVIEW.id ? REVIEW : getTask(id)), [getTask])
+  const minutesOf = useCallback((id: string) => itemOf(id)?.focusMinutes ?? DEFAULT_FOCUS, [itemOf])
 
-  const contarFoco = useCallback(
+  const countFocus = useCallback(
     (id: string, instant: number, minutos: FocusMinutes) => {
-      const foco = createFocus({ taskId: id, title: itemDe(id)?.title ?? '', instant, minutos })
-      comTrava(() => {
+      const foco = createFocus({ taskId: id, title: itemOf(id)?.title ?? '', instant, minutos })
+      withLock(() => {
         if (recordFocus(storage, foco)) incrementPomodoro(id)
       })
     },
-    [storage, itemDe, incrementPomodoro],
+    [storage, itemOf, incrementPomodoro],
   )
 
-  const ouvirAvisos = useCallback((ouvinte: () => void) => {
-    ouvintes.current.add(ouvinte)
+  const listenToNotices = useCallback((listener: () => void) => {
+    listeners.current.add(listener)
     return () => {
-      ouvintes.current.delete(ouvinte)
+      listeners.current.delete(listener)
     }
   }, [])
 
-  // O som pode sair em outra aba. Por isso, todas as abas ficam sabendo, e a que tem ruído o abaixa
-  const anunciar = useCallback(() => ouvintes.current.forEach((ouvinte) => ouvinte()), [])
+  // The sound may come from another tab. So every tab is told, and the one playing noise lowers it
+  const announce = useCallback(() => listeners.current.forEach((listener) => listener()), [])
 
-  const conferirRetaFinal = useCallback(
+  const checkLastStretch = useCallback(
     (instant: number, notify: boolean) => {
       const { ativa } = timersRef.current
       if (ativa === null) return
-      const state = timerDe(timersRef.current, ativa)
-      if (retaAvisada.current === state.fimEm || !inLastStretch(state, instant)) return
-      retaAvisada.current = state.fimEm
+      const state = timerOf(timersRef.current, ativa)
+      if (stretchNotified.current === state.fimEm || !inLastStretch(state, instant)) return
+      stretchNotified.current = state.fimEm
       if (!notify) return
-      anunciar()
-      avisos.play('stretch', state.fimEm)
+      announce()
+      notices.play('stretch', state.fimEm)
     },
-    [avisos, anunciar],
+    [notices, announce],
   )
 
-  const conferir = useCallback(
+  const check = useCallback(
     ({ notify }: { notify: boolean }) => {
       const instant = Date.now()
       setNow(instant)
-      conferirRetaFinal(instant, notify)
+      checkLastStretch(instant, notify)
       const { timers: newItem, event } = advanceTimers(timersRef.current, instant)
       if (event === null) return
-      definir(newItem)
-      if (event.focusCompleted) contarFoco(event.id, event.fimEm, event.minutos)
+      applyTimers(newItem)
+      if (event.focusCompleted) countFocus(event.id, event.fimEm, event.minutos)
       if (!notify) return
-      anunciar()
-      const { focosConcluidos } = timerDe(newItem, event.id)
-      avisos.notify(noticeMessage(event.ended, event.next, minutosDe(event.id), focosConcluidos), event.fimEm)
+      announce()
+      const { focosConcluidos } = timerOf(newItem, event.id)
+      notices.notify(noticeMessage(event.ended, event.next, minutesOf(event.id), focosConcluidos), event.fimEm)
     },
-    [avisos, anunciar, conferirRetaFinal, definir, contarFoco, minutosDe],
+    [notices, announce, checkLastStretch, applyTimers, countFocus, minutesOf],
   )
 
-  const conferirRef = useRef(conferir)
+  const checkRef = useRef(check)
   useEffect(() => {
-    conferirRef.current = conferir
-  }, [conferir])
+    checkRef.current = check
+  }, [check])
 
   useEffect(() => {
-    const abertas = tasks.filter((task) => !task.iscompleted).map((task) => task.id)
-    const newItem = keepOnly(timersRef.current, [...abertas, REVIEW.id])
-    if (newItem !== timersRef.current) definir(newItem)
-  }, [tasks, definir])
+    const openItems = tasks.filter((task) => !task.iscompleted).map((task) => task.id)
+    const newItem = keepOnly(timersRef.current, [...openItems, REVIEW.id])
+    if (newItem !== timersRef.current) applyTimers(newItem)
+  }, [tasks, applyTimers])
 
   useEffect(() => {
-    conferirRef.current({ notify: false })
+    checkRef.current({ notify: false })
   }, [])
 
   useEffect(() => {
     clearOldFocuses(storage, Date.now())
   }, [storage])
 
-  const estadoAtivo = timers.ativa === null ? null : timerDe(timers, timers.ativa)
-  const rodando = estadoAtivo?.rodando ?? false
+  const activeState = timers.ativa === null ? null : timerOf(timers, timers.ativa)
+  const rodando = activeState?.rodando ?? false
 
   useEffect(() => {
     if (!rodando) return undefined
-    const id = setInterval(() => conferirRef.current({ notify: true }), TICK_MS)
+    const id = setInterval(() => checkRef.current({ notify: true }), TICK_MS)
     return () => clearInterval(id)
   }, [rodando])
 
@@ -143,63 +143,63 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
   useOtherTab(storage, 'pomodoro', (value) => {
     const instant = Date.now()
     setNow(instant)
-    definir(normalizeTimers(value, instant))
+    applyTimers(normalizeTimers(value, instant))
   })
 
-  const titulo = estadoAtivo?.rodando ? tabTitle(remaining(estadoAtivo, now), estadoAtivo.periodo) : null
+  const titulo = activeState?.rodando ? tabTitle(remaining(activeState, now), activeState.periodo) : null
 
   useEffect(() => {
     if (titulo !== null) {
-      tituloOriginal.current ??= document.title
+      originalTitle.current ??= document.title
       document.title = titulo
-    } else if (tituloOriginal.current !== null) {
-      document.title = tituloOriginal.current
-      tituloOriginal.current = null
+    } else if (originalTitle.current !== null) {
+      document.title = originalTitle.current
+      originalTitle.current = null
     }
   }, [titulo])
 
   useEffect(
     () => () => {
-      if (tituloOriginal.current !== null) document.title = tituloOriginal.current
+      if (originalTitle.current !== null) document.title = originalTitle.current
     },
     [],
   )
 
   const value = useMemo<TimersValue>(() => {
-    const noInstante = (change: (current: Timers, instant: number) => Timers) => {
+    const atInstant = (change: (current: Timers, instant: number) => Timers) => {
       const instant = Date.now()
       setNow(instant)
-      definir(change(timersRef.current, instant))
+      applyTimers(change(timersRef.current, instant))
     }
     return {
       timers,
-      ouvirAvisos,
+      listenToNotices,
       start: (id) => {
-        avisos.prepareOnGesture()
-        const state = timerDe(timersRef.current, id, minutosDe(id))
+        notices.prepareOnGesture()
+        const state = timerOf(timersRef.current, id, minutesOf(id))
         if (notStarted(state)) {
-          anunciar()
-          avisos.play(state.periodo === 'foco' ? 'foco' : 'rest')
+          announce()
+          notices.play(state.periodo === 'foco' ? 'foco' : 'rest')
         }
-        noInstante((current, instant) => startTimer(current, id, instant, minutosDe(id)))
+        atInstant((current, instant) => startTimer(current, id, instant, minutesOf(id)))
       },
-      pause: (id) => noInstante((current, instant) => changeTimer(current, id, (state) => pause(state, instant))),
-      reset: (id) => definir(resetTimer(timersRef.current, id)),
+      pause: (id) => atInstant((current, instant) => changeTimer(current, id, (state) => pause(state, instant))),
+      reset: (id) => applyTimers(resetTimer(timersRef.current, id)),
       skip: (id) => {
-        const { timers: newItem, focusCompleted, minutos } = skipTimer(timersRef.current, id, minutosDe(id))
-        definir(newItem)
-        if (focusCompleted) contarFoco(id, Date.now(), minutos)
+        const { timers: newItem, focusCompleted, minutos } = skipTimer(timersRef.current, id, minutesOf(id))
+        applyTimers(newItem)
+        if (focusCompleted) countFocus(id, Date.now(), minutos)
       },
       keep: (id) => keepTimer(timersRef.current, id, Date.now()),
-      restore: (id, kept) => definir(restoreTimer(timersRef.current, id, kept)),
-      backToFocus: (id) => definir(changeTimer(timersRef.current, id, backToFocus)),
-      encerrar: (id) => definir(changeTimer(resetTimer(timersRef.current, id), id, () => initialState())),
+      restore: (id, kept) => applyTimers(restoreTimer(timersRef.current, id, kept)),
+      backToFocus: (id) => applyTimers(changeTimer(timersRef.current, id, backToFocus)),
+      endSession: (id) => applyTimers(changeTimer(resetTimer(timersRef.current, id), id, () => initialState())),
     }
-  }, [timers, avisos, anunciar, ouvirAvisos, definir, contarFoco, minutosDe])
+  }, [timers, notices, announce, listenToNotices, applyTimers, countFocus, minutesOf])
 
   return (
     <TimersContext.Provider value={value}>
-      <RelogioContext.Provider value={now}>{children}</RelogioContext.Provider>
+      <ClockContext.Provider value={now}>{children}</ClockContext.Provider>
     </TimersContext.Provider>
   )
 }
