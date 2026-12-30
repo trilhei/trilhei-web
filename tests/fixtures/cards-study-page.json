@@ -1,0 +1,64 @@
+{
+  "nomes": {
+    "docker": "Docker",
+    "ingles": "Inglês"
+  },
+  "docker": [
+    {
+      "id": "q1",
+      "t": "Imagens",
+      "q": "O que é uma imagem?",
+      "o": [
+        "Um modelo pronto",
+        "Um processo",
+        "Uma rede"
+      ],
+      "e": "O container nasce dela.",
+      "x": [
+        "Processo é o container.",
+        "Rede liga containers."
+      ]
+    },
+    {
+      "id": "q2",
+      "t": "Imagens",
+      "f": "Explique uma camada.",
+      "b": "É o resultado de um passo do build."
+    }
+  ],
+  "ingles": [
+    {
+      "id": "i1",
+      "t": "Verbos",
+      "w": "build",
+      "p": "construir",
+      "s": "We build the image.",
+      "tr": "Nós construímos a imagem.",
+      "m": [
+        "buy",
+        "bring"
+      ],
+      "x": [
+        "comprar",
+        "trazer"
+      ],
+      "n": "Passado: built."
+    }
+  ],
+  "progresso": {
+    "q1": {
+      "lv": 2,
+      "due": "2027-01-05",
+      "n": 3,
+      "miss": 1,
+      "last": "2026-12-29"
+    },
+    "i1": {
+      "lv": 0,
+      "due": "2026-12-30",
+      "n": 1,
+      "miss": 1,
+      "last": "2026-12-29"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "cartoes": [
+    {
+      "id": "exemplo-1",
+      "assunto": "Docker",
+      "tema": "Networks",
+      "nivel": "iniciante",
+      "pergunta": "Em uma rede criada por você, como um container encontra o outro?",
+      "alternativas": [
+        {
+          "texto": "Pelo nome do container",
+          "certa": true,
+          "motivo": "O Docker tem um DNS interno nas redes criadas por você."
+        },
+        {
+          "texto": "Só pelo endereço IP",
+          "certa": false,
+          "motivo": "O IP funciona, mas pode mudar quando o container é recriado."
+        }
+      ]
+    },
+    {
+      "id": "exemplo-2",
+      "assunto": "Inglês",
+      "tema": "Verbos",
+      "pergunta": "We _____ the image before we run the container.",
+      "dica": "construir",
+      "resposta": "build. Nós construímos a imagem antes de rodar o container."
+    }
+  ],
+  "revisoes": {
+    "exemplo-1": {
+      "passo": 2,
+      "proxima": "2027-01-05",
+      "ultima": "2026-12-29",
+      "vezes": 3,
+      "erros": 1
+    }
+  }
+}

@@ -1,0 +1,598 @@
+{
+  "app": "gerenciador-de-tarefas",
+  "versao": 1,
+  "exportadoEm": "2026-12-30T12:00:00.000Z",
+  "tasks": [
+    {
+      "id": "t-plain",
+      "title": "Buy coffee",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": null,
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "media",
+      "title": "Id that is also an old value",
+      "description": "alta, foco and semana are words here",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "alta",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": null,
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-steps",
+      "title": "Prepare the talk",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "baixa",
+      "subtasks": [
+        {
+          "id": "s1",
+          "title": "Outline",
+          "done": true
+        },
+        {
+          "id": "s2",
+          "title": "Slides",
+          "done": false
+        }
+      ],
+      "pomodorosEstimated": 4,
+      "pomodorosDone": 2,
+      "focusMinutes": 10,
+      "todaySince": "2026-12-28",
+      "dueDate": null,
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-daily",
+      "title": "Stretch",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2026-12-30",
+      "repeat": "diaria",
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-weekdays",
+      "title": "Read messages",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2026-12-31",
+      "repeat": "uteis",
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-weekly",
+      "title": "Clean the desk",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2027-01-02",
+      "repeat": "semanal",
+      "repeatDay": null,
+      "repeatWeekday": 6,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-monthly",
+      "title": "Pay the bill",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2027-01-31",
+      "repeat": "mensal",
+      "repeatDay": 31,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-done",
+      "title": "Send the form",
+      "description": "",
+      "iscompleted": true,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": "2026-12-29T18:00:00.000Z",
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": null,
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-done-next",
+      "title": "Water the plants",
+      "description": "",
+      "iscompleted": true,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": "2026-12-29T09:00:00.000Z",
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2026-12-29",
+      "repeat": "diaria",
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": "t-next",
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-next",
+      "title": "Water the plants",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-29T09:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2026-12-30",
+      "repeat": "diaria",
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "t-study",
+      "title": "Review: Networks",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": null,
+      "dueDate": "2027-01-02",
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": null,
+      "study": true,
+      "reviewDays": 3
+    },
+    {
+      "id": "step-e2",
+      "title": "Hooks",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": "2026-12-30",
+      "dueDate": null,
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": "e2",
+      "study": false,
+      "reviewDays": null
+    },
+    {
+      "id": "step-e5",
+      "title": "Processes",
+      "description": "",
+      "iscompleted": false,
+      "createdAt": "2026-12-30T12:00:00.000Z",
+      "completedAt": null,
+      "priority": "media",
+      "subtasks": [],
+      "pomodorosEstimated": 1,
+      "pomodorosDone": 0,
+      "focusMinutes": 25,
+      "todaySince": "2026-12-30",
+      "dueDate": null,
+      "repeat": null,
+      "repeatDay": null,
+      "repeatWeekday": null,
+      "nextId": null,
+      "stepId": "e5",
+      "study": false,
+      "reviewDays": null
+    }
+  ],
+  "focos": [
+    {
+      "id": "t-steps:1798621200000",
+      "taskId": "t-steps",
+      "title": "Prepare the talk",
+      "em": "2026-12-30T09:00:00.000Z",
+      "minutos": 10
+    },
+    {
+      "id": "review:1798624800000",
+      "taskId": "review",
+      "title": "Review",
+      "em": "2026-12-30T10:00:00.000Z",
+      "minutos": 25
+    },
+    {
+      "id": "gone:1798538400000",
+      "taskId": "gone",
+      "title": "Deleted task",
+      "em": "2026-12-29T10:00:00.000Z",
+      "minutos": 30
+    }
+  ],
+  "metas": [
+    {
+      "id": "g-course",
+      "nome": "React course",
+      "periodo": "ano",
+      "fimDoPeriodo": "2027-12-31",
+      "ritmo": {
+        "porDia": 2,
+        "dias": [
+          1,
+          3,
+          5
+        ]
+      },
+      "pausada": false,
+      "criadaEm": "2026-12-01T12:00:00.000Z",
+      "concluidaEm": null,
+      "ultimoDia": "2026-12-30",
+      "trilhaId": null,
+      "modulos": [
+        {
+          "id": "mod1",
+          "nome": "Basics",
+          "etapas": [
+            {
+              "id": "e1",
+              "titulo": "JSX",
+              "feitaEm": "2026-12-28",
+              "conceitoId": null
+            },
+            {
+              "id": "e2",
+              "titulo": "Hooks",
+              "feitaEm": null,
+              "conceitoId": null
+            }
+          ]
+        },
+        {
+          "id": "mod2",
+          "nome": "",
+          "etapas": [
+            {
+              "id": "e3",
+              "titulo": "meta: a title with an old name",
+              "feitaEm": null,
+              "conceitoId": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g-paused",
+      "nome": "Walk more",
+      "periodo": "semana",
+      "fimDoPeriodo": "2027-01-03",
+      "ritmo": {
+        "porDia": 1,
+        "dias": [
+          0,
+          6
+        ]
+      },
+      "pausada": true,
+      "criadaEm": "2026-12-01T12:00:00.000Z",
+      "concluidaEm": null,
+      "ultimoDia": null,
+      "trilhaId": null,
+      "modulos": []
+    },
+    {
+      "id": "g-done",
+      "nome": "Finish the book",
+      "periodo": "mes",
+      "fimDoPeriodo": "2026-12-31",
+      "ritmo": null,
+      "pausada": false,
+      "criadaEm": "2026-12-01T12:00:00.000Z",
+      "concluidaEm": "2026-12-20T20:00:00.000Z",
+      "ultimoDia": null,
+      "trilhaId": null,
+      "modulos": [
+        {
+          "id": "mod3",
+          "nome": "",
+          "etapas": [
+            {
+              "id": "e4",
+              "titulo": "Last chapter",
+              "feitaEm": "2026-12-20",
+              "conceitoId": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g-path",
+      "nome": "Concurrency",
+      "periodo": "mes",
+      "fimDoPeriodo": "2026-12-31",
+      "ritmo": {
+        "porDia": 1,
+        "dias": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "pausada": false,
+      "criadaEm": "2026-12-01T12:00:00.000Z",
+      "concluidaEm": null,
+      "ultimoDia": "2026-12-30",
+      "trilhaId": "concorrencia",
+      "modulos": [
+        {
+          "id": "mod4",
+          "nome": "",
+          "etapas": [
+            {
+              "id": "e5",
+              "titulo": "Processes",
+              "feitaEm": null,
+              "conceitoId": "so-processos"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cartoes": [
+    {
+      "id": "own-1",
+      "assunto": "docker",
+      "tema": "Imagens",
+      "nivel": "iniciante",
+      "tipo": "alternativas",
+      "pergunta": "O que é uma camada?",
+      "dica": "Pense no build",
+      "alternativas": [
+        {
+          "texto": "Um passo do build",
+          "certa": true,
+          "motivo": "Cada instrução cria uma.",
+          "afirmacao": "Uma camada vem de uma instrução."
+        },
+        {
+          "texto": "Um container",
+          "certa": false,
+          "motivo": "O container usa a imagem.",
+          "afirmacao": "Uma camada é um container."
+        }
+      ],
+      "resposta": "",
+      "fonte": {
+        "titulo": "Docker",
+        "url": "https://docs.docker.com/"
+      }
+    },
+    {
+      "id": "own-2",
+      "assunto": "Cooking",
+      "tema": "Bread",
+      "nivel": "avancado",
+      "tipo": "aberta",
+      "pergunta": "Why rest the dough?",
+      "dica": "",
+      "alternativas": [],
+      "resposta": "It relaxes the gluten.",
+      "fonte": null
+    },
+    {
+      "id": "alternativas",
+      "assunto": "Cooking",
+      "tema": "Bread",
+      "nivel": null,
+      "tipo": "aberta",
+      "pergunta": "Card with an old name as id",
+      "dica": "",
+      "alternativas": [],
+      "resposta": "pergunta, resposta and nivel are words here",
+      "fonte": null
+    }
+  ],
+  "revisoes": {
+    "d01": {
+      "passo": 0,
+      "proxima": "2026-12-30",
+      "ultima": "2026-12-29",
+      "vezes": 3,
+      "erros": 2
+    },
+    "d02": {
+      "passo": 1,
+      "proxima": "2027-01-01",
+      "ultima": "2026-12-29",
+      "vezes": 2,
+      "erros": 0
+    },
+    "d03": {
+      "passo": 2,
+      "proxima": "2027-01-04",
+      "ultima": "2026-12-28",
+      "vezes": 3,
+      "erros": 0
+    },
+    "d04": {
+      "passo": 3,
+      "proxima": "2027-01-10",
+      "ultima": "2026-12-26",
+      "vezes": 5,
+      "erros": 1
+    },
+    "own-1": {
+      "passo": 4,
+      "proxima": "2027-01-25",
+      "ultima": "2026-12-26",
+      "vezes": 6,
+      "erros": 0
+    },
+    "alternativas": {
+      "passo": 5,
+      "proxima": "2027-02-20",
+      "ultima": "2026-12-22",
+      "vezes": 9,
+      "erros": 1
+    }
+  },
+  "respostas": [
+    {
+      "cartao": "d01",
+      "em": "2026-12-29T10:00:00.000Z",
+      "certo": false,
+      "formato": "alternativas",
+      "dias": 1,
+      "ms": 8200
+    },
+    {
+      "cartao": "d02",
+      "em": "2026-12-29T10:01:00.000Z",
+      "certo": true,
+      "formato": "verdadeiro-falso",
+      "dias": null,
+      "ms": 3100
+    },
+    {
+      "cartao": "own-1",
+      "em": "2026-12-26T10:00:00.000Z",
+      "certo": true,
+      "formato": "flashcards",
+      "dias": 15,
+      "ms": 12050
+    }
+  ],
+  "revisaoPreferencias": {
+    "nivel": "intermediario",
+    "formato": "verdadeiro-falso",
+    "quantidade": 20,
+    "tempo": true,
+    "escondidos": [
+      "nextjs",
+      "ia"
+    ],
+    "niveis": {
+      "docker": "avancado",
+      "Cooking": "iniciante"
+    }
+  }
+}
