@@ -5,7 +5,7 @@ import { alertasFalsos } from '../../helpers/alertas'
 import { renderApp } from '../../helpers/renderApp'
 
 const HOJE = '2026-12-29'
-const registro = (proxima = HOJE) => ({ passo: 1, proxima, ultima: '2026-12-26', vezes: 1, erros: 0 })
+const record = (proxima = HOJE) => ({ passo: 1, proxima, ultima: '2026-12-26', vezes: 1, erros: 0 })
 const pessoal = (id, extra) => ({
   id,
   assunto: 'Culinaria',
@@ -18,7 +18,7 @@ const salvar = (dados) =>
   Object.entries(dados).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
 const ler = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
-const linha = (name) => screen.findByRole('link', { name })
+const row = (name) => screen.findByRole('link', { name })
 const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas: alertasFalsos() })
 
@@ -49,7 +49,7 @@ describe('linha da revisão em Today', () => {
     salvar({
       tasks: [{ id: 'a', title: 'Ler', todaySince: HOJE }],
       cartoes: ['a', 'b', 'c', 'd'].map((id) => pessoal(id)),
-      revisoes: { a: registro(), b: registro(), c: registro('2026-12-01'), d: registro('2026-12-30') },
+      revisoes: { a: record(), b: record(), c: record('2026-12-01'), d: record('2026-12-30') },
     })
     const { router } = abrir()
     const today = screen.getByRole('region', { name: 'Today' })
@@ -67,10 +67,10 @@ describe('linha da revisão em Today', () => {
     salvar({
       tasks: [{ id: 'a', title: 'Ler', todaySince: HOJE }],
       cartoes: [pessoal('a')],
-      revisoes: { a: registro() },
+      revisoes: { a: record() },
     })
     abrir()
-    expect(await linha('Review 1 card')).toBeInTheDocument()
+    expect(await row('Review 1 card')).toBeInTheDocument()
     expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
   })
 
@@ -81,9 +81,9 @@ describe('linha da revisão em Today', () => {
       [{ id: 'a', title: 'Ler', iscompleted: true, completedAt: '2026-12-20T12:00:00.000Z' }],
     ],
   ])('aparece em Today %s', async (_caso, tasks) => {
-    salvar({ tasks, cartoes: [pessoal('a')], revisoes: { a: registro() } })
+    salvar({ tasks, cartoes: [pessoal('a')], revisoes: { a: record() } })
     abrir()
-    await linha('Review 1 card')
+    await row('Review 1 card')
     expect(
       within(screen.getByRole('region', { name: 'Today' })).getByRole('link', { name: 'Review 1 card' }),
     ).toBeInTheDocument()
@@ -93,47 +93,47 @@ describe('linha da revisão em Today', () => {
   it('não conta assunto escondido nem cartão que não existe mais', async () => {
     salvar({
       cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })],
-      revisoes: { a: registro(), b: registro(), sumiu: registro() },
+      revisoes: { a: record(), b: record(), sumiu: record() },
       revisao_preferencias: { escondidos: ['Outro'] },
     })
     abrir()
-    expect(await linha('Review 1 card')).toBeInTheDocument()
+    expect(await row('Review 1 card')).toBeInTheDocument()
   })
 
   it('uma revisão feita em outra aba atualiza a linha', async () => {
-    salvar({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: registro(), b: registro() } })
+    salvar({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
     abrir()
-    await linha('Review 2 cards')
-    const newValue = JSON.stringify({ a: registro(), b: registro('2027-01-05') })
+    await row('Review 2 cards')
+    const newValue = JSON.stringify({ a: record(), b: record('2027-01-05') })
     act(() =>
       window.dispatchEvent(new StorageEvent('storage', { key: 'revisoes', newValue, storageArea: localStorage })),
     )
-    expect(await linha('Review 1 card')).toBeInTheDocument()
+    expect(await row('Review 1 card')).toBeInTheDocument()
   })
 
   it('aparece logo depois de importar uma cópia, mesmo sem nenhuma tarefa nova', async () => {
     abrir()
-    await importar({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: registro(), b: registro() } })
-    expect(await linha('Review 2 cards')).toBeInTheDocument()
+    await importar({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
+    expect(await row('Review 2 cards')).toBeInTheDocument()
   })
 
   it('ao importar, soma os cartões novos da cópia e tira os do assunto que ela esconde', async () => {
-    salvar({ cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })], revisoes: { a: registro(), b: registro() } })
+    salvar({ cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })], revisoes: { a: record(), b: record() } })
     abrir()
-    await linha('Review 2 cards')
+    await row('Review 2 cards')
     await importar({
       cartoes: [pessoal('c'), pessoal('d')],
-      revisoes: { c: registro(), d: registro() },
+      revisoes: { c: record(), d: record() },
       preferencias: { escondidos: ['Outro'], niveis: {} },
     })
-    expect(await linha('Review 3 cards')).toBeInTheDocument()
+    expect(await row('Review 3 cards')).toBeInTheDocument()
   })
 })
 
 describe('sessão do dia', () => {
   it('respeita a quantidade escolhida, e "New session" segue com os que faltam', async () => {
     const ids = Array.from({ length: 12 }, (_, i) => `c${i}`)
-    salvar({ cartoes: ids.map((id) => pessoal(id)), revisoes: Object.fromEntries(ids.map((id) => [id, registro()])) })
+    salvar({ cartoes: ids.map((id) => pessoal(id)), revisoes: Object.fromEntries(ids.map((id) => [id, record()])) })
     const { router } = abrir('/review/today')
     expect(await screen.findByText('0 of 10 done')).toBeInTheDocument()
     await lembrar(10)
@@ -147,7 +147,7 @@ describe('sessão do dia', () => {
   it('com só perguntas abertas, usa Flashcards mesmo com outro formato escolhido', async () => {
     salvar({
       cartoes: [pessoal('a')],
-      revisoes: { a: registro() },
+      revisoes: { a: record() },
       revisao_preferencias: { formato: 'alternativas', nivel: 'avancado' },
     })
     abrir('/review/today')
@@ -162,7 +162,7 @@ describe('sessão do dia', () => {
     ]
     salvar({
       cartoes: [{ ...pessoal('a'), alternativas }],
-      revisoes: { a: registro() },
+      revisoes: { a: record() },
       revisao_preferencias: { formato: 'verdadeiro-falso' },
     })
     abrir('/review/today')
@@ -171,11 +171,11 @@ describe('sessão do dia', () => {
   })
 
   it('sem vencidos, vai para o catálogo, e "End session" volta para as tarefas', async () => {
-    salvar({ cartoes: [pessoal('a')], revisoes: { a: registro('2027-01-05') } })
+    salvar({ cartoes: [pessoal('a')], revisoes: { a: record('2027-01-05') } })
     const vazia = abrir('/review/today')
     await waitFor(() => expect(vazia.router.state.location.pathname).toBe('/review'))
     vazia.unmount()
-    salvar({ revisoes: { a: registro() } })
+    salvar({ revisoes: { a: record() } })
     const { router } = abrir('/review/today')
     fireEvent.click(await screen.findByRole('button', { name: 'End session' }))
     expect(router.state.location.pathname).toBe('/')

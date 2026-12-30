@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { arrastarComMouse, cartao, comTarefas, tarefasSalvas } from './helpers'
 
 const conta = { id: 'luz', title: 'Pagar conta de luz', description: 'Vence dia 20\nPelo app do banco' }
-const descricao = (page) => page.getByRole('textbox', { name: 'Description', exact: true })
+const description = (page) => page.getByRole('textbox', { name: 'Description', exact: true })
 const salva = async (page) => (await tarefasSalvas(page))[0]
 
 test.describe('página de detalhes', () => {
@@ -11,7 +11,7 @@ test.describe('página de detalhes', () => {
     await cartao(page, 'Pagar conta de luz').getByRole('link').click()
     await expect(page).toHaveURL('/task/luz')
     await expect(page.getByRole('heading', { name: 'Pagar conta de luz' })).toBeVisible()
-    await expect(descricao(page)).toHaveValue(conta.description)
+    await expect(description(page)).toHaveValue(conta.description)
 
     await page.getByRole('button', { name: 'Back', exact: true }).click()
     await expect(page).toHaveURL('/')
@@ -146,11 +146,11 @@ test.describe('editar tarefa', () => {
     await page.getByRole('button', { name: 'Edit title' }).click()
     await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Pagar luz e água')
     await page.getByRole('button', { name: 'Save' }).click()
-    await descricao(page).fill('Luz dia 20\nÁgua dia 25')
+    await description(page).fill('Luz dia 20\nÁgua dia 25')
 
     await expect(page.getByRole('heading', { name: 'Pagar luz e água' })).toBeVisible()
     await page.reload()
-    await expect(descricao(page)).toHaveValue('Luz dia 20\nÁgua dia 25')
+    await expect(description(page)).toHaveValue('Luz dia 20\nÁgua dia 25')
     await page.getByRole('button', { name: 'Back', exact: true }).click()
     await expect(cartao(page, 'Pagar luz e água')).toBeVisible()
   })
@@ -159,19 +159,19 @@ test.describe('editar tarefa', () => {
     await page.setViewportSize({ width: 375, height: 800 })
     await comTarefas(page, [{ id: 'luz', title: 'Pagar conta de luz' }])
     await page.goto('/task/luz')
-    const altura = async () => (await descricao(page).boundingBox()).height
-    const cabeTudo = () => descricao(page).evaluate((el) => el.scrollHeight <= el.clientHeight)
+    const altura = async () => (await description(page).boundingBox()).height
+    const cabeTudo = () => description(page).evaluate((el) => el.scrollHeight <= el.clientHeight)
     const vazia = await altura()
     expect(vazia).toBeLessThan(60)
 
-    await descricao(page).fill('Uma frase. '.repeat(18))
+    await description(page).fill('Uma frase. '.repeat(18))
     expect(await altura()).toBeGreaterThan(vazia * 2)
     expect(await cabeTudo()).toBe(true)
 
-    await descricao(page).fill('Linha 1\n\nLinha 3\n')
+    await description(page).fill('Linha 1\n\nLinha 3\n')
     expect(await cabeTudo()).toBe(true)
 
-    await descricao(page).fill('')
+    await description(page).fill('')
     expect(await altura()).toBe(vazia)
   })
 
@@ -179,21 +179,21 @@ test.describe('editar tarefa', () => {
     await page.setViewportSize({ width: 800, height: 800 })
     await comTarefas(page, [{ ...conta, description: 'Uma frase. '.repeat(18) }])
     await page.goto('/task/luz')
-    const larga = (await descricao(page).boundingBox()).height
+    const larga = (await description(page).boundingBox()).height
     await page.setViewportSize({ width: 320, height: 800 })
-    expect((await descricao(page).boundingBox()).height).toBeGreaterThan(larga)
-    expect(await descricao(page).evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true)
+    expect((await description(page).boundingBox()).height).toBeGreaterThan(larga)
+    expect(await description(page).evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true)
   })
 
   test('voltar pelo navegador no meio da digitação não perde a descrição', async ({ page }) => {
     await comTarefas(page, [{ id: 'luz', title: 'Pagar conta de luz' }])
     await page.goto('/')
     await cartao(page, 'Pagar conta de luz').getByRole('link').click()
-    await descricao(page).pressSequentially('Pelo app do banco')
+    await description(page).pressSequentially('Pelo app do banco')
     await page.goBack()
     await expect(cartao(page, 'Pagar conta de luz')).toBeVisible()
     await cartao(page, 'Pagar conta de luz').getByRole('link').click()
-    await expect(descricao(page)).toHaveValue('Pelo app do banco')
+    await expect(description(page)).toHaveValue('Pelo app do banco')
   })
 })
 

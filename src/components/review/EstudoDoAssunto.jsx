@@ -28,7 +28,7 @@ export default function EstudoDoAssunto({
 
   function comecar(escolha) {
     const revisoes = carregarRevisoes(storage)
-    const { itens } = montarSessao({
+    const { items } = montarSessao({
       ...escolha,
       quantidade: preferencias.quantidade,
       revisoes,
@@ -36,14 +36,14 @@ export default function EstudoDoAssunto({
       today: localDay(Date.now()),
       sorteio: Math.random,
     })
-    setSessao({ itens, formato: escolha.formato })
+    setSessao({ items, formato: escolha.formato })
   }
 
   const linhaDasBases = (revisoes) => (
     <BasesQueFaltam bases={basesQueFaltam({ assunto, tema }, cartoes, revisoes)} enderecoDaBase={enderecoDaBase} />
   )
 
-  function inicio() {
+  function start() {
     const revisoes = carregarRevisoes(storage)
     return (
       <InicioDaRevisao
@@ -67,7 +67,7 @@ export default function EstudoDoAssunto({
       <PageHeader voltarPara={voltarPara}>{assunto === null ? 'All topics' : nomeDoAssunto(assunto)}</PageHeader>
       <FocoDaRevisao />
       {sessao === null ? (
-        inicio()
+        start()
       ) : (
         <SessaoDeCartoes
           {...sessao}

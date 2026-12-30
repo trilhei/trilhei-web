@@ -32,7 +32,7 @@ test.describe('dados protegidos', () => {
       { id: 'b', title: '<img src=x onerror="window.__xss=1">', iscompleted: true },
     ]
     await comTarefas(page, list)
-    const antes = await tarefasSalvas(page)
+    const before = await tarefasSalvas(page)
     await page.getByRole('button', { name: 'Settings' }).click()
     const baixando = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Export' }).click()
@@ -48,7 +48,7 @@ test.describe('dados protegidos', () => {
     await limpo.getByRole('button', { name: 'Replace' }).click()
     await limpo.getByRole('button', { name: 'Yes, replace all' }).click()
     await expect(limpo.getByText('Backup imported.')).toBeVisible()
-    expect(await tarefasSalvas(limpo)).toEqual(antes)
+    expect(await tarefasSalvas(limpo)).toEqual(before)
     await limpo.keyboard.press('Escape')
     await expect(limpo.getByRole('group', { name: 'Settings' })).toBeHidden()
     await limpo.getByText(/^Completed/).click()
@@ -59,29 +59,29 @@ test.describe('dados protegidos', () => {
 
   test('o que muda em uma aba aparece na outra, sem apagar nada', async ({ page, context }) => {
     await comTarefas(page, [{ id: 'a', title: 'A' }])
-    const outra = await context.newPage()
-    await outra.goto('/')
-    await outra.getByLabel('Task title').fill('Criada na outra aba')
-    await outra.getByRole('button', { name: 'Add' }).click()
+    const other = await context.newPage()
+    await other.goto('/')
+    await other.getByLabel('Task title').fill('Criada na outra aba')
+    await other.getByRole('button', { name: 'Add' }).click()
     await expect(cartao(page, 'Criada na outra aba')).toBeVisible()
     await page.getByLabel('Task title').fill('Criada aqui')
     await page.getByRole('button', { name: 'Add' }).click()
-    await expect(cartao(outra, 'Criada aqui')).toBeVisible()
-    expect(await titulos(outra)).toEqual(['A', 'Criada na outra aba', 'Criada aqui'])
+    await expect(cartao(other, 'Criada aqui')).toBeVisible()
+    expect(await titulos(other)).toEqual(['A', 'Criada na outra aba', 'Criada aqui'])
   })
 
   test('o foco que termina com duas abas abertas conta 1 pomodoro e 1 registro', async ({ page, context }) => {
     const fimEm = Date.now() + 6_000
     await comTarefas(page, [{ id: 'a', title: 'A' }])
-    await page.evaluate((fim) => {
-      const estado = { periodo: 'foco', rodando: true, fimEm: fim, restanteMs: 25 * 60_000, focosConcluidos: 0 }
-      localStorage.setItem('pomodoro', JSON.stringify({ ativa: 'a', porTarefa: { a: estado } }))
+    await page.evaluate((end) => {
+      const state = { periodo: 'foco', rodando: true, fimEm: end, restanteMs: 25 * 60_000, focosConcluidos: 0 }
+      localStorage.setItem('pomodoro', JSON.stringify({ ativa: 'a', porTarefa: { a: state } }))
     }, fimEm)
-    const outra = await context.newPage()
-    await Promise.all([page.goto('/task/a'), outra.goto('/task/a')])
+    const other = await context.newPage()
+    await Promise.all([page.goto('/task/a'), other.goto('/task/a')])
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
-    await expect(outra.getByRole('button', { name: 'Pause' })).toBeVisible()
-    for (const aba of [page, outra]) {
+    await expect(other.getByRole('button', { name: 'Pause' })).toBeVisible()
+    for (const aba of [page, other]) {
       await expect(aba.getByText('Short break')).toBeVisible({ timeout: 12_000 })
       await expect(aba.getByText('1 of 1 pomodoros')).toBeVisible()
     }

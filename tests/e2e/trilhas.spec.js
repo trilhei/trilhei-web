@@ -19,8 +19,8 @@ test('TRILHA-01: estudar fora da ordem firma o conceito e mantém a sugestão no
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Falhas entre serviços' })).toBeChecked()
   await page.getByRole('button', { name: 'Start' }).click()
-  for (let feitos = 0; feitos < 6; feitos += 1) {
-    await expect(page.getByText(`${feitos} of 6 done`)).toBeVisible()
+  for (let doneCount = 0; doneCount < 6; doneCount += 1) {
+    await expect(page.getByText(`${doneCount} of 6 done`)).toBeVisible()
     await page.getByRole('button', { name: 'Show answer' }).click()
     await page.getByRole('button', { name: 'I knew it' }).click()
   }
@@ -88,8 +88,8 @@ test('TRILHA-03: a linha "Builds on" leva à base, e some quando ela fica firme'
   await page.getByRole('link', { name: 'Processos e threads' }).click()
   await expect(page.getByRole('radio', { name: 'Processos e threads' })).toBeChecked()
   await page.getByRole('button', { name: 'Start' }).click()
-  for (let feitos = 0; feitos < 6; feitos += 1) {
-    await expect(page.getByText(`${feitos} of 6 done`)).toBeVisible()
+  for (let doneCount = 0; doneCount < 6; doneCount += 1) {
+    await expect(page.getByText(`${doneCount} of 6 done`)).toBeVisible()
     await page.getByRole('button', { name: 'Show answer' }).click()
     await page.getByRole('button', { name: 'I knew it' }).click()
   }
@@ -102,9 +102,9 @@ test('TRILHA-03: a linha "Builds on" leva à base, e some quando ela fica firme'
 test('TRILHA-03: quem erra a maior parte vê a base no fim da sessão', async ({ page }) => {
   await page.goto('/review/banco?concept=bd-transacoes&path=concorrencia')
   await page.getByRole('button', { name: 'Start' }).click()
-  for (let vez = 0; vez < 12; vez += 1) {
+  for (let turn = 0; turn < 12; turn += 1) {
     await page.getByRole('button', { name: 'Show answer' }).click()
-    await page.getByRole('button', { name: vez < 6 ? 'I forgot' : 'I knew it' }).click()
+    await page.getByRole('button', { name: turn < 6 ? 'I forgot' : 'I knew it' }).click()
   }
   await expect(page.getByText('0 of 6 right the first time')).toBeVisible()
   await page.getByRole('link', { name: 'Concorrência' }).click()

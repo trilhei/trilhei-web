@@ -6,15 +6,15 @@ import { renderApp } from '../../helpers/renderApp'
 const MIN = 60_000
 const botao = (name) => screen.getByRole('button', { name })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const pular = (ms) => {
+const skip = (ms) => {
   vi.setSystemTime(Date.now() + ms)
   passar(250)
 }
 
 function abrir(alertas = alertasFalsos()) {
-  const tocador = { tocar: vi.fn(), parar: vi.fn(), mudarVolume: vi.fn(), acordar: vi.fn(), abaixar: vi.fn() }
+  const tocador = { play: vi.fn(), parar: vi.fn(), mudarVolume: vi.fn(), wake: vi.fn(), abaixar: vi.fn() }
   const app = renderApp('/task/a', { alertas, tocador })
-  return { ...app, alertas, tocador, tocados: () => alertas.tocar.mock.calls.map(([tipo]) => tipo) }
+  return { ...app, alertas, tocador, tocados: () => alertas.play.mock.calls.map(([tipo]) => tipo) }
 }
 
 beforeEach(() => {
@@ -33,10 +33,10 @@ describe('avisos da sessão', () => {
     passar(4 * MIN - 1_000)
     expect(tocados()).toEqual(['foco'])
     passar(1_250)
-    expect(tocados()).toEqual(['foco', 'reta'])
+    expect(tocados()).toEqual(['foco', 'stretch'])
     passar(MIN)
-    expect(tocados()).toEqual(['foco', 'reta'])
-    expect(alertas.avisar).toHaveBeenCalledTimes(1)
+    expect(tocados()).toEqual(['foco', 'stretch'])
+    expect(alertas.notify).toHaveBeenCalledTimes(1)
   })
 
   it('o descanso tem o próprio início e a própria reta final', () => {
@@ -44,7 +44,7 @@ describe('avisos da sessão', () => {
     fireEvent.click(botao('Skip to break'))
     fireEvent.click(botao('Start'))
     passar(4 * MIN + 250)
-    expect(tocados()).toEqual(['descanso', 'reta'])
+    expect(tocados()).toEqual(['rest', 'stretch'])
   })
 
   it('Resume não repete o início, e com menos de 1 minuto não há reta final', () => {
@@ -54,14 +54,14 @@ describe('avisos da sessão', () => {
     fireEvent.click(botao('Pause'))
     fireEvent.click(botao('Resume'))
     passar(20_000)
-    expect(tocados()).toEqual(['foco', 'reta'])
+    expect(tocados()).toEqual(['foco', 'stretch'])
   })
 
   it('se o aparelho dormiu e a hora passou, a reta final fica de fora', () => {
     const { tocados } = abrir()
     fireEvent.click(botao('Start'))
     passar(MIN)
-    pular(3 * MIN + 45_000)
+    skip(3 * MIN + 45_000)
     expect(tocados()).toEqual(['foco'])
   })
 

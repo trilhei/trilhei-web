@@ -4,20 +4,20 @@ import { normalizarRevisoes } from './storage'
 
 const SEM_CARTOES = 'This file has no cards the app can read.'
 
-const ehObjeto = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 const texto = (value) => (typeof value === 'string' ? value.trim() : '')
 const list = (value) => (Array.isArray(value) ? value : [])
 
 // Um assunto que já existe no app recebe o cartão. Um novo usa o próprio nome, com a inicial maiúscula
 function assuntoDe(nome) {
   const limpo = texto(nome)
-  const procurado = limpo.toLowerCase()
-  const doApp = ASSUNTOS.find(({ id, nome: oficial }) => id === procurado || oficial.toLowerCase() === procurado)
+  const wanted = limpo.toLowerCase()
+  const doApp = ASSUNTOS.find(({ id, nome: oficial }) => id === wanted || oficial.toLowerCase() === wanted)
   return doApp?.id ?? limpo.charAt(0).toUpperCase() + limpo.slice(1)
 }
 
 function comAssuntoEId(raw) {
-  if (!ehObjeto(raw)) return null
+  if (!isObject(raw)) return null
   const assunto = assuntoDe(raw.assunto)
   return { ...raw, assunto, id: texto(raw.id) || `${assunto}: ${texto(raw.pergunta)}` }
 }
@@ -36,7 +36,7 @@ function trocarPorLacuna(frase, palavra) {
 
 // A página de estudos usa nomes de uma letra: q é pergunta com opções, f é aberta e w é palavra
 function daPagina(raw, assunto) {
-  if (!ehObjeto(raw)) return null
+  if (!isObject(raw)) return null
   const base = { id: raw.id, assunto, tema: raw.t }
   if (raw.q) {
     const [certa, ...erradas] = list(raw.o)
@@ -56,7 +56,7 @@ function daPagina(raw, assunto) {
 
 function cartoesDoArquivo(raw) {
   if (Array.isArray(raw.cartoes)) return raw.cartoes
-  if (!ehObjeto(raw.nomes)) return []
+  if (!isObject(raw.nomes)) return []
   return Object.entries(raw.nomes).flatMap(([id, nome]) => {
     const conhecido = ASSUNTOS.some((assunto) => assunto.id === id)
     return list(raw[id]).map((cartao) => daPagina(cartao, conhecido ? id : nome))
@@ -65,22 +65,22 @@ function cartoesDoArquivo(raw) {
 
 function progressoDaPagina(progresso) {
   return Object.fromEntries(
-    Object.entries(progresso).map(([id, registro]) => [
+    Object.entries(progresso).map(([id, record]) => [
       id,
       {
-        passo: registro?.lv,
-        proxima: registro?.due,
-        ultima: registro?.last,
-        vezes: registro?.n,
-        erros: registro?.miss,
+        passo: record?.lv,
+        proxima: record?.due,
+        ultima: record?.last,
+        vezes: record?.n,
+        erros: record?.miss,
       },
     ]),
   )
 }
 
-function lerJson(conteudo) {
+function parseJson(content) {
   try {
-    return JSON.parse(conteudo)
+    return JSON.parse(content)
   } catch {
     return null
   }
@@ -88,29 +88,29 @@ function lerJson(conteudo) {
 
 const faltaMotivo = ({ alternativas }) => alternativas.some(({ motivo }) => motivo === '')
 
-export function lerArquivoDeCartoes(conteudo) {
-  const raw = lerJson(conteudo)
-  if (!ehObjeto(raw)) throw new Error(SEM_CARTOES)
+export function lerArquivoDeCartoes(content) {
+  const raw = parseJson(content)
+  if (!isObject(raw)) throw new Error(SEM_CARTOES)
   const brutos = cartoesDoArquivo(raw)
   const validos = brutos.map((bruto) => normalizarCartao(comAssuntoEId(bruto))).filter(Boolean)
   if (validos.length === 0) throw new Error(SEM_CARTOES)
   const cartoes = juntarCartoes([], validos)
   return {
     cartoes,
-    revisoes: normalizarRevisoes(ehObjeto(raw.progresso) ? progressoDaPagina(raw.progresso) : raw.revisoes),
+    revisoes: normalizarRevisoes(isObject(raw.progresso) ? progressoDaPagina(raw.progresso) : raw.revisoes),
     incompletos: brutos.length - validos.length,
     semMotivo: cartoes.filter(faltaMotivo).length,
   }
 }
 
-export function comparar({ atuais, novos, prontos }) {
-  const porId = new Map(atuais.map((cartao) => [cartao.id, JSON.stringify(cartao)]))
+export function comparar({ currentItems, newItems, prontos }) {
+  const byId = new Map(currentItems.map((cartao) => [cartao.id, JSON.stringify(cartao)]))
   const idsProntos = new Set(prontos.map(({ id }) => id))
-  const total = { novos: 0, alterados: 0, iguais: 0, noApp: 0 }
-  for (const cartao of novos) {
+  const total = { newItems: 0, alterados: 0, iguais: 0, noApp: 0 }
+  for (const cartao of newItems) {
     if (idsProntos.has(cartao.id)) total.noApp++
-    else if (!porId.has(cartao.id)) total.novos++
-    else if (porId.get(cartao.id) === JSON.stringify(cartao)) total.iguais++
+    else if (!byId.has(cartao.id)) total.newItems++
+    else if (byId.get(cartao.id) === JSON.stringify(cartao)) total.iguais++
     else total.alterados++
   }
   return total

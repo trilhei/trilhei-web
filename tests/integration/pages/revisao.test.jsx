@@ -64,8 +64,8 @@ async function comecar({ assunto, ...preferencias }) {
 
 describe('início da revisão', () => {
   it('o catálogo mostra um bloco por assunto, com a quantidade e o que vence hoje', async () => {
-    const registro = { passo: 1, proxima: localDay(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
-    localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': registro }))
+    const record = { passo: 1, proxima: localDay(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
+    localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': record }))
     await abrirCatalogo()
     const blocos = within(screen.getByRole('list', { name: 'Topics' })).getAllByRole('link')
     expect(blocos).toHaveLength(19)
@@ -153,9 +153,9 @@ describe('início da revisão', () => {
     expect(cartaoDaTela().nivel).toBe('iniciante')
     unmount()
 
-    const registro = { passo: 2, proxima: '2099-01-01', ultima: '2026-01-01', vezes: 2, erros: 0 }
+    const record = { passo: 2, proxima: '2099-01-01', ultima: '2026-01-01', vezes: 2, erros: 0 }
     const basicos = cartoes.filter((c) => c.assunto === 'redes' && c.nivel === 'iniciante')
-    localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(basicos.map(({ id }) => [id, registro]))))
+    localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(basicos.map(({ id }) => [id, record]))))
     await abrir('redes')
     expect(screen.getByText('Your level in Networks: Intermediate')).toBeInTheDocument()
     await userEvent.click(botao('Start'))
@@ -171,8 +171,8 @@ describe('início da revisão', () => {
 
   it('usa o singular e diz quantos vencem hoje', async () => {
     const today = localDay(Date.now())
-    const registro = { passo: 1, proxima: today, ultima: '2020-01-01', vezes: 1, erros: 0 }
-    localStorage.setItem('revisoes', JSON.stringify({ 'fs01-07': registro }))
+    const record = { passo: 1, proxima: today, ultima: '2020-01-01', vezes: 1, erros: 0 }
+    localStorage.setItem('revisoes', JSON.stringify({ 'fs01-07': record }))
     preferir({ nivel: 'avancado' })
     await abrir('web')
     await userEvent.click(opcao('JavaScript assíncrono'))
@@ -309,19 +309,19 @@ describe('tema pelo endereço', () => {
 
 describe('base que ajuda', () => {
   const CONCORRENCIA = 'sistemas?concept=so-concorrencia'
-  const linha = () => screen.queryByText(/^Builds on:/)
+  const row = () => screen.queryByText(/^Builds on:/)
   const base = (name) => screen.getByRole('link', { name })
   const firmar = (tema) => {
-    const registro = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
+    const record = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
     localStorage.setItem(
       'revisoes',
-      JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, registro]))),
+      JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, record]))),
     )
   }
   async function terminar(certas) {
     await userEvent.click(botao('Start'))
     for (let i = 0; screen.queryByText('Session complete') === null; i += 1) {
-      expect(linha()).toBeNull()
+      expect(row()).toBeNull()
       await userEvent.click(botao('Show answer'))
       await userEvent.click(botao(i < certas || i >= 6 ? 'I knew it' : 'I forgot'))
     }
@@ -330,28 +330,28 @@ describe('base que ajuda', () => {
 
   it('mostra a base não firme do tema escolhido, sem desligar o Start', async () => {
     await abrir('sistemas')
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
     await userEvent.click(opcao('Concorrência'))
-    expect(linha()).toHaveTextContent('Builds on: Processos e threads')
-    expect(within(linha()).getByText('Processos e threads')).toHaveAttribute('lang', 'pt-BR')
+    expect(row()).toHaveTextContent('Builds on: Processos e threads')
+    expect(within(row()).getByText('Processos e threads')).toHaveAttribute('lang', 'pt-BR')
     expect(botao('Start')).toBeEnabled()
     await userEvent.click(opcao('Processos e threads'))
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
   })
 
   it('some quando a base fica firme, e não aparece em um tema fora das trilhas', async () => {
     firmar('Processos e threads')
     const { unmount } = await abrir(CONCORRENCIA)
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
     unmount()
     await abrir('redes')
     await userEvent.click(opcao('DNS'))
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
   })
 
   it('tocar na base marca o tema dela, também depois de trocar o tema à mão', async () => {
     const { router } = await abrir(CONCORRENCIA)
-    for (let vez = 0; vez < 2; vez += 1) {
+    for (let turn = 0; turn < 2; turn += 1) {
       await userEvent.click(base('Processos e threads'))
       expect(opcao('Processos e threads')).toBeChecked()
       await userEvent.click(opcao('Concorrência'))
@@ -380,7 +380,7 @@ describe('base que ajuda', () => {
   it('no fim, com menos da metade certa de primeira, a linha aparece e abre a base', async () => {
     await abrir(CONCORRENCIA)
     await terminar(2)
-    expect(linha()).toHaveTextContent('Builds on: Processos e threads')
+    expect(row()).toHaveTextContent('Builds on: Processos e threads')
     await userEvent.click(base('Processos e threads'))
     expect(opcao('Processos e threads')).toBeChecked()
     expect(botao('Start')).toBeEnabled()
@@ -389,22 +389,22 @@ describe('base que ajuda', () => {
   it('no fim, com metade certa ou com a base firme, a linha não aparece', async () => {
     const { unmount } = await abrir(CONCORRENCIA)
     await terminar(3)
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
     unmount()
     firmar('Processos e threads')
     await abrir(CONCORRENCIA)
     await terminar(0)
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
   })
 
   it('em "All themes", nem uma sessão toda errada mostra a linha no fim', async () => {
     await comecar({ assunto: 'sistemas', quantidade: 10 })
     for (let i = 0; screen.queryByText('Session complete') === null; i += 1) {
-      expect(linha()).toBeNull()
+      expect(row()).toBeNull()
       await userEvent.click(botao('Show answer'))
       await userEvent.click(botao(i < 10 ? 'I forgot' : 'I knew it'))
     }
-    expect(linha()).toBeNull()
+    expect(row()).toBeNull()
   })
 })
 
@@ -497,14 +497,14 @@ describe('responder', () => {
 
   it('cartão de treino diz que é treino e não muda a data', async () => {
     const cartao = cartoes.find((c) => c.assunto === 'redes')
-    const registro = { passo: 3, proxima: '2099-01-01', ultima: '2026-01-01', vezes: 4, erros: 0 }
-    localStorage.setItem('revisoes', JSON.stringify({ [cartao.id]: registro }))
+    const record = { passo: 3, proxima: '2099-01-01', ultima: '2026-01-01', vezes: 4, erros: 0 }
+    localStorage.setItem('revisoes', JSON.stringify({ [cartao.id]: record }))
     renderPagina(async () => [cartao])
     await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
     expect(screen.getByText('Practice: the review date stays the same.')).toBeInTheDocument()
     await userEvent.click(botao('Show answer'))
     await userEvent.click(botao('I forgot'))
-    expect(ler('revisoes')).toEqual({ [cartao.id]: registro })
+    expect(ler('revisoes')).toEqual({ [cartao.id]: record })
   })
 
   it('o nível pode ser trocado depois da resposta', async () => {
@@ -532,14 +532,14 @@ describe('responder', () => {
     try {
       vi.setSystemTime(new Date(2026, 11, 29, 23, 59))
       await comecar({ assunto: 'redes' })
-      const primeiro = cartaoDaTela().id
+      const first = cartaoDaTela().id
       await userEvent.click(botao('Show answer'))
       await userEvent.click(botao('I knew it'))
       act(() => vi.setSystemTime(new Date(2026, 11, 30, 0, 1)))
       const segundo = cartaoDaTela().id
       await userEvent.click(botao('Show answer'))
       await userEvent.click(botao('I knew it'))
-      expect([ler('revisoes')[primeiro].ultima, ler('revisoes')[segundo].ultima]).toEqual(['2026-12-29', '2026-12-30'])
+      expect([ler('revisoes')[first].ultima, ler('revisoes')[segundo].ultima]).toEqual(['2026-12-29', '2026-12-30'])
     } finally {
       vi.useRealTimers()
     }

@@ -1,19 +1,19 @@
 import { yearIfDifferent, monthAndDay } from '../../lib/dates'
-import { contarFeitas } from '../../metas/model'
-import { resumoDoRitmo } from '../../metas/ritmo'
+import { countDone } from '../../goals/model'
+import { paceSummary } from '../../goals/pace'
 
 export const contar = (total, nome) => `${total} ${nome}${total === 1 ? '' : 's'}`
 
 export const dataCurta = (day, today) => `${monthAndDay(day)}${yearIfDifferent(day, today)}`
 
-export const progresso = (etapas) => `${contarFeitas(etapas)} of ${contar(etapas.length, 'step')}`
+export const progresso = (etapas) => `${countDone(etapas)} of ${contar(etapas.length, 'step')}`
 
-export function previsao(meta, today) {
-  if (meta.concluidaEm !== null) return 'Completed'
-  if (meta.pausada) return 'Paused'
-  const resumo = resumoDoRitmo(meta, today)
-  const fim = dataCurta(meta.fimDoPeriodo, today)
-  if (resumo === null) return `Until ${fim}`
-  const termino = `Ends around ${dataCurta(resumo.termino, today)}`
-  return resumo.termino > meta.fimDoPeriodo ? `${termino}, after ${fim}` : termino
+export function previsao(goal, today) {
+  if (goal.concluidaEm !== null) return 'Completed'
+  if (goal.pausada) return 'Paused'
+  const resumo = paceSummary(goal, today)
+  const end = dataCurta(goal.fimDoPeriodo, today)
+  if (resumo === null) return `Until ${end}`
+  const endDay = `Ends around ${dataCurta(resumo.endDay, today)}`
+  return resumo.endDay > goal.fimDoPeriodo ? `${endDay}, after ${end}` : endDay
 }

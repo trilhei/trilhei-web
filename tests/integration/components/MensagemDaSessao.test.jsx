@@ -26,18 +26,18 @@ afterEach(() => {
 describe('mensagem da sessão', () => {
   it('acompanha o foco e troca na pausa, sem mudar com ela rodando', () => {
     abrir()
-    const mensagem = screen.getByText('Keep your phone out of reach')
-    expect(mensagem).toHaveAttribute('aria-live', 'polite')
+    const message = screen.getByText('Keep your phone out of reach')
+    expect(message).toHaveAttribute('aria-live', 'polite')
     fireEvent.click(botao('Start'))
-    expect(mensagem).toHaveTextContent('Keep your phone out of reach')
+    expect(message).toHaveTextContent('Keep your phone out of reach')
     fireEvent.click(botao('Skip to break'))
-    expect(mensagem).toHaveTextContent('Stretch or walk a little. Leave the feeds for later.')
+    expect(message).toHaveTextContent('Stretch or walk a little. Leave the feeds for later.')
     fireEvent.click(botao('Start'))
     passar(2 * 60_000)
-    expect(mensagem).toHaveTextContent('Stretch or walk a little. Leave the feeds for later.')
+    expect(message).toHaveTextContent('Stretch or walk a little. Leave the feeds for later.')
     fireEvent.click(botao('Back to focus'))
     fireEvent.click(botao('Skip to break'))
-    expect(mensagem).toHaveTextContent('Look out of the window. Leave the feeds for later.')
+    expect(message).toHaveTextContent('Look out of the window. Leave the feeds for later.')
   })
 
   it('em tela de toque, pede para virar o celular para baixo', () => {
@@ -50,8 +50,8 @@ describe('mensagem da sessão', () => {
     const alertas = abrir()
     fireEvent.click(botao('Start'))
     passar(5 * 60_000 + 250)
-    const [{ corpo }] = alertas.avisar.mock.calls[0]
-    expect(corpo).toBe('Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.')
+    const [{ body }] = alertas.notify.mock.calls[0]
+    expect(body).toBe('Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.')
     expect(screen.getByText('Stretch or walk a little. Leave the feeds for later.')).toBeInTheDocument()
   })
 

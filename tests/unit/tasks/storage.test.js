@@ -22,11 +22,11 @@ describe('loadTasks', () => {
   it('normaliza a lista no formato antigo', () => {
     const antiga = [{ id: 'a', title: 'Ler', description: '', iscompleted: false }]
     const storage = criarStorageFalso({ tasks: JSON.stringify(antiga) })
-    const [tarefa] = loadTasks(storage, NOW)
-    expect(tarefa.id).toBe('a')
-    expect(tarefa.title).toBe('Ler')
-    expect(tarefa.createdAt).toBe(NOW)
-    expect(tarefa.priority).toBe('media')
+    const [task] = loadTasks(storage, NOW)
+    expect(task.id).toBe('a')
+    expect(task.title).toBe('Ler')
+    expect(task.createdAt).toBe(NOW)
+    expect(task.priority).toBe('media')
   })
 
   it('copia o texto original para tasks_backup quando o JSON é inválido', () => {
@@ -51,15 +51,15 @@ describe('saveTasks', () => {
   })
 
   it('devolve false e registra no console quando o storage está cheio, sem lançar erro', () => {
-    const erro = new Error('QuotaExceededError')
+    const error = new Error('QuotaExceededError')
     const storage = {
       setItem: () => {
-        throw erro
+        throw error
       },
     }
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(saveTasks(storage, [])).toBe(false)
-    expect(consoleError).toHaveBeenCalledWith('Não foi possível salvar as tarefas.', erro)
+    expect(consoleError).toHaveBeenCalledWith('Could not save the tasks.', error)
     consoleError.mockRestore()
   })
 })

@@ -82,9 +82,9 @@ describe('SubtaskList', () => {
 
   it('destaca só a primeira etapa aberta como atual', () => {
     renderLista([passos[1], passos[0], { id: 's3', title: 'Enviar', done: false }])
-    const atuais = document.querySelectorAll('[aria-current="step"]')
-    expect(atuais).toHaveLength(1)
-    expect(atuais[0]).toHaveTextContent('Separar documentos')
+    const currentItems = document.querySelectorAll('[aria-current="step"]')
+    expect(currentItems).toHaveLength(1)
+    expect(currentItems[0]).toHaveTextContent('Separar documentos')
   })
 
   it('sem etapas não mostra a barra', () => {

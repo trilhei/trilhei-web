@@ -24,13 +24,13 @@ const espionarAvisos = () => {
   }
   const criar = AudioContext.prototype.createOscillator
   AudioContext.prototype.createOscillator = function () {
-    const oscilador = criar.call(this)
-    const start = oscilador.start.bind(oscilador)
-    oscilador.start = (...args) => {
+    const oscillator = criar.call(this)
+    const start = oscillator.start.bind(oscillator)
+    oscillator.start = (...args) => {
       window.__avisos.bipes += 1
       return start(...args)
     }
-    return oscilador
+    return oscillator
   }
 }
 
@@ -41,8 +41,8 @@ const esperarExibir = (page, quantas = 1) => expect.poll(async () => (await avis
 
 const notificacoes = (page) =>
   page.evaluate(async () => {
-    const registro = await navigator.serviceWorker.ready
-    return (await registro.getNotifications()).map(({ title, body }) => ({ titulo: title, corpo: body }))
+    const record = await navigator.serviceWorker.ready
+    return (await record.getNotifications()).map(({ title, body }) => ({ titulo: title, body: body }))
   })
 
 test.describe('avisos do Pomodoro', () => {
@@ -67,7 +67,7 @@ test.describe('avisos do Pomodoro', () => {
       .toEqual([
         {
           titulo: 'Focus complete!',
-          corpo: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
+          body: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
         },
       ])
     expect((await avisos(page)).bipes).toBe(TONS_DO_INICIO + 3)
@@ -84,7 +84,7 @@ test.describe('avisos do Pomodoro', () => {
 
     await expect
       .poll(() => notificacoes(page))
-      .toEqual([{ titulo: 'Break is over!', corpo: 'Time to focus again for 25 minutes.' }])
+      .toEqual([{ titulo: 'Break is over!', body: 'Time to focus again for 25 minutes.' }])
   })
 
   test('tocar na notificação a fecha e traz o app aberto para a frente, sem abrir outra janela', async ({

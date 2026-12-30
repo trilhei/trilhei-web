@@ -163,12 +163,12 @@ async function conferirMetas(page) {
 
 async function conferirEstudo(page) {
   await page.evaluate(() => {
-    const registro = { passo: 1, proxima: '2026-12-23', ultima: '2026-12-20', vezes: 4, erros: 1 }
-    localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': registro }))
+    const record = { passo: 1, proxima: '2026-12-23', ultima: '2026-12-20', vezes: 4, erros: 1 }
+    localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': record }))
     const pessoal = { id: 'v', assunto: 'y'.repeat(60), tema: 'z'.repeat(60), pergunta: 'P', resposta: 'R' }
     localStorage.setItem('cartoes', JSON.stringify([pessoal]))
-    const estudo = { id: 's', title: 'Review: Redes', study: true, reviewDays: 7, todaySince: '2026-12-23' }
-    localStorage.setItem('tasks', JSON.stringify([...JSON.parse(localStorage.getItem('tasks')), estudo]))
+    const study = { id: 's', title: 'Review: Redes', study: true, reviewDays: 7, todaySince: '2026-12-23' }
+    localStorage.setItem('tasks', JSON.stringify([...JSON.parse(localStorage.getItem('tasks')), study]))
   })
   await page.goto('/')
   await expect(page.getByRole('link', { name: 'Review 1 card' })).toBeVisible()
@@ -237,25 +237,25 @@ for (const { largura, tema } of CASOS) {
 test('iniciar um foco não desloca a lista no computador', async ({ page }) => {
   await comTarefas(page, TAREFAS)
   const posicao = () => page.getByRole('region', { name: 'Today' }).evaluate((el) => el.getBoundingClientRect().left)
-  const antes = await posicao()
+  const before = await posicao()
   await page.goto('/task/a')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(page.getByRole('complementary', { name: 'In progress' })).toBeVisible()
-  expect(await posicao()).toBe(antes)
+  expect(await posicao()).toBe(before)
 })
 
 test('os traços do foco só têm transição para quem não pediu menos movimento', async ({ page }) => {
   await comTarefas(page, [{ id: 'a', title: 'A' }])
   await page.goto('/task/a')
-  const duracao = () =>
+  const duration = () =>
     page
       .locator('[data-traco]')
       .first()
       .evaluate((el) => getComputedStyle(el).transitionDuration)
-  expect(await duracao()).not.toBe('0s')
+  expect(await duration()).not.toBe('0s')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await duracao()).toBe('0s')
+  expect(await duration()).toBe('0s')
 })
 
 test('quem pede menos movimento não vê nenhuma transição nem animação', async ({ page }) => {

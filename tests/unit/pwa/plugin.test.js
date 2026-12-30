@@ -4,9 +4,9 @@ import { montarServiceWorker } from '../../../pwa/plugin'
 
 const MODELO = "const V = '__VERSAO__'\nconst A = __ARQUIVOS__"
 const arquivos = [
-  { caminho: 'index.html', conteudo: 'oi' },
-  { caminho: 'assets/a.js', conteudo: '1' },
-  { caminho: 'sw.js', conteudo: 'velho' },
+  { caminho: 'index.html', content: 'oi' },
+  { caminho: 'assets/a.js', content: '1' },
+  { caminho: 'sw.js', content: 'velho' },
 ]
 const versao = (texto) => texto.match(/V = '(\w+)'/)[1]
 
@@ -18,7 +18,7 @@ describe('montarServiceWorker', () => {
   it('a versão muda quando um arquivo muda, e só nesse caso', () => {
     const base = versao(montarServiceWorker(MODELO, arquivos))
     expect(versao(montarServiceWorker(MODELO, arquivos.toReversed()))).toBe(base)
-    const mudado = arquivos.map((a) => (a.caminho === 'index.html' ? { ...a, conteudo: 'olá' } : a))
+    const mudado = arquivos.map((a) => (a.caminho === 'index.html' ? { ...a, content: 'olá' } : a))
     expect(versao(montarServiceWorker(MODELO, mudado))).not.toBe(base)
   })
 })

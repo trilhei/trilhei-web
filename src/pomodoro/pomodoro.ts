@@ -1,20 +1,20 @@
 import { isOneOf } from '../lib/isOneOf'
 import type { Task } from '../tasks/model'
 
-const MINUTO = 60_000
+const MINUTE = 60_000
 
-export const MINUTOS_DE_FOCO = [5, 10, 20, 25, 30] as const
+export const FOCUS_MINUTES = [5, 10, 20, 25, 30] as const
 
-export type FocusMinutes = (typeof MINUTOS_DE_FOCO)[number]
+export type FocusMinutes = (typeof FOCUS_MINUTES)[number]
 
-export const FOCO_PADRAO: FocusMinutes = 25
+export const DEFAULT_FOCUS: FocusMinutes = 25
 
-export const PAUSAS = {
-  pausaCurta: 5 * MINUTO,
-  pausaLonga: 15 * MINUTO,
+export const BREAKS = {
+  pausaCurta: 5 * MINUTE,
+  pausaLonga: 15 * MINUTE,
 }
 
-export type BreakPeriod = keyof typeof PAUSAS
+export type BreakPeriod = keyof typeof BREAKS
 export type TimerPeriod = 'foco' | BreakPeriod
 
 export type TimerState = {
@@ -26,117 +26,117 @@ export type TimerState = {
   minutos: FocusMinutes
 }
 
-export const minutosDeFoco = (value: unknown): FocusMinutes => (isOneOf(MINUTOS_DE_FOCO, value) ? value : FOCO_PADRAO)
+export const focusMinutesOf = (value: unknown): FocusMinutes => (isOneOf(FOCUS_MINUTES, value) ? value : DEFAULT_FOCUS)
 
-export function duracaoDe({ periodo, minutos }: Pick<TimerState, 'periodo' | 'minutos'>) {
-  return periodo === 'foco' ? minutos * MINUTO : PAUSAS[periodo]
+export function durationOf({ periodo, minutos }: Pick<TimerState, 'periodo' | 'minutos'>) {
+  return periodo === 'foco' ? minutos * MINUTE : BREAKS[periodo]
 }
 
-export const ROTULOS = {
+export const LABELS = {
   foco: 'Focus',
   pausaCurta: 'Short break',
   pausaLonga: 'Long break',
 }
 
-const FOCOS_POR_CICLO = 4
+const FOCUSES_PER_CYCLE = 4
 
-function entrarEm(periodo: TimerPeriod, focosConcluidos: number, minutos: FocusMinutes): TimerState {
+function enter(periodo: TimerPeriod, focosConcluidos: number, minutos: FocusMinutes): TimerState {
   return {
     periodo,
     rodando: false,
     fimEm: null,
-    restanteMs: duracaoDe({ periodo, minutos }),
+    restanteMs: durationOf({ periodo, minutos }),
     focosConcluidos,
     minutos,
   }
 }
 
-export function estadoInicial(minutos = FOCO_PADRAO) {
-  return entrarEm('foco', 0, minutos)
+export function initialState(minutos = DEFAULT_FOCUS) {
+  return enter('foco', 0, minutos)
 }
 
-export function naoComecou(estado: TimerState) {
-  return !estado.rodando && estado.restanteMs >= duracaoDe(estado)
+export function notStarted(state: TimerState) {
+  return !state.rodando && state.restanteMs >= durationOf(state)
 }
 
-// Um foco em andamento mantém a duração com que começou. Fora dele, vale a duração da tarefa.
-export function comMinutos(estado: TimerState, minutos: FocusMinutes): TimerState {
-  if (estado.minutos === minutos) return estado
-  if (estado.periodo !== 'foco') return { ...estado, minutos }
-  return naoComecou(estado) ? entrarEm('foco', estado.focosConcluidos, minutos) : estado
+// A focus in progress keeps the length it started with. Outside it, the length of the task applies
+export function withMinutes(state: TimerState, minutos: FocusMinutes): TimerState {
+  if (state.minutos === minutos) return state
+  if (state.periodo !== 'foco') return { ...state, minutos }
+  return notStarted(state) ? enter('foco', state.focosConcluidos, minutos) : state
 }
 
-export function restante(estado: TimerState, now: number) {
-  if (!estado.rodando || estado.fimEm === null) return estado.restanteMs
-  return Math.max(0, estado.fimEm - now)
+export function remaining(state: TimerState, now: number) {
+  if (!state.rodando || state.fimEm === null) return state.restanteMs
+  return Math.max(0, state.fimEm - now)
 }
 
-export function iniciar(estado: TimerState, now: number): TimerState {
-  if (estado.rodando) return estado
-  return { ...estado, rodando: true, fimEm: now + estado.restanteMs }
+export function start(state: TimerState, now: number): TimerState {
+  if (state.rodando) return state
+  return { ...state, rodando: true, fimEm: now + state.restanteMs }
 }
 
-export function pausar(estado: TimerState, now: number): TimerState {
-  if (!estado.rodando) return estado
-  return { ...estado, rodando: false, fimEm: null, restanteMs: restante(estado, now) }
+export function pause(state: TimerState, now: number): TimerState {
+  if (!state.rodando) return state
+  return { ...state, rodando: false, fimEm: null, restanteMs: remaining(state, now) }
 }
 
-export function reiniciar(estado: TimerState): TimerState {
-  return { ...estado, rodando: false, fimEm: null, restanteMs: duracaoDe(estado) }
+export function reset(state: TimerState): TimerState {
+  return { ...state, rodando: false, fimEm: null, restanteMs: durationOf(state) }
 }
 
-export function proximoPeriodo(periodo: TimerPeriod, focosConcluidos: number): TimerPeriod {
+export function nextPeriod(periodo: TimerPeriod, focosConcluidos: number): TimerPeriod {
   if (periodo !== 'foco') return 'foco'
-  return focosConcluidos % FOCOS_POR_CICLO === 0 ? 'pausaLonga' : 'pausaCurta'
+  return focosConcluidos % FOCUSES_PER_CYCLE === 0 ? 'pausaLonga' : 'pausaCurta'
 }
 
-export function avancar(estado: TimerState, now: number) {
-  if (!estado.rodando || restante(estado, now) > 0) {
-    return { estado, focoConcluido: false }
+export function advance(state: TimerState, now: number) {
+  if (!state.rodando || remaining(state, now) > 0) {
+    return { state, focusCompleted: false }
   }
-  const focoConcluido = estado.periodo === 'foco'
-  const focosConcluidos = estado.focosConcluidos + (focoConcluido ? 1 : 0)
-  const periodo = proximoPeriodo(estado.periodo, focosConcluidos)
+  const focusCompleted = state.periodo === 'foco'
+  const focosConcluidos = state.focosConcluidos + (focusCompleted ? 1 : 0)
+  const periodo = nextPeriod(state.periodo, focosConcluidos)
   return {
-    estado: entrarEm(periodo, focosConcluidos, estado.minutos),
-    focoConcluido,
+    state: enter(periodo, focosConcluidos, state.minutos),
+    focusCompleted,
   }
 }
 
-export function pular(estado: TimerState) {
-  const focoConcluido = estado.periodo === 'foco'
-  const focosConcluidos = estado.focosConcluidos + (focoConcluido ? 1 : 0)
-  const periodo = proximoPeriodo(estado.periodo, focosConcluidos)
-  return { estado: entrarEm(periodo, focosConcluidos, estado.minutos), focoConcluido }
+export function skip(state: TimerState) {
+  const focusCompleted = state.periodo === 'foco'
+  const focosConcluidos = state.focosConcluidos + (focusCompleted ? 1 : 0)
+  const periodo = nextPeriod(state.periodo, focosConcluidos)
+  return { state: enter(periodo, focosConcluidos, state.minutos), focusCompleted }
 }
 
-export function voltarAoFoco(estado: TimerState) {
-  if (estado.periodo === 'foco') return estado
-  return entrarEm('foco', estado.focosConcluidos, estado.minutos)
+export function backToFocus(state: TimerState) {
+  if (state.periodo === 'foco') return state
+  return enter('foco', state.focosConcluidos, state.minutos)
 }
 
-const RETA_FINAL = MINUTO
-const ATRASO_ACEITO = 30_000
+const LAST_STRETCH = MINUTE
+const ACCEPTED_DELAY = 30_000
 
-// Fora: a sessão retomada com menos de 1 minuto e o aparelho que dormiu e acordou depois da hora
-export function naRetaFinal(estado: TimerState, now: number) {
-  if (!estado.rodando || estado.restanteMs <= RETA_FINAL) return false
-  const falta = restante(estado, now)
-  return falta <= RETA_FINAL && falta >= RETA_FINAL - ATRASO_ACEITO
+// Left out: a session resumed with less than 1 minute, and a device that slept and woke up after the time
+export function inLastStretch(state: TimerState, now: number) {
+  if (!state.rodando || state.restanteMs <= LAST_STRETCH) return false
+  const missing = remaining(state, now)
+  return missing <= LAST_STRETCH && missing >= LAST_STRETCH - ACCEPTED_DELAY
 }
 
-export function rotuloIniciar(estado: TimerState) {
-  return naoComecou(estado) ? 'Start' : 'Resume'
+export function startLabel(state: TimerState) {
+  return notStarted(state) ? 'Start' : 'Resume'
 }
 
-export function formatarMmSs(ms: number) {
-  const totalSegundos = Math.ceil(ms / 1000)
-  const minutos = String(Math.floor(totalSegundos / 60)).padStart(2, '0')
-  const segundos = String(totalSegundos % 60).padStart(2, '0')
-  return `${minutos}:${segundos}`
+export function formatMmSs(ms: number) {
+  const totalSeconds = Math.ceil(ms / 1000)
+  const minutos = String(Math.floor(totalSeconds / 60)).padStart(2, '0')
+  const seconds = String(totalSeconds % 60).padStart(2, '0')
+  return `${minutos}:${seconds}`
 }
 
-export function passoAtual(task: Pick<Task, 'title' | 'subtasks'>) {
-  const pendente = task.subtasks.find((sub) => !sub.done)
-  return pendente ? pendente.title : task.title
+export function currentStep(task: Pick<Task, 'title' | 'subtasks'>) {
+  const pending = task.subtasks.find((sub) => !sub.done)
+  return pending ? pending.title : task.title
 }

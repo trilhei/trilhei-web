@@ -18,10 +18,10 @@ const PAGES = ['router', 'main', 'AppProviders']
 // Files that talk to storage or to the browser
 const STORAGE = [
   'tasks/storage',
-  'metas/storage',
-  'focos/storage',
+  'goals/storage',
+  'focuses/storage',
   'pomodoro/storage',
-  'pomodoro/alertas',
+  'pomodoro/alerts',
   'cards/storage',
   'sons/preferencia',
   'sons/tocador',
@@ -38,8 +38,8 @@ const EXCEPTIONS = [
   'components/EscolhaDeCores -> tema/tema',
   'components/SeusDados -> backup/aviso',
   'components/SeusDados -> cards/storage',
-  'components/SeusDados -> focos/storage',
-  'components/SeusDados -> metas/storage',
+  'components/SeusDados -> focuses/storage',
+  'components/SeusDados -> goals/storage',
   'components/SeusDados -> tasks/storage',
   'components/SomDoFoco -> sons/preferencia',
   'components/review/EstudoDoAssunto -> cards/storage',
@@ -49,7 +49,7 @@ const EXCEPTIONS = [
   'pages/CardsPage -> cards/storage',
   'pages/PathPage -> cards/storage',
   'pages/ReviewPage -> cards/storage',
-  'pages/SummaryPage -> focos/storage',
+  'pages/SummaryPage -> focuses/storage',
   'tasks/DesfazerProvider -> components/PerguntaDeRevisao',
 ]
 

@@ -57,7 +57,7 @@ describe('useTasks', () => {
       ]),
     })
     const { result } = renderUseTasks(storage)
-    act(() => result.current.planTask('b', 'depois', { antesDe: 'a' }))
+    act(() => result.current.planTask('b', 'depois', { beforeId: 'a' }))
     expect(JSON.parse(storage.dados.get('tasks')).map((t) => t.id)).toEqual(['b', 'a'])
   })
 

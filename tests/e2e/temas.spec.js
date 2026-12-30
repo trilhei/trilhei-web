@@ -40,7 +40,7 @@ test('o tema salvo já vale antes de o app carregar, sem piscar nas cores padrã
   // Sem o pacote principal, só o script do começo da página pode ter aplicado o tema
   await page.context().route('**/assets/index-*.js', (rota) => rota.abort())
   await page.evaluate(async () => {
-    for (const registro of await navigator.serviceWorker.getRegistrations()) await registro.unregister()
+    for (const record of await navigator.serviceWorker.getRegistrations()) await record.unregister()
   })
   await page.reload()
   await expect(page.locator('#root')).toBeEmpty()

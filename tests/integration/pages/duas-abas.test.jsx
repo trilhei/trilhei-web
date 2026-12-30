@@ -1,10 +1,10 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { iniciarTimer, timersVazios } from '@/pomodoro/timers'
+import { startTimer, emptyTimers } from '@/pomodoro/timers'
 import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
-const tarefa = (id, extra = {}) => ({ id, title: `Tarefa ${id}`, ...extra })
+const task = (id, extra = {}) => ({ id, title: `Tarefa ${id}`, ...extra })
 const alertas = alertasFalsos()
 
 function outraAbaGrava(key, value) {
@@ -19,13 +19,13 @@ function outraAbaGrava(key, value) {
 describe('duas abas', () => {
   beforeEach(() => {
     localStorage.clear()
-    localStorage.setItem('tasks', JSON.stringify([tarefa('A')]))
+    localStorage.setItem('tasks', JSON.stringify([task('A')]))
   })
   afterEach(() => vi.restoreAllMocks())
 
   it('a tarefa criada em outra aba aparece, e a próxima gravação não a apaga', () => {
     renderApp('/', { alertas })
-    outraAbaGrava('tasks', [tarefa('A'), tarefa('B')])
+    outraAbaGrava('tasks', [task('A'), task('B')])
     fireEvent.click(screen.getByRole('button', { name: 'Done: Tarefa B' }))
     expect(JSON.parse(localStorage.getItem('tasks')).map((t) => [t.id, t.iscompleted])).toEqual([
       ['A', false],
@@ -35,7 +35,7 @@ describe('duas abas', () => {
 
   it('o timer iniciado em outra aba aparece no painel', () => {
     renderApp('/', { alertas })
-    outraAbaGrava('pomodoro', iniciarTimer(timersVazios(), 'A', Date.now()))
+    outraAbaGrava('pomodoro', startTimer(emptyTimers(), 'A', Date.now()))
     expect(screen.getByRole('complementary', { name: 'In progress' })).toHaveTextContent('Tarefa A')
   })
 
@@ -74,7 +74,7 @@ describe('falha ao salvar', () => {
   it('avisa enquanto não consegue gravar e tira o aviso quando volta a gravar', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     let cheio = false
-    const dados = new Map([['tasks', JSON.stringify([tarefa('A')])]])
+    const dados = new Map([['tasks', JSON.stringify([task('A')])]])
     const storage = {
       getItem: (key) => dados.get(key) ?? null,
       setItem: (key, value) => {

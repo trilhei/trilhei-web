@@ -4,7 +4,7 @@ import { discardOld, daysPending, formatCreatedAt } from '@/lib/dates'
 const HORA = 60 * 60 * 1000
 const CRIADA = new Date(2026, 0, 5, 9, 7).getTime()
 
-const tarefa = (extra = {}) => ({
+const task = (extra = {}) => ({
   iscompleted: false,
   createdAt: new Date(CRIADA).toISOString(),
   ...extra,
@@ -27,23 +27,23 @@ describe('formatCreatedAt', () => {
 
 describe('daysPending', () => {
   it('devolve null com menos de 24 horas', () => {
-    expect(daysPending(tarefa(), CRIADA + 24 * HORA - 60 * 1000)).toBeNull()
+    expect(daysPending(task(), CRIADA + 24 * HORA - 60 * 1000)).toBeNull()
   })
 
   it('devolve 1 com exatamente 24 horas', () => {
-    expect(daysPending(tarefa(), CRIADA + 24 * HORA)).toBe(1)
+    expect(daysPending(task(), CRIADA + 24 * HORA)).toBe(1)
   })
 
   it('arredonda para baixo: 49 horas dão 2 dias', () => {
-    expect(daysPending(tarefa(), CRIADA + 49 * HORA)).toBe(2)
+    expect(daysPending(task(), CRIADA + 49 * HORA)).toBe(2)
   })
 
   it('arredonda para baixo mesmo passando da metade do dia: 36 horas dão 1 dia', () => {
-    expect(daysPending(tarefa(), CRIADA + 36 * HORA)).toBe(1)
+    expect(daysPending(task(), CRIADA + 36 * HORA)).toBe(1)
   })
 
   it('devolve null para tarefa concluída, mesmo antiga', () => {
-    expect(daysPending(tarefa({ iscompleted: true }), CRIADA + 100 * HORA)).toBeNull()
+    expect(daysPending(task({ iscompleted: true }), CRIADA + 100 * HORA)).toBeNull()
   })
 })
 

@@ -1,11 +1,11 @@
-import { normalizarLista } from './model'
+import { normalizeTasks } from './model'
 import type { TextStorage } from '../lib/textStorage'
 import type { Task } from './model'
 
-const CHAVE = 'tasks'
-const CHAVE_BACKUP = 'tasks_backup'
+const KEY = 'tasks'
+const BACKUP_KEY = 'tasks_backup'
 
-function lerJson(texto: string): unknown {
+function parseJson(texto: string): unknown {
   try {
     return JSON.parse(texto)
   } catch {
@@ -14,30 +14,30 @@ function lerJson(texto: string): unknown {
 }
 
 export function loadTasks(storage: TextStorage, nowIso: string) {
-  const texto = storage.getItem(CHAVE)
+  const texto = storage.getItem(KEY)
   if (texto === null) return []
 
-  const value = lerJson(texto)
-  if (Array.isArray(value)) return normalizarLista(value, nowIso)
+  const value = parseJson(texto)
+  if (Array.isArray(value)) return normalizeTasks(value, nowIso)
 
-  storage.setItem(CHAVE_BACKUP, texto)
+  storage.setItem(BACKUP_KEY, texto)
   return []
 }
 
-function gravar(storage: TextStorage, key: string, tasks: Task[]) {
+function write(storage: TextStorage, key: string, tasks: Task[]) {
   try {
     storage.setItem(key, JSON.stringify(tasks))
     return true
-  } catch (erro) {
-    console.error('Não foi possível salvar as tarefas.', erro)
+  } catch (error) {
+    console.error('Could not save the tasks.', error)
     return false
   }
 }
 
 export function saveTasks(storage: TextStorage, tasks: Task[]) {
-  return gravar(storage, CHAVE, tasks)
+  return write(storage, KEY, tasks)
 }
 
-export function guardarBackup(storage: TextStorage, tasks: Task[]) {
-  return gravar(storage, CHAVE_BACKUP, tasks)
+export function saveBackup(storage: TextStorage, tasks: Task[]) {
+  return write(storage, BACKUP_KEY, tasks)
 }

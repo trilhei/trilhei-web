@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
 const HOJE = '2026-12-23'
-const secao = (name) => screen.queryByRole('region', { name })
+const section = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>
-  secao(nome)
-    ? within(secao(nome))
+  section(nome)
+    ? within(section(nome))
         .queryAllByRole('listitem')
         .map((li) => li.querySelector('.font-medium').textContent)
     : []
-const acao = (titulo, name) =>
+const action = (titulo, name) =>
   fireEvent.click(
     within(screen.getByRole('button', { name: `Drag: ${titulo}` }).closest('li')).getByRole('button', { name }),
   )
@@ -35,20 +35,20 @@ describe('planejar pelos botões', () => {
 
   it('adiar a que vence muda o prazo para amanhã, avisa, e Undo devolve tudo', () => {
     renderApp('/')
-    const antes = salvas()
-    acao('A', 'Move to Later')
+    const before = salvas()
+    action('A', 'Move to Later')
     expect(titulos('Later')).toEqual(['A', 'C'])
     expect(salvas()[0]).toMatchObject({ dueDate: '2026-12-24', repeatWeekday: 0 })
     expect(aviso()).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(salvas()).toEqual(antes)
+    expect(salvas()).toEqual(before)
     expect(titulos('Today')).toEqual(['A', 'B'])
     expect(aviso()).toBeNull()
   })
 
   it('o aviso some depois de 8 segundos, e o prazo novo fica', () => {
     renderApp('/')
-    acao('A', 'Move to Later')
+    action('A', 'Move to Later')
     act(() => vi.advanceTimersByTime(7_900))
     expect(aviso()).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(200))
@@ -58,7 +58,7 @@ describe('planejar pelos botões', () => {
 
   it('tirar de Today uma tarefa sem prazo não mostra aviso', () => {
     renderApp('/')
-    acao('B', 'Move to Later')
+    action('B', 'Move to Later')
     expect(titulos('Today')).toEqual(['A'])
     expect(aviso()).toBeNull()
   })
@@ -69,9 +69,9 @@ describe('planejar pelos botões', () => {
     app.unmount()
     renderApp('/')
     act(() => vi.advanceTimersByTime(60_000))
-    acao('A', 'Move to Later')
+    action('A', 'Move to Later')
     act(() => vi.advanceTimersByTime(60_000))
-    expect(within(secao('Later')).getByText('In progress')).toBeInTheDocument()
+    expect(within(section('Later')).getByText('In progress')).toBeInTheDocument()
     expect(screen.getByRole('timer')).toHaveTextContent('23:00')
   })
 })

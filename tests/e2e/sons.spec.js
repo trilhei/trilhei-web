@@ -6,18 +6,18 @@ const instalarMedidor = () => {
   window.__fontes = 0
   window.__medidores = new Map()
   const conectar = AudioNode.prototype.connect
-  AudioNode.prototype.connect = function (destino, ...resto) {
+  AudioNode.prototype.connect = function (destino, ...rest) {
     if (destino === this.context.destination) {
       const { context } = this
       if (!window.__medidores.has(context)) window.__medidores.set(context, context.createAnalyser())
       conectar.call(this, window.__medidores.get(context))
     }
-    return conectar.call(this, destino, ...resto)
+    return conectar.call(this, destino, ...rest)
   }
-  const iniciar = AudioBufferSourceNode.prototype.start
+  const start = AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start = function (...args) {
     window.__fontes += 1
-    return iniciar.apply(this, args)
+    return start.apply(this, args)
   }
 }
 
@@ -87,11 +87,11 @@ test.describe('ruído durante o foco', () => {
     await escolher(page, 'Brown')
     await botao(page, 'Start').click()
     await ouveSom(page)
-    const antes = await page.evaluate(() => window.__fontes)
+    const before = await page.evaluate(() => window.__fontes)
     await botao(page, 'Back').click()
     await expect(page.getByRole('complementary', { name: 'In progress' })).toBeVisible()
     await ouveSom(page)
-    expect(await page.evaluate(() => window.__fontes)).toBe(antes)
+    expect(await page.evaluate(() => window.__fontes)).toBe(before)
   })
 
   test('o fim do foco cala o ruído, e o descanso fica em silêncio', async ({ page }) => {
@@ -126,13 +126,13 @@ test.describe('ruído durante o foco', () => {
     await escolher(page, 'Pink')
     await botao(page, 'Start').click()
     await ouveSom(page)
-    const outra = await context.newPage()
-    await outra.addInitScript(instalarMedidor)
-    await outra.goto('/task/a')
-    await outra.getByRole('heading', { name: 'Ler' }).click()
-    await expect(botao(outra, 'Pause')).toBeVisible()
-    expect(await outra.evaluate(() => window.__fontes)).toBe(0)
+    const other = await context.newPage()
+    await other.addInitScript(instalarMedidor)
+    await other.goto('/task/a')
+    await other.getByRole('heading', { name: 'Ler' }).click()
+    await expect(botao(other, 'Pause')).toBeVisible()
+    expect(await other.evaluate(() => window.__fontes)).toBe(0)
     await page.close()
-    await ouveSom(outra)
+    await ouveSom(other)
   })
 })

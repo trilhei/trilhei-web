@@ -1,15 +1,15 @@
-const MINUTO = 60_000
+const MINUTE = 60_000
 
 const TONS = {
   foco: { vivo: 'bg-tomate', apagado: 'bg-apagado' },
-  descanso: { vivo: 'bg-folha', apagado: 'bg-apagado' },
+  rest: { vivo: 'bg-folha', apagado: 'bg-apagado' },
   focoNoEscuro: { vivo: 'bg-painel-foco', apagado: 'bg-painel-traco' },
   descansoNoEscuro: { vivo: 'bg-painel-pausa', apagado: 'bg-painel-traco' },
 }
 
 export default function Tracos({ duracaoMs, restanteMs, tom, className = 'h-7' }) {
-  const total = Math.round(duracaoMs / MINUTO)
-  const passados = total - Math.ceil(restanteMs / MINUTO)
+  const total = Math.round(duracaoMs / MINUTE)
+  const passados = total - Math.ceil(restanteMs / MINUTE)
   const { vivo, apagado } = TONS[tom]
 
   return (
@@ -17,7 +17,7 @@ export default function Tracos({ duracaoMs, restanteMs, tom, className = 'h-7' }
       {Array.from({ length: total }, (_, minuto) => (
         <span
           key={minuto}
-          data-traco={minuto < passados ? 'passado' : 'restante'}
+          data-traco={minuto < passados ? 'passado' : 'remaining'}
           className={`flex-1 rounded-sm motion-safe:transition-all ${
             minuto < passados ? `h-1/2 ${apagado}` : `h-full ${vivo}`
           }`}

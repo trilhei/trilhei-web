@@ -10,10 +10,10 @@ const DIAS = [
   [0, 'Sun'],
 ]
 const QUANTIDADES = [
-  { value: 0, rotulo: 'None', descricao: 'No daily pace' },
-  { value: 1, rotulo: 1, descricao: '1 step' },
-  { value: 2, rotulo: 2, descricao: '2 steps' },
-  { value: 3, rotulo: 3, descricao: '3 steps' },
+  { value: 0, label: 'None', description: 'No daily pace' },
+  { value: 1, label: 1, description: '1 step' },
+  { value: 2, label: 2, description: '2 steps' },
+  { value: 3, label: 3, description: '3 steps' },
 ]
 
 export default function EscolhaDoRitmo({ porDia, dias, onChange }) {
@@ -26,9 +26,9 @@ export default function EscolhaDoRitmo({ porDia, dias, onChange }) {
         <legend className="mb-1 font-medium text-tinta-fraca">Steps per day</legend>
         <OpcoesEmLinha
           nome="porDia"
-          opcoes={QUANTIDADES}
+          options={QUANTIDADES}
           value={porDia}
-          onChange={(novo) => onChange({ porDia: novo, dias })}
+          onChange={(newItem) => onChange({ porDia: newItem, dias })}
         />
       </fieldset>
       {porDia > 0 && (

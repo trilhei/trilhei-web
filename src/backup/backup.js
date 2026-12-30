@@ -1,8 +1,8 @@
 import { normalizarRespostas } from '../cards/respostas'
 import { normalizarCartoes, normalizarPreferencias, normalizarRevisoes } from '../cards/storage'
-import { normalizarFocos } from '../focos/focos'
-import { normalizarMetas } from '../metas/model'
-import { normalizarLista } from '../tasks/model'
+import { normalizeFocuses } from '../focuses/focuses'
+import { normalizeGoals } from '../goals/model'
+import { normalizeTasks } from '../tasks/model'
 
 const APP = 'gerenciador-de-tarefas'
 const VERSAO = 1
@@ -36,7 +36,7 @@ export function criarCopia({ tasks, focos, metas, cartoes, revisoes, respostas, 
   )
 }
 
-function lerJson(texto) {
+function parseJson(texto) {
   try {
     return JSON.parse(texto)
   } catch {
@@ -45,20 +45,20 @@ function lerJson(texto) {
 }
 
 function semRepetir(tasks) {
-  const vistos = new Set()
-  return tasks.filter(({ id }) => !vistos.has(id) && vistos.add(id))
+  const seen = new Set()
+  return tasks.filter(({ id }) => !seen.has(id) && seen.add(id))
 }
 
 export function lerCopia(texto, nowIso) {
-  const raw = lerJson(texto)
+  const raw = parseJson(texto)
   if (raw?.app !== APP || !Number.isInteger(raw.versao)) throw new Error(NAO_E_COPIA)
   if (raw.versao > VERSAO) throw new Error('This file is from a newer version of the app.')
   if (!Array.isArray(raw.tasks)) throw new Error(NAO_E_COPIA)
   return {
-    tasks: semRepetir(normalizarLista(raw.tasks, nowIso)),
-    focos: normalizarFocos(raw.focos),
+    tasks: semRepetir(normalizeTasks(raw.tasks, nowIso)),
+    focos: normalizeFocuses(raw.focos),
     // Cópia mais antiga pode não trazer estes campos: indefinido diz "sem dados", e não "apagar"
-    metas: raw.metas === undefined ? undefined : normalizarMetas(raw.metas),
+    metas: raw.metas === undefined ? undefined : normalizeGoals(raw.metas),
     cartoes: raw.cartoes === undefined ? undefined : normalizarCartoes(raw.cartoes),
     revisoes: raw.revisoes === undefined ? undefined : normalizarRevisoes(raw.revisoes),
     respostas: raw.respostas === undefined ? undefined : normalizarRespostas(raw.respostas),

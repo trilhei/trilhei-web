@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { RelogioContext, TimersContext } from './contextos'
-import { restante } from './pomodoro'
+import { remaining } from './pomodoro'
 import { timerDe } from './timers'
 
 export function useTimers() {
@@ -12,17 +12,17 @@ export function useTimers() {
 }
 
 export function usePomodoro({ id, focusMinutes }) {
-  const { timers, iniciar, pausar, reiniciar, pular, voltarAoFoco, encerrar } = useTimers()
+  const { timers, start, pause, reset, skip, backToFocus, encerrar } = useTimers()
   const now = useContext(RelogioContext)
-  const estado = timerDe(timers, id, focusMinutes)
+  const state = timerDe(timers, id, focusMinutes)
   return {
-    estado,
-    restanteMs: restante(estado, now),
-    iniciar: () => iniciar(id),
-    pausar: () => pausar(id),
-    reiniciar: () => reiniciar(id),
-    pular: () => pular(id),
-    voltarAoFoco: () => voltarAoFoco(id),
+    state,
+    restanteMs: remaining(state, now),
+    start: () => start(id),
+    pause: () => pause(id),
+    reset: () => reset(id),
+    skip: () => skip(id),
+    backToFocus: () => backToFocus(id),
     encerrar: () => encerrar(id),
   }
 }

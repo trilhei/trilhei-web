@@ -1,27 +1,27 @@
-export function iniciar(itens) {
-  return { fila: itens, total: itens.length, feitos: 0, primeiras: {}, errados: [], resposta: null, vez: 0 }
+export function start(items) {
+  return { fila: items, total: items.length, doneCount: 0, primeiras: {}, errados: [], resposta: null, turn: 0 }
 }
 
-export function responderItem(estado, certo) {
-  if (estado.resposta !== null || estado.fila.length === 0) return estado
-  const { cartao } = estado.fila[0]
-  if (Object.hasOwn(estado.primeiras, cartao.id)) return { ...estado, resposta: certo }
+export function responderItem(state, certo) {
+  if (state.resposta !== null || state.fila.length === 0) return state
+  const { cartao } = state.fila[0]
+  if (Object.hasOwn(state.primeiras, cartao.id)) return { ...state, resposta: certo }
   return {
-    ...estado,
+    ...state,
     resposta: certo,
-    primeiras: { ...estado.primeiras, [cartao.id]: certo },
-    errados: certo ? estado.errados : [...estado.errados, cartao],
+    primeiras: { ...state.primeiras, [cartao.id]: certo },
+    errados: certo ? state.errados : [...state.errados, cartao],
   }
 }
 
-export function avancar(estado) {
-  if (estado.resposta === null) return estado
-  const [atual, ...resto] = estado.fila
+export function advance(state) {
+  if (state.resposta === null) return state
+  const [current, ...rest] = state.fila
   return {
-    ...estado,
-    fila: estado.resposta ? resto : [...resto, atual],
-    feitos: estado.feitos + (estado.resposta ? 1 : 0),
+    ...state,
+    fila: state.resposta ? rest : [...rest, current],
+    doneCount: state.doneCount + (state.resposta ? 1 : 0),
     resposta: null,
-    vez: estado.vez + 1,
+    turn: state.turn + 1,
   }
 }

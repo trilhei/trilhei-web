@@ -31,7 +31,7 @@ test.describe('reordenar com o dedo (celular)', () => {
   test('segurar e arrastar muda a ordem das etapas de uma meta', async ({ page }) => {
     await page.evaluate(() => {
       const etapas = ['One', 'Two', 'Three'].map((titulo) => ({ id: titulo, titulo, feitaEm: null }))
-      const meta = {
+      const goal = {
         id: 'm',
         nome: 'Course',
         periodo: 'ano',
@@ -39,7 +39,7 @@ test.describe('reordenar com o dedo (celular)', () => {
         ritmo: null,
         modulos: [{ id: 'x', nome: '', etapas }],
       }
-      localStorage.setItem('metas', JSON.stringify([meta]))
+      localStorage.setItem('metas', JSON.stringify([goal]))
     })
     await page.goto('/goals/m')
     await page.getByRole('button', { name: 'Edit steps' }).tap()
@@ -118,8 +118,8 @@ test.describe('revisar com o dedo (celular)', () => {
     test(`CU-01: uma sessão inteira só com toque, em ${formato}`, async ({ page }) => {
       const total = await prepararRevisao(page, { tema: 'DNS', formato })
       await page.getByRole('button', { name: 'Start' }).tap()
-      for (let feitos = 0; feitos < total; feitos += 1) {
-        await expect(page.getByText(`${feitos} of ${total} done`)).toBeVisible()
+      for (let doneCount = 0; doneCount < total; doneCount += 1) {
+        await expect(page.getByText(`${doneCount} of ${total} done`)).toBeVisible()
         if (formato === 'flashcards') await page.getByRole('button', { name: 'Show answer' }).tap()
         await (await respostaCerta(page, formato)).tap()
         if (formato !== 'flashcards') await page.getByRole('button', { name: 'Next' }).tap()

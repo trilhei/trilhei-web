@@ -23,14 +23,14 @@ function Resultado({ certo, children }) {
   )
 }
 
-function Progresso({ feitos, total }) {
+function Progresso({ doneCount, total }) {
   return (
     <div>
       <p className="text-sm text-tinta-fraca">
-        {feitos} of {total} done
+        {doneCount} of {total} done
       </p>
       <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-apagado">
-        <span className="block h-full bg-folha transition-all" style={{ width: `${(feitos / total) * 100}%` }} />
+        <span className="block h-full bg-folha transition-all" style={{ width: `${(doneCount / total) * 100}%` }} />
       </span>
     </div>
   )
@@ -57,9 +57,9 @@ function RodapeDaResposta({ cartao, nivel, onMudarNivel }) {
           className={`${CAMPO} text-tinta`}
         >
           {nivel === null && <option value="">No level</option>}
-          {Object.entries(NOMES_DOS_NIVEIS).map(([value, rotulo]) => (
+          {Object.entries(NOMES_DOS_NIVEIS).map(([value, label]) => (
             <option key={value} value={value}>
-              {rotulo}
+              {label}
             </option>
           ))}
         </select>
@@ -71,7 +71,7 @@ function RodapeDaResposta({ cartao, nivel, onMudarNivel }) {
 export default function CartaoDaSessao({
   sessao,
   formato,
-  segundos,
+  seconds,
   nivel,
   onResponder,
   onTempoEsgotado,
@@ -83,16 +83,16 @@ export default function CartaoDaSessao({
   const respondido = sessao.resposta !== null
   const [virado, setVirado] = useState(false)
   const [escolhida, setEscolhida] = useState(null)
-  const duracao = useDuracao()
+  const duration = useDuracao()
   const msAteVirar = useRef(0)
   const pergunta = useRef(null)
   const resposta = useRef(null)
-  const proximo = useRef(null)
+  const next = useRef(null)
 
   useEffect(() => pergunta.current.focus(), [])
   // Sem rolar: o resultado e a explicação vêm antes do botão que recebe o foco
   useEffect(() => {
-    if (respondido) proximo.current?.focus({ preventScroll: true })
+    if (respondido) next.current?.focus({ preventScroll: true })
   }, [respondido])
   useEffect(() => {
     if (virado) resposta.current.focus({ preventScroll: true })
@@ -102,32 +102,32 @@ export default function CartaoDaSessao({
   const afirmacao = formato === 'verdadeiro-falso' ? cartao.alternativas[mostrada] : null
   const revelado = flashcard ? virado : respondido
 
-  const comTempo = segundos !== null
-  const restante = useTempo({
+  const comTempo = seconds !== null
+  const remaining = useTempo({
     ligado: comTempo && !revelado,
-    segundos: segundos ?? 0,
+    seconds: seconds ?? 0,
     aoAcabar: () => (flashcard ? virar() : onTempoEsgotado()),
   })
-  const acabou = comTempo && restante === 0
+  const acabou = comTempo && remaining === 0
 
   // Depois de virar, a pessoa lê a resposta, e esse tempo não conta
   function virar() {
-    msAteVirar.current = duracao()
+    msAteVirar.current = duration()
     setVirado(true)
   }
 
-  const responder = (certo) => onResponder(certo, flashcard ? msAteVirar.current : duracao())
+  const responder = (certo) => onResponder(certo, flashcard ? msAteVirar.current : duration())
 
-  function escolher(indice) {
-    setEscolhida(indice)
-    responder(cartao.alternativas[indice].certa)
+  function escolher(index) {
+    setEscolhida(index)
+    responder(cartao.alternativas[index].certa)
   }
 
   return (
     <>
-      <Progresso feitos={sessao.feitos} total={sessao.total} />
+      <Progresso doneCount={sessao.doneCount} total={sessao.total} />
       <div className={`${FOLHA} space-y-4 p-4 sm:p-5`}>
-        {comTempo && <BarraDeTempo restante={restante} segundos={segundos} />}
+        {comTempo && <BarraDeTempo remaining={remaining} seconds={seconds} />}
         <div className="space-y-2">
           <p className="text-sm text-tinta-fraca">
             {nomeDoAssunto(cartao.assunto)}, <span lang="pt-BR">{cartao.tema}</span>
@@ -172,10 +172,10 @@ export default function CartaoDaSessao({
 
         {formato === 'alternativas' && !respondido && (
           <ul className="space-y-2">
-            {ordem.map((indice) => (
-              <li key={indice}>
-                <button type="button" lang="pt-BR" className={OPCAO} onClick={() => escolher(indice)}>
-                  <TextoComCodigo texto={cartao.alternativas[indice].texto} />
+            {ordem.map((index) => (
+              <li key={index}>
+                <button type="button" lang="pt-BR" className={OPCAO} onClick={() => escolher(index)}>
+                  <TextoComCodigo texto={cartao.alternativas[index].texto} />
                 </button>
               </li>
             ))}
@@ -207,7 +207,7 @@ export default function CartaoDaSessao({
           </div>
         )}
         {respondido && (
-          <Button ref={proximo} variante="principal" className="min-h-12 w-full" onClick={onAvancar}>
+          <Button ref={next} variante="principal" className="min-h-12 w-full" onClick={onAvancar}>
             Next
           </Button>
         )}

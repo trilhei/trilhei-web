@@ -30,11 +30,11 @@ export function prioridadePorNivel(cartoes, revisoes, niveis) {
         niveis,
       ),
     )
-  const atuais = Object.fromEntries(assuntos.map((id) => [id, posicaoAtual(id)]))
+  const currentItems = Object.fromEntries(assuntos.map((id) => [id, posicaoAtual(id)]))
   return (cartao) => {
     const posicao = NIVEIS.indexOf(nivelDe(cartao, niveis))
     if (posicao === -1) return NIVEIS.length
-    const atual = atuais[cartao.assunto]
-    return posicao >= atual ? posicao - atual : NIVEIS.length - posicao - 1
+    const current = currentItems[cartao.assunto]
+    return posicao >= current ? posicao - current : NIVEIS.length - posicao - 1
   }
 }

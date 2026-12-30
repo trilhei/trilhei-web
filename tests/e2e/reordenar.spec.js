@@ -12,7 +12,7 @@ const anuncio = (page) => page.locator('[id^="DndLiveRegion"]')
 const titulosNaTela = async (page) => {
   const alcas = page.getByRole('button', { name: /^Drag: / })
   await expect(alcas.first()).toBeVisible()
-  return alcas.evaluateAll((itens) => itens.map((alca) => alca.getAttribute('aria-label').replace('Drag: ', '')))
+  return alcas.evaluateAll((items) => items.map((alca) => alca.getAttribute('aria-label').replace('Drag: ', '')))
 }
 const ordemSalva = async (page) => (await tarefasSalvas(page)).map((t) => t.title)
 
@@ -60,7 +60,7 @@ test.describe('reordenar a lista', () => {
 
   test('mover não altera os outros campos das tarefas', async ({ page }) => {
     await comTarefas(page, tres)
-    const antes = await tarefasSalvas(page)
+    const before = await tarefasSalvas(page)
     await arrastarComMouse(
       page,
       page.getByRole('button', { name: 'Drag: Primeira' }),
@@ -68,7 +68,7 @@ test.describe('reordenar a lista', () => {
     )
     await expect.poll(() => ordemSalva(page)).toEqual(['Segunda', 'Terceira', 'Primeira'])
     const depois = await tarefasSalvas(page)
-    expect(depois.find((t) => t.id === 'a')).toEqual(antes.find((t) => t.id === 'a'))
+    expect(depois.find((t) => t.id === 'a')).toEqual(before.find((t) => t.id === 'a'))
   })
 
   test('clicar no card (fora da alça) conclui a tarefa sem mexer na ordem', async ({ page }) => {

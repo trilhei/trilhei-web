@@ -1,5 +1,5 @@
 import { MinusIcon, PlusIcon } from 'lucide-react'
-import { LIMITES } from '../tasks/model'
+import { LIMITS } from '../tasks/model'
 
 const botao =
   'flex h-10 w-10 items-center justify-center rounded-lg bg-cartao transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta disabled:cursor-not-allowed disabled:opacity-40'
@@ -15,7 +15,7 @@ export default function EstimateStepper({ estimate, done, onChange }) {
           type="button"
           aria-label="Decrease estimated pomodoros"
           className={botao}
-          disabled={estimate <= LIMITES.pomodorosMin}
+          disabled={estimate <= LIMITS.pomodorosMin}
           onClick={() => onChange(estimate - 1)}
         >
           <MinusIcon className="h-4 w-4" />
@@ -25,7 +25,7 @@ export default function EstimateStepper({ estimate, done, onChange }) {
           type="button"
           aria-label="Increase estimated pomodoros"
           className={botao}
-          disabled={estimate >= LIMITES.pomodorosMax}
+          disabled={estimate >= LIMITS.pomodorosMax}
           onClick={() => onChange(estimate + 1)}
         >
           <PlusIcon className="h-4 w-4" />

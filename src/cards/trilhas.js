@@ -1,4 +1,4 @@
-import { pendentesDe } from '../metas/model'
+import { pendingOf } from '../goals/model'
 import { estaFirme } from './nivel'
 import dados from './trilhas.json'
 
@@ -10,16 +10,16 @@ export const trilhaPorId = (id) => TRILHAS.find((trilha) => trilha.id === id)
 
 export function situacaoDoConceito({ assunto, tema }, cartoes, revisoes) {
   const doTema = cartoes.filter((cartao) => cartao.assunto === assunto && cartao.tema === tema)
-  if (!doTema.some(({ id }) => revisoes[id] !== undefined)) return 'novo'
+  if (!doTema.some(({ id }) => revisoes[id] !== undefined)) return 'new'
   return estaFirme(doTema, revisoes) ? 'firme' : 'aprendendo'
 }
 
 // Quem segue a trilha recebe a ordem da própria meta, a mesma de Today
-export function conceitoSugerido({ conceitos }, { cartoes, revisoes, meta }) {
-  if (meta === undefined) {
+export function conceitoSugerido({ conceitos }, { cartoes, revisoes, goal }) {
+  if (goal === undefined) {
     return conceitos.find((conceito) => situacaoDoConceito(conceito, cartoes, revisoes) !== 'firme')
   }
-  return pendentesDe(meta)
+  return pendingOf(goal)
     .map(({ conceitoId }) => conceitos.find(({ id }) => id === conceitoId))
     .find((conceito) => conceito !== undefined)
 }

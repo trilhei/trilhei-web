@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { v4 } from 'uuid'
 import { useOtherTab } from '../hooks/useOtherTab'
 import { localDay } from '../lib/dates'
-import { normalizarLista } from './model'
+import { normalizeTasks } from './model'
 import { loadTasks, saveTasks } from './storage'
 import { tasksReducer } from './tasksReducer'
 
@@ -22,7 +22,7 @@ export function TasksProvider({ storage = window.localStorage, children }) {
   }, [storage, tasks])
 
   useOtherTab(storage, 'tasks', (value) => {
-    if (Array.isArray(value)) dispatch({ type: 'sync', tasks: normalizarLista(value, agoraIso()) })
+    if (Array.isArray(value)) dispatch({ type: 'sync', tasks: normalizeTasks(value, agoraIso()) })
   })
 
   const fecharEstudoConcluido = useCallback(() => setEstudoConcluido(null), [])
@@ -42,7 +42,7 @@ export function TasksProvider({ storage = window.localStorage, children }) {
       estudoConcluido,
       fecharEstudoConcluido,
       toggleTask(id) {
-        const task = tasks.find((outra) => outra.id === id)
+        const task = tasks.find((other) => other.id === id)
         setEstudoConcluido(task?.study && !task.iscompleted ? id : null)
         dispatch({ type: 'toggle', id, now: agoraIso(), nextId: v4() })
       },
@@ -53,12 +53,12 @@ export function TasksProvider({ storage = window.localStorage, children }) {
       },
       removeTask: (id) => dispatch({ type: 'remove', id }),
       restoreTask: (task, index) => dispatch({ type: 'restore', task, index }),
-      importTasks: (importadas, modo) => dispatch({ type: 'import', tasks: importadas, modo }),
+      importTasks: (importadas, mode) => dispatch({ type: 'import', tasks: importadas, mode }),
       setTitle: (id, title) => dispatch({ type: 'setTitle', id, title }),
       setDescription: (id, description) => dispatch({ type: 'setDescription', id, description }),
       placeSteps,
-      planTask: (id, secao, { antesDe, depoisDe } = {}) =>
-        dispatch({ type: 'plan', id, secao, antesDe, depoisDe, today: localDay(Date.now()) }),
+      planTask: (id, section, { beforeId, afterId } = {}) =>
+        dispatch({ type: 'plan', id, section, beforeId, afterId, today: localDay(Date.now()) }),
       unplanTask: ({ id, todaySince, dueDate }, index) => dispatch({ type: 'unplan', id, todaySince, dueDate, index }),
       setDue: (id, day) => dispatch({ type: 'setDue', id, day }),
       setRepeat: (id, repeat) => dispatch({ type: 'setRepeat', id, repeat }),

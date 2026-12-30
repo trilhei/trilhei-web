@@ -18,9 +18,9 @@ const cartao = (extra) => ({
 
 describe('lerArquivoDeCartoes, no formato do app', () => {
   it('lê os cartões e o progresso', () => {
-    const registro = { passo: 1, proxima: '2027-01-01', ultima: '2026-12-29', vezes: 1, erros: 0 }
-    const lido = ler({ cartoes: [cartao()], revisoes: { 'meu-1': registro } })
-    expect(lido).toMatchObject({ incompletos: 0, semMotivo: 0, revisoes: { 'meu-1': registro } })
+    const record = { passo: 1, proxima: '2027-01-01', ultima: '2026-12-29', vezes: 1, erros: 0 }
+    const lido = ler({ cartoes: [cartao()], revisoes: { 'meu-1': record } })
+    expect(lido).toMatchObject({ incompletos: 0, semMotivo: 0, revisoes: { 'meu-1': record } })
     expect(lido.cartoes).toEqual([expect.objectContaining({ id: 'meu-1', assunto: 'docker', tipo: 'alternativas' })])
   })
 
@@ -148,8 +148,13 @@ describe('comparar e juntar', () => {
   const prontos = [{ ...c, pergunta: 'A do app' }]
 
   it('separa novos, alterados, repetidos e os que já vêm no app', () => {
-    const novos = [a, { ...b, pergunta: 'Mudou?' }, { ...a, id: 'n' }, c]
-    expect(comparar({ atuais: [a, b], novos, prontos })).toEqual({ novos: 1, alterados: 1, iguais: 1, noApp: 1 })
+    const newItems = [a, { ...b, pergunta: 'Mudou?' }, { ...a, id: 'n' }, c]
+    expect(comparar({ currentItems: [a, b], newItems, prontos })).toEqual({
+      newItems: 1,
+      alterados: 1,
+      iguais: 1,
+      noApp: 1,
+    })
   })
 
   it('juntar duas vezes o mesmo arquivo não duplica, atualiza o texto e mantém a ordem', () => {

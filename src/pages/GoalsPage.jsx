@@ -9,7 +9,7 @@ import FormularioDaMeta from '../components/goals/FormularioDaMeta'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useMetas } from '../metas/metasContexto'
-import { etapasDe } from '../metas/model'
+import { stepsOf } from '../goals/model'
 
 const aberta = ({ concluidaEm }) => concluidaEm === null
 
@@ -21,24 +21,24 @@ function secoesDas(metas, today) {
     ['Week', noPrazo.filter(({ periodo }) => periodo === 'semana')],
     ['Month', noPrazo.filter(({ periodo }) => periodo === 'mes')],
     ['Year', noPrazo.filter(({ periodo }) => periodo === 'ano')],
-  ].filter(([, itens]) => itens.length > 0)
+  ].filter(([, items]) => items.length > 0)
 }
 
 export default function GoalsPage() {
-  const { metas, corrompidas, criar, concluir, reabrir } = useMetas()
+  const { metas, corrupted, criar, complete, reopen } = useMetas()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [criando, setCriando] = useState(false)
-  const concluidas = metas.filter((meta) => !aberta(meta))
+  const concluidas = metas.filter((goal) => !aberta(goal))
 
-  const listar = (itens) => (
+  const listar = (items) => (
     <ul className={`${FOLHA} px-1 py-1`}>
-      {itens.map((meta) => (
+      {items.map((goal) => (
         <CartaoDaMeta
-          key={meta.id}
-          meta={meta}
+          key={goal.id}
+          goal={goal}
           today={today}
-          onAlternar={() => (aberta(meta) ? concluir(meta.id) : reabrir(meta.id))}
+          onAlternar={() => (aberta(goal) ? complete(goal.id) : reopen(goal.id))}
         />
       ))}
     </ul>
@@ -52,7 +52,7 @@ export default function GoalsPage() {
           <Title>Goals</Title>
           {!criando && (
             <div className="flex items-center gap-1">
-              {metas.some((meta) => etapasDe(meta).length > 0) && (
+              {metas.some((goal) => stepsOf(goal).length > 0) && (
                 <Link
                   to="/goals/calendar"
                   className="flex min-h-10 items-center rounded-xl px-3 font-medium transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
@@ -67,7 +67,7 @@ export default function GoalsPage() {
           )}
         </div>
 
-        {corrompidas && (
+        {corrupted && (
           <p role="alert" className={`${FOLHA} p-4 text-sm`}>
             Your goals could not be opened. A copy of the damaged data was kept in this browser. Your tasks are safe.
           </p>
@@ -87,10 +87,10 @@ export default function GoalsPage() {
           </p>
         )}
 
-        {secoesDas(metas, today).map(([titulo, itens]) => (
+        {secoesDas(metas, today).map(([titulo, items]) => (
           <section key={titulo} aria-label={titulo} className="space-y-2">
             <h2 className="px-1 text-lg font-semibold">{titulo}</h2>
-            {listar(itens)}
+            {listar(items)}
           </section>
         ))}
 

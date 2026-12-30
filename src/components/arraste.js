@@ -18,25 +18,25 @@ export function useSensoresDeArraste(coordinateGetter = sortableKeyboardCoordina
   )
 }
 
-const PREFIXO = 'section-'
+const PREFIX = 'section-'
 
-export const idDaSecao = (secao) => `${PREFIXO}${secao}`
+export const idDaSecao = (section) => `${PREFIX}${section}`
 
-const ehSecao = ({ id, data }) => data.current?.secao !== undefined && id === idDaSecao(data.current.secao)
-const secaoDe = ({ data }) => data.current?.secao ?? data.current?.sortable?.containerId
+const ehSecao = ({ id, data }) => data.current?.section !== undefined && id === idDaSecao(data.current.section)
+const secaoDe = ({ data }) => data.current?.section ?? data.current?.sortable?.containerId
 const alcancavelPeloTeclado = (area) => !ehSecao(area) || data(area).vazia
 
 function data(area) {
   return area.data.current
 }
 
-export function coordenadasEntreSecoes(event, { context, ...resto }) {
+export function coordenadasEntreSecoes(event, { context, ...rest }) {
   const { droppableContainers } = context
   const areas = {
     get: (id) => droppableContainers.get(id),
     getEnabled: () => droppableContainers.getEnabled().filter(alcancavelPeloTeclado),
   }
-  return sortableKeyboardCoordinates(event, { ...resto, context: { ...context, droppableContainers: areas } })
+  return sortableKeyboardCoordinates(event, { ...rest, context: { ...context, droppableContainers: areas } })
 }
 
 export function colisaoEntreSecoes(args) {
@@ -49,34 +49,34 @@ export function colisaoEntreSecoes(args) {
   const alvo = doPonteiro.find((area) => !ehSecao(area)) ?? doPonteiro[0]
   if (alvo === undefined) return []
   if (!ehSecao(alvo) || data(alvo).vazia) return [{ id: alvo.id }]
-  const daSecao = areas.filter((area) => !ehSecao(area) && secaoDe(area) === data(alvo).secao)
+  const daSecao = areas.filter((area) => !ehSecao(area) && secaoDe(area) === data(alvo).section)
   return closestCenter({ ...args, droppableContainers: daSecao })
 }
 
 const vizinhos = (ids, id) => {
-  const indice = ids.indexOf(id)
-  return { antesDe: ids[indice + 1] ?? null, depoisDe: ids[indice - 1] ?? null }
+  const index = ids.indexOf(id)
+  return { beforeId: ids[index + 1] ?? null, afterId: ids[index - 1] ?? null }
 }
 
 const meio = (area) => area.top + area.height / 2
 
 export function destinoDoArraste({ active, over, activatorEvent }, secoes) {
   if (over === null) return null
-  const secaoCom = (id) => Object.keys(secoes).find((secao) => secoes[secao].includes(id))
+  const secaoCom = (id) => Object.keys(secoes).find((section) => secoes[section].includes(id))
   const origem = secaoCom(active.id)
-  const destino = Object.keys(secoes).find((secao) => idDaSecao(secao) === over.id) ?? secaoCom(over.id)
+  const destino = Object.keys(secoes).find((section) => idDaSecao(section) === over.id) ?? secaoCom(over.id)
   if (origem === undefined || destino === undefined) return null
 
   const ids = secoes[destino]
   const alvo = ids.indexOf(over.id)
   if (origem === destino) {
     if (alvo === -1 || active.id === over.id) return null
-    return { secao: destino, ...vizinhos(arrayMove(ids, ids.indexOf(active.id), alvo), active.id) }
+    return { section: destino, ...vizinhos(arrayMove(ids, ids.indexOf(active.id), alvo), active.id) }
   }
-  if (alvo === -1) return { secao: destino, antesDe: null, depoisDe: null }
+  if (alvo === -1) return { section: destino, beforeId: null, afterId: null }
 
   const peloTeclado = activatorEvent.type === 'keydown'
   const depois = !peloTeclado && meio(active.rect.current.translated) > meio(over.rect)
-  const indice = alvo + (depois ? 1 : 0)
-  return { secao: destino, ...vizinhos([...ids.slice(0, indice), active.id, ...ids.slice(indice)], active.id) }
+  const index = alvo + (depois ? 1 : 0)
+  return { section: destino, ...vizinhos([...ids.slice(0, index), active.id, ...ids.slice(index)], active.id) }
 }

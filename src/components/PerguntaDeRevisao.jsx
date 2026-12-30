@@ -5,7 +5,7 @@ const botao =
 
 const rotuloDe = (dias) => (dias === 1 ? 'Tomorrow' : `In ${dias} days`)
 
-export default function PerguntaDeRevisao({ opcoes, onEscolher, onFechar }) {
+export default function PerguntaDeRevisao({ options, onEscolher, onFechar }) {
   const caixa = useRef(null)
 
   // Na captura, a pergunta fecha antes de o toque chegar ao botão, que pode abrir a pergunta de outra tarefa
@@ -28,13 +28,13 @@ export default function PerguntaDeRevisao({ opcoes, onEscolher, onFechar }) {
         Review it again?
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {opcoes.map((dias, indice) => (
+        {options.map((dias, index) => (
           <button
             key={dias}
             type="button"
             onClick={() => onEscolher(dias)}
             className={`${botao} ${
-              indice === 0
+              index === 0
                 ? 'bg-painel-texto text-painel hover:bg-painel-fraco'
                 : 'bg-painel-texto/10 hover:bg-painel-texto/20'
             }`}

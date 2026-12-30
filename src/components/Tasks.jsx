@@ -8,9 +8,9 @@ import { colisaoEntreSecoes, coordenadasEntreSecoes, destinoDoArraste, useSensor
 import { BOTAO_DE_ICONE, FOLHA } from './folha'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
-import { concluidaAntesDe, concluidasPorDia, estaEmHoje, progressoDeHoje, seloDeHoje } from '../tasks/hoje'
+import { completedBefore, completedByDay, isInToday, todayProgress, todayBadge } from '../tasks/today'
 
-const mesmoAlvo = (a, b) => a?.secao === b?.secao && a?.antesDe === b?.antesDe && a?.depoisDe === b?.depoisDe
+const mesmoAlvo = (a, b) => a?.section === b?.section && a?.beforeId === b?.beforeId && a?.afterId === b?.afterId
 
 function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPlan }) {
   const now = useNow()
@@ -19,18 +19,18 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
   const [arrastada, setArrastada] = useState(null)
   const [alvo, setAlvo] = useState(null)
 
-  const revisao = paraRevisar > 0 && <LinhaDaRevisao total={paraRevisar} />
+  const review = paraRevisar > 0 && <LinhaDaRevisao total={paraRevisar} />
 
   if (tasks.length === 0) {
     return (
       <div className="flex flex-col gap-5">
         <p className={`${FOLHA} p-6 text-center text-tinta-fraca`}>No tasks yet. Add your first one above!</p>
-        {revisao && (
+        {review && (
           <section aria-labelledby="today" className="space-y-2">
             <h2 id="today" className="px-1 text-lg font-semibold">
               Today
             </h2>
-            {revisao}
+            {review}
           </section>
         )}
       </div>
@@ -38,26 +38,26 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
   }
 
   const today = localDay(now)
-  const deHoje = tasks.filter((task) => estaEmHoje(task, today))
-  const antigas = tasks.filter((task) => concluidaAntesDe(task, today))
-  const outras = tasks.filter((task) => !estaEmHoje(task, today) && !concluidaAntesDe(task, today))
-  const secoes = { today: deHoje.map(({ id }) => id), depois: outras.map(({ id }) => id) }
+  const ofToday = tasks.filter((task) => isInToday(task, today))
+  const antigas = tasks.filter((task) => completedBefore(task, today))
+  const others = tasks.filter((task) => !isInToday(task, today) && !completedBefore(task, today))
+  const secoes = { today: ofToday.map(({ id }) => id), depois: others.map(({ id }) => id) }
   const emArraste = tasks.find((task) => task.id === arrastada)
   const arrastandoAberta = emArraste !== undefined && !emArraste.iscompleted
-  const temOutrasAbertas = arrastandoAberta || outras.some((task) => !task.iscompleted)
+  const temOutrasAbertas = arrastandoAberta || others.some((task) => !task.iscompleted)
 
   function destino(event) {
     const encontrado = destinoDoArraste(event, secoes)
     if (encontrado === null) return null
-    const mudaDeSecao = !secoes[encontrado.secao].includes(event.active.id)
+    const mudaDeSecao = !secoes[encontrado.section].includes(event.active.id)
     const concluida = tasks.some((task) => task.id === event.active.id && task.iscompleted)
     return mudaDeSecao && concluida ? null : { ...encontrado, mudaDeSecao }
   }
 
   function mostrarAlvo(event) {
-    const novo = destino(event)
-    const visivel = novo?.mudaDeSecao ? novo : null
-    setAlvo((atual) => (mesmoAlvo(atual, visivel) ? atual : visivel))
+    const newItem = destino(event)
+    const visivel = newItem?.mudaDeSecao ? newItem : null
+    setAlvo((current) => (mesmoAlvo(current, visivel) ? current : visivel))
   }
 
   function terminar() {
@@ -65,9 +65,9 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
     setAlvo(null)
   }
 
-  function soltar(event) {
-    const novo = destino(event)
-    if (novo !== null) onPlan(event.active.id, novo.secao, novo)
+  function release(event) {
+    const newItem = destino(event)
+    if (newItem !== null) onPlan(event.active.id, newItem.section, newItem)
     terminar()
   }
 
@@ -78,15 +78,15 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         now={now}
         today={today}
         andamento={andamentoDe(task.id)}
-        selo={seloDeHoje(task, today)}
-        meta={metaDe(task)}
+        selo={todayBadge(task, today)}
+        goal={metaDe(task)}
         onToggle={onTaskClick}
         onPlan={onPlan}
       />
     )
   }
 
-  const alvoEm = (secao) => (alvo?.secao === secao ? alvo : null)
+  const alvoEm = (section) => (alvo?.section === section ? alvo : null)
 
   return (
     <div className="flex flex-col gap-5">
@@ -96,29 +96,29 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         onDragStart={({ active }) => setArrastada(active.id)}
         onDragMove={mostrarAlvo}
         onDragOver={mostrarAlvo}
-        onDragEnd={soltar}
+        onDragEnd={release}
         onDragCancel={terminar}
       >
-        {(deHoje.length > 0 || temOutrasAbertas || revisao) && (
+        {(ofToday.length > 0 || temOutrasAbertas || review) && (
           <SecaoDoDia
-            secao="today"
+            section="today"
             titulo="Today"
-            resumo={deHoje.length > 0 ? progressoDeHoje(deHoje) : null}
+            resumo={ofToday.length > 0 ? todayProgress(ofToday) : null}
             convite={temOutrasAbertas ? 'Drag a task here, or tap its sun, to do it today.' : null}
-            tasks={deHoje}
+            tasks={ofToday}
             alvo={alvoEm('today')}
             renderTask={cartao}
           >
-            {revisao}
+            {review}
           </SecaoDoDia>
         )}
 
-        {(outras.length > 0 || arrastandoAberta) && (
+        {(others.length > 0 || arrastandoAberta) && (
           <SecaoDoDia
-            secao="depois"
+            section="depois"
             titulo={temOutrasAbertas ? 'Later' : 'Done today'}
             convite="Drop here to do it later."
-            tasks={outras}
+            tasks={others}
             alvo={alvoEm('depois')}
             renderTask={cartao}
           />
@@ -143,11 +143,11 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
           </summary>
           {verConcluidas && (
             <div className="space-y-4 pt-1">
-              {concluidasPorDia(antigas, today).map(({ rotulo, itens }) => (
-                <section key={rotulo} aria-label={rotulo} className="space-y-2">
-                  <h3 className="px-1 text-sm font-medium text-tinta-fraca">{rotulo}</h3>
+              {completedByDay(antigas, today).map(({ label, items }) => (
+                <section key={label} aria-label={label} className="space-y-2">
+                  <h3 className="px-1 text-sm font-medium text-tinta-fraca">{label}</h3>
                   <ul className={`${FOLHA} px-1 py-1`}>
-                    {itens.map((task) => (
+                    {items.map((task) => (
                       <li key={task.id} className="flex items-center">
                         {cartao(task)}
                       </li>

@@ -4,16 +4,16 @@ import { comOsDaPessoa } from './storage'
 const CARREGANDO = { cartoes: null, falhou: false }
 
 export function useCartoes(carregar, storage) {
-  const [estado, setEstado] = useState(CARREGANDO)
-  const { cartoes, falhou } = estado
+  const [state, setEstado] = useState(CARREGANDO)
+  const { cartoes, falhou } = state
 
   useEffect(() => {
     if (cartoes !== null || falhou) return undefined
     let ativo = true
     carregar().then(
       (list) => ativo && setEstado({ cartoes: comOsDaPessoa(list, storage), falhou: false }),
-      (erro) => {
-        console.error('Não foi possível carregar os cartões.', erro)
+      (error) => {
+        console.error('Não foi possível carregar os cartões.', error)
         if (ativo) setEstado({ cartoes: null, falhou: true })
       },
     )

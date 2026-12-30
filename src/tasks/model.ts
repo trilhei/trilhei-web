@@ -1,16 +1,16 @@
 import { v4 } from 'uuid'
-import { PASSOS } from '../cards/revisao'
+import { STAGES } from '../cards/revisao'
 import { isValidDay } from '../lib/dates'
-import { minutosDeFoco } from '../pomodoro/pomodoro'
+import { focusMinutesOf } from '../pomodoro/pomodoro'
 import { isOneOf } from '../lib/isOneOf'
-import { REPETICOES, diaDaRotina } from './prazo'
+import { REPETITIONS, routineDay } from './dueDate'
 import type { FocusMinutes } from '../pomodoro/pomodoro'
 import type { ReviewInterval } from '../cards/revisao'
-import type { Repetition } from './prazo'
+import type { Repetition } from './dueDate'
 
-export const PRIORIDADES = ['alta', 'media', 'baixa'] as const
+export const PRIORITIES = ['alta', 'media', 'baixa'] as const
 
-export type Priority = (typeof PRIORIDADES)[number]
+export type Priority = (typeof PRIORITIES)[number]
 
 export type Subtask = { id: string; title: string; done: boolean }
 
@@ -38,36 +38,36 @@ export type Task = {
   reviewDays: ReviewInterval | null
 }
 
-export const LIMITES = {
+export const LIMITS = {
   titulo: 200,
-  descricao: 2000,
-  subtarefa: 200,
+  description: 2000,
+  subtask: 200,
   pomodorosMin: 1,
   pomodorosMax: 20,
 }
 
-const ehObjeto = (value: unknown): value is Record<string, unknown> =>
+const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const ehTextoNaoVazio = (value: unknown): value is string => typeof value === 'string' && value !== ''
+const isNonEmptyText = (value: unknown): value is string => typeof value === 'string' && value !== ''
 
-const ehDataValida = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value))
+const isValidDate = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-export const ehRepeticao = (value: unknown): value is Repetition =>
-  typeof value === 'string' && Object.hasOwn(REPETICOES, value)
+export const isRepetition = (value: unknown): value is Repetition =>
+  typeof value === 'string' && Object.hasOwn(REPETITIONS, value)
 
-const limitar = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-function normalizarSubtarefas(subtasks: unknown): Subtask[] {
+function normalizeSubtasks(subtasks: unknown): Subtask[] {
   if (!Array.isArray(subtasks)) return []
   return subtasks
     .filter(
       (sub: unknown): sub is { title: string; id?: unknown; done?: unknown } =>
-        ehObjeto(sub) && typeof sub.title === 'string',
+        isObject(sub) && typeof sub.title === 'string',
     )
     .map((sub) => ({
       ...sub,
-      id: ehTextoNaoVazio(sub.id) ? sub.id : v4(),
+      id: isNonEmptyText(sub.id) ? sub.id : v4(),
       title: sub.title,
       done: Boolean(sub.done),
     }))
@@ -75,19 +75,19 @@ function normalizarSubtarefas(subtasks: unknown): Subtask[] {
 
 const ehInteiro = (value: unknown): value is number => Number.isInteger(value)
 
-const ehInteiroEntre = (value: unknown, min: number, max: number): value is number =>
+const isIntegerBetween = (value: unknown, min: number, max: number): value is number =>
   ehInteiro(value) && value >= min && value <= max
 
-function normalizarPrazo(raw: Record<string, unknown>) {
+function normalizeDueDate(raw: Record<string, unknown>) {
   const dueDate = isValidDay(raw.dueDate) ? raw.dueDate : null
-  const repeat = dueDate !== null && ehRepeticao(raw.repeat) ? raw.repeat : null
-  const doPrazo = diaDaRotina(repeat, dueDate)
+  const repeat = dueDate !== null && isRepetition(raw.repeat) ? raw.repeat : null
+  const fromDueDate = routineDay(repeat, dueDate)
   return {
     dueDate,
     repeat,
-    repeatDay: repeat === 'mensal' && ehInteiroEntre(raw.repeatDay, 1, 31) ? raw.repeatDay : doPrazo.repeatDay,
+    repeatDay: repeat === 'mensal' && isIntegerBetween(raw.repeatDay, 1, 31) ? raw.repeatDay : fromDueDate.repeatDay,
     repeatWeekday:
-      repeat === 'semanal' && ehInteiroEntre(raw.repeatWeekday, 0, 6) ? raw.repeatWeekday : doPrazo.repeatWeekday,
+      repeat === 'semanal' && isIntegerBetween(raw.repeatWeekday, 0, 6) ? raw.repeatWeekday : fromDueDate.repeatWeekday,
   }
 }
 
@@ -96,36 +96,36 @@ function completar(raw: Record<string, unknown>, nowIso: string): Task {
 
   return {
     ...raw,
-    id: ehTextoNaoVazio(raw.id) ? raw.id : v4(),
+    id: isNonEmptyText(raw.id) ? raw.id : v4(),
     title: typeof raw.title === 'string' ? raw.title : '',
     description: typeof raw.description === 'string' ? raw.description : '',
     iscompleted,
-    createdAt: ehDataValida(raw.createdAt) ? raw.createdAt : nowIso,
-    completedAt: iscompleted && ehDataValida(raw.completedAt) ? raw.completedAt : null,
-    priority: isOneOf(PRIORIDADES, raw.priority) ? raw.priority : 'media',
-    subtasks: normalizarSubtarefas(raw.subtasks),
+    createdAt: isValidDate(raw.createdAt) ? raw.createdAt : nowIso,
+    completedAt: iscompleted && isValidDate(raw.completedAt) ? raw.completedAt : null,
+    priority: isOneOf(PRIORITIES, raw.priority) ? raw.priority : 'media',
+    subtasks: normalizeSubtasks(raw.subtasks),
     pomodorosEstimated: ehInteiro(raw.pomodorosEstimated)
-      ? limitar(raw.pomodorosEstimated, LIMITES.pomodorosMin, LIMITES.pomodorosMax)
+      ? clamp(raw.pomodorosEstimated, LIMITS.pomodorosMin, LIMITS.pomodorosMax)
       : 1,
     pomodorosDone: ehInteiro(raw.pomodorosDone) && raw.pomodorosDone >= 0 ? raw.pomodorosDone : 0,
-    focusMinutes: minutosDeFoco(raw.focusMinutes),
+    focusMinutes: focusMinutesOf(raw.focusMinutes),
     todaySince: isValidDay(raw.todaySince) ? raw.todaySince : null,
-    ...normalizarPrazo(raw),
-    nextId: ehTextoNaoVazio(raw.nextId) ? raw.nextId : null,
-    stepId: ehTextoNaoVazio(raw.stepId) ? raw.stepId : null,
+    ...normalizeDueDate(raw),
+    nextId: isNonEmptyText(raw.nextId) ? raw.nextId : null,
+    stepId: isNonEmptyText(raw.stepId) ? raw.stepId : null,
     study: raw.study === true,
-    reviewDays: isOneOf(PASSOS, raw.reviewDays) ? raw.reviewDays : null,
+    reviewDays: isOneOf(STAGES, raw.reviewDays) ? raw.reviewDays : null,
   }
 }
 
-export const normalizar = (raw: unknown, nowIso: string) => (ehObjeto(raw) ? completar(raw, nowIso) : null)
+export const normalizeTask = (raw: unknown, nowIso: string) => (isObject(raw) ? completar(raw, nowIso) : null)
 
-export function normalizarLista(raw: unknown, nowIso: string) {
+export function normalizeTasks(raw: unknown, nowIso: string) {
   if (!Array.isArray(raw)) return []
-  return raw.map((item) => normalizar(item, nowIso)).filter((item) => item !== null)
+  return raw.map((item) => normalizeTask(item, nowIso)).filter((item) => item !== null)
 }
 
-export function criarTarefa(
+export function createTask(
   title: string,
   description: string,
   nowIso: string,
@@ -135,6 +135,6 @@ export function criarTarefa(
   return completar({ ...extra, id, title, description, iscompleted: false, createdAt: nowIso }, nowIso)
 }
 
-export function criarSubtarefa(title: string, id = v4()): Subtask {
+export function createSubtask(title: string, id = v4()): Subtask {
   return { id, title, done: false }
 }

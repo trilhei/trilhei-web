@@ -10,16 +10,16 @@ import SessaoDeCartoes from './SessaoDeCartoes'
 function montar({ storage, cartoes, preferencias }) {
   const today = localDay(Date.now())
   const revisoes = carregarRevisoes(storage)
-  const doDia = cartoesDoDia(cartoes, { revisoes, escondidos: preferencias.escondidos, today })
+  const ofDay = cartoesDoDia(cartoes, { revisoes, escondidos: preferencias.escondidos, today })
   // Todo cartão funciona como flashcard. Sem esta troca, os que não servem no formato nunca sairiam da lista do dia
-  const formato = doDia.some((cartao) => serveEm(preferencias.formato, cartao)) ? preferencias.formato : 'flashcards'
+  const formato = ofDay.some((cartao) => serveEm(preferencias.formato, cartao)) ? preferencias.formato : 'flashcards'
   const { quantidade } = preferencias
-  return { ...montarSessao({ cartoes: doDia, revisoes, formato, quantidade, today, sorteio: Math.random }), formato }
+  return { ...montarSessao({ cartoes: ofDay, revisoes, formato, quantidade, today, sorteio: Math.random }), formato }
 }
 
 export default function RevisaoDoDia({ storage, cartoes, preferencias, onMudar }) {
   const navigate = useNavigate()
-  const [{ itens, formato, numero }, setSessao] = useState(() => ({
+  const [{ items, formato, numero }, setSessao] = useState(() => ({
     ...montar({ storage, cartoes, preferencias }),
     numero: 0,
   }))
@@ -28,7 +28,7 @@ export default function RevisaoDoDia({ storage, cartoes, preferencias, onMudar }
     setSessao({ ...montar({ storage, cartoes, preferencias }), numero: numero + 1 })
   }
 
-  if (itens.length === 0) return <Navigate to="/review" replace />
+  if (items.length === 0) return <Navigate to="/review" replace />
   return (
     <>
       <PageHeader>Review for today</PageHeader>
@@ -36,7 +36,7 @@ export default function RevisaoDoDia({ storage, cartoes, preferencias, onMudar }
       <SessaoDeCartoes
         key={numero}
         storage={storage}
-        itens={itens}
+        items={items}
         formato={formato}
         preferencias={preferencias}
         onMudar={onMudar}

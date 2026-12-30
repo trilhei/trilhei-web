@@ -38,12 +38,12 @@ describe('desfazer exclusão', () => {
 
   it('Desfazer devolve a tarefa à mesma posição, com todos os campos', async () => {
     const { router } = renderApp('/', { alertas })
-    const antes = ler('tasks')
+    const before = ler('tasks')
     await excluir(router, 'b')
     expect(ids()).toEqual(['a', 'c'])
     expect(screen.getByText('Task deleted').closest('[role=status]')).not.toBeNull()
     fireEvent.click(botao('Undo'))
-    expect(ler('tasks')).toEqual(antes)
+    expect(ler('tasks')).toEqual(before)
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
 

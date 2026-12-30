@@ -7,36 +7,36 @@ const DESLIGAR_MS = 1_000
 const AVISO_MS = 1_200
 const VOLUME_NO_AVISO = 0.2
 
-export function criarTocador(janela) {
+export function criarTocador(win) {
   let contexto = null
   let volumeGeral = null
   let atenuacao = null
   let avisoAte = 0
   let volume = SOM_PADRAO.volume
   let pedido = null
-  let vez = null
-  let atual = null
+  let turn = null
+  let current = null
   let desligamento = null
   const prontos = new Map()
 
   function abrirAudio() {
-    if (contexto || typeof janela.AudioContext !== 'function') return contexto
+    if (contexto || typeof win.AudioContext !== 'function') return contexto
     try {
-      contexto = new janela.AudioContext()
+      contexto = new win.AudioContext()
       volumeGeral = contexto.createGain()
       volumeGeral.gain.value = ganhoDe(volume)
       atenuacao = contexto.createGain()
       volumeGeral.connect(atenuacao)
       atenuacao.connect(contexto.destination)
       // No iPhone, diz ao sistema que é som contínuo, e não um efeito curto
-      if (janela.navigator.audioSession) janela.navigator.audioSession.type = 'playback'
+      if (win.navigator.audioSession) win.navigator.audioSession.type = 'playback'
     } catch {
       contexto = null
     }
     return contexto
   }
 
-  function acordar() {
+  function wake() {
     if (pedido === null || contexto === null || contexto.state === 'running') return
     contexto.resume().catch(() => {})
   }
@@ -61,18 +61,18 @@ export function criarTocador(janela) {
   }
 
   function calar() {
-    if (atual === null) return
-    const { fonte, entrada } = atual
+    if (current === null) return
+    const { fonte, entrada } = current
     const now = contexto.currentTime
     entrada.gain.cancelScheduledValues(now)
     entrada.gain.setValueAtTime(entrada.gain.value, now)
     entrada.gain.linearRampToValueAtTime(0, now + TRANSICAO)
     fonte.stop(now + TRANSICAO)
-    atual = null
+    current = null
   }
 
-  function soar() {
-    if (atual?.tipo === pedido) return
+  function sound() {
+    if (current?.tipo === pedido) return
     calar()
     const now = contexto.currentTime
     const fonte = contexto.createBufferSource()
@@ -84,47 +84,47 @@ export function criarTocador(janela) {
     fonte.connect(entrada)
     entrada.connect(volumeGeral)
     fonte.start()
-    atual = { tipo: pedido, fonte, entrada }
+    current = { tipo: pedido, fonte, entrada }
   }
 
   // Com o app em duas abas, a trava deixa só uma tocar. A outra assume quando esta para.
   function pedirVez() {
-    const { locks } = janela.navigator
+    const { locks } = win.navigator
     if (locks === undefined) {
-      vez = { chegou: true, devolver() {} }
+      turn = { chegou: true, devolver() {} }
       return
     }
     const desistencia = new AbortController()
     const minha = { chegou: false, devolver: () => desistencia.abort() }
-    vez = minha
+    turn = minha
     const guardar = () =>
-      new Promise((soltar) => {
-        minha.devolver = soltar
+      new Promise((release) => {
+        minha.devolver = release
         minha.chegou = true
-        if (vez === minha) soar()
-        else soltar()
+        if (turn === minha) sound()
+        else release()
       })
     locks.request(TRAVA, { signal: desistencia.signal }, guardar).catch(() => {})
   }
 
   return {
-    acordar,
-    tocar(tipo) {
+    wake,
+    play(tipo) {
       pedido = tipo
       clearTimeout(desligamento)
       if (contexto === null && abrirAudio() !== null) atenuar()
       if (contexto === null) return
-      acordar()
-      if (vez === null) pedirVez()
-      if (vez.chegou) soar()
+      wake()
+      if (turn === null) pedirVez()
+      if (turn.chegou) sound()
     },
     parar() {
       if (pedido === null) return
       pedido = null
       if (contexto === null) return
       calar()
-      vez?.devolver()
-      vez = null
+      turn?.devolver()
+      turn = null
       desligamento = setTimeout(() => contexto.suspend().catch(() => {}), DESLIGAR_MS)
     },
     // O aviso de início chega antes do ruído, então a hora fica guardada para quando ele abrir
@@ -132,8 +132,8 @@ export function criarTocador(janela) {
       avisoAte = Date.now() + AVISO_MS
       atenuar()
     },
-    mudarVolume(novo) {
-      volume = novo
+    mudarVolume(newItem) {
+      volume = newItem
       volumeGeral?.gain.setTargetAtTime(ganhoDe(volume), contexto.currentTime, 0.05)
     },
   }

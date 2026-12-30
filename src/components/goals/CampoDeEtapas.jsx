@@ -3,7 +3,7 @@ import { contar } from './rotulos'
 
 const ERROS_VISIVEIS = 3
 
-export default function CampoDeEtapas({ rotulo, value, list, onChange }) {
+export default function CampoDeEtapas({ label, value, list, onChange }) {
   const id = useId()
   const modulos = list.modulos.filter(({ nome }) => nome !== '').length
   const previa = [modulos > 0 && contar(modulos, 'module'), contar(list.etapas, 'step')].filter(Boolean).join(', ')
@@ -11,7 +11,7 @@ export default function CampoDeEtapas({ rotulo, value, list, onChange }) {
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-tinta-fraca">
-        {rotulo}
+        {label}
       </label>
       <textarea
         id={id}
@@ -24,9 +24,9 @@ export default function CampoDeEtapas({ rotulo, value, list, onChange }) {
       <p className="mt-1 text-sm text-tinta-fraca">One step per line. Start a line with # to name a module.</p>
       <div aria-live="polite" className="text-sm">
         {list.etapas + modulos > 0 && <p className="mt-1 font-medium">{previa}</p>}
-        {list.erros.slice(0, ERROS_VISIVEIS).map((erro) => (
-          <p key={erro} className="mt-1 text-tomate-escuro">
-            {erro}
+        {list.erros.slice(0, ERROS_VISIVEIS).map((error) => (
+          <p key={error} className="mt-1 text-tomate-escuro">
+            {error}
           </p>
         ))}
       </div>

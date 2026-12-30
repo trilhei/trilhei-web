@@ -4,28 +4,28 @@ import { TIPOS_DE_RUIDO, gerarRuido } from '@/sons/ruido'
 const TAXA = 16_000
 
 function sorteioFixo(semente = 7) {
-  let estado = semente
+  let state = semente
   return () => {
-    estado = (estado * 16_807) % 2_147_483_647
-    return estado / 2_147_483_647
+    state = (state * 16_807) % 2_147_483_647
+    return state / 2_147_483_647
   }
 }
 
-const gerar = (tipo) => gerarRuido(tipo, { taxa: TAXA, segundos: 4, sortear: sorteioFixo() })
+const gerar = (tipo) => gerarRuido(tipo, { taxa: TAXA, seconds: 4, sortear: sorteioFixo() })
 const rms = (amostras) => Math.sqrt(amostras.reduce((soma, v) => soma + v * v, 0) / amostras.length)
 
 // Potência média perto de uma frequência, pelo algoritmo de Goertzel em janelas curtas
-function potencia(amostras, frequencia) {
-  const janela = 1_024
-  const k = 2 * Math.cos((2 * Math.PI * frequencia) / TAXA)
+function potencia(amostras, frequency) {
+  const win = 1_024
+  const k = 2 * Math.cos((2 * Math.PI * frequency) / TAXA)
   let total = 0
   let janelas = 0
-  for (let inicio = 0; inicio + janela <= amostras.length; inicio += janela, janelas += 1) {
+  for (let start = 0; start + win <= amostras.length; start += win, janelas += 1) {
     let a = 0
     let b = 0
-    for (let i = 0; i < janela; i += 1) {
-      const peso = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / janela)
-      const c = amostras[inicio + i] * peso + k * a - b
+    for (let i = 0; i < win; i += 1) {
+      const peso = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / win)
+      const c = amostras[start + i] * peso + k * a - b
       b = a
       a = c
     }

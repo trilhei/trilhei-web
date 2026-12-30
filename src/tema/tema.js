@@ -1,4 +1,4 @@
-const CHAVE = 'tema'
+const KEY = 'tema'
 
 export const TEMAS = [
   { id: 'padrao', nome: 'Gray' },
@@ -13,7 +13,7 @@ export const normalizarTema = (raw) => (TEMAS.some(({ id }) => id === raw) ? raw
 
 export function carregarTema(storage) {
   try {
-    return normalizarTema(JSON.parse(storage.getItem(CHAVE)))
+    return normalizarTema(JSON.parse(storage.getItem(KEY)))
   } catch {
     return TEMA_PADRAO
   }
@@ -21,10 +21,10 @@ export function carregarTema(storage) {
 
 export function salvarTema(storage, tema) {
   try {
-    storage.setItem(CHAVE, JSON.stringify(tema))
+    storage.setItem(KEY, JSON.stringify(tema))
     return true
-  } catch (erro) {
-    console.error('Não foi possível salvar o tema escolhido.', erro)
+  } catch (error) {
+    console.error('Não foi possível salvar o tema escolhido.', error)
     return false
   }
 }
