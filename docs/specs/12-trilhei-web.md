@@ -1,7 +1,7 @@
 # Trilhei Web: o app no repositório novo
 
-**Situação:** rascunho
-**Aprovação:** pendente. Já foram escolhidos o nome (decisão 57), os repositórios (58), o TypeScript (62), a verificação automática (63) e a convivência com o app atual (64). As respostas de 30/12/2026 estão nas decisões 65 a 75. As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
+**Situação:** aprovada, ainda não construída
+**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos o nome (decisão 57), os repositórios (58), o TypeScript (62), a verificação automática (63) e a convivência com o app atual (64). As respostas de 30/12/2026 estão nas decisões 65 a 75. As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
 
 ## Problema
 
@@ -50,7 +50,7 @@ A [constituição](../constitution.md) só muda com aprovação. Aceitar esta es
 | Princípio | Hoje | Proposta |
 | --------- | ---- | -------- |
 | 4. A pessoa decide | O app só troca de versão com o aceite dela | O app não conclui nem apaga tarefa por conta própria. A versão nova entra sozinha na abertura seguinte, nunca com o app em uso |
-| 8. Dois idiomas | O app fala inglês. Conversa, documentos e commits são em português | O app fala inglês e português, e a pessoa escolhe. Código, documentos e commits são em inglês. A conversa e o resumo de cada aprovação são em português |
+| 8. Dois idiomas | O app fala inglês. Conversa, documentos e commits são em português | O app fala inglês e português, e a pessoa escolhe. Código, documentos, commits e nomes de branch são em inglês. A conversa, a descrição do PR e o resumo de cada aprovação são em português |
 
 ## Quem participa
 
@@ -206,15 +206,15 @@ Cada camada importa só as de baixo. Uma regra não sabe que existe React, e uma
 | Arquivo do app antigo | Aceito para sempre | Decisão 70 | s |
 | Idiomas | Inglês e português, pelo aparelho e com troca no menu | Decisão 69 | s |
 | Atualização | A versão nova entra na abertura seguinte | Decisão 72 | s |
-| Nome do endereço gratuito | `trilhei.vercel.app` | Não respondia em 30/12/2026, e só fica garantido ao criar o projeto. Se não estiver livre, a pessoa escolhe outro | n |
-| Tempo de convivência depois da troca | 30 dias de uso sem problema | Cobre um ciclo de metas e de revisões longas | n |
-| Repositório atual depois de arquivado | Público ou privado, decidido na parte 5 | Só faz diferença quando ele deixar de ser usado | n |
-| Ícone e cores | Os de hoje, com o nome novo | O pedido foi trocar o nome | n |
-| Nome curto no celular | "Trilhei" | Cabe embaixo do ícone | n |
-| Nome do arquivo exportado | `trilhei-AAAA-MM-DD.json` | Separa os arquivos dos dois apps | n |
-| Ferramenta de formatação | Escolhida no começo da parte 2 | Entra no mesmo PR da configuração, para o código mudar de forma uma vez só | n |
+| Nome do endereço gratuito | `trilhei.vercel.app` | Não respondia em 30/12/2026, e só fica garantido ao criar o projeto. Se não estiver livre, a pessoa escolhe outro | s |
+| Tempo de convivência depois da troca | 30 dias de uso sem problema | Cobre um ciclo de metas e de revisões longas | s |
+| Repositório atual depois de arquivado | Público ou privado, decidido na parte 5 | Só faz diferença quando ele deixar de ser usado | s |
+| Ícone e cores | Os de hoje, com o nome novo | O pedido foi trocar o nome | s |
+| Nome curto no celular | "Trilhei" | Cabe embaixo do ícone | s |
+| Nome do arquivo exportado | `trilhei-AAAA-MM-DD.json` | Separa os arquivos dos dois apps | s |
+| Ferramenta de formatação | Escolhida no começo da parte 2 | Entra no mesmo PR da configuração, para o código mudar de forma uma vez só | s |
 
-As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação.
+Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
 
 ## Histórias de usuário
 

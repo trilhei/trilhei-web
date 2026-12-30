@@ -1,7 +1,7 @@
 # Trilhei API: a base do servidor
 
-**Situação:** rascunho
-**Aprovação:** pendente. Já foram escolhidos Python com FastAPI (decisão 29), os repositórios (58), o padrão do servidor (59), a Lambda na AWS (60), o Neon (61) e a verificação automática (63). As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
+**Situação:** aprovada, ainda não construída
+**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os repositórios (58), o padrão do servidor (59), a Lambda na AWS (60), o Neon (61) e a verificação automática (63). As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
 
 ## Problema
 
@@ -107,19 +107,19 @@ O app vem primeiro. A parte 1 começa depois da etapa 2 do TypeScript no [app](1
 | `worker`, `scheduler`, WebSocket e Caddy | Ficam de fora | Nada no app usa | s |
 | Docker Compose | Sobe a API e o PostgreSQL no computador | São dois serviços | s |
 | Banco e hospedagem | Neon e Vercel, com a Lambda depois | Decisões 60 e 61 | s |
-| Publicação na Vercel | Pelo `Dockerfile`, que ela [aceita em beta](https://vercel.com/changelog/deploy-a-container-from-a-plain-dockerfile) | É a mesma imagem que vai para a Lambda. Se o beta falhar, a Vercel também roda FastAPI sem contêiner | n |
-| Endereço para o app | O app repassa `/api` ao servidor | O navegador vê um endereço só, e o cookie de login não precisa de regra mais frouxa | n |
-| Primeiro módulo | `health` fica em `src/`, sem pasta de domínio | Ele não tem regra nem tabela. O primeiro domínio de verdade é a conta | n |
-| Versão do Python | A estável mais nova que todas as bibliotecas aceitam, fixada no projeto | Evita trocar logo depois de começar | n |
+| Publicação na Vercel | Pelo `Dockerfile`, que ela [aceita em beta](https://vercel.com/changelog/deploy-a-container-from-a-plain-dockerfile) | É a mesma imagem que vai para a Lambda. Se o beta falhar, a Vercel também roda FastAPI sem contêiner | s |
+| Endereço para o app | O app repassa `/api` ao servidor | O navegador vê um endereço só, e o cookie de login não precisa de regra mais frouxa | s |
+| Primeiro módulo | `health` fica em `src/`, sem pasta de domínio | Ele não tem regra nem tabela. O primeiro domínio de verdade é a conta | s |
+| Versão do Python | A estável mais nova que todas as bibliotecas aceitam, fixada no projeto | Evita trocar logo depois de começar | s |
 | Nomes no contrato | Os mesmos nomes em inglês do app | Decisão 70. Não há conversão entre os dois | s |
-| Campos do JSON em `camelCase` | Sim | O app usa os campos como chegam | n |
+| Campos do JSON em `camelCase` | Sim | O app usa os campos como chegam | s |
 | Custo | Zero, com alerta antes de qualquer cobrança | Decisão 73 | s |
 | Hora de ir para a AWS | Só o servidor, depois de 30 dias de sincronização sem problema | Decisão 71 | s |
-| Formato dos erros | RFC 9457, com `code` e `requestId` | É um padrão aberto, e o app decide pelo código, não pelo texto | n |
-| Quando a migração roda | Um passo próprio, antes do código novo e com aceite | Uma função que sobe várias vezes ao mesmo tempo rodaria a migração mais de uma vez | n |
+| Formato dos erros | RFC 9457, com `code` e `requestId` | É um padrão aberto, e o app decide pelo código, não pelo texto | s |
+| Quando a migração roda | Um passo próprio, antes do código novo e com aceite | Uma função que sobe várias vezes ao mesmo tempo rodaria a migração mais de uma vez | s |
 | Licença do código | Nenhuma por enquanto | Dá para ler, e reutilizar pede permissão. Vale para os dois repositórios (decisão 74) | s |
 
-As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação.
+Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
 
 ## Padrão do servidor
 

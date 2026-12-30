@@ -1,7 +1,7 @@
 # Regras comuns aos dois repositórios
 
-**Situação:** rascunho
-**Aprovação:** pendente
+**Situação:** aprovada, ainda não construída
+**Aprovação:** em 30/12/2026 (decisão 76).
 **Vale para:** [`trilhei-web`](12-trilhei-web.md) e [`trilhei-api`](13-trilhei-api.md). Depois da aprovação, este texto vira a base de `CLAUDE.md`, `docs/constitution.md` e `docs/guidelines.md` de cada um
 
 ## Problema
@@ -32,14 +32,14 @@ Uma parte do código é escrita por agentes de IA, em sessões que não se lembr
 | Verificação e documentos | Iguais nos dois repositórios | Decisão 63 | s |
 | Push e PR | O agente faz sozinho, dentro de um plano aprovado. O merge é sempre um pedido da pessoa | Decisão 74 | s |
 | Revisão do PR | Um segundo agente, que não viu a conversa | Decisão 74 | s |
-| Idioma | Código, documentos, commits e PRs em inglês. Conversa e resumo de aprovação em português | Decisão 74 | s |
+| Idioma | Código, documentos, commits e nomes de branch em inglês. Conversa, descrição do PR e resumo de aprovação em português | Decisão 74 | s |
 | O que levar dos documentos | Só o que ainda vale, traduzido | O histórico continua em português no repositório atual, com link | s |
-| Cobertura de testes | Aparece no PR, sem número mínimo | Um critério de aceite sem teste barra a entrega, e uma porcentagem baixa não | n |
-| Tamanho de arquivo | Acima de 250 linhas, o PR explica | Cabe em todos os arquivos de código de hoje | n |
-| Padrões de projeto | Só quando resolvem um problema que já existe | Uma camada sem uso custa em toda mudança | n |
-| Numeração das decisões | As que valem seguem para o `trilhei-web` com o mesmo número, e as do servidor começam em `API-D1` | Um número citado hoje continua levando ao mesmo assunto | n |
+| Cobertura de testes | Aparece no PR, sem número mínimo | Um critério de aceite sem teste barra a entrega, e uma porcentagem baixa não | s |
+| Tamanho de arquivo | Acima de 250 linhas, o PR explica | Cabe em todos os arquivos de código de hoje | s |
+| Padrões de projeto | Só quando resolvem um problema que já existe | Uma camada sem uso custa em toda mudança | s |
+| Numeração das decisões | As que valem seguem para o `trilhei-web` com o mesmo número, e as do servidor começam em `API-D1` | Um número citado hoje continua levando ao mesmo assunto | s |
 
-As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação.
+Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
 
 **Vale só para os repositórios novos.** No atual, push e PR continuam só com pedido, e os documentos seguem em português.
 
@@ -72,6 +72,9 @@ Cada etapa produz um texto e para em um aceite. A etapa seguinte não começa se
 | Atualizar o documento do que mudou | Mudar escopo, contrato ou formato de dado | Commitar segredo ou dado pessoal |
 | Apontar um problema fora da tarefa | Criar recurso pago ou mexer em produção | Dizer que testou o que não testou |
 
+- **Commit:** `type(scope): description`, em inglês, simples e objetivo, no imperativo e com até 72 caracteres. Um corpo curto entra só quando o motivo não é óbvio. Exemplo: `fix(goals): keep finished steps after import`
+- **Branch:** `type/short-description`, em inglês. Exemplo: `feat/language-menu`
+- **PR:** título em inglês, no formato do commit, e descrição em português
 - **Antes do push:** testes, lint, tipos e build passam na máquina. Cada push gera uma publicação de teste na Vercel, então o agente junta os commits e envia uma vez por entrega
 - **Uma tarefa por branch, e uma sessão por branch.** Duas sessões não editam os mesmos arquivos.
 - **Regra que falta é perguntada.** Se a resposta não muda o que a pessoa vê, o que é gravado nem o contrato, o agente escolhe o caminho mais simples e anota a escolha no PR.

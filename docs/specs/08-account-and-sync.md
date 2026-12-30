@@ -1,7 +1,7 @@
 # Conta e sincronização
 
-**Situação:** rascunho. Volta ao plano depois do [app novo](12-trilhei-web.md) (decisão 65)
-**Aprovação:** pendente. Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](13-trilhei-api.md)
+**Situação:** aprovada, ainda não construída. Volta ao plano depois do [app novo](12-trilhei-web.md) (decisão 65)
+**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](13-trilhei-api.md)
 
 ## Problema
 
@@ -117,7 +117,7 @@ A pessoa responsável usa a sincronização desde a parte 4, e não há prazo de
 | Repositórios | Dois, públicos e na mesma organização: `trilhei-web` e `trilhei-api` | Decisão 58 | s |
 | Padrão do servidor | Monólito modular, com uma pasta por domínio | Decisão 59 | s |
 | Banco | PostgreSQL no Neon, em São Paulo | Decisão 61. Tem plano gratuito, dorme sem uso e tem [região no Brasil](https://neon.com/docs/introduction/regions) | s |
-| Hospedagem no começo | Vercel, no mesmo endereço do app, em São Paulo | [Um projeto gratuito usa uma região](https://vercel.com/docs/functions/configuring-functions/region.md), e o mesmo endereço evita liberar acesso entre sites | n |
+| Hospedagem no começo | Vercel, no mesmo endereço do app, em São Paulo | [Um projeto gratuito usa uma região](https://vercel.com/docs/functions/configuring-functions/region.md), e o mesmo endereço evita liberar acesso entre sites | s |
 | Mudança para a AWS | Só o servidor, depois de 30 dias de sincronização sem problema. O app fica na Vercel | Decisão 71. O endereço do app não muda | s |
 | Quem usa | A pessoa responsável e até 10 convidados adultos | Decisão 65 | s |
 | Uso sem conta | Continua igual ao de hoje | Ninguém é obrigado a enviar dados, e o app abre sem servidor | s |
@@ -131,12 +131,12 @@ A pessoa responsável usa a sincronização desde a parte 4, e não há prazo de
 | Tarefa excluída em um aparelho e alterada em outro | Continua excluída, e a versão alterada fica guardada por 30 dias | Decisão 68 | s |
 | Custo | Zero, com alerta. A cópia diária pode custar centavos | O plano gratuito do banco [suspende o serviço em vez de cobrar](https://neon.com/faqs/free-plan-limits-and-quotas) | s |
 | Medir uso | Só a data da última sincronização de cada conta | Decisão 73 | s |
-| Tamanho da senha | 15 caracteres ou mais, sem exigir símbolo | Uma frase longa é mais fácil de lembrar e mais difícil de adivinhar. Vale mais para quem não liga o autenticador | n |
-| Validade dos links | Convite por 7 dias, e senha nova por 1 hora | Dá tempo de o convidado abrir, e um link de senha esquecido em uma conversa deixa de valer | n |
-| Depois de sair, usar sem conta | A tela de entrar tem essa opção, que abre um espaço separado e vazio | Mantém a conta opcional sem mostrar as tarefas de quem saiu | n |
-| Versão antiga do app | O servidor a aceita por 30 dias depois de uma mudança | Cobre quem abre o app pouco | n |
+| Tamanho da senha | 15 caracteres ou mais, sem exigir símbolo | Uma frase longa é mais fácil de lembrar e mais difícil de adivinhar. Vale mais para quem não liga o autenticador | s |
+| Validade dos links | Convite por 7 dias, e senha nova por 1 hora | Dá tempo de o convidado abrir, e um link de senha esquecido em uma conversa deixa de valer | s |
+| Depois de sair, usar sem conta | A tela de entrar tem essa opção, que abre um espaço separado e vazio | Mantém a conta opcional sem mostrar as tarefas de quem saiu | s |
+| Versão antiga do app | O servidor a aceita por 30 dias depois de uma mudança | Cobre quem abre o app pouco | s |
 
-As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação.
+Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
 
 ## Um ou dois repositórios
 
