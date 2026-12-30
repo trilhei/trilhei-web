@@ -27,7 +27,7 @@ const answeredItems = (id, acertos, erros = 0) =>
       .map((cartao, i) => [cartao.id, { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 }]),
   )
 const status = (id, revisoes, list = cartoes) => conceptStatus(conceptById(id), list, revisoes)
-const sugerido = (revisoes) => suggestedConcept(path, { cartoes, revisoes })?.id
+const suggested = (revisoes) => suggestedConcept(path, { cartoes, revisoes })?.id
 
 describe('conteúdo das trilhas', () => {
   it('a primeira trilha tem os seis conceitos na ordem aprovada', () => {
@@ -71,7 +71,7 @@ describe('conceptStatus', () => {
     ['1 de 6 respondido', [1, 0], 'learning'],
     ['só um erro', [0, 1], 'learning'],
     ['5 respondidos, 3 certos', [3, 2], 'learning'],
-    ['5 respondidos, 4 certos', [4, 1], 'firme'],
+    ['5 respondidos, 4 certos', [4, 1], 'solid'],
   ])('%s', (_, [acertos, erros], esperado) => {
     expect(status('so-processos', answeredItems('so-processos', acertos, erros))).toBe(esperado)
   })
@@ -90,13 +90,13 @@ describe('conceptStatus', () => {
 
 describe('suggestedConcept', () => {
   it('é o primeiro da ordem que não está firme, mesmo com outro à frente já firme', () => {
-    expect(sugerido({})).toBe('so-processos')
-    expect(sugerido(answeredItems('bd-transacoes', 6))).toBe('so-processos')
-    expect(sugerido(answeredItems('so-processos', 5))).toBe('so-memoria')
+    expect(suggested({})).toBe('so-processos')
+    expect(suggested(answeredItems('bd-transacoes', 6))).toBe('so-processos')
+    expect(suggested(answeredItems('so-processos', 5))).toBe('so-memoria')
   })
 
   describe('para quem segue', () => {
-    const HOJE = '2026-12-29'
+    const TODAY = '2026-12-29'
     const doConceito = (id, feitaEm = null) => ({ id: `e-${id}`, titulo: id, conceitoId: id, feitaEm })
     const seguindo = (...etapas) => {
       const goal = normalizeGoal({ id: 'm', nome: 'T', trilhaId: path.id, modulos: [{ id: 'x', nome: '', etapas }] })
@@ -104,7 +104,7 @@ describe('suggestedConcept', () => {
     }
 
     it('é a próxima etapa pendente da meta, na ordem dela', () => {
-      expect(seguindo(doConceito('so-memoria', HOJE), doConceito('eng-falhas'), doConceito('py-tarefas'))).toBe(
+      expect(seguindo(doConceito('so-memoria', TODAY), doConceito('eng-falhas'), doConceito('py-tarefas'))).toBe(
         'eng-falhas',
       )
       expect(seguindo(doConceito('so-memoria'), doConceito('eng-falhas'))).toBe('so-memoria')
@@ -115,12 +115,12 @@ describe('suggestedConcept', () => {
     })
 
     it('sem etapa pendente com conceito, não sugere nada', () => {
-      expect(seguindo(doConceito('so-memoria', HOJE), { id: 'e', titulo: 'Minha' })).toBeUndefined()
+      expect(seguindo(doConceito('so-memoria', TODAY), { id: 'e', titulo: 'Minha' })).toBeUndefined()
     })
   })
 
   it('com todos firmes, não sugere nada', () => {
-    expect(sugerido(Object.assign({}, ...path.conceitos.map(({ id }) => answeredItems(id, 6))))).toBeUndefined()
+    expect(suggested(Object.assign({}, ...path.conceitos.map(({ id }) => answeredItems(id, 6))))).toBeUndefined()
   })
 })
 

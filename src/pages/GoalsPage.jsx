@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import BarraDoApp from '../components/BarraDoApp'
+import AppBar from '../components/AppBar'
 import Button from '../components/Button'
 import Title from '../components/Title'
-import { FOLHA } from '../components/folha'
-import CartaoDaMeta from '../components/goals/CartaoDaMeta'
-import FormularioDaMeta from '../components/goals/FormularioDaMeta'
+import { SHEET } from '../components/sheet'
+import GoalCard from '../components/goals/GoalCard'
+import GoalForm from '../components/goals/GoalForm'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useGoals } from '../goals/goalsContext'
@@ -32,13 +32,13 @@ export default function GoalsPage() {
   const concluidas = metas.filter((goal) => !aberta(goal))
 
   const listar = (items) => (
-    <ul className={`${FOLHA} px-1 py-1`}>
+    <ul className={`${SHEET} px-1 py-1`}>
       {items.map((goal) => (
-        <CartaoDaMeta
+        <GoalCard
           key={goal.id}
           goal={goal}
           today={today}
-          onAlternar={() => (aberta(goal) ? complete(goal.id) : reopen(goal.id))}
+          onToggle={() => (aberta(goal) ? complete(goal.id) : reopen(goal.id))}
         />
       ))}
     </ul>
@@ -47,7 +47,7 @@ export default function GoalsPage() {
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-5">
-        <BarraDoApp />
+        <AppBar />
         <div className="flex items-center justify-between gap-3">
           <Title>Goals</Title>
           {!criando && (
@@ -60,7 +60,7 @@ export default function GoalsPage() {
                   Calendar
                 </Link>
               )}
-              <Button variante="principal" onClick={() => setCriando(true)}>
+              <Button variant="primary" onClick={() => setCriando(true)}>
                 New goal
               </Button>
             </div>
@@ -68,21 +68,21 @@ export default function GoalsPage() {
         </div>
 
         {corrupted && (
-          <p role="alert" className={`${FOLHA} p-4 text-sm`}>
+          <p role="alert" className={`${SHEET} p-4 text-sm`}>
             Your goals could not be opened. A copy of the damaged data was kept in this browser. Your tasks are safe.
           </p>
         )}
 
         {criando && (
-          <FormularioDaMeta
+          <GoalForm
             today={today}
-            onSalvar={(data) => navigate(`/goals/${create(data)}`)}
-            onCancelar={() => setCriando(false)}
+            onSave={(data) => navigate(`/goals/${create(data)}`)}
+            onCancel={() => setCriando(false)}
           />
         )}
 
         {metas.length === 0 && !criando && (
-          <p className={`${FOLHA} p-6 text-center text-tinta-fraca`}>
+          <p className={`${SHEET} p-6 text-center text-tinta-fraca`}>
             No goals yet. Add a course or a project, and do a little every day.
           </p>
         )}

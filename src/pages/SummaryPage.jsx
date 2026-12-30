@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import BarraDoApp from '../components/BarraDoApp'
+import AppBar from '../components/AppBar'
 import Title from '../components/Title'
-import { BOTAO_DE_ICONE, FOLHA } from '../components/folha'
+import { ICON_BUTTON, SHEET } from '../components/sheet'
 import { weekDays, formatMinutes, weekRows, minutesPerDay } from '../focuses/summary'
 import { loadFocuses } from '../focuses/storage'
 import { useNow } from '../hooks/useNow'
@@ -10,8 +10,8 @@ import { localDay, monthAndDay } from '../lib/dates'
 import { useTasks } from '../tasks/TasksContext'
 
 const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const cartao = `${FOLHA} space-y-4 p-4 sm:p-5`
-const seta = `${BOTAO_DE_ICONE} disabled:opacity-30 disabled:hover:bg-transparent`
+const cartao = `${SHEET} space-y-4 p-4 sm:p-5`
+const arrow = `${ICON_BUTTON} disabled:opacity-30 disabled:hover:bg-transparent`
 
 const passed = ({ deleted, review, estimated, doneCount }) => !deleted && !review && doneCount > estimated
 
@@ -37,7 +37,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        <BarraDoApp />
+        <AppBar />
         <Title>Weekly summary</Title>
 
         <div className={cartao}>
@@ -45,7 +45,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
             <button
               type="button"
               aria-label="Previous week"
-              className={seta}
+              className={arrow}
               onClick={() => setDeslocamento(offset - 1)}
             >
               <ChevronLeftIcon aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
               type="button"
               aria-label="Next week"
               disabled={offset === 0}
-              className={seta}
+              className={arrow}
               onClick={() => setDeslocamento(offset + 1)}
             >
               <ChevronRightIcon aria-hidden="true" />

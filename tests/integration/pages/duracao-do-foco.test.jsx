@@ -4,7 +4,7 @@ import { renderApp } from '../../helpers/renderApp'
 
 const MIN = 60_000
 const botao = (name) => screen.getByRole('button', { name })
-const opcao = (n) => screen.getByRole('radio', { name: `${n} minutes` })
+const option = (n) => screen.getByRole('radio', { name: `${n} minutes` })
 const options = () => {
   const group = screen.queryByRole('group', { name: 'Focus minutes' })
   return group ? within(group).getAllByRole('radio') : []
@@ -30,16 +30,16 @@ describe('duração do foco por tarefa', () => {
   it('tarefa antiga vem com 25, e escolher 10 muda o timer na hora e grava só nela', () => {
     renderApp('/task/a')
     expect(options().map((radio) => radio.value)).toEqual(['5', '10', '20', '25', '30'])
-    expect(opcao(25)).toBeChecked()
+    expect(option(25)).toBeChecked()
     expect(tempo()).toBe('25:00')
-    fireEvent.click(opcao(10))
+    fireEvent.click(option(10))
     expect(tempo()).toBe('10:00')
     expect(read('tasks').map(({ focusMinutes }) => focusMinutes)).toEqual([10, 25])
   })
 
   it('some com o foco rodando ou pausado, e Restart traz de volta', () => {
     renderApp('/task/a')
-    fireEvent.click(opcao(10))
+    fireEvent.click(option(10))
     fireEvent.click(botao('Start'))
     act(() => vi.advanceTimersByTime(3 * MIN))
     expect(options()).toHaveLength(0)
@@ -47,14 +47,14 @@ describe('duração do foco por tarefa', () => {
     expect(options()).toHaveLength(0)
     expect(tempo()).toBe('07:00')
     fireEvent.click(botao('Restart'))
-    expect(opcao(10)).toBeChecked()
+    expect(option(10)).toBeChecked()
     expect(tempo()).toBe('10:00')
     expect(read('focos')).toBeNull()
   })
 
   it('um foco de 10 minutos soma 1 pomodoro e 10 minutos, e a próxima herda a duração', () => {
     const { unmount } = renderApp('/task/a')
-    fireEvent.click(opcao(10))
+    fireEvent.click(option(10))
     fireEvent.click(botao('Start'))
     act(() => vi.advanceTimersByTime(10 * MIN + 1000))
     expect(screen.getByText('1 of 1 pomodoros')).toBeInTheDocument()
@@ -69,7 +69,7 @@ describe('duração do foco por tarefa', () => {
 
   it('com o app fechado, o foco conta com a duração escolhida', () => {
     const app = renderApp('/task/a')
-    fireEvent.click(opcao(5))
+    fireEvent.click(option(5))
     fireEvent.click(botao('Start'))
     app.unmount()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 6))

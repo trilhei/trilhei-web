@@ -13,9 +13,9 @@ describe('normalizeCard', () => {
   })
 
   it('um cartão no formato antigo, sem afirmações, continua valendo', () => {
-    const antigas = alternativas.map(({ texto, certa, motivo }) => ({ texto, certa, motivo }))
-    const cartao = normalizeCard({ ...valido, alternativas: antigas })
-    expect(cartao.alternativas).toEqual(antigas.map((option) => ({ ...option, afirmacao: '' })))
+    const oldOnes = alternativas.map(({ texto, certa, motivo }) => ({ texto, certa, motivo }))
+    const cartao = normalizeCard({ ...valido, alternativas: oldOnes })
+    expect(cartao.alternativas).toEqual(oldOnes.map((option) => ({ ...option, afirmacao: '' })))
   })
 
   it('aceita uma pergunta aberta, com resposta e sem alternativas', () => {

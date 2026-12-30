@@ -11,16 +11,16 @@ import {
 
 // Os testes seguem as histórias das especificações 5, 6 e 7. O número é o do critério de aceite
 const QUARTA = new Date(2026, 11, 30, 9, 0)
-const HOJE = '2026-12-30'
+const TODAY = '2026-12-30'
 const MIN = 60_000
-const record = (data) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-27', vezes: 1, erros: 0, ...data })
+const record = (data) => ({ passo: 1, proxima: TODAY, ultima: '2026-12-27', vezes: 1, erros: 0, ...data })
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
 const study = (extra) => ({
   id: 'a',
   title: 'Networks',
   description: 'Chapter 2',
   study: true,
-  todaySince: HOJE,
+  todaySince: TODAY,
   ...extra,
 })
 const pergunta = (page) => page.getByRole('group', { name: 'Review it again?' })
@@ -45,7 +45,7 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
     page,
   }) => {
     await salvarNoNavegador(page, {
-      tasks: [{ id: 'a', title: 'Read', todaySince: HOJE }],
+      tasks: [{ id: 'a', title: 'Read', todaySince: TODAY }],
       cartoes: ['x', 'y', 'z'].map((id) => ({
         id,
         assunto: 'Cooking',

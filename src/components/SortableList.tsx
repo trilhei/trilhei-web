@@ -2,7 +2,7 @@ import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { DragEndEvent } from '@dnd-kit/core'
 import SortableItem from './SortableItem'
-import { useSensoresDeArraste } from './arraste'
+import { useDragSensors } from './drag'
 import type { ReactNode } from 'react'
 
 type Props<T> = {
@@ -22,7 +22,7 @@ export default function SortableList<T extends { id: string }>({
   className = '',
   itemClassName = '',
 }: Props<T>) {
-  const sensors = useSensoresDeArraste()
+  const sensors = useDragSensors()
 
   function onDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return

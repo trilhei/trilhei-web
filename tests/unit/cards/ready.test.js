@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { TOPICS, loadReadyCards } from '@/cards/catalog'
-import apresentacao from '@/cards/introduction.json'
+import introductions from '@/cards/introduction.json'
 import { LEVELS } from '@/cards/model'
 
 let cartoes
@@ -20,8 +20,8 @@ describe('cartões prontos', () => {
   it.each(['redes', 'engenharia', 'nuvem', 'banco', 'estruturas', 'sistemas', 'seguranca', 'matematica'])(
     '%s tem 10 cartões em cada nível',
     (id) => {
-      const doAssunto = cartoes.filter(({ assunto }) => assunto === id)
-      expect(LEVELS.map((nivel) => doAssunto.filter((c) => c.nivel === nivel).length)).toEqual([10, 10, 10])
+      const ofTopic = cartoes.filter(({ assunto }) => assunto === id)
+      expect(LEVELS.map((nivel) => ofTopic.filter((c) => c.nivel === nivel).length)).toEqual([10, 10, 10])
     },
   )
 
@@ -44,8 +44,8 @@ describe('cartões prontos', () => {
   })
 
   it('CARTAO-08: Logic and math tem cinco temas, com dois cartões de cada nível', () => {
-    const doAssunto = cartoes.filter(({ assunto }) => assunto === 'matematica')
-    const porTema = Object.groupBy(doAssunto, ({ tema }) => tema)
+    const ofTopic = cartoes.filter(({ assunto }) => assunto === 'matematica')
+    const porTema = Object.groupBy(ofTopic, ({ tema }) => tema)
     expect(Object.keys(porTema).sort()).toEqual([
       'Conjuntos e relações',
       'Contagem e probabilidade',
@@ -70,10 +70,10 @@ describe('cartões prontos', () => {
       ]),
     )
     const explicados = Object.fromEntries(
-      Object.entries(apresentacao).map(([id, item]) => [id, Object.keys(item.temas).sort()]),
+      Object.entries(introductions).map(([id, item]) => [id, Object.keys(item.temas).sort()]),
     )
     expect(explicados).toEqual(temas)
-    const textos = Object.values(apresentacao).flatMap((item) => [item.texto, ...Object.values(item.temas)])
+    const textos = Object.values(introductions).flatMap((item) => [item.texto, ...Object.values(item.temas)])
     expect(textos.filter((texto) => texto.length < 40 || texto.length > 200)).toEqual([])
   })
 

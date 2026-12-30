@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CalendarIcon } from 'lucide-react'
 import Button from './Button'
-import { FOLHA } from './folha'
+import { SHEET } from './sheet'
 import { localDay } from '../lib/dates'
 import { LIMITS } from '../tasks/model'
 import { REPETITIONS, dueText } from '../tasks/dueDate'
@@ -9,13 +9,13 @@ import type { MouseEvent } from 'react'
 import type { Repetition } from '../tasks/dueDate'
 import type { SyntheticEvent } from 'react'
 
-const HOJE = 'today'
-const REPETICAO_PADRAO = 'diaria'
+const TODAY = 'today'
+const DEFAULT_REPETITION = 'diaria'
 
 const field =
   'flex min-h-10 items-center gap-1.5 rounded-xl bg-fundo px-3 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-tinta'
 
-function abrirCalendario({ currentTarget }: MouseEvent<HTMLInputElement>) {
+function openCalendar({ currentTarget }: MouseEvent<HTMLInputElement>) {
   try {
     currentTarget.showPicker()
   } catch {
@@ -30,15 +30,15 @@ type AddTaskProps = {
 
 function AddTask({ today, onTaskSubmit }: AddTaskProps) {
   const [title, setTitle] = useState('')
-  // Enquanto a pessoa não escolhe um dia, o prazo acompanha o relógio e muda à meia-noite
-  const [prazo, setPrazo] = useState<string | null>(HOJE)
-  const [repeat, setRepeat] = useState<Repetition | ''>(REPETICAO_PADRAO)
+  // Until the person picks a day, the due date follows the clock and changes at midnight
+  const [due, setDue] = useState<string | null>(TODAY)
+  const [repeat, setRepeat] = useState<Repetition | ''>(DEFAULT_REPETITION)
   const [error, setError] = useState('')
-  const dueDate = prazo === HOJE ? today : prazo
+  const dueDate = due === TODAY ? today : due
 
-  // Usar <form> + onSubmit faz o Enter também adicionar a tarefa
+  // With a form, Enter also adds the task
   function handleSubmit(event: SyntheticEvent) {
-    event.preventDefault() // impede o navegador de recarregar a página
+    event.preventDefault()
 
     if (title.trim() === '') {
       setError('Enter a task title.')
@@ -46,17 +46,17 @@ function AddTask({ today, onTaskSubmit }: AddTaskProps) {
     }
 
     onTaskSubmit(title.trim(), {
-      dueDate: prazo === HOJE ? localDay(Date.now()) : prazo,
-      repeat: prazo === null ? null : repeat || null,
+      dueDate: due === TODAY ? localDay(Date.now()) : due,
+      repeat: due === null ? null : repeat || null,
     })
     setTitle('')
-    setPrazo(HOJE)
-    setRepeat(REPETICAO_PADRAO)
+    setDue(TODAY)
+    setRepeat(DEFAULT_REPETITION)
     setError('')
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`${FOLHA} p-2`}>
+    <form onSubmit={handleSubmit} className={`${SHEET} p-2`}>
       <div className="flex items-center gap-2">
         <input
           type="text"
@@ -70,7 +70,7 @@ function AddTask({ today, onTaskSubmit }: AddTaskProps) {
           }}
           className="min-h-10 min-w-0 flex-1 rounded-xl px-2 outline-none placeholder:text-tinta-fraca focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
         />
-        <Button type="submit" variante="principal">
+        <Button type="submit" variant="primary">
           Add
         </Button>
       </div>
@@ -88,8 +88,8 @@ function AddTask({ today, onTaskSubmit }: AddTaskProps) {
             aria-label="Due date"
             max="9999-12-31"
             value={dueDate ?? ''}
-            onClick={abrirCalendario}
-            onChange={(event) => setPrazo(event.target.value || null)}
+            onClick={openCalendar}
+            onChange={(event) => setDue(event.target.value || null)}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
         </span>

@@ -9,9 +9,9 @@ describe('TestSiteNotice', () => {
 
   it.each(['/', '/goals', '/review'])(
     'WEB-01.8: warns on %s that data on the test site can be deleted',
-    async (caminho) => {
+    async (path) => {
       vi.stubEnv('VITE_TEST_SITE', 'true')
-      renderApp(caminho)
+      renderApp(path)
       expect(await screen.findByText(AVISO)).toBeInTheDocument()
     },
   )

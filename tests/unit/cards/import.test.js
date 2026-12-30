@@ -19,9 +19,11 @@ const cartao = (extra) => ({
 describe('lerArquivoDeCartoes, no formato do app', () => {
   it('lê os cartões e o progresso', () => {
     const record = { passo: 1, proxima: '2027-01-01', ultima: '2026-12-29', vezes: 1, erros: 0 }
-    const lido = read({ cartoes: [cartao()], revisoes: { 'meu-1': record } })
-    expect(lido).toMatchObject({ incomplete: 0, withoutReason: 0, revisoes: { 'meu-1': record } })
-    expect(lido.cartoes).toEqual([expect.objectContaining({ id: 'meu-1', assunto: 'docker', tipo: 'alternativas' })])
+    const cardsFile = read({ cartoes: [cartao()], revisoes: { 'meu-1': record } })
+    expect(cardsFile).toMatchObject({ incomplete: 0, withoutReason: 0, revisoes: { 'meu-1': record } })
+    expect(cardsFile.cartoes).toEqual([
+      expect.objectContaining({ id: 'meu-1', assunto: 'docker', tipo: 'alternativas' }),
+    ])
   })
 
   it.each([
@@ -35,11 +37,11 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
   })
 
   it('deixa de fora e conta o que não tem pergunta ou resposta', () => {
-    const lido = read({
+    const cardsFile = read({
       cartoes: [cartao(), cartao({ id: 'x', pergunta: '' }), cartao({ id: 'y', alternativas: [] }), null],
     })
-    expect(lido.cartoes).toHaveLength(1)
-    expect(lido.incomplete).toBe(3)
+    expect(cardsFile.cartoes).toHaveLength(1)
+    expect(cardsFile.incomplete).toBe(3)
   })
 
   it('conta os cartões com alguma alternativa sem motivo', () => {
@@ -134,12 +136,12 @@ describe('lerArquivoDeCartoes, no formato da página de estudos', () => {
   })
 
   it('um cartão quebrado conta como incompleto, sem derrubar os outros', () => {
-    const lido = read({
+    const cardsFile = read({
       ...page,
       docker: [...page.docker, null, { id: 'z', q: 'Sem opções?' }, { id: 'w', w: 'only' }],
     })
-    expect(lido.cartoes).toHaveLength(3)
-    expect(lido.incomplete).toBe(3)
+    expect(cardsFile.cartoes).toHaveLength(3)
+    expect(cardsFile.incomplete).toBe(3)
   })
 })
 

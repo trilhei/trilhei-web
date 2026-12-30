@@ -11,13 +11,13 @@ import {
 
 // Os testes seguem as histórias de spec 7 (link em docs/specs/README.md). O número é o do critério de aceite
 const TERCA = new Date(2026, 11, 29, 9, 0)
-const HOJE = '2026-12-29'
+const TODAY = '2026-12-29'
 const TOMORROW = '2026-12-30'
 const CARTAO = 'redes-roteador-olha'
 
-const record = (data) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 1, erros: 0, ...data })
-const opcao = (page, group, nome) => page.getByRole('group', { name: group }).getByText(nome, { exact: true })
-const comecar = (page) => page.getByRole('button', { name: 'Start' }).click()
+const record = (data) => ({ passo: 1, proxima: TODAY, ultima: '2026-12-26', vezes: 1, erros: 0, ...data })
+const option = (page, group, nome) => page.getByRole('group', { name: group }).getByText(nome, { exact: true })
+const begin = (page) => page.getByRole('button', { name: 'Start' }).click()
 const next = (page) => page.getByRole('button', { name: 'Next' }).click()
 const resultado = (page) => page.getByRole('status', { name: 'Result' })
 
@@ -91,10 +91,10 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
   test('2 e 3: "Advanced" mostra 10 cartões, e a sessão só traz os avançados', async ({ page }) => {
     await prepararRevisao(page, { formato: 'alternativas' })
     await expect(page.getByText('30 cards', { exact: true })).toBeVisible()
-    await opcao(page, 'Level', 'Advanced').click()
+    await option(page, 'Level', 'Advanced').click()
     await expect(page.getByText('10 cards', { exact: true })).toBeVisible()
-    await opcao(page, 'Cards', 'All').click()
-    await comecar(page)
+    await option(page, 'Cards', 'All').click()
+    await begin(page)
     const seen = await acertarTudo(page, 10, 'alternativas')
     expect(new Set(seen.map(({ id }) => id)).size).toBe(10)
     expect(seen.map(({ nivel }) => nivel)).toEqual(Array(10).fill('avancado'))
@@ -102,15 +102,15 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
 
   test('5: trocar o nível depois de responder muda a contagem e continua salvo', async ({ page }) => {
     await prepararRevisao(page, { formato: 'alternativas' })
-    await opcao(page, 'Level', 'Advanced').click()
-    await comecar(page)
+    await option(page, 'Level', 'Advanced').click()
+    await begin(page)
     await (await respostaCerta(page, 'alternativas')).click()
     await page.getByLabel('Card level').selectOption('Beginner')
     await page.getByRole('button', { name: 'End session' }).click()
     await expect(page.getByText('9 cards', { exact: true })).toBeVisible()
     await page.reload()
     await expect(page.getByText('9 cards', { exact: true })).toBeVisible()
-    await opcao(page, 'Level', 'Beginner').click()
+    await option(page, 'Level', 'Beginner').click()
     await expect(page.getByText('11 cards', { exact: true })).toBeVisible()
   })
 
@@ -121,7 +121,7 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
     await page.goto('/review/English')
     await expect(page.getByText('1 card', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Start' })).toBeEnabled()
-    await opcao(page, 'Level', 'Beginner').click()
+    await option(page, 'Level', 'Beginner').click()
     await expect(page.getByText('No cards here yet')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Start' })).toBeDisabled()
   })
@@ -130,13 +130,13 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
     await prepararRevisao(page, { formato: 'alternativas' })
     await expect(page.getByRole('radio', { name: 'For you' })).toBeChecked()
     await expect(page.getByText('Your level in Networks: Beginner')).toBeVisible()
-    await comecar(page)
+    await begin(page)
     const primeira = await acertarTudo(page, 10, 'alternativas')
     expect(new Set(primeira.map(({ nivel }) => nivel))).toEqual(new Set(['iniciante']))
 
     await page.getByRole('button', { name: 'New session' }).click()
     await expect(page.getByText('Your level in Networks: Intermediate')).toBeVisible()
-    await comecar(page)
+    await begin(page)
     expect((await cartaoDaTela(page)).nivel).toBe('intermediario')
 
     const revisoes = await lerDoNavegador(page, 'revisoes')
@@ -154,7 +154,7 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     page,
   }) => {
     const total = await prepararRevisao(page, { tema: 'DNS', formato: 'alternativas' })
-    await comecar(page)
+    await begin(page)
     const errado = await cartaoDaTela(page)
     await errar(page)
     await expect(resultado(page)).toContainText('Not quite')
@@ -163,7 +163,7 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     await expect(reasons.getByText('Your answer')).toHaveCount(1)
     for (const { motivo } of errado.alternativas) await expect(reasons).toContainText(motivo.replaceAll('`', ''))
     expect(await lerDoNavegador(page, 'revisoes')).toEqual({
-      [errado.id]: { passo: 0, proxima: TOMORROW, ultima: HOJE, vezes: 1, erros: 1 },
+      [errado.id]: { passo: 0, proxima: TOMORROW, ultima: TODAY, vezes: 1, erros: 1 },
     })
     await next(page)
 
@@ -187,11 +187,11 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     await salvarNoNavegador(page, { revisoes: { [CARTAO]: record() } })
     await prepararRevisao(page, { formato: 'alternativas' })
     await expect(page.getByText('30 cards, 1 to review today')).toBeVisible()
-    await comecar(page)
+    await begin(page)
     expect((await cartaoDaTela(page)).id).toBe(CARTAO)
   })
 
-  for (const [formato, passo, depois, proxima] of [
+  for (const [formato, passo, later, proxima] of [
     ['alternativas', 1, 2, '2027-01-05'],
     ['alternativas', 2, 3, '2027-01-13'],
     ['verdadeiro-falso', 1, 2, '2027-01-05'],
@@ -201,20 +201,20 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     test(`6 e 13: acertar em ${formato} no passo ${passo} marca a volta para ${proxima}`, async ({ page }) => {
       await salvarNoNavegador(page, { revisoes: { [CARTAO]: record({ passo }) } })
       await prepararRevisao(page, { formato })
-      await comecar(page)
+      await begin(page)
       expect((await cartaoDaTela(page)).id).toBe(CARTAO)
       await (await respostaCerta(page, formato)).click()
-      expect((await lerDoNavegador(page, 'revisoes'))[CARTAO]).toMatchObject({ passo: depois, proxima })
+      expect((await lerDoNavegador(page, 'revisoes'))[CARTAO]).toMatchObject({ passo: later, proxima })
     })
   }
 
   test('8: praticar fora da data avisa que é treino e não muda a revisão, nem no erro', async ({ page }) => {
     const total = await prepararRevisao(page, { tema: 'DNS', formato: 'alternativas' })
-    await comecar(page)
+    await begin(page)
     await acertarTudo(page, total, 'alternativas')
     const before = await lerDoNavegador(page, 'revisoes')
     await page.getByRole('button', { name: 'New session' }).click()
-    await comecar(page)
+    await begin(page)
     await expect(page.getByText('Practice: the review date stays the same.')).toBeVisible()
     await errar(page)
     expect(await lerDoNavegador(page, 'revisoes')).toEqual(before)
@@ -222,8 +222,8 @@ test.describe('CARTAO-03: sessão de revisão', () => {
 
   test('12: em "True or false", de 40% a 60% das afirmações são verdadeiras', async ({ page }) => {
     await prepararRevisao(page, { formato: 'verdadeiro-falso' })
-    await opcao(page, 'Cards', '20').click()
-    await comecar(page)
+    await option(page, 'Cards', '20').click()
+    await begin(page)
     let trueOnes = 0
     const seen = new Set()
     while (seen.size < 20) {
@@ -239,10 +239,10 @@ test.describe('CARTAO-03: sessão de revisão', () => {
 
   test('14: nível, formato, quantidade e tempo continuam escolhidos em outro assunto', async ({ page }) => {
     await page.goto('/review/redes')
-    await opcao(page, 'Level', 'Intermediate').click()
-    await opcao(page, 'Format', 'True or false').click()
-    await opcao(page, 'Cards', '20').click()
-    await opcao(page, 'Time limit', 'On').click()
+    await option(page, 'Level', 'Intermediate').click()
+    await option(page, 'Format', 'True or false').click()
+    await option(page, 'Cards', '20').click()
+    await option(page, 'Time limit', 'On').click()
     await page.goto('/review/docker')
     for (const nome of ['Intermediate', 'True or false', '20 cards', 'On']) {
       await expect(page.getByRole('radio', { name: nome, exact: true })).toBeChecked()
@@ -254,15 +254,15 @@ test.describe('CARTAO-04: tempo por questão', () => {
   test('1 e 8: começa desligado, sem relógio na tela', async ({ page }) => {
     await page.goto('/review/redes')
     await expect(page.getByRole('radio', { name: 'Off' })).toBeChecked()
-    await comecar(page)
+    await begin(page)
     await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
     await expect(page.getByRole('status', { name: 'Time left' })).toHaveCount(0)
   })
 
   test('4: responder para o relógio, e a explicação espera a pessoa', async ({ page }) => {
     await prepararRevisao(page, { formato: 'alternativas' })
-    await opcao(page, 'Time limit', 'On').click()
-    await comecar(page)
+    await option(page, 'Time limit', 'On').click()
+    await begin(page)
     await expect(page.getByText('30 s')).toBeVisible()
     await page.clock.runFor(5000)
     await (await respostaCerta(page, 'alternativas')).click()
@@ -273,8 +273,8 @@ test.describe('CARTAO-04: tempo por questão', () => {
 
   test('6: em "Flashcards", o fim do tempo vira o cartão e deixa a pessoa responder', async ({ page }) => {
     await prepararRevisao(page, { formato: 'flashcards' })
-    await opcao(page, 'Time limit', 'On').click()
-    await comecar(page)
+    await option(page, 'Time limit', 'On').click()
+    await begin(page)
     await page.clock.runFor(31_000)
     await expect(resultado(page)).toContainText('Time is up')
     expect(await lerDoNavegador(page, 'revisoes')).toBeNull()
@@ -283,14 +283,14 @@ test.describe('CARTAO-04: tempo por questão', () => {
   })
 
   test('7: com o app fora da tela, o tempo para', async ({ page }) => {
-    const mostrar = (visivel) =>
+    const mostrar = (visible) =>
       page.evaluate((value) => {
         Object.defineProperty(document, 'hidden', { configurable: true, get: () => !value })
         document.dispatchEvent(new Event('visibilitychange'))
-      }, visivel)
+      }, visible)
     await prepararRevisao(page, { formato: 'verdadeiro-falso' })
-    await opcao(page, 'Time limit', 'On').click()
-    await comecar(page)
+    await option(page, 'Time limit', 'On').click()
+    await begin(page)
     await page.clock.runFor(5000)
     await mostrar(false)
     await page.clock.runFor(60_000)
@@ -305,7 +305,7 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     page,
   }) => {
     const cartao = { id: 'meu', assunto: 'Docker', pergunta: 'Old question?', resposta: 'Yes' }
-    await salvarNoNavegador(page, { revisoes: { meu: record({ passo: 3, proxima: '2027-01-20', ultima: HOJE }) } })
+    await salvarNoNavegador(page, { revisoes: { meu: record({ passo: 3, proxima: '2027-01-20', ultima: TODAY }) } })
     await page.goto('/cards')
     await enviar(page, { cartoes: [cartao] })
     await page.getByRole('button', { name: 'Import' }).click()
@@ -369,7 +369,7 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     await enviar(page, { cartoes: [{ id: 'x', assunto: 'Tests', pergunta: ataque, resposta: ataque }] })
     await page.getByRole('button', { name: 'Import' }).click()
     await page.goto('/review/Tests')
-    await comecar(page)
+    await begin(page)
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(ataque)
     await page.getByRole('button', { name: 'Show answer' }).click()
     await expect(page.getByTestId('resposta')).toHaveText(ataque)

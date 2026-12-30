@@ -4,13 +4,13 @@ import { PencilIcon, TrashIcon } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import Button from '../components/Button'
 import PomodoroTimer from '../components/PomodoroTimer'
-import DescricaoDaTarefa from '../components/DescricaoDaTarefa'
+import TaskDescription from '../components/TaskDescription'
 import DueDateField from '../components/DueDateField'
 import EstimateStepper from '../components/EstimateStepper'
 import PrioritySelect from '../components/PrioritySelect'
 import SubtaskList from '../components/SubtaskList'
 import TitleEditor from '../components/TitleEditor'
-import { FOLHA } from '../components/folha'
+import { SHEET } from '../components/sheet'
 import { conceptById, conceptAddress } from '../cards/paths'
 import { formatCreatedAt } from '../lib/dates'
 import { stepOfTask, goalOfStep } from '../goals/taskLink'
@@ -18,7 +18,7 @@ import { useGoals } from '../goals/goalsContext'
 import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
 
-const cartao = `${FOLHA} p-4 sm:p-5`
+const cartao = `${SHEET} p-4 sm:p-5`
 
 function Detalhes({ task }) {
   const navigate = useNavigate()
@@ -54,7 +54,7 @@ function Detalhes({ task }) {
         action={
           !editando && (
             <Button
-              variante="discreto"
+              variant="subtle"
               className="-mr-2 px-0 hover:bg-apagado"
               aria-label="Edit title"
               title="Edit title"
@@ -82,12 +82,12 @@ function Detalhes({ task }) {
       )}
 
       {concept !== undefined && (
-        <Button variante="principal" className="w-full" onClick={estudar}>
+        <Button variant="primary" className="w-full" onClick={estudar}>
           Study this topic
         </Button>
       )}
 
-      <DescricaoDaTarefa
+      <TaskDescription
         description={task.description}
         onChange={(description) => setDescription(task.id, description)}
       />
@@ -138,7 +138,7 @@ function Detalhes({ task }) {
 
       <div className="flex items-center justify-between gap-3 px-1">
         <p className="text-sm text-tinta-fraca">{formatCreatedAt(task.createdAt)}</p>
-        <Button variante="perigo" className="-mr-3" onClick={remove}>
+        <Button variant="danger" className="-mr-3" onClick={remove}>
           <TrashIcon className="h-5 w-5" aria-hidden="true" />
           Delete task
         </Button>
@@ -161,7 +161,7 @@ export default function TaskPage() {
         ) : (
           <>
             <PageHeader>Task not found</PageHeader>
-            <Button variante="principal" className="w-full" onClick={() => navigate('/')}>
+            <Button variant="primary" className="w-full" onClick={() => navigate('/')}>
               Back to the list
             </Button>
           </>

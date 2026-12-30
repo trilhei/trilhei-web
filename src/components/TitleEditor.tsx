@@ -42,7 +42,7 @@ export default function TitleEditor({ title: current, onSave, onCancel }: Props)
       {error && <p className="text-sm text-tomate-escuro">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variante="principal">
+        <Button type="submit" variant="primary">
           Save
         </Button>
       </div>

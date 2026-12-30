@@ -4,7 +4,7 @@ import { createTask, normalizeTask } from '@/tasks/model'
 import { nextDate, dueBadge } from '@/tasks/dueDate'
 import { tasksReducer } from '@/tasks/tasksReducer'
 
-const HOJE = '2026-12-23' // quarta-feira
+const TODAY = '2026-12-23' // quarta-feira
 const NOW = new Date(2026, 11, 23, 10, 0).toISOString()
 const task = (extra) => ({ ...createTask('Regar', '', NOW, 'a'), ...extra })
 const complete = (tasks, id = 'a', nextId = 'n', now = NOW) => tasksReducer(tasks, { type: 'toggle', id, now, nextId })
@@ -24,14 +24,14 @@ describe('campos de prazo em normalizar', () => {
       dueDate: null,
       repeat: null,
     })
-    expect(normalizeTask({ id: 'v', dueDate: HOJE, repeat: 'constructor' }, NOW)).toMatchObject({
-      dueDate: HOJE,
+    expect(normalizeTask({ id: 'v', dueDate: TODAY, repeat: 'constructor' }, NOW)).toMatchObject({
+      dueDate: TODAY,
       repeat: null,
     })
   })
 
   it('repetição semanal sem dia da semana válido usa o do prazo, e a tarefa antiga também', () => {
-    const semanal = { id: 'v', dueDate: HOJE, repeat: 'semanal' }
+    const semanal = { id: 'v', dueDate: TODAY, repeat: 'semanal' }
     for (const repeatWeekday of [undefined, 7, -1, '1']) {
       expect(normalizeTask({ ...semanal, repeatWeekday }, NOW).repeatWeekday).toBe(3)
     }
@@ -40,7 +40,7 @@ describe('campos de prazo em normalizar', () => {
   })
 
   it('repetição mensal sem dia válido usa o dia do prazo', () => {
-    expect(normalizeTask({ id: 'v', dueDate: HOJE, repeat: 'mensal', repeatDay: 99 }, NOW).repeatDay).toBe(23)
+    expect(normalizeTask({ id: 'v', dueDate: TODAY, repeat: 'mensal', repeatDay: 99 }, NOW).repeatDay).toBe(23)
     expect(normalizeTask({ id: 'v', dueDate: '2026-02-28', repeat: 'mensal', repeatDay: 31 }, NOW).repeatDay).toBe(31)
   })
 })
@@ -52,35 +52,35 @@ describe('seloDePrazo e Hoje', () => {
     ['2026-12-24', 'Due Dec 24', false],
     ['2027-01-05', 'Due Jan 5, 2027', false],
   ])('prazo %s: %s', (dueDate, texto, inToday) => {
-    expect(dueBadge(task({ dueDate }), HOJE).texto).toBe(texto)
-    expect(isInToday(task({ dueDate }), HOJE)).toBe(inToday)
+    expect(dueBadge(task({ dueDate }), TODAY).texto).toBe(texto)
+    expect(isInToday(task({ dueDate }), TODAY)).toBe(inToday)
   })
 
   it('sem prazo ou concluída não tem selo', () => {
-    expect(dueBadge(task(), HOJE)).toBeNull()
-    expect(dueBadge(task({ dueDate: HOJE, iscompleted: true }), HOJE)).toBeNull()
+    expect(dueBadge(task(), TODAY)).toBeNull()
+    expect(dueBadge(task({ dueDate: TODAY, iscompleted: true }), TODAY)).toBeNull()
   })
 
   it('a que vencia e foi concluída hoje continua em Hoje até o dia virar', () => {
-    const done = task({ dueDate: HOJE, iscompleted: true, completedAt: NOW })
-    expect(isInToday(done, HOJE)).toBe(true)
+    const done = task({ dueDate: TODAY, iscompleted: true, completedAt: NOW })
+    expect(isInToday(done, TODAY)).toBe(true)
     expect(isInToday(done, '2026-12-24')).toBe(false)
   })
 })
 
 describe('nextDate', () => {
   it.each([
-    ['diária', { dueDate: HOJE, repeat: 'diaria' }, HOJE, '2026-12-24'],
-    ['diária atrasada', { dueDate: '2026-12-01', repeat: 'diaria' }, HOJE, '2026-12-24'],
+    ['diária', { dueDate: TODAY, repeat: 'diaria' }, TODAY, '2026-12-24'],
+    ['diária atrasada', { dueDate: '2026-12-01', repeat: 'diaria' }, TODAY, '2026-12-24'],
     ['dias úteis na sexta', { dueDate: '2026-12-25', repeat: 'uteis' }, '2026-12-25', '2026-12-28'],
-    ['semanal', { dueDate: HOJE, repeat: 'semanal' }, HOJE, '2026-12-30'],
-    ['semanal atrasada mantém o dia da semana', { dueDate: '2026-12-01', repeat: 'semanal' }, HOJE, '2026-12-29'],
-    ['semanal que cairia hoje vai para a seguinte', { dueDate: '2026-12-16', repeat: 'semanal' }, HOJE, '2026-12-30'],
-    ['concluída antes do prazo', { dueDate: '2026-12-30', repeat: 'semanal' }, HOJE, '2027-01-06'],
+    ['semanal', { dueDate: TODAY, repeat: 'semanal' }, TODAY, '2026-12-30'],
+    ['semanal atrasada mantém o dia da semana', { dueDate: '2026-12-01', repeat: 'semanal' }, TODAY, '2026-12-29'],
+    ['semanal que cairia hoje vai para a seguinte', { dueDate: '2026-12-16', repeat: 'semanal' }, TODAY, '2026-12-30'],
+    ['concluída antes do prazo', { dueDate: '2026-12-30', repeat: 'semanal' }, TODAY, '2027-01-06'],
     ['mensal sem dia 31', { dueDate: '2027-01-31', repeat: 'mensal', repeatDay: 31 }, '2027-01-31', '2027-02-28'],
     ['mensal volta ao dia 31', { dueDate: '2027-02-28', repeat: 'mensal', repeatDay: 31 }, '2027-02-28', '2027-03-31'],
     ['mensal em ano bissexto', { dueDate: '2028-01-30', repeat: 'mensal', repeatDay: 30 }, '2028-01-30', '2028-02-29'],
-    ['mensal atrasada', { dueDate: '2026-09-10', repeat: 'mensal', repeatDay: 10 }, HOJE, '2027-01-10'],
+    ['mensal atrasada', { dueDate: '2026-09-10', repeat: 'mensal', repeatDay: 10 }, TODAY, '2027-01-10'],
   ])('%s', (_, campos, today, esperada) => {
     expect(nextDate(campos, today)).toBe(esperada)
   })
@@ -88,9 +88,9 @@ describe('nextDate', () => {
 
 describe('concluir uma tarefa que se repete', () => {
   const semanal = task({
-    dueDate: HOJE,
+    dueDate: TODAY,
     repeat: 'semanal',
-    todaySince: HOJE,
+    todaySince: TODAY,
     pomodorosDone: 3,
     priority: 'alta',
     subtasks: [{ id: 's', title: 'Encher', done: true }],
@@ -116,12 +116,12 @@ describe('concluir uma tarefa que se repete', () => {
   })
 
   it('sem repetição, só conclui', () => {
-    expect(complete([task({ dueDate: HOJE })])).toHaveLength(1)
+    expect(complete([task({ dueDate: TODAY })])).toHaveLength(1)
   })
 
   it('reabrir remove a próxima intocada, mesmo depois de salvar e carregar', () => {
-    const salvas = JSON.parse(JSON.stringify(complete([semanal]))).map((t) => normalizeTask(t, NOW))
-    expect(complete(salvas).map((t) => t.id)).toEqual(['a'])
+    const saved = JSON.parse(JSON.stringify(complete([semanal]))).map((t) => normalizeTask(t, NOW))
+    expect(complete(saved).map((t) => t.id)).toEqual(['a'])
   })
 
   it('reabrir mantém a próxima já mexida, e concluir de novo não duplica', () => {

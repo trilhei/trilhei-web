@@ -3,7 +3,7 @@ import { TrashIcon } from 'lucide-react'
 import Button from './Button'
 import Input from './Input'
 import SortableList from './SortableList'
-import { BOTAO_DE_ICONE } from './folha'
+import { ICON_BUTTON } from './sheet'
 import { LIMITS } from '../tasks/model'
 import type { Subtask } from '../tasks/model'
 import type { SyntheticEvent } from 'react'
@@ -17,20 +17,20 @@ type Props = {
 }
 
 export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMove }: Props) {
-  const [titulo, setTitulo] = useState('')
-  const [error, setErro] = useState('')
+  const [titulo, setTitle] = useState('')
+  const [error, setError] = useState('')
   const doneItems = subtasks.filter((sub) => sub.done).length
   const current = subtasks.find((sub) => !sub.done)
 
   function handleSubmit(event: SyntheticEvent) {
     event.preventDefault()
     if (titulo.trim() === '') {
-      setErro('Enter a step.')
+      setError('Enter a step.')
       return
     }
     onAdd(titulo.trim())
-    setTitulo('')
-    setErro('')
+    setTitle('')
+    setError('')
   }
 
   return (
@@ -89,7 +89,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
             <button
               type="button"
               aria-label={`Delete step: ${sub.title}`}
-              className={BOTAO_DE_ICONE}
+              className={ICON_BUTTON}
               onClick={() => onRemove(sub.id)}
             >
               <TrashIcon className="h-5 w-5" aria-hidden="true" />
@@ -106,8 +106,8 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
           maxLength={LIMITS.subtask}
           value={titulo}
           onChange={(event) => {
-            setTitulo(event.target.value)
-            if (error) setErro('')
+            setTitle(event.target.value)
+            if (error) setError('')
           }}
         />
         <Button type="submit" className="shrink-0">

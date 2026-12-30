@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import BarraDoApp from '../components/BarraDoApp'
+import AppBar from '../components/AppBar'
 import Title from '../components/Title'
-import CargaDosCartoes from '../components/review/CargaDosCartoes'
-import Catalogo from '../components/review/Catalogo'
-import EstudoDoAssunto from '../components/review/EstudoDoAssunto'
-import RevisaoDoDia from '../components/review/RevisaoDoDia'
-import { REVISAO_DO_DIA, TODOS_OS_ASSUNTOS } from '../components/review/rotulos'
+import CardsLoading from '../components/review/CardsLoading'
+import Catalog from '../components/review/Catalog'
+import TopicStudy from '../components/review/TopicStudy'
+import DailyReview from '../components/review/DailyReview'
+import { DAILY_REVIEW, ALL_TOPICS } from '../components/review/labels'
 import { loadReadyCards } from '../cards/catalog'
 import { loadPreferences, loadReviews, savePreferences } from '../cards/storage'
 import { conceptById, pathAddress, conceptAddress, pathOfConcept, pathById } from '../cards/paths'
@@ -26,8 +26,8 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
   const [preferencias, setPreferencias] = useState(() => loadPreferences(storage))
   const { escondidos } = preferencias
 
-  function mudarPreferencias(mudanca) {
-    const newItems = { ...preferencias, ...mudanca }
+  function mudarPreferencias(change) {
+    const newItems = { ...preferencias, ...change }
     setPreferencias(newItems)
     savePreferences(storage, newItems)
   }
@@ -38,38 +38,43 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
   }
 
   function study() {
-    if (assunto === REVISAO_DO_DIA) {
+    if (assunto === DAILY_REVIEW) {
       return (
-        <RevisaoDoDia storage={storage} cartoes={cartoes} preferencias={preferencias} onMudar={mudarPreferencias} />
+        <DailyReview
+          storage={storage}
+          cartoes={cartoes}
+          preferencias={preferencias}
+          onPreferencesChange={mudarPreferencias}
+        />
       )
     }
-    const todos = assunto === TODOS_OS_ASSUNTOS
+    const todos = assunto === ALL_TOPICS
     const concept = conceptById(choice.get('concept'))
-    const doAssunto = concept?.assunto === assunto ? concept : undefined
+    const ofTopic = concept?.assunto === assunto ? concept : undefined
     const path = pathById(choice.get('path'))
     // Esconder organiza o catálogo. Quem chega pela trilha escolheu estudar este conceito
     const escondido = escondidos.includes(assunto)
-    const liberado = !escondido || (doAssunto !== undefined && path !== undefined)
+    const liberado = !escondido || (ofTopic !== undefined && path !== undefined)
     const existe = todos || (liberado && cartoes.some((cartao) => cartao.assunto === assunto))
     // Um assunto escondido só abre por uma trilha, então a base dele leva à trilha em que está
-    const enderecoDaBase = (base) =>
+    const addressOfBasic = (base) =>
       conceptAddress(base, (path ?? (escondidos.includes(base.assunto) ? pathOfConcept(base) : undefined))?.id)
     if (!existe) return <Navigate to={CATALOGO} replace />
     return (
-      <EstudoDoAssunto
+      <TopicStudy
         key={visita}
         storage={storage}
         cartoes={cartoes}
         assunto={todos ? null : assunto}
-        temaInicial={doAssunto?.tema}
-        voltarPara={path === undefined ? CATALOGO : pathAddress(path)}
+        initialTheme={ofTopic?.tema}
+        backTo={path === undefined ? CATALOGO : pathAddress(path)}
         preferencias={
           escondido ? { ...preferencias, escondidos: escondidos.filter((id) => id !== assunto) } : preferencias
         }
         today={today}
-        enderecoDaBase={enderecoDaBase}
-        onMudar={mudarPreferencias}
-        onEsconder={escondido ? undefined : esconder}
+        addressOfBasic={addressOfBasic}
+        onPreferencesChange={mudarPreferencias}
+        onHide={escondido ? undefined : esconder}
       />
     )
   }
@@ -77,17 +82,17 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
   function catalogo() {
     return (
       <>
-        <BarraDoApp />
+        <AppBar />
         <Title>Review cards</Title>
         {cartoes === null ? (
-          <CargaDosCartoes failed={failed} onTentarDeNovo={retry} />
+          <CardsLoading failed={failed} onRetry={retry} />
         ) : (
-          <Catalogo
+          <Catalog
             cartoes={cartoes}
             revisoes={loadReviews(storage)}
             escondidos={escondidos}
             today={today}
-            onMostrar={(id) => mudarPreferencias({ escondidos: escondidos.filter((other) => other !== id) })}
+            onShow={(id) => mudarPreferencias({ escondidos: escondidos.filter((other) => other !== id) })}
           />
         )}
       </>

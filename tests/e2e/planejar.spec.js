@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test'
 import { cartao, comTarefas, levarAte, pegar, tarefasSalvas } from './helpers'
 
 const MANHA = new Date(2026, 11, 23, 9, 0)
-const HOJE = '2026-12-23'
+const TODAY = '2026-12-23'
 const section = (page, name) => page.getByRole('region', { name, exact: true })
 const items = (page, name) => section(page, name).getByRole('listitem')
 
 const list = [
-  { id: 'a', title: 'Alpha', dueDate: HOJE, repeat: 'semanal' },
-  { id: 'b', title: 'Beta', todaySince: HOJE },
+  { id: 'a', title: 'Alpha', dueDate: TODAY, repeat: 'semanal' },
+  { id: 'b', title: 'Beta', todaySince: TODAY },
   { id: 'c', title: 'Gamma', dueDate: '2026-12-30' },
   { id: 'd', title: 'Delta' },
 ]
@@ -34,12 +34,12 @@ test('UC-11: arrastar de Later para o topo de Today, com o mesmo prazo, e reenco
 test('o card acompanha o ponteiro até a outra seção', async ({ page }) => {
   await pegar(page, 'Delta')
   await levarAte(page, cartao(page, 'Alpha'))
-  const alvo = await cartao(page, 'Alpha').boundingBox()
+  const target = await cartao(page, 'Alpha').boundingBox()
   const copy = page.locator('[aria-hidden="true"][inert]').filter({ hasText: 'Delta' })
   await expect
     .poll(async () => {
       const { y, height } = await copy.boundingBox()
-      return Math.abs(y + height / 2 - (alvo.y + alvo.height / 2))
+      return Math.abs(y + height / 2 - (target.y + target.height / 2))
     })
     .toBeLessThan(2)
   await page.keyboard.press('Escape')
@@ -75,7 +75,7 @@ test('UC-11: arrastar para Later a que vence hoje adia para amanhã, e Undo devo
 })
 
 test('a seção vazia aparece como destino durante o arraste', async ({ page }) => {
-  await comTarefas(page, [{ id: 'b', title: 'Beta', todaySince: HOJE }])
+  await comTarefas(page, [{ id: 'b', title: 'Beta', todaySince: TODAY }])
   await expect(section(page, 'Later')).toHaveCount(0)
   await pegar(page, 'Beta')
   await expect(section(page, 'Later')).toContainText('Drop here to do it later.')

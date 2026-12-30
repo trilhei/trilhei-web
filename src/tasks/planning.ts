@@ -3,7 +3,7 @@ import { isInToday } from './today'
 import { isDueByToday } from './dueDate'
 import type { Task } from './model'
 
-export type DaySection = 'today' | 'depois'
+export type DaySection = 'today' | 'later'
 
 export type Neighbors = { beforeId?: string | null; afterId?: string | null }
 
@@ -11,7 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 const tomorrow = (today: string) => dayOf(msOfDay(today) + DAY_MS)
 
-export const sectionOfTask = (task: Task, today: string): DaySection => (isInToday(task, today) ? 'today' : 'depois')
+export const sectionOfTask = (task: Task, today: string): DaySection => (isInToday(task, today) ? 'today' : 'later')
 
 export function inSection(task: Task, section: DaySection, today: string): Task {
   if (task.iscompleted || sectionOfTask(task, today) === section) return task

@@ -1,29 +1,36 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { GripVerticalIcon } from 'lucide-react'
-import { BOTAO_DE_ICONE } from './folha'
+import { ICON_BUTTON } from './sheet'
 import type { ReactNode } from 'react'
 
-const paraCss = (t: { x: number; y: number } | null) => (t ? `translate3d(${t.x}px, ${t.y}px, 0)` : undefined)
+const toCss = (t: { x: number; y: number } | null) => (t ? `translate3d(${t.x}px, ${t.y}px, 0)` : undefined)
 
-const LINHA =
+const ROW =
   'relative before:pointer-events-none before:absolute before:inset-x-3 before:h-0.5 before:rounded-full before:bg-destaque'
-const ONDE_ENTRA = { before: `${LINHA} before:-top-px`, depois: `${LINHA} before:-bottom-px` }
+const PLACEMENT = { before: `${ROW} before:-top-px`, later: `${ROW} before:-bottom-px` }
 
-const EM_ARRASTE = {
-  direto: 'relative z-10 rounded-xl bg-cartao shadow-lg',
-  comCopia: 'opacity-30',
+const DRAGGING = {
+  direct: 'relative z-10 rounded-xl bg-cartao shadow-lg',
+  withCopy: 'opacity-30',
 }
 
 type Props = {
   id: string
   label: string
   className?: string
-  marca?: 'before' | 'depois' | null
-  arraste?: 'direto' | 'comCopia'
+  marker?: 'before' | 'later' | null
+  dragStyle?: 'direct' | 'withCopy'
   children: ReactNode
 }
 
-export default function SortableItem({ id, label, className = '', marca = null, arraste = 'direto', children }: Props) {
+export default function SortableItem({
+  id,
+  label,
+  className = '',
+  marker = null,
+  dragStyle = 'direct',
+  children,
+}: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })
@@ -31,9 +38,9 @@ export default function SortableItem({ id, label, className = '', marca = null, 
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: paraCss(transform), transition }}
-      className={`flex items-center ${isDragging ? EM_ARRASTE[arraste] : ''} ${
-        marca ? ONDE_ENTRA[marca] : ''
+      style={{ transform: toCss(transform), transition }}
+      className={`flex items-center ${isDragging ? DRAGGING[dragStyle] : ''} ${
+        marker ? PLACEMENT[marker] : ''
       } ${className}`}
     >
       {children}
@@ -41,7 +48,7 @@ export default function SortableItem({ id, label, className = '', marca = null, 
         type="button"
         ref={setActivatorNodeRef}
         aria-label={`Drag: ${label}`}
-        className={`${BOTAO_DE_ICONE} touch-none cursor-grab active:cursor-grabbing`}
+        className={`${ICON_BUTTON} touch-none cursor-grab active:cursor-grabbing`}
         {...attributes}
         {...listeners}
       >

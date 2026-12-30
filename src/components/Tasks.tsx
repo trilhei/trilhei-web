@@ -1,48 +1,48 @@
 import { useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { GripVerticalIcon } from 'lucide-react'
-import SecaoDoDia from './SecaoDoDia'
-import LinhaDaRevisao from './review/LinhaDaRevisao'
+import TaskSection from './TaskSection'
+import ReviewRow from './review/ReviewRow'
 import TaskCard from './TaskCard'
-import { colisaoEntreSecoes, coordenadasEntreSecoes, destinoDoArraste, useSensoresDeArraste } from './arraste'
-import { BOTAO_DE_ICONE, FOLHA } from './folha'
+import { collisionBetweenSections, coordinatesBetweenSections, dropTarget, useDragSensors } from './drag'
+import { ICON_BUTTON, SHEET } from './sheet'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { completedBefore, completedByDay, isInToday, todayProgress, todayBadge } from '../tasks/today'
 import type { Neighbors } from '../tasks/planning'
 import type { DragMoveEvent, UniqueIdentifier } from '@dnd-kit/core'
-import type { DropTarget } from './arraste'
-import type { Progress } from './TaskCard'
+import type { DropTarget } from './drag'
+import type { TimerStatus } from './TaskCard'
 import type { Task } from '../tasks/model'
 import type { DaySection } from '../tasks/planning'
 
-type Target = DropTarget & { mudaDeSecao: boolean }
+type Target = DropTarget & { changesSection: boolean }
 
-const mesmoAlvo = (a: Target | null, b: Target | null) =>
+const sameTarget = (a: Target | null, b: Target | null) =>
   a?.section === b?.section && a?.beforeId === b?.beforeId && a?.afterId === b?.afterId
 
 type TasksProps = {
   tasks: Task[]
-  paraRevisar?: number
-  andamentoDe: (id: string) => Progress | null
-  metaDe: (task: Task) => string | null
+  dueCount?: number
+  progressOf: (id: string) => TimerStatus | null
+  goalOf: (task: Task) => string | null
   onTaskClick: (id: string) => void
   onPlan: (id: string, section: DaySection, neighbors?: Neighbors) => void
 }
 
-function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPlan }: TasksProps) {
+function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }: TasksProps) {
   const now = useNow()
-  const sensors = useSensoresDeArraste(coordenadasEntreSecoes)
-  const [verConcluidas, setVerConcluidas] = useState(false)
-  const [arrastada, setArrastada] = useState<UniqueIdentifier | null>(null)
-  const [alvo, setAlvo] = useState<Target | null>(null)
+  const sensors = useDragSensors(coordinatesBetweenSections)
+  const [showCompleted, setShowCompleted] = useState(false)
+  const [dragged, setDragged] = useState<UniqueIdentifier | null>(null)
+  const [target, setTarget] = useState<Target | null>(null)
 
-  const review = paraRevisar > 0 && <LinhaDaRevisao total={paraRevisar} />
+  const review = dueCount > 0 && <ReviewRow total={dueCount} />
 
   if (tasks.length === 0) {
     return (
       <div className="flex flex-col gap-5">
-        <p className={`${FOLHA} p-6 text-center text-tinta-fraca`}>No tasks yet. Add your first one above!</p>
+        <p className={`${SHEET} p-6 text-center text-tinta-fraca`}>No tasks yet. Add your first one above!</p>
         {review && (
           <section aria-labelledby="today" className="space-y-2">
             <h2 id="today" className="px-1 text-lg font-semibold">
@@ -57,36 +57,36 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
 
   const today = localDay(now)
   const ofToday = tasks.filter((task) => isInToday(task, today))
-  const antigas = tasks.filter((task) => completedBefore(task, today))
+  const oldOnes = tasks.filter((task) => completedBefore(task, today))
   const others = tasks.filter((task) => !isInToday(task, today) && !completedBefore(task, today))
-  const secoes = { today: ofToday.map(({ id }) => id), depois: others.map(({ id }) => id) }
-  const emArraste = tasks.find((task) => task.id === arrastada)
-  const arrastandoAberta = emArraste !== undefined && !emArraste.iscompleted
-  const temOutrasAbertas = arrastandoAberta || others.some((task) => !task.iscompleted)
+  const sections = { today: ofToday.map(({ id }) => id), later: others.map(({ id }) => id) }
+  const dragging = tasks.find((task) => task.id === dragged)
+  const draggingOpen = dragging !== undefined && !dragging.iscompleted
+  const hasOtherOpen = draggingOpen || others.some((task) => !task.iscompleted)
 
-  function destino(event: DragMoveEvent): Target | null {
-    const encontrado = destinoDoArraste(event, secoes)
-    if (encontrado === null) return null
-    const mudaDeSecao = !secoes[encontrado.section].includes(String(event.active.id))
-    const concluida = tasks.some((task) => task.id === event.active.id && task.iscompleted)
-    return mudaDeSecao && concluida ? null : { ...encontrado, mudaDeSecao }
+  function destination(event: DragMoveEvent): Target | null {
+    const found = dropTarget(event, sections)
+    if (found === null) return null
+    const changesSection = !sections[found.section].includes(String(event.active.id))
+    const completed = tasks.some((task) => task.id === event.active.id && task.iscompleted)
+    return changesSection && completed ? null : { ...found, changesSection }
   }
 
-  function mostrarAlvo(event: DragMoveEvent) {
-    const newItem = destino(event)
-    const visivel = newItem?.mudaDeSecao ? newItem : null
-    setAlvo((current) => (mesmoAlvo(current, visivel) ? current : visivel))
+  function showTarget(event: DragMoveEvent) {
+    const newItem = destination(event)
+    const visible = newItem?.changesSection ? newItem : null
+    setTarget((current) => (sameTarget(current, visible) ? current : visible))
   }
 
-  function terminar() {
-    setArrastada(null)
-    setAlvo(null)
+  function finish() {
+    setDragged(null)
+    setTarget(null)
   }
 
   function release(event: DragMoveEvent) {
-    const newItem = destino(event)
+    const newItem = destination(event)
     if (newItem !== null) onPlan(String(event.active.id), newItem.section, newItem)
-    terminar()
+    finish()
   }
 
   function cartao(task: Task) {
@@ -95,58 +95,58 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         task={task}
         now={now}
         today={today}
-        andamento={andamentoDe(task.id)}
-        selo={todayBadge(task, today)}
-        goal={metaDe(task)}
+        progress={progressOf(task.id)}
+        badge={todayBadge(task, today)}
+        goal={goalOf(task)}
         onToggle={onTaskClick}
         onPlan={onPlan}
       />
     )
   }
 
-  const alvoEm = (section: DaySection) => (alvo?.section === section ? alvo : null)
+  const targetIn = (section: DaySection) => (target?.section === section ? target : null)
 
   return (
     <div className="flex flex-col gap-5">
       <DndContext
         sensors={sensors}
-        collisionDetection={colisaoEntreSecoes}
-        onDragStart={({ active }) => setArrastada(active.id)}
-        onDragMove={mostrarAlvo}
-        onDragOver={mostrarAlvo}
+        collisionDetection={collisionBetweenSections}
+        onDragStart={({ active }) => setDragged(active.id)}
+        onDragMove={showTarget}
+        onDragOver={showTarget}
         onDragEnd={release}
-        onDragCancel={terminar}
+        onDragCancel={finish}
       >
-        {(ofToday.length > 0 || temOutrasAbertas || review) && (
-          <SecaoDoDia
+        {(ofToday.length > 0 || hasOtherOpen || review) && (
+          <TaskSection
             section="today"
             titulo="Today"
-            resumo={ofToday.length > 0 ? todayProgress(ofToday) : null}
-            convite={temOutrasAbertas ? 'Drag a task here, or tap its sun, to do it today.' : null}
+            summary={ofToday.length > 0 ? todayProgress(ofToday) : null}
+            invitation={hasOtherOpen ? 'Drag a task here, or tap its sun, to do it today.' : null}
             tasks={ofToday}
-            alvo={alvoEm('today')}
+            target={targetIn('today')}
             renderTask={cartao}
           >
             {review}
-          </SecaoDoDia>
+          </TaskSection>
         )}
 
-        {(others.length > 0 || arrastandoAberta) && (
-          <SecaoDoDia
-            section="depois"
-            titulo={temOutrasAbertas ? 'Later' : 'Done today'}
-            convite="Drop here to do it later."
+        {(others.length > 0 || draggingOpen) && (
+          <TaskSection
+            section="later"
+            titulo={hasOtherOpen ? 'Later' : 'Done today'}
+            invitation="Drop here to do it later."
             tasks={others}
-            alvo={alvoEm('depois')}
+            target={targetIn('later')}
             renderTask={cartao}
           />
         )}
 
         <DragOverlay dropAnimation={null}>
-          {emArraste && (
+          {dragging && (
             <div aria-hidden="true" inert className="flex items-center rounded-xl bg-cartao opacity-90 shadow-lg">
-              {cartao(emArraste)}
-              <span className={BOTAO_DE_ICONE}>
+              {cartao(dragging)}
+              <span className={ICON_BUTTON}>
                 <GripVerticalIcon className="h-5 w-5" />
               </span>
             </div>
@@ -154,17 +154,17 @@ function Tasks({ tasks, paraRevisar = 0, andamentoDe, metaDe, onTaskClick, onPla
         </DragOverlay>
       </DndContext>
 
-      {antigas.length > 0 && (
-        <details onToggle={(event) => setVerConcluidas(event.currentTarget.open)}>
+      {oldOnes.length > 0 && (
+        <details onToggle={(event) => setShowCompleted(event.currentTarget.open)}>
           <summary className="cursor-pointer rounded-lg px-1 py-2 font-medium text-tinta-fraca focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta">
-            Completed ({antigas.length})
+            Completed ({oldOnes.length})
           </summary>
-          {verConcluidas && (
+          {showCompleted && (
             <div className="space-y-4 pt-1">
-              {completedByDay(antigas, today).map(({ label, items }) => (
+              {completedByDay(oldOnes, today).map(({ label, items }) => (
                 <section key={label} aria-label={label} className="space-y-2">
                   <h3 className="px-1 text-sm font-medium text-tinta-fraca">{label}</h3>
-                  <ul className={`${FOLHA} px-1 py-1`}>
+                  <ul className={`${SHEET} px-1 py-1`}>
                     {items.map((task) => (
                       <li key={task.id} className="flex items-center">
                         {cartao(task)}

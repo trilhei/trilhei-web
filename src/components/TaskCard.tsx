@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ClockIcon, SunIcon } from 'lucide-react'
-import CirculoDeConcluir from './CirculoDeConcluir'
-import PontoDePrioridade from './PontoDePrioridade'
-import { BOTAO_DE_ICONE } from './folha'
+import CompleteCircle from './CompleteCircle'
+import PriorityDot from './PriorityDot'
+import { ICON_BUTTON } from './sheet'
 import { daysPending } from '../lib/dates'
 import { DEFAULT_FOCUS } from '../pomodoro/pomodoro'
 import { isInToday } from '../tasks/today'
@@ -11,37 +11,37 @@ import type { LucideIcon } from 'lucide-react'
 import type { Task } from '../tasks/model'
 import type { DaySection } from '../tasks/planning'
 
-export type Progress = 'rodando' | 'pausada'
+export type TimerStatus = 'rodando' | 'pausada'
 
-type Info = { texto: string; destaque?: boolean; nome?: boolean }
+type Info = { texto: string; highlight?: boolean; nome?: boolean }
 
-const ROTULO_ANDAMENTO: Record<Progress, string> = { rodando: 'In progress', pausada: 'Paused' }
+const PROGRESS_LABEL: Record<TimerStatus, string> = { rodando: 'In progress', pausada: 'Paused' }
 
-type Destination = { section: DaySection; label: string; Icone: LucideIcon }
+type Destination = { section: DaySection; label: string; Icon: LucideIcon }
 
-const IR_PARA: Record<DaySection, Destination> = {
-  today: { section: 'today', label: 'Do today', Icone: SunIcon },
-  depois: { section: 'depois', label: 'Move to Later', Icone: ClockIcon },
+const GO_TO: Record<DaySection, Destination> = {
+  today: { section: 'today', label: 'Do today', Icon: SunIcon },
+  later: { section: 'later', label: 'Move to Later', Icon: ClockIcon },
 }
 
-const comMinuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1)
+const lowerFirst = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1)
 
-type informacoesProps = {
+type DetailsProps = {
   task: Task
   now: number
   today: string
-  andamento: Progress | null
-  selo: string | null
+  progress: TimerStatus | null
+  badge: string | null
   goal: string | null
 }
 
-function informacoes({ task, now, today, andamento, selo, goal }: informacoesProps): Info[] {
-  const prazo = dueBadge(task, today)
+function details({ task, now, today, progress, badge, goal }: DetailsProps): Info[] {
+  const due = dueBadge(task, today)
   const dias = task.todaySince || task.dueDate ? null : daysPending(task, now)
   return [
-    andamento && { texto: ROTULO_ANDAMENTO[andamento], destaque: true },
-    prazo && { texto: prazo.texto, destaque: prazo.texto === 'Overdue' },
-    selo && { texto: selo },
+    progress && { texto: PROGRESS_LABEL[progress], highlight: true },
+    due && { texto: due.texto, highlight: due.texto === 'Overdue' },
+    badge && { texto: badge },
     dias !== null && { texto: `Pending for ${dias} ${dias === 1 ? 'day' : 'days'}` },
     task.repeat && { texto: REPETITIONS[task.repeat] },
     task.focusMinutes !== DEFAULT_FOCUS && { texto: `${task.focusMinutes} min` },
@@ -53,8 +53,8 @@ type TaskCardProps = {
   task: Task
   now: number
   today: string
-  andamento?: Progress | null
-  selo?: string | null
+  progress?: TimerStatus | null
+  badge?: string | null
   goal?: string | null
   onToggle: (id: string) => void
   onPlan: (id: string, section: DaySection) => void
@@ -64,18 +64,18 @@ export default function TaskCard({
   task,
   now,
   today,
-  andamento = null,
-  selo = null,
+  progress = null,
+  badge = null,
   goal = null,
   onToggle,
   onPlan,
 }: TaskCardProps) {
-  const mudanca = isInToday(task, today) ? IR_PARA.depois : IR_PARA.today
-  const infos = informacoes({ task, now, today, andamento, selo, goal })
+  const change = isInToday(task, today) ? GO_TO.later : GO_TO.today
+  const infos = details({ task, now, today, progress, badge, goal })
 
   return (
     <div className="flex min-w-0 flex-1 items-center">
-      <CirculoDeConcluir titulo={task.title} feito={task.iscompleted} onClick={() => onToggle(task.id)} />
+      <CompleteCircle titulo={task.title} done={task.iscompleted} onClick={() => onToggle(task.id)} />
 
       <Link
         to={`/task/${encodeURIComponent(task.id)}`}
@@ -89,12 +89,12 @@ export default function TaskCard({
           {task.title}
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-tinta-fraca">
-          <PontoDePrioridade priority={task.priority} />
-          {infos.map(({ texto, destaque, nome }, index) => (
+          <PriorityDot priority={task.priority} />
+          {infos.map(({ texto, highlight, nome }, index) => (
             <span key={texto}>
               {index > 0 && ', '}
-              <span className={destaque ? 'font-semibold text-tomate-escuro' : ''}>
-                {index > 0 && !nome ? comMinuscula(texto) : texto}
+              <span className={highlight ? 'font-semibold text-tomate-escuro' : ''}>
+                {index > 0 && !nome ? lowerFirst(texto) : texto}
               </span>
             </span>
           ))}
@@ -104,12 +104,12 @@ export default function TaskCard({
       {!task.iscompleted && (
         <button
           type="button"
-          aria-label={mudanca.label}
-          title={mudanca.label}
-          className={BOTAO_DE_ICONE}
-          onClick={() => onPlan(task.id, mudanca.section)}
+          aria-label={change.label}
+          title={change.label}
+          className={ICON_BUTTON}
+          onClick={() => onPlan(task.id, change.section)}
         >
-          <mudanca.Icone className="h-5 w-5" aria-hidden="true" />
+          <change.Icon className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
     </div>

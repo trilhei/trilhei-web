@@ -29,7 +29,7 @@ const cartaoDaTela = () =>
   cartoes.find(({ pergunta }) => sem(pergunta) === screen.getByRole('heading', { level: 2 }).textContent)
 const answer = (acertar) => clicar(sem(cartaoDaTela().alternativas.find(({ certa }) => certa === acertar).texto))
 
-async function comecar(preferencias) {
+async function begin(preferencias) {
   localStorage.setItem('revisao_preferencias', JSON.stringify({ ...DEFAULT_PREFERENCES, ...preferencias }))
   await act(async () => {
     render(
@@ -47,7 +47,7 @@ async function comecar(preferencias) {
 
 describe('histórico de respostas', () => {
   it('10 cartões vencidos, com 2 erros repetidos no fim, geram 10 registros', async () => {
-    await comecar({ formato: 'alternativas' })
+    await begin({ formato: 'alternativas' })
     for (let i = 0; i < 12; i += 1) {
       passar(2)
       answer(i >= 2)
@@ -60,7 +60,7 @@ describe('histórico de respostas', () => {
   })
 
   it.each([true, false])('mede quanto a resposta levou, com o tempo por questão ligado: %s', async (tempo) => {
-    await comecar({ formato: 'alternativas', tempo })
+    await begin({ formato: 'alternativas', tempo })
     const { id } = cartaoDaTela()
     passar(8)
     answer(true)
@@ -75,7 +75,7 @@ describe('histórico de respostas', () => {
   })
 
   it('no flashcard, a medida para ao virar o cartão', async () => {
-    await comecar({ formato: 'flashcards' })
+    await begin({ formato: 'flashcards' })
     passar(6)
     clicar('Show answer')
     passar(40)
@@ -84,14 +84,14 @@ describe('histórico de respostas', () => {
   })
 
   it('no flashcard com o tempo esgotado, vale o que a pessoa disser', async () => {
-    await comecar({ formato: 'flashcards', tempo: true })
+    await begin({ formato: 'flashcards', tempo: true })
     passar(31)
     clicar('I knew it')
     expect(respostas()).toMatchObject([{ certo: true, ms: 30000 }])
   })
 
   it('encerrar a sessão sem responder não gera registro', async () => {
-    await comecar({ formato: 'alternativas' })
+    await begin({ formato: 'alternativas' })
     passar(5)
     clicar('End session')
     expect(respostas()).toEqual([])

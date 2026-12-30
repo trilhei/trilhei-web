@@ -161,18 +161,18 @@ test.describe('editar tarefa', () => {
     await page.goto('/task/luz')
     const altura = async () => (await description(page).boundingBox()).height
     const cabeTudo = () => description(page).evaluate((el) => el.scrollHeight <= el.clientHeight)
-    const vazia = await altura()
-    expect(vazia).toBeLessThan(60)
+    const empty = await altura()
+    expect(empty).toBeLessThan(60)
 
     await description(page).fill('Uma frase. '.repeat(18))
-    expect(await altura()).toBeGreaterThan(vazia * 2)
+    expect(await altura()).toBeGreaterThan(empty * 2)
     expect(await cabeTudo()).toBe(true)
 
     await description(page).fill('Linha 1\n\nLinha 3\n')
     expect(await cabeTudo()).toBe(true)
 
     await description(page).fill('')
-    expect(await altura()).toBe(vazia)
+    expect(await altura()).toBe(empty)
   })
 
   test('o bloco se ajusta quando a largura da tela muda', async ({ page }) => {

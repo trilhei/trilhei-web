@@ -3,9 +3,9 @@ import { ChevronLeftIcon } from 'lucide-react'
 import Title from './Title'
 import type { ReactNode } from 'react'
 
-type Props = { children: ReactNode; action?: ReactNode; voltarPara?: string }
+type Props = { children: ReactNode; action?: ReactNode; backTo?: string }
 
-export default function PageHeader({ children, action = null, voltarPara = '/' }: Props) {
+export default function PageHeader({ children, action = null, backTo = '/' }: Props) {
   const navigate = useNavigate()
 
   return (
@@ -14,7 +14,7 @@ export default function PageHeader({ children, action = null, voltarPara = '/' }
         type="button"
         aria-label="Back"
         className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-tinta transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
-        onClick={() => navigate(voltarPara)}
+        onClick={() => navigate(backTo)}
       >
         <ChevronLeftIcon aria-hidden="true" />
       </button>

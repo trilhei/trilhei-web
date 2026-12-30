@@ -12,8 +12,8 @@ const titulos = (nome) =>
     : []
 const card = (titulo) => screen.getByText(titulo).closest('li')
 const action = (titulo, name) => fireEvent.click(within(card(titulo)).getByRole('button', { name }))
-const salvar = (list) => localStorage.setItem('tasks', JSON.stringify(list))
-const salvas = () => JSON.parse(localStorage.getItem('tasks'))
+const save = (list) => localStorage.setItem('tasks', JSON.stringify(list))
+const saved = () => JSON.parse(localStorage.getItem('tasks'))
 const t = (title, extra) => ({ id: title, title, ...extra })
 
 describe('seção Hoje', () => {
@@ -21,7 +21,7 @@ describe('seção Hoje', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
     localStorage.clear()
-    salvar([t('A'), t('B'), t('C')])
+    save([t('A'), t('B'), t('C')])
   })
   afterEach(() => vi.useRealTimers())
 
@@ -36,7 +36,7 @@ describe('seção Hoje', () => {
     action('B', 'Do today')
     expect(titulos('Today')).toEqual(['B'])
     expect(titulos('Later')).toEqual(['A', 'C'])
-    expect(salvas()[1].todaySince).toBe('2026-12-23')
+    expect(saved()[1].todaySince).toBe('2026-12-23')
     action('B', 'Move to Later')
     expect(titulos('Today')).toEqual([])
     expect(titulos('Later')).toEqual(['A', 'B', 'C'])
@@ -48,7 +48,7 @@ describe('seção Hoje', () => {
   })
 
   it('mostra o progresso só das tarefas de Hoje, sem limite nem contagem geral', () => {
-    salvar(['A', 'B', 'C', 'D', 'E'].map((x) => t(x, { todaySince: x === 'E' ? null : '2026-12-23' })))
+    save(['A', 'B', 'C', 'D', 'E'].map((x) => t(x, { todaySince: x === 'E' ? null : '2026-12-23' })))
     renderApp('/')
     expect(section('Today')).toHaveTextContent('0 of 4 done')
     fireEvent.click(screen.getByRole('button', { name: 'Done: A' }))
@@ -59,7 +59,7 @@ describe('seção Hoje', () => {
   })
 
   it('com tudo de Hoje concluído, mostra "All done for today"', () => {
-    salvar([t('A', { todaySince: '2026-12-23' }), t('B')])
+    save([t('A', { todaySince: '2026-12-23' }), t('B')])
     renderApp('/')
     fireEvent.click(screen.getByRole('button', { name: 'Done: A' }))
     expect(section('Today')).toHaveTextContent('All done for today')
@@ -76,20 +76,20 @@ describe('seção Hoje', () => {
   })
 
   it('em Hoje, o selo "Pending" não aparece junto', () => {
-    salvar([t('A', { todaySince: '2026-12-20', createdAt: new Date(2026, 11, 1).toISOString() })])
+    save([t('A', { todaySince: '2026-12-20', createdAt: new Date(2026, 11, 1).toISOString() })])
     renderApp('/')
     expect(within(card('A')).getByText('From 3 days ago')).toBeInTheDocument()
     expect(within(card('A')).queryByText(/Pending/)).toBeNull()
   })
 
   it('com tudo concluído, não convida a escolher', () => {
-    salvar([t('A', { iscompleted: true })])
+    save([t('A', { iscompleted: true })])
     renderApp('/')
     expect(section('Today')).toBeNull()
   })
 
   it('tarefa concluída não oferece "Do today"', () => {
-    salvar([t('A', { iscompleted: true, completedAt: new Date(2026, 11, 23, 8).toISOString() }), t('B')])
+    save([t('A', { iscompleted: true, completedAt: new Date(2026, 11, 23, 8).toISOString() }), t('B')])
     renderApp('/')
     expect(within(card('A')).queryByRole('button', { name: 'Do today' })).toBeNull()
   })
@@ -104,7 +104,7 @@ describe('arrastar dentro da seção', () => {
 
   it('reordena só a própria seção, mesmo com tarefas intercaladas', async () => {
     const today = { todaySince: '2026-12-23' }
-    salvar([t('H1', today), t('D1'), t('H2', today), t('D2')])
+    save([t('H1', today), t('D1'), t('H2', today), t('D2')])
     renderApp('/')
     await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: H2' }), -1)
     expect(titulos('Today')).toEqual(['H2', 'H1'])

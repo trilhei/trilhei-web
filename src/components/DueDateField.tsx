@@ -16,7 +16,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <div className="mb-1 flex items-center justify-between text-sm">
-          <label htmlFor="prazo" className="font-medium text-tinta-fraca">
+          <label htmlFor="due" className="font-medium text-tinta-fraca">
             Due date
           </label>
           {dueDate && (
@@ -30,7 +30,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
           )}
         </div>
         <input
-          id="prazo"
+          id="due"
           type="date"
           max="9999-12-31"
           value={dueDate ?? ''}

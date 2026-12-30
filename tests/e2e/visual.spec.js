@@ -21,7 +21,7 @@ const TAREFAS = [
 
 const medir = (page) =>
   page.evaluate(() => {
-    const cor = (texto) => {
+    const color = (texto) => {
       const [r, g, b, a = 1] = texto.match(/[\d.]+/g).map(Number)
       return { r, g, b, a }
     }
@@ -33,7 +33,7 @@ const medir = (page) =>
     })
     const fundoDe = (el) => {
       if (el === null) return { r: 255, g: 255, b: 255, a: 1 }
-      const background = cor(getComputedStyle(el).backgroundColor)
+      const background = color(getComputedStyle(el).backgroundColor)
       return background.a === 1 ? background : misturar(background, fundoDe(el.parentElement))
     }
     const luz = ({ r, g, b }) => {
@@ -42,22 +42,22 @@ const medir = (page) =>
       )
       return 0.2126 * x + 0.7152 * y + 0.0722 * z
     }
-    const visivel = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1
+    const visible = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1
     const desativado = (el) => el.closest(':disabled') !== null
 
     const textos = [...document.querySelectorAll('body *')].filter(
       (el) =>
-        visivel(el) && !desativado(el) && [...el.childNodes].some((no) => no.nodeType === 3 && no.data.trim() !== ''),
+        visible(el) && !desativado(el) && [...el.childNodes].some((no) => no.nodeType === 3 && no.data.trim() !== ''),
     )
     const poucoContraste = textos.flatMap((el) => {
       const background = fundoDe(el)
-      const [clara, escura] = [luz(misturar(cor(getComputedStyle(el).color), background)), luz(background)].sort(
+      const [clara, escura] = [luz(misturar(color(getComputedStyle(el).color), background)), luz(background)].sort(
         (x, y) => y - x,
       )
       const razao = (clara + 0.05) / (escura + 0.05)
       return razao < 4.5 ? [`${el.textContent.trim().slice(0, 30)}: ${razao.toFixed(2)}`] : []
     })
-    const botoesPequenos = [...document.querySelectorAll('button')].filter(visivel).flatMap((el) => {
+    const botoesPequenos = [...document.querySelectorAll('button')].filter(visible).flatMap((el) => {
       const { width, height } = el.getBoundingClientRect()
       return width < 40 || height < 40 ? [`${el.ariaLabel ?? el.textContent}: ${width}x${height}`] : []
     })
@@ -122,12 +122,12 @@ async function conferirCartoes(page) {
     pergunta,
     resposta: 'R',
   }))
-  const arquivo = {
+  const file = {
     name: 'cards.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ cartoes: [...cartoes, {}] })),
   }
-  await page.getByLabel('Choose file').setInputFiles(arquivo)
+  await page.getByLabel('Choose file').setInputFiles(file)
   await expect(page.getByText('2 new, 0 changed, 0 repeated.')).toBeVisible()
   await check(page)
   await page.getByRole('button', { name: 'Import' }).click()

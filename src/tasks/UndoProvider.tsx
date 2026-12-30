@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import ReviewDialog from '../components/PerguntaDeRevisao'
+import ReviewDialog from '../components/ReviewDialog'
 import { yearIfDifferent, localDay, monthAndDay, addDays } from '../lib/dates'
 import { useTimers } from '../pomodoro/usePomodoro'
 import { UndoContext } from './undoContext'

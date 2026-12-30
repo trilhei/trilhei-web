@@ -1,7 +1,7 @@
 import { MinusIcon, PlusIcon } from 'lucide-react'
 import { LIMITS } from '../tasks/model'
 
-const botao =
+const BUTTON =
   'flex h-10 w-10 items-center justify-center rounded-lg bg-cartao transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta disabled:cursor-not-allowed disabled:opacity-40'
 
 type Props = { estimate: number; done: number; onChange: (value: number) => void }
@@ -16,7 +16,7 @@ export default function EstimateStepper({ estimate, done, onChange }: Props) {
         <button
           type="button"
           aria-label="Decrease estimated pomodoros"
-          className={botao}
+          className={BUTTON}
           disabled={estimate <= LIMITS.pomodorosMin}
           onClick={() => onChange(estimate - 1)}
         >
@@ -26,7 +26,7 @@ export default function EstimateStepper({ estimate, done, onChange }: Props) {
         <button
           type="button"
           aria-label="Increase estimated pomodoros"
-          className={botao}
+          className={BUTTON}
           disabled={estimate >= LIMITS.pomodorosMax}
           onClick={() => onChange(estimate + 1)}
         >
@@ -42,7 +42,7 @@ export default function EstimateStepper({ estimate, done, onChange }: Props) {
           {Array.from({ length: estimate }, (_, position) => (
             <span
               key={position}
-              data-feito={position < done}
+              data-done={position < done}
               className={`h-3 w-3 rounded-full border-2 border-tomate ${position < done ? 'bg-tomate' : ''}`}
             />
           ))}

@@ -6,13 +6,13 @@ const instalarMedidor = () => {
   window.__fontes = 0
   window.__medidores = new Map()
   const conectar = AudioNode.prototype.connect
-  AudioNode.prototype.connect = function (destino, ...rest) {
-    if (destino === this.context.destination) {
+  AudioNode.prototype.connect = function (destination, ...rest) {
+    if (destination === this.context.destination) {
       const { context } = this
       if (!window.__medidores.has(context)) window.__medidores.set(context, context.createAnalyser())
       conectar.call(this, window.__medidores.get(context))
     }
-    return conectar.call(this, destino, ...rest)
+    return conectar.call(this, destination, ...rest)
   }
   const start = AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start = function (...args) {
@@ -35,7 +35,7 @@ const volume = (page) =>
 const ouveSom = (page) => expect.poll(() => volume(page)).toBeGreaterThan(0.005)
 const ouveSilencio = (page) => expect.poll(() => volume(page)).toBeLessThan(0.0001)
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
-const escolher = (page, nome) => page.getByText(nome, { exact: true }).click()
+const choose = (page, nome) => page.getByText(nome, { exact: true }).click()
 
 async function abrir(page) {
   await page.addInitScript(instalarMedidor)
@@ -58,10 +58,10 @@ test.describe('ruído durante o foco', () => {
     await abrir(page)
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
     await context.setOffline(true)
-    await escolher(page, 'Pink')
+    await choose(page, 'Pink')
     await botao(page, 'Start').click()
     for (const ruido of ['White', 'Brown', 'Pink']) {
-      await escolher(page, ruido)
+      await choose(page, ruido)
       await ouveSom(page)
     }
     await botao(page, 'Pause').click()
@@ -72,7 +72,7 @@ test.describe('ruído durante o foco', () => {
 
   test('o volume abaixa até o silêncio e aumenta na hora', async ({ page }) => {
     await abrir(page)
-    await escolher(page, 'Pink')
+    await choose(page, 'Pink')
     await botao(page, 'Start').click()
     await ouveSom(page)
     const controle = page.getByRole('slider', { name: 'Volume' })
@@ -84,7 +84,7 @@ test.describe('ruído durante o foco', () => {
 
   test('ir para a lista não corta nem recomeça o som', async ({ page }) => {
     await abrir(page)
-    await escolher(page, 'Brown')
+    await choose(page, 'Brown')
     await botao(page, 'Start').click()
     await ouveSom(page)
     const before = await page.evaluate(() => window.__fontes)
@@ -97,7 +97,7 @@ test.describe('ruído durante o foco', () => {
   test('o fim do foco cala o ruído, e o descanso fica em silêncio', async ({ page }) => {
     await page.clock.install({ time: new Date(2026, 11, 23, 9) })
     await abrir(page)
-    await escolher(page, 'Pink')
+    await choose(page, 'Pink')
     await botao(page, 'Start').click()
     await ouveSom(page)
     await page.clock.fastForward(5 * 60_000 + 1_000)
@@ -111,7 +111,7 @@ test.describe('ruído durante o foco', () => {
 
   test('recarregar mantém a escolha e o tempo, e o som volta com um toque', async ({ page }) => {
     await abrir(page)
-    await escolher(page, 'White')
+    await choose(page, 'White')
     await botao(page, 'Start').click()
     await ouveSom(page)
     await page.reload()
@@ -123,7 +123,7 @@ test.describe('ruído durante o foco', () => {
 
   test('em duas abas, só uma toca, e a outra assume quando ela fecha', async ({ page, context }) => {
     await abrir(page)
-    await escolher(page, 'Pink')
+    await choose(page, 'Pink')
     await botao(page, 'Start').click()
     await ouveSom(page)
     const other = await context.newPage()

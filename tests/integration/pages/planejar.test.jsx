@@ -2,7 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const HOJE = '2026-12-23'
+const TODAY = '2026-12-23'
 const section = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>
   section(nome)
@@ -15,7 +15,7 @@ const action = (titulo, name) =>
     within(screen.getByRole('button', { name: `Drag: ${titulo}` }).closest('li')).getByRole('button', { name }),
   )
 const notice = () => screen.queryByText('Moved to tomorrow')
-const salvas = () => JSON.parse(localStorage.getItem('tasks'))
+const saved = () => JSON.parse(localStorage.getItem('tasks'))
 
 describe('planejar pelos botões', () => {
   beforeEach(() => {
@@ -26,7 +26,7 @@ describe('planejar pelos botões', () => {
       'tasks',
       JSON.stringify([
         { id: 'a', title: 'A', dueDate: '2026-12-20', repeat: 'semanal' },
-        { id: 'b', title: 'B', todaySince: HOJE },
+        { id: 'b', title: 'B', todaySince: TODAY },
         { id: 'c', title: 'C' },
       ]),
     )
@@ -35,13 +35,13 @@ describe('planejar pelos botões', () => {
 
   it('adiar a que vence muda o prazo para amanhã, avisa, e Undo devolve tudo', () => {
     renderApp('/')
-    const before = salvas()
+    const before = saved()
     action('A', 'Move to Later')
     expect(titulos('Later')).toEqual(['A', 'C'])
-    expect(salvas()[0]).toMatchObject({ dueDate: '2026-12-24', repeatWeekday: 0 })
+    expect(saved()[0]).toMatchObject({ dueDate: '2026-12-24', repeatWeekday: 0 })
     expect(notice()).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(salvas()).toEqual(before)
+    expect(saved()).toEqual(before)
     expect(titulos('Today')).toEqual(['A', 'B'])
     expect(notice()).toBeNull()
   })
@@ -53,7 +53,7 @@ describe('planejar pelos botões', () => {
     expect(notice()).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(200))
     expect(notice()).toBeNull()
-    expect(salvas()[0].dueDate).toBe('2026-12-24')
+    expect(saved()[0].dueDate).toBe('2026-12-24')
   })
 
   it('tirar de Today uma tarefa sem prazo não mostra aviso', () => {

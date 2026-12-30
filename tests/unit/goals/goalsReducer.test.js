@@ -58,9 +58,9 @@ describe('goalsReducer', () => {
       fimDoPeriodo: '2027-01-31',
     })
     expect(change({ type: 'pause', pausada: true }).pausada).toBe(true)
-    const concluida = change({ type: 'complete', now: 'X' })
-    expect(concluida.concluidaEm).toBe('X')
-    expect(change({ type: 'reopen' }, congelar([concluida])).concluidaEm).toBeNull()
+    const completed = change({ type: 'complete', now: 'X' })
+    expect(completed.concluidaEm).toBe('X')
+    expect(change({ type: 'reopen' }, congelar([completed])).concluidaEm).toBeNull()
   })
 
   it('trocar o ritmo zera o último dia, para valer no mesmo dia', () => {

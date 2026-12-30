@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { cartao, exportarCopia, importarCopia, lerDoNavegador } from './helpers'
 
-const seguir = async (page, ...desmarcados) => {
+const follow = async (page, ...desmarcados) => {
   await page.goto('/review/path/concorrencia')
   await page.getByRole('button', { name: 'Follow this path' }).click()
   for (const nome of desmarcados) await page.getByRole('checkbox', { name: nome }).uncheck()
@@ -45,7 +45,7 @@ test('a trilha abre pelo teclado, e um endereço errado volta para Review', asyn
 
 test('TRILHA-02: seguir a trilha leva a etapa para Today, dela ao estudo, e a sugestão anda', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 29, 9, 0) })
-  await seguir(page, 'Processos e threads', 'Memória')
+  await follow(page, 'Processos e threads', 'Memória')
   await expect(page.getByText('0 of 4 steps')).toBeVisible()
 
   await page.goto('/')
@@ -66,7 +66,7 @@ test('TRILHA-02: seguir a trilha leva a etapa para Today, dela ao estudo, e a su
 })
 
 test('a cópia leva a trilha seguida para um navegador limpo', async ({ page, browser, baseURL }) => {
-  await seguir(page, 'Memória')
+  await follow(page, 'Memória')
   const copy = await exportarCopia(page)
   const metas = await lerDoNavegador(page, 'metas')
 

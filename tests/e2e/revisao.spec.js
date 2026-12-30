@@ -30,11 +30,11 @@ for (const formato of ['flashcards', 'alternativas', 'verdadeiro-falso']) {
         await page.keyboard.press('Enter')
         await expect(page.getByRole('list', { name: 'Why' })).toBeVisible()
       }
-      const alvo = await respostaCerta(page, formato)
-      for (let i = 0; i < 12 && !(await alvo.evaluate((el) => el === document.activeElement)); i += 1) {
+      const target = await respostaCerta(page, formato)
+      for (let i = 0; i < 12 && !(await target.evaluate((el) => el === document.activeElement)); i += 1) {
         await page.keyboard.press('Tab')
       }
-      await expect(alvo).toBeFocused()
+      await expect(target).toBeFocused()
       await page.keyboard.press('Enter')
       if (formato !== 'flashcards') {
         await expect(page.getByRole('status', { name: 'Result' })).toContainText('Correct')
@@ -134,13 +134,13 @@ test.describe('sem o service worker, que guarda tudo para uso offline', () => {
   test('a lista de tarefas não baixa os cartões, e só a revisão os pede', async ({ page }) => {
     const respostas = []
     page.on('response', (resposta) => resposta.url().endsWith('.js') && respostas.push(resposta))
-    const comCartoes = async () => (await Promise.all(respostas.map((r) => r.text()))).filter(ehArquivoDeCartoes).length
+    const withCards = async () => (await Promise.all(respostas.map((r) => r.text()))).filter(ehArquivoDeCartoes).length
     await page.goto('/', { waitUntil: 'networkidle' })
     expect(respostas.length).toBeGreaterThan(0)
-    expect(await comCartoes()).toBe(0)
+    expect(await withCards()).toBe(0)
     await page.getByRole('link', { name: 'Review', exact: true }).click()
     await expect(page.getByText('665 cards', { exact: true })).toBeVisible()
-    expect(await comCartoes()).toBeGreaterThan(0)
+    expect(await withCards()).toBeGreaterThan(0)
   })
 
   test('se os cartões não chegam, "Try again" busca de novo', async ({ page }) => {

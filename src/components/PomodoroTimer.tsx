@@ -1,7 +1,7 @@
 import Button from './Button'
-import DuracaoDoFoco from './DuracaoDoFoco'
-import SomDoFoco from './SomDoFoco'
-import Tracos from './Tracos'
+import FocusLength from './FocusLength'
+import BackgroundNoise from './BackgroundNoise'
+import Ticks from './Ticks'
 import { timerStatus } from '../pomodoro/notices'
 import { sessionMessage } from '../pomodoro/messages'
 import { durationOf, formatMmSs, notStarted, currentStep, startLabel } from '../pomodoro/pomodoro'
@@ -9,13 +9,13 @@ import { usePomodoro } from '../pomodoro/usePomodoro'
 import type { FocusMinutes } from '../pomodoro/pomodoro'
 import type { Task } from '../tasks/model'
 
-const emTelaDeToque = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
+const onTouchScreen = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 
 type Props = { task: Task; onMinutesChange: (minutos: FocusMinutes) => void }
 
 export default function PomodoroTimer({ task, onMinutesChange }: Props) {
   const { state, restanteMs, start, pause, reset, skip, backToFocus } = usePomodoro(task)
-  const concluida = task.iscompleted
+  const completed = task.iscompleted
   const focused = state.periodo === 'foco'
   const stopped = notStarted(state)
 
@@ -31,51 +31,51 @@ export default function PomodoroTimer({ task, onMinutesChange }: Props) {
         </p>
       </div>
 
-      <Tracos duracaoMs={durationOf(state)} restanteMs={restanteMs} tom={focused ? 'foco' : 'rest'} />
+      <Ticks durationMs={durationOf(state)} restanteMs={restanteMs} tom={focused ? 'foco' : 'rest'} />
 
-      {focused && stopped && !concluida && <DuracaoDoFoco minutos={task.focusMinutes} onChange={onMinutesChange} />}
+      {focused && stopped && !completed && <FocusLength minutos={task.focusMinutes} onChange={onMinutesChange} />}
 
       <p className="mt-4 break-words">Now: {currentStep(task)}</p>
-      {!concluida && (
+      {!completed && (
         <p aria-live="polite" className="mt-1 text-sm text-tinta-fraca">
-          {sessionMessage(state, { touch: emTelaDeToque(), study: task.study })}
+          {sessionMessage(state, { touch: onTouchScreen(), study: task.study })}
         </p>
       )}
 
       <div className="mt-4 flex gap-2">
         {state.rodando ? (
-          <Button variante="principal" className="min-h-12 flex-1" onClick={pause}>
+          <Button variant="primary" className="min-h-12 flex-1" onClick={pause}>
             Pause
           </Button>
         ) : (
           <Button
-            variante={focused ? 'foco' : 'principal'}
+            variant={focused ? 'foco' : 'primary'}
             className="min-h-12 flex-1"
-            disabled={concluida}
+            disabled={completed}
             onClick={start}
           >
             {startLabel(state)}
           </Button>
         )}
         {!stopped && (
-          <Button className="min-h-12 flex-1" disabled={concluida} onClick={reset}>
+          <Button className="min-h-12 flex-1" disabled={completed} onClick={reset}>
             Restart
           </Button>
         )}
       </div>
 
       <Button
-        variante="discreto"
+        variant="subtle"
         className="mt-1 w-full text-sm"
-        disabled={concluida}
+        disabled={completed}
         onClick={focused ? skip : backToFocus}
       >
         {focused ? 'Skip to break' : 'Back to focus'}
       </Button>
 
-      {focused && !concluida && <SomDoFoco />}
+      {focused && !completed && <BackgroundNoise />}
 
-      {concluida && (
+      {completed && (
         <p className="mt-2 text-sm text-tinta-fraca">Task completed. Reopen it in the list to use the timer.</p>
       )}
     </section>

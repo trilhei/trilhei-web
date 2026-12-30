@@ -5,12 +5,10 @@ import { join, relative, sep } from 'node:path'
 const MODELO = new URL('./sw.js', import.meta.url)
 
 export function montarServiceWorker(modelo, arquivos) {
-  const sorted = arquivos
-    .filter(({ caminho }) => caminho !== 'sw.js')
-    .toSorted((a, b) => (a.caminho < b.caminho ? -1 : 1))
+  const sorted = arquivos.filter(({ path }) => path !== 'sw.js').toSorted((a, b) => (a.path < b.path ? -1 : 1))
   const hash = createHash('sha256').update(modelo)
-  for (const { caminho, content } of sorted) hash.update(caminho).update(content)
-  const urls = sorted.map(({ caminho }) => (caminho === 'index.html' ? '/' : `/${caminho}`))
+  for (const { path, content } of sorted) hash.update(path).update(content)
+  const urls = sorted.map(({ path }) => (path === 'index.html' ? '/' : `/${path}`))
   return modelo
     .replace('__VERSAO__', () => hash.digest('hex').slice(0, 12))
     .replace('__ARQUIVOS__', () => JSON.stringify(urls))
@@ -21,7 +19,7 @@ function lerPasta(pasta) {
     .filter((item) => item.isFile())
     .map((item) => {
       const completo = join(item.parentPath, item.name)
-      return { caminho: relative(pasta, completo).split(sep).join('/'), content: readFileSync(completo) }
+      return { path: relative(pasta, completo).split(sep).join('/'), content: readFileSync(completo) }
     })
 }
 

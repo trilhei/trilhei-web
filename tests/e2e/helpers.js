@@ -4,9 +4,9 @@ import { expect } from '@playwright/test'
 const REDES = JSON.parse(readFileSync(new URL('../../src/cards/ready/redes.json', import.meta.url), 'utf8'))
 const semCrases = (texto) => texto.replaceAll('`', '')
 
-export async function comTarefas(page, tarefas) {
+export async function comTarefas(page, tasks) {
   await page.goto('/')
-  await page.evaluate((list) => localStorage.setItem('tasks', JSON.stringify(list)), tarefas)
+  await page.evaluate((list) => localStorage.setItem('tasks', JSON.stringify(list)), tasks)
   await page.reload()
 }
 
@@ -19,15 +19,15 @@ export async function remove(page, titulo) {
   await page.getByRole('button', { name: 'Delete task' }).click()
 }
 
-export async function arrastarComMouse(page, alca, destino) {
-  await destino.scrollIntoViewIfNeeded()
+export async function arrastarComMouse(page, alca, destination) {
+  await destination.scrollIntoViewIfNeeded()
   await alca.scrollIntoViewIfNeeded()
   const from = await alca.boundingBox()
-  const para = await destino.boundingBox()
+  const para = await destination.boundingBox()
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  const sentido = para.y < from.y ? -1 : 1
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 10 * sentido, { steps: 5 })
+  const direction = para.y < from.y ? -1 : 1
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 10 * direction, { steps: 5 })
   await page.mouse.move(para.x + para.width / 2, para.y + para.height / 2, { steps: 15 })
   await page.mouse.up()
 }
@@ -41,21 +41,21 @@ export async function pegar(page, titulo) {
   await page.mouse.move(x + width / 2, y + height / 2 + 8, { steps: 4 })
 }
 
-export async function levarAte(page, destino, fracao = 0.5) {
-  const { x, y, width, height } = await destino.boundingBox()
+export async function levarAte(page, destination, fracao = 0.5) {
+  const { x, y, width, height } = await destination.boundingBox()
   await page.mouse.move(x + width / 2, y + height * fracao, { steps: 15 })
 }
 
-export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } = {}) {
-  await destino.scrollIntoViewIfNeeded()
+export async function arrastarComToque(page, alca, destination, { segurarMs = 350 } = {}) {
+  await destination.scrollIntoViewIfNeeded()
   await alca.scrollIntoViewIfNeeded()
   const from = await alca.boundingBox()
-  const para = await destino.boundingBox()
+  const para = await destination.boundingBox()
   const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
   const end = { x: para.x + para.width / 2, y: para.y + para.height / 2 }
-  const alvo = await alca.elementHandle()
+  const target = await alca.elementHandle()
 
-  const play = (tipo, ponto) =>
+  const play = (tipo, dot) =>
     page.evaluate(
       ({ el, tipo, x, y }) => {
         // O Safari do Linux não deixa criar um Touch, então as listas entram prontas no evento
@@ -71,7 +71,7 @@ export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } 
         }
         el.dispatchEvent(touchEvent)
       },
-      { el: alvo, tipo, ...ponto },
+      { el: target, tipo, ...dot },
     )
 
   await play('touchstart', start)
