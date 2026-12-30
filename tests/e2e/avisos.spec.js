@@ -4,7 +4,7 @@ import { comTarefas } from './helpers'
 const TONS_DO_INICIO = 2
 
 const espionarAvisos = () => {
-  window.__avisos = { bipes: 0, pedidosDePermissao: 0 }
+  window.__avisos = { bipes: 0, pedidosDePermissao: 0, exibidas: 0 }
   const Original = window.Notification
   if (Original) {
     const Espia = function () {
@@ -16,6 +16,11 @@ const espionarAvisos = () => {
       return Original.requestPermission(...args)
     }
     window.Notification = Espia
+  }
+  const exibir = ServiceWorkerRegistration.prototype.showNotification
+  ServiceWorkerRegistration.prototype.showNotification = async function (...args) {
+    await exibir.apply(this, args)
+    window.__avisos.exibidas += 1
   }
   const criar = AudioContext.prototype.createOscillator
   AudioContext.prototype.createOscillator = function () {
@@ -30,6 +35,9 @@ const espionarAvisos = () => {
 }
 
 const avisos = (page) => page.evaluate(() => window.__avisos)
+
+// O Chromium descarta a notificação se a lista for consultada enquanto ela ainda está sendo exibida
+const esperarExibir = (page, quantas = 1) => expect.poll(async () => (await avisos(page)).exibidas).toBe(quantas)
 
 const notificacoes = (page) =>
   page.evaluate(async () => {
@@ -53,6 +61,7 @@ test.describe('avisos do Pomodoro', () => {
     await page.clock.fastForward(25 * 60_000 + 1_000)
 
     await expect(page.getByText('Short break')).toBeVisible()
+    await esperarExibir(page)
     await expect
       .poll(() => notificacoes(page))
       .toEqual([
@@ -71,6 +80,7 @@ test.describe('avisos do Pomodoro', () => {
     await page.clock.fastForward(25 * 60_000 + 1_000)
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await page.clock.fastForward(5 * 60_000 + 1_000)
+    await esperarExibir(page, 2)
 
     await expect
       .poll(() => notificacoes(page))
@@ -82,6 +92,7 @@ test.describe('avisos do Pomodoro', () => {
     await page.goto('/task/luz')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await page.clock.fastForward(25 * 60_000 + 1_000)
+    await esperarExibir(page)
     await expect.poll(() => notificacoes(page)).toHaveLength(1)
 
     const [trabalhador] = context.serviceWorkers()
