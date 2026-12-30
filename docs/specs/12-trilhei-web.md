@@ -23,7 +23,7 @@ O app cresceu em um repositório de curso, com nome e endereço provisórios. Tr
 | Item | Por que ficou de fora |
 | ---- | --------------------- |
 | Outra função nova ou mudança de visual | Fora o idioma e a forma de atualizar, qualquer diferença entre os dois apps é um erro |
-| Traduzir os cartões prontos | São 665, e continuam em português. Só o texto do app muda de idioma |
+| Traduzir o conteúdo de estudo | São 665 cartões, e entender a pergunta importa mais que praticar o idioma. Só a interface muda. Questões em inglês podem vir depois, com especificação própria |
 | Domínio próprio | Vem quando o Trilhei virar produto (decisão 71) |
 | Conta e sincronização | Ficam na [especificação 8](08-account-and-sync.md) |
 | Servidor | Fica na [especificação 13](13-trilhei-api.md) |
@@ -157,7 +157,8 @@ No fim, o código inteiro está em TypeScript: o app, os testes e a configuraç�
 - **Onde ficam os textos:** um arquivo por idioma, com as mesmas chaves e tipos. Uma tradução que falta quebra a verificação de tipos
 - **Sem biblioteca nova:** o navegador já formata data e plural com `Intl`
 - **O que muda junto:** botões, avisos, mensagens de erro, textos para leitor de tela, títulos das trilhas do app, datas e o idioma da página
-- **O que não muda:** o que a pessoa escreveu e os cartões prontos
+- **O que não muda:** o conteúdo de estudo fica em português nos dois idiomas da interface. Isso inclui perguntas, alternativas, frases do verdadeiro ou falso, flashcards, motivos das respostas e explicações de assuntos e temas. O que a pessoa escreveu também fica como está
+- **Nomes em inglês no código não traduzem conteúdo:** muda o nome do campo, como `pergunta` para `question`, e nunca o texto dentro dele
 
 ## Arquitetura do app
 
@@ -273,8 +274,9 @@ As linhas com `n` são escolhas do agente, para a pessoa conferir na aprovação
 2. QUANDO a pessoa troca o idioma o sistema DEVE mudar a tela sem recarregar e guardar a escolha no aparelho
 3. SE falta uma tradução o sistema DEVE falhar na verificação, com o nome do texto
 4. QUANDO o idioma muda o sistema DEVE mudar também datas, plurais, textos para leitor de tela e o atributo `lang` da página
-5. O sistema DEVE manter como estão os textos da pessoa e os cartões prontos, marcados com o idioma deles para o leitor de tela
-6. QUANDO a pessoa troca o idioma sem internet o sistema DEVE funcionar
+5. QUANDO a interface está em inglês o sistema DEVE continuar mostrando em português todo o conteúdo de estudo, marcado com esse idioma para o leitor de tela
+6. O sistema DEVE manter os textos da pessoa como ela os escreveu
+7. QUANDO a pessoa troca o idioma sem internet o sistema DEVE funcionar
 
 **Teste independente**: os testes de navegador das telas principais passam nos dois idiomas.
 

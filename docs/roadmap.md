@@ -60,6 +60,7 @@ Uma entrega por vez, cada uma com branch própria. Função nova espera o Trilhe
 | 38 | Perguntar à IA sobre um cartão | Sem especificação | Só se a 37 for usada |
 | 39 | Gráfico do que a pessoa ainda lembra | Sem especificação | Depois da 35. Usa o histórico da 24 |
 | 40 | Ler a agenda ao planejar o dia | Sem especificação | Ideia. Precisa de permissão no Google ou no Outlook |
+| 41 | Conteúdo de estudo também em inglês | Sem especificação | Ideia. Por enquanto, as questões ficam só em português (decisão 69) |
 
 ## O que decide se uma ideia entra
 
