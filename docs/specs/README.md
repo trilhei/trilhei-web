@@ -15,6 +15,8 @@ O que foi aprovado antes de cada entrega, e os rascunhos à espera de aprovaçã
 | 9 | [Metas com ritmo diário](09-goals.md) | 4 | Partes 1 a 3 entregues. A parte 4 espera o servidor |
 | 10 | [Histórico de respostas e tempo esgotado](10-answer-history.md) | 2 | Entregue |
 | 11 | [Trilhas de conhecimento](11-learning-paths.md) | 3 | Entregue |
+| 12 | [Trilhei Web: o app no repositório novo](12-trilhei-web.md) | 4 | Rascunho |
+| 13 | [Trilhei API: a base do servidor](13-trilhei-api.md) | 3 | Rascunho |
 
 ## Como ler
 
