@@ -6,17 +6,20 @@ import { DesfazerContext } from './desfazerContexto'
 import { inSection } from './planning'
 import { reviewOptions } from './review'
 import { useTasks } from './TasksContext'
+import type { ReactNode } from 'react'
+import type { ReviewInterval } from '../cards/schedule'
+import type { DaySection, Neighbors } from './planning'
 
 const TEMPO_PARA_DESFAZER_MS = 8_000
 
-function quandoSera(dias) {
+function quandoSera(dias: number) {
   if (dias === 1) return 'tomorrow'
   const today = localDay(Date.now())
   const day = addDays(today, dias)
   return `${monthAndDay(day)}${yearIfDifferent(day, today)}`
 }
 
-export function DesfazerProvider({ children }) {
+export function DesfazerProvider({ children }: { children: ReactNode }) {
   const {
     tasks,
     getTask,
@@ -29,7 +32,7 @@ export function DesfazerProvider({ children }) {
     fecharEstudoConcluido,
   } = useTasks()
   const { keep, restore } = useTimers()
-  const [aviso, setAviso] = useState(null)
+  const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null)
 
   useEffect(() => {
     if (aviso === null) return undefined
@@ -37,12 +40,12 @@ export function DesfazerProvider({ children }) {
     return () => clearTimeout(id)
   }, [aviso])
 
-  const oferecerDesfazer = (texto, desfazer) => setAviso({ texto, desfazer })
+  const oferecerDesfazer = (texto: string, desfazer: () => void) => setAviso({ texto, desfazer })
 
-  function excluir(id) {
+  function excluir(id: string) {
     const index = tasks.findIndex((task) => task.id === id)
-    if (index === -1) return
     const task = tasks[index]
+    if (task === undefined) return
     const timer = keep(id)
     oferecerDesfazer('Task deleted', () => {
       restoreTask(task, index)
@@ -51,10 +54,10 @@ export function DesfazerProvider({ children }) {
     removeTask(id)
   }
 
-  function plan(id, section, vizinhos) {
+  function plan(id: string, section: DaySection, vizinhos?: Neighbors) {
     const index = tasks.findIndex((task) => task.id === id)
-    if (index === -1) return
     const task = tasks[index]
+    if (task === undefined) return
     const adiada = inSection(task, section, localDay(Date.now())).dueDate !== task.dueDate
     if (adiada) oferecerDesfazer('Moved to tomorrow', () => unplanTask(task, index))
     planTask(id, section, vizinhos)
@@ -63,14 +66,15 @@ export function DesfazerProvider({ children }) {
   const estudada = estudoConcluido === null ? undefined : getTask(estudoConcluido)
   const revisoes = estudada?.iscompleted ? reviewOptions(estudada) : []
 
-  function revisar(dias) {
+  function revisar(dias: ReviewInterval) {
+    if (estudada === undefined) return
     const id = addReview(estudada.id, dias)
     fecharEstudoConcluido()
     oferecerDesfazer(`Review set for ${quandoSera(dias)}`, () => removeTask(id))
   }
 
   function desfazer() {
-    aviso.desfazer()
+    aviso?.desfazer()
     setAviso(null)
   }
 
@@ -90,7 +94,7 @@ export function DesfazerProvider({ children }) {
             </button>
           </div>
         )}
-        {revisoes.length > 0 && (
+        {estudada !== undefined && revisoes.length > 0 && (
           <PerguntaDeRevisao
             key={estudada.id}
             options={revisoes}

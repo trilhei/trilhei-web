@@ -21,37 +21,44 @@ import {
   resetTimer,
   timerDe,
 } from './timers'
+import type { ProviderProps } from '../tasks/TasksContext'
+import type { Alerts } from './alerts'
+import type { TimersValue } from './contextos'
+import type { FocusMinutes } from './pomodoro'
+import type { Timers } from './timers'
 
 const TICK_MS = 250
 
-let alertasDoNavegador = null
+let alertasDoNavegador: Alerts | null = null
 const alertasPadrao = () => (alertasDoNavegador ??= createAlerts(window))
 
-function comTrava(task) {
+function comTrava(task: () => void) {
   if (navigator.locks === undefined) task()
   else navigator.locks.request('pomodoro-focos', task).catch(task)
 }
 
-export function PomodoroProvider({ storage = window.localStorage, alertas, children }) {
+type Props = ProviderProps & { alertas?: Alerts | undefined }
+
+export function PomodoroProvider({ storage = window.localStorage, alertas, children }: Props) {
   const avisos = alertas ?? alertasPadrao()
   const { tasks, getTask, incrementPomodoro } = useTasks()
   const [timers, setTimers] = useState(() => loadTimers(storage, Date.now()))
   const [now, setNow] = useState(() => Date.now())
   const timersRef = useRef(timers)
-  const tituloOriginal = useRef(null)
-  const retaAvisada = useRef(null)
-  const ouvintes = useRef(new Set())
+  const tituloOriginal = useRef<string | null>(null)
+  const retaAvisada = useRef<number | null>(null)
+  const ouvintes = useRef(new Set<() => void>())
 
-  const definir = useCallback((newItem) => {
+  const definir = useCallback((newItem: Timers) => {
     timersRef.current = newItem
     setTimers(newItem)
   }, [])
 
-  const itemDe = useCallback((id) => (id === REVIEW.id ? REVIEW : getTask(id)), [getTask])
-  const minutosDe = useCallback((id) => itemDe(id)?.focusMinutes ?? DEFAULT_FOCUS, [itemDe])
+  const itemDe = useCallback((id: string) => (id === REVIEW.id ? REVIEW : getTask(id)), [getTask])
+  const minutosDe = useCallback((id: string) => itemDe(id)?.focusMinutes ?? DEFAULT_FOCUS, [itemDe])
 
   const contarFoco = useCallback(
-    (id, instant, minutos) => {
+    (id: string, instant: number, minutos: FocusMinutes) => {
       const foco = createFocus({ taskId: id, title: itemDe(id)?.title ?? '', instant, minutos })
       comTrava(() => {
         if (recordFocus(storage, foco)) incrementPomodoro(id)
@@ -60,16 +67,18 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
     [storage, itemDe, incrementPomodoro],
   )
 
-  const ouvirAvisos = useCallback((ouvinte) => {
+  const ouvirAvisos = useCallback((ouvinte: () => void) => {
     ouvintes.current.add(ouvinte)
-    return () => ouvintes.current.delete(ouvinte)
+    return () => {
+      ouvintes.current.delete(ouvinte)
+    }
   }, [])
 
   // O som pode sair em outra aba. Por isso, todas as abas ficam sabendo, e a que tem ruído o abaixa
   const anunciar = useCallback(() => ouvintes.current.forEach((ouvinte) => ouvinte()), [])
 
   const conferirRetaFinal = useCallback(
-    (instant, notify) => {
+    (instant: number, notify: boolean) => {
       const { ativa } = timersRef.current
       if (ativa === null) return
       const state = timerDe(timersRef.current, ativa)
@@ -83,7 +92,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
   )
 
   const conferir = useCallback(
-    ({ notify }) => {
+    ({ notify }: { notify: boolean }) => {
       const instant = Date.now()
       setNow(instant)
       conferirRetaFinal(instant, notify)
@@ -137,7 +146,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
     definir(normalizeTimers(value, instant))
   })
 
-  const titulo = rodando ? tabTitle(remaining(estadoAtivo, now), estadoAtivo.periodo) : null
+  const titulo = estadoAtivo?.rodando ? tabTitle(remaining(estadoAtivo, now), estadoAtivo.periodo) : null
 
   useEffect(() => {
     if (titulo !== null) {
@@ -156,8 +165,8 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
     [],
   )
 
-  const value = useMemo(() => {
-    const noInstante = (change) => {
+  const value = useMemo<TimersValue>(() => {
+    const noInstante = (change: (current: Timers, instant: number) => Timers) => {
       const instant = Date.now()
       setNow(instant)
       definir(change(timersRef.current, instant))

@@ -20,7 +20,7 @@ function renderUseTasks(storage) {
 describe('useTasks', () => {
   it('lança erro claro quando usado fora do provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => renderHook(() => useTasks())).toThrow('useTasks precisa estar dentro de <TasksProvider>')
+    expect(() => renderHook(() => useTasks())).toThrow('useTasks must be used inside <TasksProvider>')
     vi.restoreAllMocks()
   })
 

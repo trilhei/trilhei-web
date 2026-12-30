@@ -7,8 +7,14 @@ import { SomProvider } from './sons/SomProvider'
 import { DesfazerProvider } from './tasks/DesfazerProvider'
 import { TasksProvider } from './tasks/TasksContext'
 import { TemaProvider } from './tema/TemaProvider'
+import type { ComponentProps } from 'react'
+import type { ProviderProps } from './tasks/TasksContext'
 
-export function AppProviders({ storage, alertas, tocador, children }) {
+type Props = ProviderProps &
+  Pick<ComponentProps<typeof PomodoroProvider>, 'alertas'> &
+  Pick<ComponentProps<typeof SomProvider>, 'tocador'>
+
+export function AppProviders({ storage, alertas, tocador, children }: Props) {
   return (
     <TemaProvider storage={storage}>
       <TasksProvider storage={storage}>

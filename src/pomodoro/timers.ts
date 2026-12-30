@@ -20,7 +20,7 @@ export type FinishedPeriod = {
   id: string
   ended: TimerPeriod
   next: TimerPeriod
-  fimEm: number | null
+  fimEm: number
   minutos: FocusMinutes
   focusCompleted: boolean
 }
@@ -85,7 +85,7 @@ export function advanceTimers(timers: Timers, now: number): { timers: Timers; ev
   if (ativa === null) return { timers, event: null }
   const previous = timerDe(timers, ativa)
   const { state, focusCompleted } = advance(previous, now)
-  if (state === previous || !previous.rodando) return { timers, event: null }
+  if (state === previous || !previous.rodando || previous.fimEm === null) return { timers, event: null }
   return {
     timers: changeTimer(timers, ativa, () => state),
     event: {

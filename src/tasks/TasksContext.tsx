@@ -5,16 +5,58 @@ import { localDay } from '../lib/dates'
 import { normalizeTasks } from './model'
 import { loadTasks, saveTasks } from './storage'
 import { tasksReducer } from './tasksReducer'
+import type { ReactNode } from 'react'
+import type { ReviewInterval } from '../cards/schedule'
+import type { FocusMinutes } from '../pomodoro/pomodoro'
+import type { Repetition } from './dueDate'
+import type { Priority, Task } from './model'
+import type { DaySection, Neighbors } from './planning'
+import type { ImportMode, StepToPlace } from './tasksReducer'
 
-const TasksContext = createContext(null)
+type NewTaskFields = { description?: string; dueDate?: string | null; repeat?: Repetition | null }
+
+export type TasksValue = {
+  tasks: Task[]
+  naoSalvo: boolean
+  getTask: (id: string) => Task | undefined
+  addTask: (title: string, fields?: NewTaskFields) => void
+  // The study task just completed, which waits for the choice of a review
+  estudoConcluido: string | null
+  fecharEstudoConcluido: () => void
+  toggleTask: (id: string) => void
+  addReview: (id: string, dias: ReviewInterval) => string
+  removeTask: (id: string) => void
+  restoreTask: (task: Task, index: number) => void
+  importTasks: (tasks: Task[], mode: ImportMode) => void
+  setTitle: (id: string, title: string) => void
+  setDescription: (id: string, description: string) => void
+  placeSteps: (etapas: StepToPlace[]) => void
+  planTask: (id: string, section: DaySection, neighbors?: Neighbors) => void
+  unplanTask: (task: Pick<Task, 'id' | 'todaySince' | 'dueDate'>, index: number) => void
+  setDue: (id: string, day: string | null) => void
+  setRepeat: (id: string, repeat: Repetition | null) => void
+  setPriority: (id: string, priority: Priority) => void
+  setEstimate: (id: string, value: number) => void
+  setFocusMinutes: (id: string, minutes: FocusMinutes) => void
+  setStudy: (id: string, study: boolean) => void
+  addSubtask: (id: string, title: string) => void
+  toggleSubtask: (id: string, subId: string) => void
+  removeSubtask: (id: string, subId: string) => void
+  moveSubtask: (id: string, from: number, to: number) => void
+  incrementPomodoro: (id: string) => void
+}
+
+const TasksContext = createContext<TasksValue | null>(null)
+
+export type ProviderProps = { storage?: Storage | undefined; children?: ReactNode }
 
 const agoraIso = () => new Date().toISOString()
 
-export function TasksProvider({ storage = window.localStorage, children }) {
+export function TasksProvider({ storage = window.localStorage, children }: ProviderProps) {
   const [tasks, dispatch] = useReducer(tasksReducer, storage, (s) => loadTasks(s, agoraIso()))
 
   const [naoSalvo, setNaoSalvo] = useState(false)
-  const [estudoConcluido, setEstudoConcluido] = useState(null)
+  const [estudoConcluido, setEstudoConcluido] = useState<string | null>(null)
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- o resultado só existe depois de gravar no navegador
@@ -28,11 +70,11 @@ export function TasksProvider({ storage = window.localStorage, children }) {
   const fecharEstudoConcluido = useCallback(() => setEstudoConcluido(null), [])
 
   const placeSteps = useCallback(
-    (etapas) => dispatch({ type: 'placeSteps', etapas, today: localDay(Date.now()), now: agoraIso() }),
+    (etapas: StepToPlace[]) => dispatch({ type: 'placeSteps', etapas, today: localDay(Date.now()), now: agoraIso() }),
     [],
   )
 
-  const value = useMemo(
+  const value = useMemo<TasksValue>(
     () => ({
       tasks,
       naoSalvo,
@@ -81,7 +123,7 @@ export function TasksProvider({ storage = window.localStorage, children }) {
 export function useTasks() {
   const context = useContext(TasksContext)
   if (context === null) {
-    throw new Error('useTasks precisa estar dentro de <TasksProvider>')
+    throw new Error('useTasks must be used inside <TasksProvider>')
   }
   return context
 }

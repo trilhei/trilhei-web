@@ -2,12 +2,14 @@ import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { useOtherTab } from '../hooks/useOtherTab'
 import { applyTheme, loadTheme, normalizeTheme, saveTheme } from '../theme/theme'
 import { TemaContext } from './temaContexto'
+import type { ProviderProps } from '../tasks/TasksContext'
+import type { ThemeId } from '../theme/theme'
 
-export function TemaProvider({ storage = window.localStorage, children }) {
+export function TemaProvider({ storage = window.localStorage, children }: ProviderProps) {
   const [tema, setTema] = useState(() => loadTheme(storage))
 
   const mudarTema = useCallback(
-    (newItem) => {
+    (newItem: ThemeId) => {
       setTema(newItem)
       saveTheme(storage, newItem)
     },

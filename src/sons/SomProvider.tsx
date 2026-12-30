@@ -5,21 +5,27 @@ import { useTimers } from '../pomodoro/usePomodoro'
 import { loadSound, normalizeSound, saveSound, hasSound } from '../sounds/preference'
 import { SomContext } from './somContexto'
 import { createPlayer } from '../sounds/player'
+import type { Player } from '../sounds/player'
+import type { FocusSound } from '../sounds/preference'
+import type { ProviderProps } from '../tasks/TasksContext'
 
 const GESTOS = ['pointerup', 'keydown']
 
-let tocadorDoNavegador = null
+let tocadorDoNavegador: Player | null = null
 const tocadorPadrao = () => (tocadorDoNavegador ??= createPlayer(window))
 
-export function SomProvider({ storage = window.localStorage, tocador = tocadorPadrao(), children }) {
+type Props = ProviderProps & { tocador?: Player | undefined }
+
+export function SomProvider({ storage = window.localStorage, tocador = tocadorPadrao(), children }: Props) {
   const { timers, ouvirAvisos } = useTimers()
   const [sound, setSom] = useState(() => loadSound(storage))
   const state = timers.ativa === null ? null : timerDe(timers, timers.ativa)
   const emFoco = state !== null && state.rodando && state.periodo === 'foco'
-  const tocando = emFoco && hasSound(sound)
+  const ruido = emFoco && hasSound(sound) ? sound.tipo : null
+  const tocando = ruido !== null
 
   const mudarSom = useCallback(
-    (part) => {
+    (part: Partial<FocusSound>) => {
       const newItem = normalizeSound({ ...sound, ...part })
       setSom(newItem)
       saveSound(storage, newItem)
@@ -34,9 +40,9 @@ export function SomProvider({ storage = window.localStorage, tocador = tocadorPa
   useEffect(() => ouvirAvisos(() => tocador.lower()), [tocador, ouvirAvisos])
 
   useEffect(() => {
-    if (tocando) tocador.play(sound.tipo)
-    else tocador.stop()
-  }, [tocador, tocando, sound.tipo])
+    if (ruido === null) tocador.stop()
+    else tocador.play(ruido)
+  }, [tocador, ruido])
 
   useEffect(() => () => tocador.stop(), [tocador])
 

@@ -110,7 +110,7 @@ describe('usePomodoro', () => {
 
   it('fora do provider explica o que falta', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => renderHook(() => useTimers())).toThrow('useTimers precisa estar dentro de <PomodoroProvider>')
+    expect(() => renderHook(() => useTimers())).toThrow('useTimers must be used inside <PomodoroProvider>')
     vi.restoreAllMocks()
   })
 

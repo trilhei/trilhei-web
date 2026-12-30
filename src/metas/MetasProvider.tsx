@@ -9,11 +9,13 @@ import { goalsReducer } from '../goals/goalsReducer'
 import { createGoal, createModules, normalizeGoals } from '../goals/model'
 import { waitsForToday, dailySteps, nextStep } from '../goals/pace'
 import { loadGoals, saveGoals } from '../goals/storage'
+import type { ProviderProps } from '../tasks/TasksContext'
+import type { GoalsValue } from './metasContexto'
 
 const agoraIso = () => new Date().toISOString()
 const diaDeHoje = () => localDay(Date.now())
 
-export function MetasProvider({ storage = window.localStorage, children }) {
+export function MetasProvider({ storage = window.localStorage, children }: ProviderProps) {
   const { tasks, getTask, toggleTask, placeSteps } = useTasks()
   const [inicial] = useState(() => loadGoals(storage))
   const [metas, dispatch] = useReducer(goalsReducer, inicial.metas)
@@ -40,13 +42,14 @@ export function MetasProvider({ storage = window.localStorage, children }) {
     dispatch({ type: 'markDay', ids: ofDay.map(({ id }) => id), today })
   }, [metas, tasks, today, placeSteps])
 
-  const value = useMemo(
+  const value = useMemo<GoalsValue>(
     () => ({
       metas,
       naoSalvo,
       corrupted: inicial.corrupted,
       criar(data) {
         const goal = createGoal({ ...data, today: diaDeHoje(), now: agoraIso() })
+        if (goal === null) return undefined
         dispatch({ type: 'criar', goal })
         return goal.id
       },
