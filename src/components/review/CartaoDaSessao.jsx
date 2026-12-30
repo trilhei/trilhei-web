@@ -53,12 +53,12 @@ function RodapeDaResposta({ cartao, nivel, onMudarNivel }) {
         <span className="shrink-0">Card level</span>
         <select
           value={nivel ?? ''}
-          onChange={(evento) => onMudarNivel(evento.target.value)}
+          onChange={(event) => onMudarNivel(event.target.value)}
           className={`${CAMPO} text-tinta`}
         >
           {nivel === null && <option value="">No level</option>}
-          {Object.entries(NOMES_DOS_NIVEIS).map(([valor, rotulo]) => (
-            <option key={valor} value={valor}>
+          {Object.entries(NOMES_DOS_NIVEIS).map(([value, rotulo]) => (
+            <option key={value} value={value}>
               {rotulo}
             </option>
           ))}

@@ -112,7 +112,7 @@ describe('ruído durante o foco', () => {
   })
 
   it('reaberto com o foco rodando, o primeiro toque acorda o som', async () => {
-    const agora = Date.now()
+    const now = Date.now()
     localStorage.setItem(
       'pomodoro',
       JSON.stringify({
@@ -121,7 +121,7 @@ describe('ruído durante o foco', () => {
           a: {
             periodo: 'foco',
             rodando: true,
-            fimEm: agora + 200_000,
+            fimEm: now + 200_000,
             restanteMs: 300_000,
             focosConcluidos: 0,
             minutos: 5,

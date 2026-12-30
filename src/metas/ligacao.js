@@ -1,4 +1,4 @@
-import { diaLocal } from '../lib/datas'
+import { localDay } from '../lib/dates'
 import { etapasDe } from './model'
 
 // Id calculado: duas abas chegam ao mesmo, e a tarefa não se duplica
@@ -16,7 +16,7 @@ export const metaDaTrilha = (metas, trilhaId) =>
 
 function feitaEm(task) {
   if (!task.iscompleted) return null
-  return diaLocal(task.completedAt ? Date.parse(task.completedAt) : Date.parse(task.createdAt))
+  return localDay(task.completedAt ? Date.parse(task.completedAt) : Date.parse(task.createdAt))
 }
 
 // Enquanto a tarefa da etapa existe, é ela quem diz se a etapa foi feita

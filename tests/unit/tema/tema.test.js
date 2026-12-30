@@ -7,7 +7,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
 const cores = (id) => {
   const bloco = css.match(new RegExp(`\\[data-tema="${id}"\\] \\{([^}]*)\\}`))[1]
   return Object.fromEntries(
-    [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, nome, valor]) => [nome, valor.split(' ').map(Number)]),
+    [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, nome, value]) => [nome, value.split(' ').map(Number)]),
   )
 }
 const luz = (cor) => {

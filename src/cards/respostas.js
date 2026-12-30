@@ -1,16 +1,16 @@
-import { diasEntre } from '../lib/datas'
+import { daysBetween } from '../lib/dates'
 import { FORMATOS } from './model'
 
-const inteiro = (valor) => Number.isInteger(valor) && valor >= 0
+const inteiro = (value) => Number.isInteger(value) && value >= 0
 
-export function criarResposta(cartao, registro, { certo, formato, hoje, agora, ms }) {
+export function criarResposta(cartao, registro, { certo, formato, today, now, ms }) {
   return {
     cartao,
-    em: new Date(agora).toISOString(),
+    em: new Date(now).toISOString(),
     certo,
     formato,
     // O relógio do aparelho pode ter voltado desde a última revisão
-    dias: registro === undefined ? null : Math.max(0, diasEntre(registro.ultima, hoje)),
+    dias: registro === undefined ? null : Math.max(0, daysBetween(registro.ultima, today)),
     ms: Math.round(ms),
   }
 }

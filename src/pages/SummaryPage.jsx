@@ -5,15 +5,15 @@ import Title from '../components/Title'
 import { BOTAO_DE_ICONE, FOLHA } from '../components/folha'
 import { diasDaSemana, formatarMinutos, linhasDaSemana, minutosPorDia } from '../focos/resumo'
 import { carregarFocos } from '../focos/storage'
-import { useAgora } from '../hooks/useAgora'
-import { diaLocal, mesEDia } from '../lib/datas'
+import { useNow } from '../hooks/useNow'
+import { localDay, monthAndDay } from '../lib/dates'
 import { useTasks } from '../tasks/TasksContext'
 
 const NOMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const cartao = `${FOLHA} space-y-4 p-4 sm:p-5`
 const seta = `${BOTAO_DE_ICONE} disabled:opacity-30 disabled:hover:bg-transparent`
 
-const passou = ({ excluida, revisao, estimados, feitos }) => !excluida && !revisao && feitos > estimados
+const passed = ({ excluida, revisao, estimados, feitos }) => !excluida && !revisao && feitos > estimados
 
 function situacao({ excluida, vezes }) {
   if (excluida) return 'Deleted'
@@ -23,10 +23,10 @@ function situacao({ excluida, vezes }) {
 
 export default function SummaryPage({ storage = window.localStorage }) {
   const { tasks } = useTasks()
-  const hoje = diaLocal(useAgora())
+  const today = localDay(useNow())
   const [deslocamento, setDeslocamento] = useState(0)
 
-  const dias = diasDaSemana(hoje, deslocamento)
+  const dias = diasDaSemana(today, deslocamento)
   const focos = carregarFocos(storage)
   const minutos = minutosPorDia(focos, dias)
   const total = minutos.reduce((soma, n) => soma + n, 0)
@@ -51,7 +51,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
               <ChevronLeftIcon aria-hidden="true" />
             </button>
             <h2 aria-live="polite" className="font-semibold">
-              {mesEDia(dias[0])} to {mesEDia(dias[6])}
+              {monthAndDay(dias[0])} to {monthAndDay(dias[6])}
             </h2>
             <button
               type="button"
@@ -81,10 +81,10 @@ export default function SummaryPage({ storage = window.localStorage }) {
                 </div>
               </dl>
               <ul aria-label="Focus time per day" className="space-y-2">
-                {dias.map((dia, indice) => (
+                {dias.map((day, indice) => (
                   <li
-                    key={dia}
-                    className={`flex items-center gap-3 text-sm ${dia === hoje ? 'font-semibold' : 'text-tinta-fraca'}`}
+                    key={day}
+                    className={`flex items-center gap-3 text-sm ${day === today ? 'font-semibold' : 'text-tinta-fraca'}`}
                   >
                     <span className="w-8">{NOMES[indice]}</span>
                     <span aria-hidden="true" className="h-3 flex-1">
@@ -112,7 +112,7 @@ export default function SummaryPage({ storage = window.localStorage }) {
                     <p className="text-sm text-tinta-fraca">
                       {!linha.revisao && `${situacao(linha)}, `}
                       {!linha.revisao && !linha.excluida && `estimated ${linha.estimados}, `}
-                      <span className={`whitespace-nowrap ${passou(linha) ? 'font-semibold text-tomate-escuro' : ''}`}>
+                      <span className={`whitespace-nowrap ${passed(linha) ? 'font-semibold text-tomate-escuro' : ''}`}>
                         {linha.revisao ? 'Did' : 'did'} {linha.feitos}
                       </span>
                     </p>

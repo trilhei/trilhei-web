@@ -9,15 +9,15 @@ import { carregarProntos } from '../cards/catalogo'
 import { carregarRevisoes } from '../cards/storage'
 import { trilhaPorId } from '../cards/trilhas'
 import { useCartoes } from '../cards/useCartoes'
-import { useAgora } from '../hooks/useAgora'
-import { diaLocal } from '../lib/datas'
+import { useNow } from '../hooks/useNow'
+import { localDay } from '../lib/dates'
 import { metaDaTrilha } from '../metas/ligacao'
 import { useMetas } from '../metas/metasContexto'
 
 function Conteudo({ trilha, cartoes, revisoes }) {
   const { metas, criar } = useMetas()
   const navigate = useNavigate()
-  const hoje = diaLocal(useAgora())
+  const today = localDay(useNow())
   const [escolhendo, setEscolhendo] = useState(false)
   const meta = metaDaTrilha(metas, trilha.id)
 
@@ -27,7 +27,7 @@ function Conteudo({ trilha, cartoes, revisoes }) {
         trilha={trilha}
         cartoes={cartoes}
         revisoes={revisoes}
-        hoje={hoje}
+        today={today}
         onSalvar={(dados) => navigate(`/goals/${criar(dados)}`)}
         onCancelar={() => setEscolhendo(false)}
       />

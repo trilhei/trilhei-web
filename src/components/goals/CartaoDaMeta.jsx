@@ -4,13 +4,13 @@ import { etapasDe } from '../../metas/model'
 import { textoDoRitmo } from '../../metas/ritmo'
 import { previsao, progresso } from './rotulos'
 
-export default function CartaoDaMeta({ meta, hoje, onAlternar }) {
+export default function CartaoDaMeta({ meta, today, onAlternar }) {
   const etapas = etapasDe(meta)
   const concluida = meta.concluidaEm !== null
   const infos = [
     etapas.length > 0 && progresso(etapas),
     etapas.length > 0 && !concluida && meta.ritmo !== null && textoDoRitmo(meta.ritmo),
-    !concluida && previsao(meta, hoje),
+    !concluida && previsao(meta, today),
   ].filter(Boolean)
 
   return (

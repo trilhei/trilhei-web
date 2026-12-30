@@ -7,7 +7,7 @@ const MIN = 60_000
 const INICIO = new Date(2026, 11, 23, 9, 0).getTime()
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const alertas = alertasFalsos()
 
 describe('histórico de focos', () => {

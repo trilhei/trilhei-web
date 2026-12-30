@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useOutraAba } from '../hooks/useOutraAba'
+import { useOtherTab } from '../hooks/useOtherTab'
 import { timerDe } from '../pomodoro/timers'
 import { useTimers } from '../pomodoro/usePomodoro'
 import { carregarSom, normalizarSom, salvarSom, temSom } from './preferencia'
@@ -27,7 +27,7 @@ export function SomProvider({ storage = window.localStorage, tocador = tocadorPa
     [som, storage],
   )
 
-  useOutraAba(storage, 'som', (valor) => setSom(normalizarSom(valor)))
+  useOtherTab(storage, 'som', (value) => setSom(normalizarSom(value)))
 
   useEffect(() => tocador.mudarVolume(som.volume), [tocador, som.volume])
 

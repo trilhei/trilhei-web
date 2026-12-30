@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ouvirImportacao } from '../backup/aviso'
-import { useOutraAba } from '../hooks/useOutraAba'
+import { useOtherTab } from '../hooks/useOtherTab'
 import { carregarProntos } from './catalogo'
 import { situacao } from './revisao'
 import { cartoesDoDia } from './sessao'
@@ -12,12 +12,12 @@ const ler = (storage) => ({
 })
 
 // Os cartões só são baixados quando há algo vencido, e depois de a lista de tarefas já estar na tela
-export function useCartoesDoDia(hoje, storage = window.localStorage) {
+export function useCartoesDoDia(today, storage = window.localStorage) {
   const [dados, setDados] = useState(() => ler(storage))
   const [cartoes, setCartoes] = useState([])
-  const temVencidos = Object.values(dados.revisoes).some((registro) => situacao(registro, hoje) === 'vencido')
+  const temVencidos = Object.values(dados.revisoes).some((registro) => situacao(registro, today) === 'vencido')
 
-  useOutraAba(storage, 'revisoes', (valor) => setDados((atual) => ({ ...atual, revisoes: normalizarRevisoes(valor) })))
+  useOtherTab(storage, 'revisoes', (value) => setDados((atual) => ({ ...atual, revisoes: normalizarRevisoes(value) })))
   useEffect(() => ouvirImportacao(() => setDados(ler(storage))), [storage])
 
   // Depende de `dados` porque uma cópia importada também pode trazer cartões da pessoa
@@ -33,5 +33,5 @@ export function useCartoesDoDia(hoje, storage = window.localStorage) {
     }
   }, [temVencidos, dados, storage])
 
-  return cartoesDoDia(cartoes, { ...dados, hoje }).length
+  return cartoesDoDia(cartoes, { ...dados, today }).length
 }

@@ -7,12 +7,12 @@ import { situacaoDoConceito } from '../../cards/trilhas'
 import { RITMO_SUGERIDO, fimDoPeriodo, normalizarRitmo } from '../../metas/model'
 import { NOMES_DAS_SITUACOES } from './rotulos'
 
-export default function SeguirTrilha({ trilha, cartoes, revisoes, hoje, onSalvar, onCancelar }) {
+export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalvar, onCancelar }) {
   const conceitos = trilha.conceitos.map((conceito) => ({
     ...conceito,
     situacao: situacaoDoConceito(conceito, cartoes, revisoes),
   }))
-  const [{ periodo, fim }, setPeriodo] = useState({ periodo: 'mes', fim: fimDoPeriodo('mes', false, hoje) })
+  const [{ periodo, fim }, setPeriodo] = useState({ periodo: 'mes', fim: fimDoPeriodo('mes', false, today) })
   const [ritmo, setRitmo] = useState(RITMO_SUGERIDO)
   const [marcados, setMarcados] = useState(() =>
     conceitos.filter(({ situacao }) => situacao !== 'firme').map(({ id }) => id),
@@ -28,8 +28,8 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, hoje, onSalvar
     setErro('')
   }
 
-  function salvar(evento) {
-    evento.preventDefault()
+  function salvar(event) {
+    event.preventDefault()
     const escolhidos = conceitos.filter(({ id }) => marcados.includes(id))
     if (escolhidos.length === 0) {
       setErro('Choose at least one topic.')
@@ -39,7 +39,7 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, hoje, onSalvar
       nome: trilha.nome,
       trilhaId: trilha.id,
       periodo,
-      proximo: fim === fimDoPeriodo(periodo, true, hoje),
+      proximo: fim === fimDoPeriodo(periodo, true, today),
       ritmo: normalizarRitmo(ritmo),
       modulos: [{ nome: '', etapas: escolhidos.map(({ id, tema }) => ({ titulo: tema, conceitoId: id })) }],
     })
@@ -53,7 +53,7 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, hoje, onSalvar
       onSubmit={salvar}
       className={`${FOLHA} space-y-4 p-4 outline-none sm:p-5`}
     >
-      <EscolhaDoPeriodo periodo={periodo} fim={fim} hoje={hoje} onChange={setPeriodo} />
+      <EscolhaDoPeriodo periodo={periodo} fim={fim} today={today} onChange={setPeriodo} />
 
       <fieldset className="min-w-0">
         <legend className="mb-1 text-sm font-medium text-tinta-fraca">Topics</legend>

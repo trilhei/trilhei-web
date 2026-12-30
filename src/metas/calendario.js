@@ -1,32 +1,32 @@
-import { etapasDe, fimDaSemana, somarDias } from './model'
+import { etapasDe, fimDaSemana, addDays } from './model'
 import { prever } from './ritmo'
 
-export function montarMes(metas, mes, hoje) {
+export function montarMes(metas, mes, today) {
   const porDia = new Map()
-  const anotar = (dia, tipo, item) => {
-    if (!porDia.has(dia)) porDia.set(dia, { feitas: [], previstas: [] })
-    porDia.get(dia)[tipo].push(item)
+  const anotar = (day, tipo, item) => {
+    if (!porDia.has(day)) porDia.set(day, { feitas: [], previstas: [] })
+    porDia.get(day)[tipo].push(item)
   }
 
   for (const meta of metas) {
-    const previsao = prever(meta, hoje)
+    const plannedDays = prever(meta, today)
     for (const { id, titulo, feitaEm } of etapasDe(meta)) {
       const item = { id, titulo, meta: meta.nome }
       if (feitaEm !== null) anotar(feitaEm, 'feitas', item)
-      else if (previsao.has(id)) anotar(previsao.get(id), 'previstas', item)
+      else if (plannedDays.has(id)) anotar(plannedDays.get(id), 'previstas', item)
     }
   }
 
   const semanas = []
-  let dia = somarDias(fimDaSemana(`${mes}-01`), -6)
+  let day = addDays(fimDaSemana(`${mes}-01`), -6)
   do {
     semanas.push(
       Array.from({ length: 7 }, (_, indice) => {
-        const atual = somarDias(dia, indice)
-        return { dia: atual, doMes: atual.startsWith(mes), ...(porDia.get(atual) ?? { feitas: [], previstas: [] }) }
+        const atual = addDays(day, indice)
+        return { day: atual, doMes: atual.startsWith(mes), ...(porDia.get(atual) ?? { feitas: [], previstas: [] }) }
       }),
     )
-    dia = somarDias(dia, 7)
-  } while (dia.startsWith(mes))
+    day = addDays(day, 7)
+  } while (day.startsWith(mes))
   return semanas
 }

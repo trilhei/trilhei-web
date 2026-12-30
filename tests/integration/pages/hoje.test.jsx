@@ -12,7 +12,7 @@ const titulos = (nome) =>
     : []
 const card = (titulo) => screen.getByText(titulo).closest('li')
 const acao = (titulo, name) => fireEvent.click(within(card(titulo)).getByRole('button', { name }))
-const salvar = (lista) => localStorage.setItem('tasks', JSON.stringify(lista))
+const salvar = (list) => localStorage.setItem('tasks', JSON.stringify(list))
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 const t = (title, extra) => ({ id: title, title, ...extra })
 
@@ -103,8 +103,8 @@ describe('arrastar dentro da seção', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('reordena só a própria seção, mesmo com tarefas intercaladas', async () => {
-    const hoje = { todaySince: '2026-12-23' }
-    salvar([t('H1', hoje), t('D1'), t('H2', hoje), t('D2')])
+    const today = { todaySince: '2026-12-23' }
+    salvar([t('H1', today), t('D1'), t('H2', today), t('D2')])
     renderApp('/')
     await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: H2' }), -1)
     expect(titulos('Today')).toEqual(['H2', 'H1'])

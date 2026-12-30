@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { lerArquivoDeCartoes } from '@/cards/importar'
 import { renderApp } from '../../helpers/renderApp'
 
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const cartao = (id, extra) => ({
   id,
@@ -85,9 +85,9 @@ describe('seus cartões', () => {
   it('sem espaço, avisa e não muda nada', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const gravar = Storage.prototype.setItem
-    const espiao = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (chave, valor) {
-      if (chave === 'cartoes') throw new Error('QuotaExceeded')
-      gravar.call(this, chave, valor)
+    const espiao = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
+      if (key === 'cartoes') throw new Error('QuotaExceeded')
+      gravar.call(this, key, value)
     })
     renderApp('/cards')
     await importar(ARQUIVO)

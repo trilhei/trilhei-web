@@ -12,25 +12,25 @@ import CampoDeEtapas from './CampoDeEtapas'
 
 const ICONE = `${BOTAO_DE_ICONE} disabled:opacity-30 disabled:hover:bg-transparent`
 
-function CampoDeNome({ rotulo, valor, onSalvar, className = '' }) {
-  const [texto, setTexto] = useState(valor)
+function CampoDeNome({ rotulo, value, onSalvar, className = '' }) {
+  const [texto, setTexto] = useState(value)
 
   function sair() {
     const novo = texto.trim()
-    setTexto(novo === '' ? valor : novo)
-    if (novo !== '' && novo !== valor) onSalvar(novo)
+    setTexto(novo === '' ? value : novo)
+    if (novo !== '' && novo !== value) onSalvar(novo)
   }
 
   return (
     <Input
       type="text"
-      aria-label={`${rotulo}: ${valor}`}
+      aria-label={`${rotulo}: ${value}`}
       maxLength={LIMITES_DA_META.titulo}
       value={texto}
       className={className}
-      onChange={(evento) => setTexto(evento.target.value)}
+      onChange={(event) => setTexto(event.target.value)}
       onBlur={sair}
-      onKeyDown={(evento) => evento.key === 'Enter' && evento.currentTarget.blur()}
+      onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
     />
   )
 }
@@ -38,18 +38,18 @@ function CampoDeNome({ rotulo, valor, onSalvar, className = '' }) {
 function NovasEtapas({ meta }) {
   const { acrescentar } = useMetas()
   const [texto, setTexto] = useState('')
-  const lista = lerLista(texto, etapasDe(meta).length)
+  const list = lerLista(texto, etapasDe(meta).length)
 
-  function salvar(evento) {
-    evento.preventDefault()
-    if (lista.erros.length > 0 || lista.modulos.length === 0) return
-    acrescentar(meta.id, lista.modulos)
+  function salvar(event) {
+    event.preventDefault()
+    if (list.erros.length > 0 || list.modulos.length === 0) return
+    acrescentar(meta.id, list.modulos)
     setTexto('')
   }
 
   return (
     <form onSubmit={salvar} className={`${FOLHA} space-y-3 p-4 sm:p-5`}>
-      <CampoDeEtapas rotulo="New steps" valor={texto} lista={lista} onChange={setTexto} />
+      <CampoDeEtapas rotulo="New steps" value={texto} list={list} onChange={setTexto} />
       <Button type="submit" variante="principal" className="w-full">
         Add steps
       </Button>
@@ -75,7 +75,7 @@ export default function EdicaoDasEtapas({ meta }) {
               <CampoDeNome
                 key={modulo.nome}
                 rotulo="Module"
-                valor={modulo.nome}
+                value={modulo.nome}
                 className="font-semibold"
                 onSalvar={(nome) => renomearModulo(meta.id, modulo.id, nome)}
               />
@@ -117,7 +117,7 @@ export default function EdicaoDasEtapas({ meta }) {
                 <CampoDeNome
                   key={etapa.titulo}
                   rotulo="Step"
-                  valor={etapa.titulo}
+                  value={etapa.titulo}
                   onSalvar={(titulo) => renomearEtapa(meta.id, etapa.id, titulo)}
                 />
                 <button

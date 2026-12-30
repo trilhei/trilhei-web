@@ -81,8 +81,8 @@ describe('proximaData', () => {
     ['mensal volta ao dia 31', { dueDate: '2027-02-28', repeat: 'mensal', repeatDay: 31 }, '2027-02-28', '2027-03-31'],
     ['mensal em ano bissexto', { dueDate: '2028-01-30', repeat: 'mensal', repeatDay: 30 }, '2028-01-30', '2028-02-29'],
     ['mensal atrasada', { dueDate: '2026-09-10', repeat: 'mensal', repeatDay: 10 }, HOJE, '2027-01-10'],
-  ])('%s', (_, campos, hoje, esperada) => {
-    expect(proximaData(campos, hoje)).toBe(esperada)
+  ])('%s', (_, campos, today, esperada) => {
+    expect(proximaData(campos, today)).toBe(esperada)
   })
 })
 
@@ -148,8 +148,8 @@ describe('ações de prazo', () => {
   })
 
   it('setRepeat sem prazo ou com valor desconhecido não muda nada', () => {
-    const lista = [tarefa()]
-    expect(tasksReducer(lista, { type: 'setRepeat', id: 'a', repeat: 'semanal' })).toEqual(lista)
-    expect(tasksReducer(lista, { type: 'setRepeat', id: 'a', repeat: 'x' })).toBe(lista)
+    const list = [tarefa()]
+    expect(tasksReducer(list, { type: 'setRepeat', id: 'a', repeat: 'semanal' })).toEqual(list)
+    expect(tasksReducer(list, { type: 'setRepeat', id: 'a', repeat: 'x' })).toBe(list)
   })
 })

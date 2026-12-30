@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { comparar, lerArquivoDeCartoes } from '@/cards/importar'
 import { juntarCartoes } from '@/cards/model'
 
-const ler = (valor) => lerArquivoDeCartoes(JSON.stringify(valor))
+const ler = (value) => lerArquivoDeCartoes(JSON.stringify(value))
 const alternativas = [
   { texto: 'Bridge', certa: true, motivo: 'É a padrão.' },
   { texto: 'Host', certa: false, motivo: 'Precisa ser pedida.' },

@@ -1,5 +1,5 @@
 import { v4 } from 'uuid'
-import { diaDe, diaLocal, ehDiaValido, msDoDia } from '../lib/datas'
+import { dayOf, localDay, isValidDay, msOfDay } from '../lib/dates'
 
 export const PERIODOS = ['semana', 'mes', 'ano']
 
@@ -7,48 +7,48 @@ export const LIMITES_DA_META = { nome: 200, titulo: 200, etapas: 500, porDia: 3 
 
 export const RITMO_SUGERIDO = { porDia: 1, dias: [1, 2, 3, 4, 5] }
 
-const UM_DIA_MS = 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 
-const ehObjeto = (valor) => typeof valor === 'object' && valor !== null && !Array.isArray(valor)
-const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '')
-const textoOuNulo = (valor) => texto(valor) || null
-const lista = (valor) => (Array.isArray(valor) ? valor.filter(ehObjeto) : [])
-const ehMomento = (valor) => typeof valor === 'string' && !Number.isNaN(Date.parse(valor))
+const ehObjeto = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const texto = (value) => (typeof value === 'string' ? value.trim() : '')
+const textoOuNulo = (value) => texto(value) || null
+const list = (value) => (Array.isArray(value) ? value.filter(ehObjeto) : [])
+const ehMomento = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-export const somarDias = (dia, dias) => diaDe(msDoDia(dia) + dias * UM_DIA_MS)
+export const addDays = (day, dias) => dayOf(msOfDay(day) + dias * DAY_MS)
 
 // 0 é domingo
-export const diaDaSemana = (dia) => new Date(msDoDia(dia)).getUTCDay()
+export const diaDaSemana = (day) => new Date(msOfDay(day)).getUTCDay()
 
-export const fimDaSemana = (dia) => somarDias(dia, (7 - diaDaSemana(dia)) % 7)
+export const fimDaSemana = (day) => addDays(day, (7 - diaDaSemana(day)) % 7)
 
-export function fimDoPeriodo(periodo, proximo, hoje) {
+export function fimDoPeriodo(periodo, proximo, today) {
   const salto = proximo ? 1 : 0
-  if (periodo === 'semana') return somarDias(fimDaSemana(hoje), 7 * salto)
-  const [ano, mes] = hoje.split('-').map(Number)
+  if (periodo === 'semana') return addDays(fimDaSemana(today), 7 * salto)
+  const [ano, mes] = today.split('-').map(Number)
   if (periodo === 'ano') return `${ano + salto}-12-31`
   // O dia zero de um mês é o último do mês anterior
-  return diaDe(Date.UTC(ano, mes + salto, 0))
+  return dayOf(Date.UTC(ano, mes + salto, 0))
 }
 
 export function normalizarRitmo(raw) {
   if (!ehObjeto(raw) || !Array.isArray(raw.dias)) return null
-  const dias = [0, 1, 2, 3, 4, 5, 6].filter((dia) => raw.dias.includes(dia))
+  const dias = [0, 1, 2, 3, 4, 5, 6].filter((day) => raw.dias.includes(day))
   const { porDia } = raw
   if (dias.length === 0 || !Number.isInteger(porDia) || porDia < 1 || porDia > LIMITES_DA_META.porDia) return null
   return { porDia, dias }
 }
 
 function normalizarModulos(raw, idUnico) {
-  return lista(raw).map((modulo) => ({
+  return list(raw).map((modulo) => ({
     id: idUnico(modulo.id),
     nome: texto(modulo.nome),
-    etapas: lista(modulo.etapas)
+    etapas: list(modulo.etapas)
       .filter((etapa) => texto(etapa.titulo) !== '')
       .map((etapa) => ({
         id: idUnico(etapa.id),
         titulo: texto(etapa.titulo),
-        feitaEm: ehDiaValido(etapa.feitaEm) ? etapa.feitaEm : null,
+        feitaEm: isValidDay(etapa.feitaEm) ? etapa.feitaEm : null,
         conceitoId: textoOuNulo(etapa.conceitoId),
       })),
   }))
@@ -70,14 +70,14 @@ export function normalizarMeta(raw, idUnico = criadorDeIdUnico()) {
     id: raw.id,
     nome: texto(raw.nome),
     periodo,
-    fimDoPeriodo: ehDiaValido(raw.fimDoPeriodo)
+    fimDoPeriodo: isValidDay(raw.fimDoPeriodo)
       ? raw.fimDoPeriodo
-      : fimDoPeriodo(periodo, false, diaLocal(Date.parse(criadaEm))),
+      : fimDoPeriodo(periodo, false, localDay(Date.parse(criadaEm))),
     ritmo: normalizarRitmo(raw.ritmo),
     pausada: raw.pausada === true,
     criadaEm,
     concluidaEm: ehMomento(raw.concluidaEm) ? raw.concluidaEm : null,
-    ultimoDia: ehDiaValido(raw.ultimoDia) ? raw.ultimoDia : null,
+    ultimoDia: isValidDay(raw.ultimoDia) ? raw.ultimoDia : null,
     trilhaId: textoOuNulo(raw.trilhaId),
     modulos: normalizarModulos(raw.modulos, idUnico),
   }
@@ -86,7 +86,7 @@ export function normalizarMeta(raw, idUnico = criadorDeIdUnico()) {
 export function normalizarMetas(raw) {
   const vistas = new Set()
   const idUnico = criadorDeIdUnico()
-  return lista(raw)
+  return list(raw)
     .filter(({ id }) => !vistas.has(id) && vistas.add(id))
     .map((meta) => normalizarMeta(meta, idUnico))
     .filter((meta) => meta !== null)
@@ -103,14 +103,14 @@ export const criarModulos = (modulos, novoId = v4) =>
     }),
   }))
 
-export function criarMeta({ nome, periodo, proximo, modulos, ritmo, trilhaId = null, hoje, agora, novoId = v4 }) {
+export function criarMeta({ nome, periodo, proximo, modulos, ritmo, trilhaId = null, today, now, novoId = v4 }) {
   return normalizarMeta({
     id: novoId(),
     nome,
     periodo,
-    fimDoPeriodo: fimDoPeriodo(periodo, proximo, hoje),
+    fimDoPeriodo: fimDoPeriodo(periodo, proximo, today),
     ritmo,
-    criadaEm: agora,
+    criadaEm: now,
     trilhaId,
     modulos: criarModulos(modulos, novoId),
   })

@@ -45,7 +45,7 @@ test('CU-01 e CU-02: colar um curso, focar na etapa do dia e receber a próxima 
 test('CU-02: ficar dias sem concluir deixa uma etapa só', async ({ page }) => {
   await page.clock.install({ time: TERCA })
   await cadastrarCurso(page)
-  for (let dia = 0; dia < 3; dia += 1) {
+  for (let day = 0; day < 3; day += 1) {
     await page.clock.fastForward(DIA)
     await page.goto('/')
     await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(1)
@@ -103,9 +103,9 @@ test('CU-05: o calendário mostra o que foi feito e recalcula o que vem', async 
   await page.getByRole('checkbox', { name: 'Step done: JSX' }).check()
   await page.goto('/goals')
   await page.getByRole('link', { name: 'Calendar' }).click()
-  const hoje = page.getByRole('button', { name: 'Tue, Dec 29, 1 done' })
-  await expect(hoje).toHaveAttribute('aria-pressed', 'true')
-  await hoje.press('ArrowRight')
+  const today = page.getByRole('button', { name: 'Tue, Dec 29, 1 done' })
+  await expect(today).toHaveAttribute('aria-pressed', 'true')
+  await today.press('ArrowRight')
   await expect(page.getByRole('button', { name: 'Wed, Dec 30, 1 planned' })).toBeFocused()
   await expect(page.getByRole('region', { name: 'Wed, Dec 30' })).toContainText('Props')
 

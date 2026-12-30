@@ -128,9 +128,9 @@ describe('normalizar', () => {
 
 describe('normalizarLista', () => {
   it('normaliza cada item e descarta os que não são objeto', () => {
-    const lista = normalizarLista([tarefaAntiga, null, 'x', { id: 'b', title: 'B' }], NOW)
-    expect(lista.map((t) => t.id)).toEqual(['abc', 'b'])
-    expect(lista[1].priority).toBe('media')
+    const list = normalizarLista([tarefaAntiga, null, 'x', { id: 'b', title: 'B' }], NOW)
+    expect(list.map((t) => t.id)).toEqual(['abc', 'b'])
+    expect(list[1].priority).toBe('media')
   })
 
   it('devolve lista vazia quando a entrada não é lista', () => {

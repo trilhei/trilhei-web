@@ -4,7 +4,7 @@ import { esgotarTempo, responder, situacao } from '@/cards/revisao'
 const HOJE = '2026-12-29'
 const vencido = (passo) => ({ passo, proxima: HOJE, ultima: '2026-12-01', vezes: 3, erros: 1 })
 const treino = (passo) => ({ passo, proxima: '2027-01-05', ultima: '2026-12-01', vezes: 3, erros: 1 })
-const r = (registro, certo, formato = 'flashcards') => responder(registro, { certo, formato, hoje: HOJE })
+const r = (registro, certo, formato = 'flashcards') => responder(registro, { certo, formato, today: HOJE })
 
 describe('situacao', () => {
   it.each([
@@ -69,7 +69,7 @@ describe('esgotarTempo', () => {
   })
 
   it('certo no dia seguinte, avança a partir do passo mantido', () => {
-    const amanha = { certo: true, formato: 'alternativas', hoje: '2026-12-30' }
+    const amanha = { certo: true, formato: 'alternativas', today: '2026-12-30' }
     expect(responder(esgotarTempo(vencido(4), HOJE), amanha)).toMatchObject({ passo: 5, proxima: '2027-02-28' })
   })
 

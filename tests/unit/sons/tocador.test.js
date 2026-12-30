@@ -204,7 +204,7 @@ describe('criarTocador', () => {
 
   describe('abaixar durante um aviso', () => {
     const quedas = ({ ganhos }) =>
-      ganhos.flatMap(({ gain }) => gain.setTargetAtTime.mock.calls).filter(([valor]) => valor === 0.2 || valor === 1)
+      ganhos.flatMap(({ gain }) => gain.setTargetAtTime.mock.calls).filter(([value]) => value === 0.2 || value === 1)
 
     it('baixa o ruído e devolve o volume depois do aviso', () => {
       const { janela, contextos } = janelaFalsa()
@@ -223,7 +223,7 @@ describe('criarTocador', () => {
       tocador.abaixar()
       expect(contextos).toHaveLength(0)
       tocador.tocar('rosa')
-      expect(quedas(contextos[0]).map(([valor]) => valor)).toEqual([0.2, 1])
+      expect(quedas(contextos[0]).map(([value]) => value)).toEqual([0.2, 1])
     })
 
     it('um aviso antigo não baixa o ruído que começa depois', () => {

@@ -44,8 +44,8 @@ describe('duração por tarefa', () => {
   it('o foco usa os minutos da tarefa e conta com eles, mesmo que a tarefa mude no meio', () => {
     const timers = iniciarTimer(timersVazios(), 'a', AGORA, 10)
     expect(timerDe(timers, 'a', 30)).toMatchObject({ rodando: true, fimEm: AGORA + 10 * MIN })
-    expect(avancarTimers(timers, AGORA + 9 * MIN).evento).toBeNull()
-    expect(avancarTimers(timers, AGORA + 10 * MIN).evento).toMatchObject({ focoConcluido: true, minutos: 10 })
+    expect(avancarTimers(timers, AGORA + 9 * MIN).event).toBeNull()
+    expect(avancarTimers(timers, AGORA + 10 * MIN).event).toMatchObject({ focoConcluido: true, minutos: 10 })
   })
 
   it('pular informa os minutos do foco pulado', () => {
@@ -88,13 +88,13 @@ describe('avancarTimers', () => {
     const timers = iniciarTimer(timersVazios(), 'a', AGORA)
     const r = avancarTimers(timers, AGORA + 24 * MIN)
     expect(r.timers).toBe(timers)
-    expect(r.evento).toBeNull()
+    expect(r.event).toBeNull()
   })
 
   it('no fim do foco, mesmo horas depois, gera um único evento e deixa a pausa esperando', () => {
     const timers = iniciarTimer(timersVazios(), 'a', AGORA)
     const r = avancarTimers(timers, AGORA + 8 * 60 * MIN)
-    expect(r.evento).toEqual({
+    expect(r.event).toEqual({
       id: 'a',
       terminado: 'foco',
       proximo: 'pausaCurta',
@@ -103,7 +103,7 @@ describe('avancarTimers', () => {
       focoConcluido: true,
     })
     expect(timerDe(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false, restanteMs: 5 * MIN })
-    expect(avancarTimers(r.timers, AGORA + 9 * 60 * MIN).evento).toBeNull()
+    expect(avancarTimers(r.timers, AGORA + 9 * 60 * MIN).event).toBeNull()
   })
 })
 
@@ -122,7 +122,7 @@ describe('manterApenas', () => {
 })
 
 describe('normalizarTimers', () => {
-  const ida = (valor, agora = AGORA) => normalizarTimers(JSON.parse(JSON.stringify(valor)), agora)
+  const ida = (value, now = AGORA) => normalizarTimers(JSON.parse(JSON.stringify(value)), now)
 
   it('um timer salvo volta igual', () => {
     const timers = iniciarTimer(timersVazios(), 'a', AGORA)
@@ -131,8 +131,8 @@ describe('normalizarTimers', () => {
     expect(ida(pausado)).toEqual(pausado)
   })
 
-  it.each([null, 7, 'x', [], {}, { porTarefa: [] }])('valor inválido (%j) vira vazio', (valor) => {
-    expect(normalizarTimers(valor, AGORA)).toEqual(timersVazios())
+  it.each([null, 7, 'x', [], {}, { porTarefa: [] }])('valor inválido (%j) vira vazio', (value) => {
+    expect(normalizarTimers(value, AGORA)).toEqual(timersVazios())
   })
 
   it('descarta só os timers estragados', () => {

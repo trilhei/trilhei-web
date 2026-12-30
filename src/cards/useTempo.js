@@ -15,9 +15,9 @@ export function useTempo({ ligado, segundos, aoAcabar }) {
 
     // Desconta só o tempo com o app na tela. Fora dela, o navegador atrasa o intervalo
     function contar() {
-      const agora = performance.now()
-      if (naTela) falta = Math.max(0, falta - (agora - ultimo))
-      ultimo = agora
+      const now = performance.now()
+      if (naTela) falta = Math.max(0, falta - (now - ultimo))
+      ultimo = now
       naTela = !document.hidden
       setFaltaMs(falta)
       if (falta === 0) {

@@ -12,15 +12,15 @@ const tasks = [
   criarTarefa('Dois', '', NOW, 'b'),
 ]
 const focos = [criarFoco({ minutos: 10, taskId: 'a', title: 'Um', instante: Date.parse(NOW) })]
-const copia = () => criarCopia({ tasks, focos, nowIso: NOW })
+const copy = () => criarCopia({ tasks, focos, nowIso: NOW })
 
 describe('cópia das tarefas', () => {
   it('criar e ler devolve as mesmas tarefas e focos', () => {
-    expect(lerCopia(copia(), NOW)).toEqual({ tasks, focos })
+    expect(lerCopia(copy(), NOW)).toEqual({ tasks, focos })
   })
 
   it('o arquivo diz de qual app veio, a versão e quando', () => {
-    expect(JSON.parse(copia())).toMatchObject({ app: 'gerenciador-de-tarefas', versao: 1, exportadoEm: NOW })
+    expect(JSON.parse(copy())).toMatchObject({ app: 'gerenciador-de-tarefas', versao: 1, exportadoEm: NOW })
     expect(nomeDoArquivo(new Date(2026, 0, 5, 23, 59))).toBe('tasks-2026-01-05.json')
   })
 
@@ -63,7 +63,7 @@ describe('cópia das tarefas', () => {
     expect(cartoes).toHaveLength(1)
     expect(lerCopia(criarCopia({ tasks, focos, cartoes, nowIso: NOW }), NOW).cartoes).toEqual(cartoes)
     expect(lerCopia(criarCopia({ tasks, focos, cartoes: [5, {}], nowIso: NOW }), NOW).cartoes).toEqual([])
-    expect(lerCopia(copia(), NOW).cartoes).toBeUndefined()
+    expect(lerCopia(copy(), NOW).cartoes).toBeUndefined()
   })
 
   it('leva as metas, valida o que veio, e uma cópia antiga diz que não as tem', () => {
@@ -73,7 +73,7 @@ describe('cópia das tarefas', () => {
     expect([metas[0].trilhaId, metas[0].modulos[0].etapas[0].conceitoId]).toEqual(['concorrencia', 'so-memoria'])
     expect(lerCopia(criarCopia({ tasks, focos, metas, nowIso: NOW }), NOW).metas).toEqual(metas)
     expect(lerCopia(criarCopia({ tasks, focos, metas: [5], nowIso: NOW }), NOW).metas).toEqual([])
-    expect(lerCopia(copia(), NOW).metas).toBeUndefined()
+    expect(lerCopia(copy(), NOW).metas).toBeUndefined()
   })
 
   describe('revisão de cartões', () => {
@@ -86,16 +86,16 @@ describe('cópia das tarefas', () => {
     })
 
     it('uma cópia antiga diz que não tem esses dados, em vez de trazê-los vazios', () => {
-      const { revisoes: r, preferencias: p } = lerCopia(copia(), NOW)
+      const { revisoes: r, preferencias: p } = lerCopia(copy(), NOW)
       expect([r, p]).toEqual([undefined, undefined])
     })
 
     it('leva o histórico de respostas, valida o que veio, e uma cópia antiga diz que não o tem', () => {
       const respostas = [{ cartao: 'a', em: NOW, certo: true, formato: 'flashcards', dias: null, ms: 4000 }]
-      const ida = (lista) => lerCopia(criarCopia({ tasks, focos, respostas: lista, nowIso: NOW }), NOW).respostas
+      const ida = (list) => lerCopia(criarCopia({ tasks, focos, respostas: list, nowIso: NOW }), NOW).respostas
       expect(ida(respostas)).toEqual(respostas)
       expect(ida([...respostas, { cartao: 'b' }])).toEqual(respostas)
-      expect(lerCopia(copia(), NOW).respostas).toBeUndefined()
+      expect(lerCopia(copy(), NOW).respostas).toBeUndefined()
     })
 
     it('um ano com 30 respostas por dia cabe no limite do arquivo', () => {

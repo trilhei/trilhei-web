@@ -1,26 +1,26 @@
 import { REVISAO } from './revisao'
-import { diaDe, diaLocal, msDoDia } from '../lib/datas'
+import { dayOf, localDay, msOfDay } from '../lib/dates'
 
-const UM_DIA_MS = 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 
-export function diasDaSemana(dia, deslocamento = 0) {
-  const ms = msDoDia(dia)
+export function diasDaSemana(day, deslocamento = 0) {
+  const ms = msOfDay(day)
   const desdeSegunda = (new Date(ms).getUTCDay() + 6) % 7
-  const segunda = ms + (deslocamento * 7 - desdeSegunda) * UM_DIA_MS
-  return Array.from({ length: 7 }, (_, indice) => diaDe(segunda + indice * UM_DIA_MS))
+  const segunda = ms + (deslocamento * 7 - desdeSegunda) * DAY_MS
+  return Array.from({ length: 7 }, (_, indice) => dayOf(segunda + indice * DAY_MS))
 }
 
-const somar = (itens, valor) => itens.reduce((total, item) => total + valor(item), 0)
+const somar = (itens, value) => itens.reduce((total, item) => total + value(item), 0)
 
-const diaDoFoco = (foco) => diaLocal(Date.parse(foco.em))
+const diaDoFoco = (foco) => localDay(Date.parse(foco.em))
 
 const concluidaEm = (task, dias) =>
-  task.iscompleted && task.completedAt !== null && dias.includes(diaLocal(Date.parse(task.completedAt)))
+  task.iscompleted && task.completedAt !== null && dias.includes(localDay(Date.parse(task.completedAt)))
 
 export function minutosPorDia(focos, dias) {
-  return dias.map((dia) =>
+  return dias.map((day) =>
     somar(
-      focos.filter((foco) => diaDoFoco(foco) === dia),
+      focos.filter((foco) => diaDoFoco(foco) === day),
       ({ minutos }) => minutos,
     ),
   )
@@ -46,9 +46,9 @@ export function linhasDaSemana(tasks, focos, dias) {
   const tituloAtual = new Map(tasks.map((task) => [task.id, task.title]))
   const grupos = new Map()
   const grupo = (title, revisao = false) => {
-    const chave = `${revisao}:${title}`
-    if (!grupos.has(chave)) grupos.set(chave, { title, revisao, tasks: [], focos: [] })
-    return grupos.get(chave)
+    const key = `${revisao}:${title}`
+    if (!grupos.has(key)) grupos.set(key, { title, revisao, tasks: [], focos: [] })
+    return grupos.get(key)
   }
   for (const task of tasks) {
     if (concluidaEm(task, dias) || comFoco.has(task.id)) grupo(task.title).tasks.push(task)
@@ -64,8 +64,8 @@ export function linhasDaSemana(tasks, focos, dias) {
 }
 
 export function formatarMinutos(total) {
-  const horas = Math.floor(total / 60)
+  const hours = Math.floor(total / 60)
   const minutos = total % 60
   if (total === 0) return '0 min'
-  return [horas > 0 && `${horas} h`, minutos > 0 && `${minutos} min`].filter(Boolean).join(' ')
+  return [hours > 0 && `${hours} h`, minutos > 0 && `${minutos} min`].filter(Boolean).join(' ')
 }

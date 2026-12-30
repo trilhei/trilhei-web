@@ -26,7 +26,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
           type="date"
           max="9999-12-31"
           value={dueDate ?? ''}
-          onChange={(evento) => onDueChange(evento.target.value || null)}
+          onChange={(event) => onDueChange(event.target.value || null)}
           className={campo}
         />
       </div>
@@ -39,12 +39,12 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
           <select
             id="repetir"
             value={repeat ?? ''}
-            onChange={(evento) => onRepeatChange(evento.target.value || null)}
+            onChange={(event) => onRepeatChange(event.target.value || null)}
             className={campo}
           >
             <option value="">Don't repeat</option>
-            {Object.entries(REPETICOES).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
+            {Object.entries(REPETICOES).map(([value, rotulo]) => (
+              <option key={value} value={value}>
                 {rotulo}
               </option>
             ))}

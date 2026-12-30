@@ -6,7 +6,7 @@ const HOJE = '2026-12-23'
 const secao = (page, name) => page.getByRole('region', { name, exact: true })
 const itens = (page, name) => secao(page, name).getByRole('listitem')
 
-const lista = [
+const list = [
   { id: 'a', title: 'Alpha', dueDate: HOJE, repeat: 'semanal' },
   { id: 'b', title: 'Beta', todaySince: HOJE },
   { id: 'c', title: 'Gamma', dueDate: '2026-12-30' },
@@ -15,7 +15,7 @@ const lista = [
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: MANHA })
-  await comTarefas(page, lista)
+  await comTarefas(page, list)
 })
 
 test('UC-11: arrastar de Later para o topo de Today, com o mesmo prazo, e reencontrar depois de recarregar', async ({
@@ -35,16 +35,16 @@ test('o card acompanha o ponteiro até a outra seção', async ({ page }) => {
   await pegar(page, 'Delta')
   await levarAte(page, cartao(page, 'Alpha'))
   const alvo = await cartao(page, 'Alpha').boundingBox()
-  const copia = page.locator('[aria-hidden="true"][inert]').filter({ hasText: 'Delta' })
+  const copy = page.locator('[aria-hidden="true"][inert]').filter({ hasText: 'Delta' })
   await expect
     .poll(async () => {
-      const { y, height } = await copia.boundingBox()
+      const { y, height } = await copy.boundingBox()
       return Math.abs(y + height / 2 - (alvo.y + alvo.height / 2))
     })
     .toBeLessThan(2)
   await page.keyboard.press('Escape')
   await page.mouse.up()
-  await expect(copia).toHaveCount(0)
+  await expect(copy).toHaveCount(0)
 })
 
 test('soltar entre duas tarefas ou depois da última respeita a posição', async ({ page }) => {

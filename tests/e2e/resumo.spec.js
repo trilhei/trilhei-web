@@ -29,13 +29,13 @@ test('UC-06 e UC-10: escolher 10 minutos; o foco feito hoje aparece no resumo, c
 test('UC-12: a rotina da semana vira uma linha, e a tarefa excluída continua no resumo', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 25, 18, 0) })
   const dias = [21, 22, 23, 24, 25]
-  const em = (dia) => new Date(2026, 11, dia, 9).toISOString()
+  const em = (day) => new Date(2026, 11, day, 9).toISOString()
   await comTarefas(page, [
-    ...dias.map((dia) => ({
-      id: `d${dia}`,
+    ...dias.map((day) => ({
+      id: `d${day}`,
       title: 'Duolingo',
       iscompleted: true,
-      completedAt: em(dia),
+      completedAt: em(day),
       pomodorosDone: 1,
     })),
     { id: 'x', title: 'Old idea' },
@@ -43,7 +43,7 @@ test('UC-12: a rotina da semana vira uma linha, e a tarefa excluída continua no
   await page.evaluate(
     (focos) => localStorage.setItem('focos', JSON.stringify(focos)),
     [
-      ...dias.map((dia) => ({ id: `d${dia}:1`, taskId: `d${dia}`, title: 'Duolingo', em: em(dia), minutos: 10 })),
+      ...dias.map((day) => ({ id: `d${day}:1`, taskId: `d${day}`, title: 'Duolingo', em: em(day), minutos: 10 })),
       { id: 'x:1', taskId: 'x', title: 'Old idea', em: em(22) },
     ],
   )

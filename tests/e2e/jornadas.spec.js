@@ -90,7 +90,7 @@ test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, p
   await iniciarFoco(page, 'Ler')
   await page.clock.fastForward(25 * 60_000 + 1000)
   await expect(painel(page).getByText('Short break')).toBeVisible()
-  const dados = () => page.evaluate(() => ['tasks', 'focos'].map((chave) => JSON.parse(localStorage.getItem(chave))))
+  const dados = () => page.evaluate(() => ['tasks', 'focos'].map((key) => JSON.parse(localStorage.getItem(key))))
   await expect.poll(async () => (await dados())[0].map((t) => t.pomodorosDone)).toEqual([0, 1])
   const antes = await dados()
   expect(antes[1]).toHaveLength(1)

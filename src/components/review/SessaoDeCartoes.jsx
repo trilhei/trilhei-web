@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { avancar, iniciar, responderItem } from '../../cards/andamento'
 import { nivelDe, segundosPorCartao } from '../../cards/sessao'
 import { carregarRevisoes, registrarResposta, registrarTempoEsgotado } from '../../cards/storage'
-import { diaLocal } from '../../lib/datas'
+import { localDay } from '../../lib/dates'
 import CartaoDaSessao from './CartaoDaSessao'
 import FimDaSessao from './FimDaSessao'
 
@@ -34,10 +34,10 @@ export default function SessaoDeCartoes({
   }
 
   const responder = (certo, ms) =>
-    concluir(certo, (id, agora) => registrarResposta(storage, id, { certo, formato, hoje: diaLocal(agora), agora, ms }))
+    concluir(certo, (id, now) => registrarResposta(storage, id, { certo, formato, today: localDay(now), now, ms }))
 
   // Para a sessão, o cartão ainda precisa ser acertado. Para a revisão, não é um erro
-  const esgotar = () => concluir(false, (id, agora) => registrarTempoEsgotado(storage, id, diaLocal(agora)))
+  const esgotar = () => concluir(false, (id, now) => registrarTempoEsgotado(storage, id, localDay(now)))
 
   const cartao = sessao.fila[0]?.cartao
   const travou = cartao === undefined && (sessao.total - sessao.errados.length) * 2 < sessao.total

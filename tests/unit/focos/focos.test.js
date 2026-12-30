@@ -17,9 +17,9 @@ describe('focos', () => {
   })
 
   it('juntar não repete ids e devolve a mesma lista se nada mudou', () => {
-    const lista = [foco()]
-    expect(juntarFocos(lista, [foco()])).toBe(lista)
-    expect(juntarFocos(lista, [foco('b'), foco('b')])).toEqual([foco(), foco('b')])
+    const list = [foco()]
+    expect(juntarFocos(list, [foco()])).toBe(list)
+    expect(juntarFocos(list, [foco('b'), foco('b')])).toEqual([foco(), foco('b')])
   })
 
   it('normalizar descarta só os registros inválidos', () => {

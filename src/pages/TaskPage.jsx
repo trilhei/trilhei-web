@@ -12,7 +12,7 @@ import SubtaskList from '../components/SubtaskList'
 import TitleEditor from '../components/TitleEditor'
 import { FOLHA } from '../components/folha'
 import { conceitoPorId, enderecoDoConceito } from '../cards/trilhas'
-import { formatarCriadaEm } from '../lib/datas'
+import { formatCreatedAt } from '../lib/dates'
 import { etapaDaTarefa, metaDaEtapa } from '../metas/ligacao'
 import { useMetas } from '../metas/metasContexto'
 import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
@@ -137,7 +137,7 @@ function Detalhes({ task }) {
       </div>
 
       <div className="flex items-center justify-between gap-3 px-1">
-        <p className="text-sm text-tinta-fraca">{formatarCriadaEm(task.createdAt)}</p>
+        <p className="text-sm text-tinta-fraca">{formatCreatedAt(task.createdAt)}</p>
         <Button variante="perigo" className="-mr-3" onClick={excluir}>
           <TrashIcon className="h-5 w-5" aria-hidden="true" />
           Delete task

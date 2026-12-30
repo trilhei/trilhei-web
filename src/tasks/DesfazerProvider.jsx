@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import PerguntaDeRevisao from '../components/PerguntaDeRevisao'
-import { anoSeDiferente, diaLocal, mesEDia, somarDias } from '../lib/datas'
+import { yearIfDifferent, localDay, monthAndDay, addDays } from '../lib/dates'
 import { useTimers } from '../pomodoro/usePomodoro'
 import { DesfazerContext } from './desfazerContexto'
 import { naSecao } from './planejar'
@@ -11,9 +11,9 @@ const TEMPO_PARA_DESFAZER_MS = 8_000
 
 function quandoSera(dias) {
   if (dias === 1) return 'tomorrow'
-  const hoje = diaLocal(Date.now())
-  const dia = somarDias(hoje, dias)
-  return `${mesEDia(dia)}${anoSeDiferente(dia, hoje)}`
+  const today = localDay(Date.now())
+  const day = addDays(today, dias)
+  return `${monthAndDay(day)}${yearIfDifferent(day, today)}`
 }
 
 export function DesfazerProvider({ children }) {
@@ -55,7 +55,7 @@ export function DesfazerProvider({ children }) {
     const index = tasks.findIndex((task) => task.id === id)
     if (index === -1) return
     const task = tasks[index]
-    const adiada = naSecao(task, secao, diaLocal(Date.now())).dueDate !== task.dueDate
+    const adiada = naSecao(task, secao, localDay(Date.now())).dueDate !== task.dueDate
     if (adiada) oferecerDesfazer('Moved to tomorrow', () => unplanTask(task, index))
     planTask(id, secao, vizinhos)
   }

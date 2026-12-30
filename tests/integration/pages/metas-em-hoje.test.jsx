@@ -6,7 +6,7 @@ import { alertasFalsos } from '../../helpers/alertas'
 
 const DIA = 24 * 60 * 60 * 1000
 const alertas = alertasFalsos()
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const gravar = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
@@ -71,10 +71,10 @@ describe('etapa do dia em Today', () => {
 
   it('a outra aba com a mesma etapa não a duplica', () => {
     abrir()
-    for (const chave of ['tasks', 'metas']) {
-      const newValue = localStorage.getItem(chave)
+    for (const key of ['tasks', 'metas']) {
+      const newValue = localStorage.getItem(key)
       act(() => {
-        window.dispatchEvent(new StorageEvent('storage', { key: chave, newValue, storageArea: localStorage }))
+        window.dispatchEvent(new StorageEvent('storage', { key: key, newValue, storageArea: localStorage }))
       })
     }
     expect(titulos('Today')).toEqual(['JSX'])
@@ -89,9 +89,9 @@ describe('etapa do dia em Today', () => {
   it('se as metas não couberem no navegador, mostra o mesmo aviso das tarefas', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const original = Storage.prototype.setItem
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (chave, valor) {
-      if (chave === 'metas') throw new Error('QuotaExceeded')
-      return original.call(this, chave, valor)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
+      if (key === 'metas') throw new Error('QuotaExceeded')
+      return original.call(this, key, value)
     })
     abrir()
     expect(screen.getByRole('alert')).toHaveTextContent('Your last change was not saved')

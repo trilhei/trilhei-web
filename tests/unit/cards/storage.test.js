@@ -19,8 +19,8 @@ import {
 const HOJE = '2026-12-29'
 const registro = (extra) => ({ passo: 1, proxima: '2027-01-01', ultima: HOJE, vezes: 1, erros: 0, ...extra })
 const AGORA = Date.parse('2026-12-29T15:00:00.000Z')
-const certo = { certo: true, formato: 'flashcards', hoje: HOJE, agora: AGORA, ms: 4000 }
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const certo = { certo: true, formato: 'flashcards', today: HOJE, now: AGORA, ms: 4000 }
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const cheio = () => ({
   getItem: () => null,
   setItem: () => {
@@ -57,7 +57,7 @@ describe('revisões', () => {
       normalizarRevisoes({
         bom,
         passo: registro({ passo: 9 }),
-        dia: registro({ proxima: 'ontem' }),
+        day: registro({ proxima: 'ontem' }),
         nulo: null,
         vezes: registro({ vezes: -1 }),
       }),
@@ -160,9 +160,9 @@ describe('histórico de respostas', () => {
   ])('sem espaço para %s, salva o que dá na ordem certa', (cheia, salvou, chaves) => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const original = Storage.prototype.setItem
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (chave, valor) {
-      if (chave === cheia) throw new Error('QuotaExceeded')
-      return original.call(this, chave, valor)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
+      if (key === cheia) throw new Error('QuotaExceeded')
+      return original.call(this, key, value)
     })
     expect(registrarResposta(localStorage, 'a', certo)).toBe(salvou)
     expect(Object.keys(localStorage)).toEqual(chaves)
@@ -170,10 +170,10 @@ describe('histórico de respostas', () => {
   })
 
   it('acrescentar as mesmas respostas outra vez não muda nada', () => {
-    const lista = [resposta(), resposta({ cartao: 'b' })]
-    expect(acrescentarRespostas(localStorage, lista, AGORA)).toBe(true)
-    expect(acrescentarRespostas(localStorage, lista, AGORA)).toBe(true)
-    expect(ler('respostas')).toEqual(lista)
+    const list = [resposta(), resposta({ cartao: 'b' })]
+    expect(acrescentarRespostas(localStorage, list, AGORA)).toBe(true)
+    expect(acrescentarRespostas(localStorage, list, AGORA)).toBe(true)
+    expect(ler('respostas')).toEqual(list)
   })
 })
 
@@ -218,13 +218,13 @@ describe('preferências', () => {
 
   it('ao juntar uma cópia, soma níveis e assuntos escondidos e mantém as escolhas atuais', () => {
     const atual = { ...PREFERENCIAS_PADRAO, formato: 'alternativas', escondidos: ['git'], niveis: { a: 'avancado' } }
-    const copia = {
+    const copy = {
       ...PREFERENCIAS_PADRAO,
       quantidade: 30,
       escondidos: ['git', 'docker'],
       niveis: { a: 'iniciante', b: 'iniciante' },
     }
-    expect(juntarPreferencias(atual, copia)).toEqual({
+    expect(juntarPreferencias(atual, copy)).toEqual({
       ...atual,
       escondidos: ['git', 'docker'],
       niveis: { a: 'avancado', b: 'iniciante' },

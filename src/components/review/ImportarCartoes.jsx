@@ -54,8 +54,8 @@ export default function ImportarCartoes({ storage, carregarProntos, onImportar }
     }
   }
 
-  async function escolher(evento) {
-    const campo = evento.target
+  async function escolher(event) {
+    const campo = event.target
     const arquivo = campo.files[0]
     if (!arquivo) return
     limpar()

@@ -10,12 +10,12 @@ export function useDuracao() {
   }, [])
 
   useEffect(() => {
-    const aoMudar = () => {
+    const onChange = () => {
       medida.current = { total: ler(), desde: document.hidden ? null : performance.now() }
     }
     medida.current = { total: 0, desde: document.hidden ? null : performance.now() }
-    document.addEventListener('visibilitychange', aoMudar)
-    return () => document.removeEventListener('visibilitychange', aoMudar)
+    document.addEventListener('visibilitychange', onChange)
+    return () => document.removeEventListener('visibilitychange', onChange)
   }, [ler])
 
   return ler

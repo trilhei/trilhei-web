@@ -82,8 +82,8 @@ describe('formulário da tarefa nova', () => {
 })
 
 describe('rotina diária', () => {
-  const abrir = (dia, hora = 9) => {
-    vi.setSystemTime(new Date(2026, 11, dia, hora, 0))
+  const abrir = (day, time = 9) => {
+    vi.setSystemTime(new Date(2026, 11, day, time, 0))
     return renderApp('/')
   }
 

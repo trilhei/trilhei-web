@@ -66,8 +66,8 @@ describe('criarMeta e normalizarMeta', () => {
       proximo: false,
       modulos: lerLista('# A\nx\ny').modulos,
       ritmo: { porDia: 1, dias: [5, 1, 1] },
-      hoje: '2026-12-29',
-      agora: AGORA,
+      today: '2026-12-29',
+      now: AGORA,
       novoId: ids(),
     })
     expect(meta).toEqual({
@@ -126,8 +126,8 @@ describe('criarMeta e normalizarMeta', () => {
       ritmo: null,
       trilhaId: 'concorrencia',
       modulos: [{ nome: '', etapas }],
-      hoje: '2026-12-29',
-      agora: AGORA,
+      today: '2026-12-29',
+      now: AGORA,
       novoId: ids(),
     })
     expect(meta.trilhaId).toBe('concorrencia')

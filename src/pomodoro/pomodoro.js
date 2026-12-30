@@ -8,7 +8,7 @@ export const PAUSAS = {
   pausaLonga: 15 * MINUTO,
 }
 
-export const minutosDeFoco = (valor) => (MINUTOS_DE_FOCO.includes(valor) ? valor : FOCO_PADRAO)
+export const minutosDeFoco = (value) => (MINUTOS_DE_FOCO.includes(value) ? value : FOCO_PADRAO)
 
 export function duracaoDe({ periodo, minutos }) {
   return periodo === 'foco' ? minutos * MINUTO : PAUSAS[periodo]
@@ -48,19 +48,19 @@ export function comMinutos(estado, minutos) {
   return naoComecou(estado) ? entrarEm('foco', estado.focosConcluidos, minutos) : estado
 }
 
-export function restante(estado, agora) {
+export function restante(estado, now) {
   if (!estado.rodando) return estado.restanteMs
-  return Math.max(0, estado.fimEm - agora)
+  return Math.max(0, estado.fimEm - now)
 }
 
-export function iniciar(estado, agora) {
+export function iniciar(estado, now) {
   if (estado.rodando) return estado
-  return { ...estado, rodando: true, fimEm: agora + estado.restanteMs }
+  return { ...estado, rodando: true, fimEm: now + estado.restanteMs }
 }
 
-export function pausar(estado, agora) {
+export function pausar(estado, now) {
   if (!estado.rodando) return estado
-  return { ...estado, rodando: false, fimEm: null, restanteMs: restante(estado, agora) }
+  return { ...estado, rodando: false, fimEm: null, restanteMs: restante(estado, now) }
 }
 
 export function reiniciar(estado) {
@@ -72,8 +72,8 @@ export function proximoPeriodo(periodo, focosConcluidos) {
   return focosConcluidos % FOCOS_POR_CICLO === 0 ? 'pausaLonga' : 'pausaCurta'
 }
 
-export function avancar(estado, agora) {
-  if (!estado.rodando || restante(estado, agora) > 0) {
+export function avancar(estado, now) {
+  if (!estado.rodando || restante(estado, now) > 0) {
     return { estado, focoConcluido: false }
   }
   const focoConcluido = estado.periodo === 'foco'
@@ -101,9 +101,9 @@ const RETA_FINAL = MINUTO
 const ATRASO_ACEITO = 30_000
 
 // Fora: a sessão retomada com menos de 1 minuto e o aparelho que dormiu e acordou depois da hora
-export function naRetaFinal(estado, agora) {
+export function naRetaFinal(estado, now) {
   if (!estado.rodando || estado.restanteMs <= RETA_FINAL) return false
-  const falta = restante(estado, agora)
+  const falta = restante(estado, now)
   return falta <= RETA_FINAL && falta >= RETA_FINAL - ATRASO_ACEITO
 }
 

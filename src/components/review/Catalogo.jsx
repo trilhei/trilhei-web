@@ -10,8 +10,8 @@ import { TODOS_OS_ASSUNTOS, contarCartoes } from './rotulos'
 
 const BLOCO = `${FOLHA} flex transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta`
 
-function Contagem({ cartoes, revisoes, hoje }) {
-  const paraHoje = cartoes.filter(({ id }) => situacao(revisoes[id], hoje) === 'vencido').length
+function Contagem({ cartoes, revisoes, today }) {
+  const paraHoje = cartoes.filter(({ id }) => situacao(revisoes[id], today) === 'vencido').length
   return (
     <>
       <span className="block text-sm text-tinta-fraca">{contarCartoes(cartoes.length)}</span>
@@ -20,7 +20,7 @@ function Contagem({ cartoes, revisoes, hoje }) {
   )
 }
 
-export default function Catalogo({ cartoes, revisoes, escondidos, hoje, onMostrar }) {
+export default function Catalogo({ cartoes, revisoes, escondidos, today, onMostrar }) {
   const visiveis = cartoes.filter(({ assunto }) => !escondidos.includes(assunto))
   const ids = new Set([...ASSUNTOS.map(({ id }) => id), ...visiveis.map(({ assunto }) => assunto)])
   const blocos = [...ids]
@@ -38,7 +38,7 @@ export default function Catalogo({ cartoes, revisoes, escondidos, hoje, onMostra
         <LibraryIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
         <span>
           <span className="block font-semibold">All topics</span>
-          <Contagem cartoes={visiveis} revisoes={revisoes} hoje={hoje} />
+          <Contagem cartoes={visiveis} revisoes={revisoes} today={today} />
         </span>
       </Link>
       {TRILHAS.map((trilha) => (
@@ -60,7 +60,7 @@ export default function Catalogo({ cartoes, revisoes, escondidos, hoje, onMostra
               <Icone className="h-6 w-6" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block break-words font-semibold leading-tight">{nome}</span>
-                <Contagem cartoes={doAssunto} revisoes={revisoes} hoje={hoje} />
+                <Contagem cartoes={doAssunto} revisoes={revisoes} today={today} />
               </span>
             </Link>
           </li>

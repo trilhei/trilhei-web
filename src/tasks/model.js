@@ -1,6 +1,6 @@
 import { v4 } from 'uuid'
 import { PASSOS } from '../cards/revisao'
-import { ehDiaValido } from '../lib/datas'
+import { isValidDay } from '../lib/dates'
 import { minutosDeFoco } from '../pomodoro/pomodoro'
 import { REPETICOES, diaDaRotina } from './prazo'
 
@@ -14,15 +14,15 @@ export const LIMITES = {
   pomodorosMax: 20,
 }
 
-const ehObjeto = (valor) => typeof valor === 'object' && valor !== null && !Array.isArray(valor)
+const ehObjeto = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const ehTextoNaoVazio = (valor) => typeof valor === 'string' && valor !== ''
+const ehTextoNaoVazio = (value) => typeof value === 'string' && value !== ''
 
-const ehDataValida = (valor) => typeof valor === 'string' && !Number.isNaN(Date.parse(valor))
+const ehDataValida = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-export const ehRepeticao = (valor) => typeof valor === 'string' && Object.hasOwn(REPETICOES, valor)
+export const ehRepeticao = (value) => typeof value === 'string' && Object.hasOwn(REPETICOES, value)
 
-const limitar = (valor, min, max) => Math.min(max, Math.max(min, valor))
+const limitar = (value, min, max) => Math.min(max, Math.max(min, value))
 
 function normalizarSubtarefas(subtasks) {
   if (!Array.isArray(subtasks)) return []
@@ -36,10 +36,10 @@ function normalizarSubtarefas(subtasks) {
     }))
 }
 
-const ehInteiroEntre = (valor, min, max) => Number.isInteger(valor) && valor >= min && valor <= max
+const ehInteiroEntre = (value, min, max) => Number.isInteger(value) && value >= min && value <= max
 
 function normalizarPrazo(raw) {
-  const dueDate = ehDiaValido(raw.dueDate) ? raw.dueDate : null
+  const dueDate = isValidDay(raw.dueDate) ? raw.dueDate : null
   const repeat = dueDate !== null && ehRepeticao(raw.repeat) ? raw.repeat : null
   const doPrazo = diaDaRotina(repeat, dueDate)
   return {
@@ -71,7 +71,7 @@ export function normalizar(raw, nowIso) {
       : 1,
     pomodorosDone: Number.isInteger(raw.pomodorosDone) && raw.pomodorosDone >= 0 ? raw.pomodorosDone : 0,
     focusMinutes: minutosDeFoco(raw.focusMinutes),
-    todaySince: ehDiaValido(raw.todaySince) ? raw.todaySince : null,
+    todaySince: isValidDay(raw.todaySince) ? raw.todaySince : null,
     ...normalizarPrazo(raw),
     nextId: ehTextoNaoVazio(raw.nextId) ? raw.nextId : null,
     stepId: ehTextoNaoVazio(raw.stepId) ? raw.stepId : null,

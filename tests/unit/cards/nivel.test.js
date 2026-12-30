@@ -65,8 +65,8 @@ describe('prioridadePorNivel', () => {
   it('mede cada assunto em separado', () => {
     const cartoes = [...REDES, ...NIVEIS.flatMap((nivel) => serie(nivel, 5, 'docker'))]
     const prioridade = prioridadePorNivel(cartoes, respondidos('iniciante', 5, 0, 'docker'), {})
-    const de = (assunto, nivel) => prioridade({ id: 'y', assunto, nivel })
-    expect([de('docker', 'intermediario'), de('redes', 'iniciante')]).toEqual([0, 0])
-    expect(de('docker', 'iniciante')).toBeGreaterThan(0)
+    const from = (assunto, nivel) => prioridade({ id: 'y', assunto, nivel })
+    expect([from('docker', 'intermediario'), from('redes', 'iniciante')]).toEqual([0, 0])
+    expect(from('docker', 'iniciante')).toBeGreaterThan(0)
   })
 })

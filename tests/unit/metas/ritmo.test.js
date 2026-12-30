@@ -72,8 +72,8 @@ describe('etapasDoDia', () => {
     ['em pausa', meta(6, { pausada: true }), TERCA],
     ['concluída', meta(6, { concluidaEm: '2026-12-28T12:00:00.000Z' }), TERCA],
     ['sem ritmo', meta(6, { ritmo: null }), TERCA],
-  ])('%s: nada', (_, m, hoje) => {
-    expect(etapasDoDia(m, [], hoje)).toEqual([])
+  ])('%s: nada', (_, m, today) => {
+    expect(etapasDoDia(m, [], today)).toEqual([])
   })
 })
 
@@ -151,7 +151,7 @@ describe('placeSteps', () => {
   const acao = {
     type: 'placeSteps',
     etapas: [{ id: 'e1', titulo: 'JSX' }],
-    hoje: TERCA,
+    today: TERCA,
     now: '2026-12-29T12:00:00.000Z',
   }
 
@@ -189,23 +189,23 @@ describe('montarMes', () => {
     const semanas = montarMes([], '2027-02', TERCA)
     expect(semanas).toHaveLength(4)
     expect(semanas.every((semana) => semana.length === 7)).toBe(true)
-    expect([semanas[0][0].dia, semanas[3][6].dia]).toEqual(['2027-02-01', '2027-02-28'])
-    expect(montarMes([], '2026-12', TERCA)[0][0]).toMatchObject({ dia: '2026-11-30', doMes: false })
+    expect([semanas[0][0].day, semanas[3][6].day]).toEqual(['2027-02-01', '2027-02-28'])
+    expect(montarMes([], '2026-12', TERCA)[0][0]).toMatchObject({ day: '2026-11-30', doMes: false })
   })
 
   it('põe a feita no dia em que foi feita e a prevista no dia calculado, com a meta de cada uma', () => {
     const dias = montarMes([meta(3, { feitas: { e1: '2026-12-26' } })], '2026-12', TERCA).flat()
-    const em = (dia) => dias.find((d) => d.dia === dia)
+    const em = (day) => dias.find((d) => d.day === day)
     expect(em('2026-12-26').feitas).toEqual([{ id: 'e1', titulo: 'E1', meta: 'Curso' }])
     expect(em(TERCA).previstas).toEqual([{ id: 'e2', titulo: 'E2', meta: 'Curso' }])
     expect(em('2026-12-30').previstas.map(({ id }) => id)).toEqual(['e3'])
   })
 
   it('uma etapa atrasada empurra as previstas, e trocar o ritmo não muda as feitas', () => {
-    const em = (m, hoje, dia) =>
-      montarMes([m], '2026-12', hoje)
+    const em = (m, today, day) =>
+      montarMes([m], '2026-12', today)
         .flat()
-        .find((d) => d.dia === dia)
+        .find((d) => d.day === day)
     expect(em(meta(2), '2026-12-30', TERCA).previstas).toEqual([])
     expect(em(meta(2), '2026-12-30', '2026-12-30').previstas.map(({ id }) => id)).toEqual(['e1'])
     expect(em(meta(2, { feitas: { e1: '2026-12-27' }, dias: [3] }), TERCA, '2026-12-27').feitas).toHaveLength(1)

@@ -64,8 +64,8 @@ function importarRevisao(storage, { cartoes, revisoes, respostas, preferencias }
 
 export default function SeusDados({ storage = window.localStorage }) {
   const { tasks, getTask, importTasks } = useTasks()
-  const { metas, importar: importarMetas } = useMetas()
-  const [copia, setCopia] = useState(null)
+  const { metas, importarMetas } = useMetas()
+  const [copy, setCopia] = useState(null)
   const [confirmando, setConfirmando] = useState(false)
   const [mensagem, setMensagem] = useState('')
 
@@ -76,7 +76,7 @@ export default function SeusDados({ storage = window.localStorage }) {
   }
 
   function exportar() {
-    const agora = new Date()
+    const now = new Date()
     const copiaAtual = criarCopia({
       tasks,
       focos: carregarFocos(storage),
@@ -85,9 +85,9 @@ export default function SeusDados({ storage = window.localStorage }) {
       revisoes: carregarRevisoes(storage),
       respostas: carregarRespostas(storage),
       preferencias: carregarPreferencias(storage),
-      nowIso: agora.toISOString(),
+      nowIso: now.toISOString(),
     })
-    baixar(copiaAtual, nomeDoArquivo(agora))
+    baixar(copiaAtual, nomeDoArquivo(now))
     limpar('Backup downloaded.')
   }
 
@@ -108,7 +108,7 @@ export default function SeusDados({ storage = window.localStorage }) {
   }
 
   function guardarAtuais() {
-    return guardarBackup(storage, tasks) && (copia.metas === undefined || guardarMetas(storage, metas))
+    return guardarBackup(storage, tasks) && (copy.metas === undefined || guardarMetas(storage, metas))
   }
 
   function importar(modo) {
@@ -116,15 +116,15 @@ export default function SeusDados({ storage = window.localStorage }) {
       limpar('Not enough space to back up your current list. Nothing was changed.')
       return
     }
-    acrescentarFocos(storage, copia.focos)
-    importTasks(copia.tasks, modo)
-    if (copia.metas !== undefined) importarMetas(copia.metas, modo)
-    const comRevisao = importarRevisao(storage, copia, modo)
+    acrescentarFocos(storage, copy.focos)
+    importTasks(copy.tasks, modo)
+    if (copy.metas !== undefined) importarMetas(copy.metas, modo)
+    const comRevisao = importarRevisao(storage, copy, modo)
     avisarImportacao()
     limpar(comRevisao ? 'Backup imported.' : 'Tasks imported, but there was no space for the card reviews.')
   }
 
-  const novas = copia?.tasks.filter((task) => !getTask(task.id)).length
+  const novas = copy?.tasks.filter((task) => !getTask(task.id)).length
 
   return (
     <>
@@ -138,17 +138,17 @@ export default function SeusDados({ storage = window.localStorage }) {
         <input type="file" accept=".json,application/json" className="sr-only" onChange={escolher} />
       </label>
 
-      {copia && (
+      {copy && (
         <div className="space-y-3 rounded-xl bg-fundo p-3 text-sm">
           {confirmando ? (
             <p>
-              This replaces your current list ({contar(tasks)}) with the backup ({contar(copia.tasks)}). Are you sure?
+              This replaces your current list ({contar(tasks)}) with the backup ({contar(copy.tasks)}). Are you sure?
             </p>
           ) : (
             <p>
-              This backup has {contar(copia.tasks)}, {novas} new to you.{contarMetas(copia.metas)}
-              {contarCartoes(copia.cartoes)}
-              {contarRevisados(copia.revisoes)}
+              This backup has {contar(copy.tasks)}, {novas} new to you.{contarMetas(copy.metas)}
+              {contarCartoes(copy.cartoes)}
+              {contarRevisados(copy.revisoes)}
             </p>
           )}
           <div className="flex flex-wrap gap-2">

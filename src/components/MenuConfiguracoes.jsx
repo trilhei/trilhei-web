@@ -12,11 +12,11 @@ export default function MenuConfiguracoes() {
 
   useEffect(() => {
     if (!aberto) return undefined
-    function fecharFora(evento) {
-      if (!caixa.current.contains(evento.target)) setAberto(false)
+    function fecharFora(event) {
+      if (!caixa.current.contains(event.target)) setAberto(false)
     }
-    function fecharComEsc(evento) {
-      if (evento.key !== 'Escape') return
+    function fecharComEsc(event) {
+      if (event.key !== 'Escape') return
       setAberto(false)
       engrenagem.current.focus()
     }

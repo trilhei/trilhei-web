@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useState } from 'react'
-import { useAgora } from '../hooks/useAgora'
-import { useOutraAba } from '../hooks/useOutraAba'
-import { diaLocal } from '../lib/datas'
+import { useNow } from '../hooks/useNow'
+import { useOtherTab } from '../hooks/useOtherTab'
+import { localDay } from '../lib/dates'
 import { useTasks } from '../tasks/TasksContext'
 import { acompanharTarefas, idDaTarefa } from './ligacao'
 import { MetasContext } from './metasContexto'
@@ -11,22 +11,22 @@ import { esperaODia, etapasDoDia, proximaEtapa } from './ritmo'
 import { carregarMetas, salvarMetas } from './storage'
 
 const agoraIso = () => new Date().toISOString()
-const diaDeHoje = () => diaLocal(Date.now())
+const diaDeHoje = () => localDay(Date.now())
 
 export function MetasProvider({ storage = window.localStorage, children }) {
   const { tasks, getTask, toggleTask, placeSteps } = useTasks()
   const [inicial] = useState(() => carregarMetas(storage))
   const [metas, dispatch] = useReducer(metasReducer, inicial.metas)
   const [naoSalvo, setNaoSalvo] = useState(false)
-  const hoje = diaLocal(useAgora())
+  const today = localDay(useNow())
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- o resultado só existe depois de gravar no navegador
     setNaoSalvo(!salvarMetas(storage, metas))
   }, [storage, metas])
 
-  useOutraAba(storage, 'metas', (valor) => {
-    if (Array.isArray(valor)) dispatch({ type: 'sync', metas: normalizarMetas(valor) })
+  useOtherTab(storage, 'metas', (value) => {
+    if (Array.isArray(value)) dispatch({ type: 'sync', metas: normalizarMetas(value) })
   })
 
   useEffect(() => {
@@ -34,11 +34,11 @@ export function MetasProvider({ storage = window.localStorage, children }) {
       dispatch({ type: 'acompanhar', tasks })
       return
     }
-    const doDia = metas.filter((meta) => esperaODia(meta, hoje))
+    const doDia = metas.filter((meta) => esperaODia(meta, today))
     if (doDia.length === 0) return
-    placeSteps(doDia.flatMap((meta) => etapasDoDia(meta, tasks, hoje)))
-    dispatch({ type: 'marcarDia', ids: doDia.map(({ id }) => id), hoje })
-  }, [metas, tasks, hoje, placeSteps])
+    placeSteps(doDia.flatMap((meta) => etapasDoDia(meta, tasks, today)))
+    dispatch({ type: 'marcarDia', ids: doDia.map(({ id }) => id), today })
+  }, [metas, tasks, today, placeSteps])
 
   const value = useMemo(
     () => ({
@@ -46,21 +46,21 @@ export function MetasProvider({ storage = window.localStorage, children }) {
       naoSalvo,
       corrompidas: inicial.corrompidas,
       criar(dados) {
-        const meta = criarMeta({ ...dados, hoje: diaDeHoje(), agora: agoraIso() })
+        const meta = criarMeta({ ...dados, today: diaDeHoje(), now: agoraIso() })
         dispatch({ type: 'criar', meta })
         return meta.id
       },
       editar(id, { nome, periodo, ritmo }) {
         dispatch({ type: 'renomear', id, nome })
-        if (periodo !== undefined) dispatch({ type: 'trocarPeriodo', id, ...periodo, hoje: diaDeHoje() })
+        if (periodo !== undefined) dispatch({ type: 'trocarPeriodo', id, ...periodo, today: diaDeHoje() })
         if (ritmo !== undefined) dispatch({ type: 'trocarRitmo', id, ritmo })
       },
       pausar: (id, pausada) => dispatch({ type: 'pausar', id, pausada }),
-      concluir: (id) => dispatch({ type: 'concluir', id, agora: agoraIso() }),
+      concluir: (id) => dispatch({ type: 'concluir', id, now: agoraIso() }),
       reabrir: (id) => dispatch({ type: 'reabrir', id }),
       excluir: (id) => dispatch({ type: 'excluir', id }),
       devolver: (meta, index) => dispatch({ type: 'devolver', meta, index }),
-      importar: (importadas, modo) => dispatch({ type: 'importar', metas: importadas, modo }),
+      importarMetas: (importadas, modo) => dispatch({ type: 'importar', metas: importadas, modo }),
       acrescentar: (id, modulos) => dispatch({ type: 'acrescentar', id, modulos: criarModulos(modulos) }),
       trocarModulos: (id, modulos) => dispatch({ type: 'trocarModulos', id, modulos }),
       renomearModulo: (id, moduloId, nome) => dispatch({ type: 'renomearModulo', id, moduloId, nome }),
@@ -72,7 +72,7 @@ export function MetasProvider({ storage = window.localStorage, children }) {
       marcarEtapa(id, etapaId, feita) {
         // As duas mudam juntas. Esperar a tarefa chegar à meta faria a caixa piscar
         const task = getTask(idDaTarefa(etapaId))
-        dispatch({ type: 'marcarEtapa', id, etapaId, dia: feita ? diaDeHoje() : null })
+        dispatch({ type: 'marcarEtapa', id, etapaId, day: feita ? diaDeHoje() : null })
         if (task !== undefined && task.iscompleted !== feita) toggleTask(task.id)
       },
       trazerMaisUma(meta) {

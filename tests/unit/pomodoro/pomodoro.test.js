@@ -21,9 +21,9 @@ import {
 const MIN = 60_000
 const T0 = 1_000_000
 
-function concluirPeriodo(estado, agora) {
-  const rodando = iniciar(estado, agora)
-  return avancar(rodando, agora + rodando.restanteMs)
+function concluirPeriodo(estado, now) {
+  const rodando = iniciar(estado, now)
+  return avancar(rodando, now + rodando.restanteMs)
 }
 
 describe('pomodoro', () => {

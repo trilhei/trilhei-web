@@ -19,10 +19,10 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const carregar = async () => cartoes
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (segundos) => act(() => vi.advanceTimersByTime(segundos * 1000))
-const limite = () => within(screen.getByRole('group', { name: 'Time limit' }))
+const limit = () => within(screen.getByRole('group', { name: 'Time limit' }))
 const resultado = () => screen.getByRole('status', { name: 'Result' })
 
 async function abrir(preferencias) {
@@ -48,7 +48,7 @@ async function comecar(preferencias) {
 describe('tempo por questão', () => {
   it('começa desligado, sem relógio na sessão', async () => {
     await abrir({ tempo: undefined })
-    expect(limite().getByRole('radio', { name: 'Off' })).toBeChecked()
+    expect(limit().getByRole('radio', { name: 'Off' })).toBeChecked()
     clicar('Start')
     expect(screen.queryByText('30 s')).toBeNull()
     passar(300)
@@ -58,7 +58,7 @@ describe('tempo por questão', () => {
   it('a pessoa liga, vê quantos segundos terá, e o app lembra', async () => {
     await abrir({ formato: 'verdadeiro-falso' })
     expect(screen.queryByText('15 seconds per card')).toBeNull()
-    fireEvent.click(limite().getByRole('radio', { name: 'On' }))
+    fireEvent.click(limit().getByRole('radio', { name: 'On' }))
     expect(screen.getByText('15 seconds per card')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Multiple choice' }))
     expect(screen.getByText('30 seconds per card')).toBeInTheDocument()

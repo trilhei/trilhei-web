@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diaLocal, diasEntre } from '@/lib/datas'
+import { localDay, daysBetween } from '@/lib/dates'
 import { concluidasPorDia, estaEmHoje, progressoDeHoje, seloDeHoje } from '@/tasks/hoje'
 import { criarTarefa, normalizar } from '@/tasks/model'
 import { tasksReducer } from '@/tasks/tasksReducer'
@@ -9,13 +9,13 @@ const tarefa = (extra) => ({ ...criarTarefa('A', '', NOW, 'a'), ...extra })
 
 describe('datas em dias', () => {
   it('diaLocal usa o dia do aparelho, inclusive perto da meia-noite', () => {
-    expect(diaLocal(new Date(2026, 0, 5, 0, 1).getTime())).toBe('2026-01-05')
-    expect(diaLocal(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05')
+    expect(localDay(new Date(2026, 0, 5, 0, 1).getTime())).toBe('2026-01-05')
+    expect(localDay(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05')
   })
 
   it('diasEntre conta dias de calendário, atravessando mês e ano', () => {
-    expect(diasEntre('2026-12-23', '2026-12-23')).toBe(0)
-    expect(diasEntre('2026-12-30', '2027-01-02')).toBe(3)
+    expect(daysBetween('2026-12-23', '2026-12-23')).toBe(0)
+    expect(daysBetween('2026-12-30', '2027-01-02')).toBe(3)
   })
 })
 
@@ -27,8 +27,8 @@ describe('campo todaySince', () => {
 
   it.each([['23/12/2026'], ['2026-13-40'], ['2026-02-30'], [5], [''], ['2026-12-23T10:00:00Z']])(
     'valor inválido %j vira null',
-    (valor) => {
-      expect(normalizar({ id: 'v', title: 'A', todaySince: valor }, NOW).todaySince).toBeNull()
+    (value) => {
+      expect(normalizar({ id: 'v', title: 'A', todaySince: value }, NOW).todaySince).toBeNull()
     },
   )
 
@@ -37,10 +37,10 @@ describe('campo todaySince', () => {
   })
 
   it('planejar põe em Hoje e tira de lá só a tarefa pedida, sem mudar a posição', () => {
-    const lista = [tarefa(), tarefa({ id: 'b' })]
-    const posta = tasksReducer(lista, { type: 'plan', id: 'b', secao: 'hoje', hoje: '2026-12-23' })
+    const list = [tarefa(), tarefa({ id: 'b' })]
+    const posta = tasksReducer(list, { type: 'plan', id: 'b', secao: 'today', today: '2026-12-23' })
     expect(posta.map((t) => t.todaySince)).toEqual([null, '2026-12-23'])
-    expect(tasksReducer(posta, { type: 'plan', id: 'b', secao: 'depois', hoje: '2026-12-23' })).toEqual(lista)
+    expect(tasksReducer(posta, { type: 'plan', id: 'b', secao: 'depois', today: '2026-12-23' })).toEqual(list)
   })
 })
 
@@ -76,14 +76,14 @@ describe('seloDeHoje', () => {
 })
 
 describe('progresso de hoje', () => {
-  const lista = (feitas, total) => Array.from({ length: total }, (_, i) => tarefa({ iscompleted: i < feitas }))
+  const list = (feitas, total) => Array.from({ length: total }, (_, i) => tarefa({ iscompleted: i < feitas }))
 
   it.each([
     [0, 1, '0 of 1 done'],
     [2, 5, '2 of 5 done'],
     [5, 5, 'All done for today'],
   ])('%i de %i vira "%s"', (feitas, total, texto) => {
-    expect(progressoDeHoje(lista(feitas, total))).toBe(texto)
+    expect(progressoDeHoje(list(feitas, total))).toBe(texto)
   })
 })
 
@@ -111,7 +111,7 @@ describe('concluídas por dia', () => {
   })
 
   it('não altera a lista recebida', () => {
-    const lista = Object.freeze([feita('a', 2026, 11, 20), feita('b', 2026, 11, 21)])
-    expect(() => concluidasPorDia(lista, '2026-12-23')).not.toThrow()
+    const list = Object.freeze([feita('a', 2026, 11, 20), feita('b', 2026, 11, 21)])
+    expect(() => concluidasPorDia(list, '2026-12-23')).not.toThrow()
   })
 })

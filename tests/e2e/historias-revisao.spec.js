@@ -75,13 +75,13 @@ test.describe('CARTAO-01: cartões prontos no app', () => {
     const antigo = registro({ ultima: '2026-12-20' })
     const novo = registro({ passo: 3, proxima: '2027-01-10', ultima: '2026-12-26', vezes: 4 })
     await salvarNoNavegador(page, { revisoes: { a: novo, b: antigo } })
-    const copia = await exportarCopia(page)
+    const copy = await exportarCopia(page)
 
     const contexto = await browser.newContext({ baseURL })
     const outra = await contexto.newPage()
     await outra.clock.install({ time: TERCA })
     await salvarNoNavegador(outra, { revisoes: { a: antigo, b: novo } })
-    await importarCopia(outra, copia)
+    await importarCopia(outra, copy)
     await expect.poll(() => lerDoNavegador(outra, 'revisoes')).toEqual({ a: novo, b: novo })
     await contexto.close()
   })
@@ -284,8 +284,8 @@ test.describe('CARTAO-04: tempo por questão', () => {
 
   test('7: com o app fora da tela, o tempo para', async ({ page }) => {
     const mostrar = (visivel) =>
-      page.evaluate((valor) => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => !valor })
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => !value })
         document.dispatchEvent(new Event('visibilitychange'))
       }, visivel)
     await prepararRevisao(page, { formato: 'verdadeiro-falso' })
@@ -357,9 +357,9 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     await page.getByRole('button', { name: 'Import' }).click()
     await expect(page.getByText('Cards imported.')).toBeVisible()
     const antes = await lerDoNavegador(page, 'cartoes')
-    const copia = await exportarCopia(page)
+    const copy = await exportarCopia(page)
     await page.evaluate(() => localStorage.clear())
-    await importarCopia(page, copia)
+    await importarCopia(page, copy)
     await expect.poll(() => lerDoNavegador(page, 'cartoes')).toEqual(antes)
   })
 

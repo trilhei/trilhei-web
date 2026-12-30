@@ -1,31 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { BOTAO_DE_ICONE, FOLHA } from '../folha'
-import { diaDaSemanaEData, mesPorExtenso } from '../../lib/datas'
+import { weekdayAndDate, fullMonth } from '../../lib/dates'
 import { montarMes } from '../../metas/calendario'
-import { fimDaSemana, fimDoPeriodo, somarDias } from '../../metas/model'
+import { fimDaSemana, fimDoPeriodo, addDays } from '../../metas/model'
 
 const NOMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-const mesDe = (dia) => dia.slice(0, 7)
-const primeiroDia = (dia) => `${mesDe(dia)}-01`
-const ultimoDia = (dia) => fimDoPeriodo('mes', false, dia)
+const mesDe = (day) => day.slice(0, 7)
+const primeiroDia = (day) => `${mesDe(day)}-01`
+const ultimoDia = (day) => fimDoPeriodo('mes', false, day)
 
-function mesmoDiaEm(dia, meses) {
-  const noMes = meses > 0 ? somarDias(ultimoDia(dia), 1) : somarDias(primeiroDia(dia), -1)
-  const candidato = `${mesDe(noMes)}-${dia.slice(8)}`
+function mesmoDiaEm(day, meses) {
+  const noMes = meses > 0 ? addDays(ultimoDia(day), 1) : addDays(primeiroDia(day), -1)
+  const candidato = `${mesDe(noMes)}-${day.slice(8)}`
   return candidato > ultimoDia(noMes) ? ultimoDia(noMes) : candidato
 }
 
 const TECLAS = {
-  ArrowLeft: (dia) => somarDias(dia, -1),
-  ArrowRight: (dia) => somarDias(dia, 1),
-  ArrowUp: (dia) => somarDias(dia, -7),
-  ArrowDown: (dia) => somarDias(dia, 7),
-  Home: (dia) => somarDias(fimDaSemana(dia), -6),
+  ArrowLeft: (day) => addDays(day, -1),
+  ArrowRight: (day) => addDays(day, 1),
+  ArrowUp: (day) => addDays(day, -7),
+  ArrowDown: (day) => addDays(day, 7),
+  Home: (day) => addDays(fimDaSemana(day), -6),
   End: fimDaSemana,
-  PageUp: (dia) => mesmoDiaEm(dia, -1),
-  PageDown: (dia) => mesmoDiaEm(dia, 1),
+  PageUp: (day) => mesmoDiaEm(day, -1),
+  PageDown: (day) => mesmoDiaEm(day, 1),
 }
 
 // Cheia para feita e vazada para prevista: a forma diz o mesmo que a cor
@@ -35,9 +35,9 @@ function Marca({ feita, emDestaque = false }) {
   return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full border-2 ${cor} ${fundo}`} />
 }
 
-function nomeDoDia({ dia, feitas, previstas }) {
+function nomeDoDia({ day, feitas, previstas }) {
   return [
-    diaDaSemanaEData(dia),
+    weekdayAndDate(day),
     feitas.length > 0 && `${feitas.length} done`,
     previstas.length > 0 && `${previstas.length} planned`,
   ]
@@ -45,12 +45,12 @@ function nomeDoDia({ dia, feitas, previstas }) {
     .join(', ')
 }
 
-export default function Calendario({ metas, hoje }) {
-  const [escolhido, setEscolhido] = useState(hoje)
+export default function Calendario({ metas, today }) {
+  const [escolhido, setEscolhido] = useState(today)
   const botao = useRef(null)
   const focar = useRef(false)
-  const semanas = montarMes(metas, mesDe(escolhido), hoje)
-  const { feitas, previstas } = semanas.flat().find(({ dia }) => dia === escolhido)
+  const semanas = montarMes(metas, mesDe(escolhido), today)
+  const { feitas, previstas } = semanas.flat().find(({ day }) => day === escolhido)
 
   useEffect(() => {
     if (!focar.current) return
@@ -58,17 +58,17 @@ export default function Calendario({ metas, hoje }) {
     botao.current.focus()
   }, [escolhido])
 
-  function andar(evento) {
-    const mover = TECLAS[evento.key]
+  function handleKeys(event) {
+    const mover = TECLAS[event.key]
     if (mover === undefined) return
-    evento.preventDefault()
+    event.preventDefault()
     focar.current = true
     setEscolhido(mover(escolhido))
   }
 
   function trocarMes(sentido) {
-    const novo = sentido > 0 ? somarDias(ultimoDia(escolhido), 1) : primeiroDia(somarDias(primeiroDia(escolhido), -1))
-    setEscolhido(mesDe(novo) === mesDe(hoje) ? hoje : novo)
+    const novo = sentido > 0 ? addDays(ultimoDia(escolhido), 1) : primeiroDia(addDays(primeiroDia(escolhido), -1))
+    setEscolhido(mesDe(novo) === mesDe(today) ? today : novo)
   }
 
   const seta = (nome, sentido, Icone) => (
@@ -79,22 +79,22 @@ export default function Calendario({ metas, hoje }) {
 
   function celula(item) {
     if (!item.doMes) return null
-    const { dia } = item
-    const atual = dia === escolhido
+    const { day } = item
+    const atual = day === escolhido
     return (
       <button
         type="button"
         ref={atual ? botao : null}
         aria-label={nomeDoDia(item)}
         aria-pressed={atual}
-        aria-current={dia === hoje ? 'date' : undefined}
+        aria-current={day === today ? 'date' : undefined}
         tabIndex={atual ? 0 : -1}
-        onClick={() => setEscolhido(dia)}
+        onClick={() => setEscolhido(day)}
         className={`flex min-h-12 w-full flex-col items-center justify-center gap-1 rounded-lg text-sm tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tinta ${
           atual ? 'bg-destaque text-sobre' : 'hover:bg-fundo'
         }`}
       >
-        <span className={dia === hoje ? 'font-bold underline underline-offset-2' : ''}>{Number(dia.slice(8))}</span>
+        <span className={day === today ? 'font-bold underline underline-offset-2' : ''}>{Number(day.slice(8))}</span>
         <span className="flex h-2 gap-0.5">
           {item.feitas.length > 0 && <Marca feita emDestaque={atual} />}
           {item.previstas.length > 0 && <Marca emDestaque={atual} />}
@@ -114,11 +114,11 @@ export default function Calendario({ metas, hoje }) {
         <div className="flex items-center justify-between px-1">
           {seta('Previous month', -1, ChevronLeftIcon)}
           <h2 aria-live="polite" className="font-semibold">
-            {mesPorExtenso(escolhido)}
+            {fullMonth(escolhido)}
           </h2>
           {seta('Next month', 1, ChevronRightIcon)}
         </div>
-        <table className="mt-2 w-full table-fixed" onKeyDown={andar}>
+        <table className="mt-2 w-full table-fixed" onKeyDown={handleKeys}>
           <thead>
             <tr>
               {NOMES.map((nome) => (
@@ -130,9 +130,9 @@ export default function Calendario({ metas, hoje }) {
           </thead>
           <tbody>
             {semanas.map((semana) => (
-              <tr key={semana[0].dia}>
+              <tr key={semana[0].day}>
                 {semana.map((item) => (
-                  <td key={item.dia} className="p-0">
+                  <td key={item.day} className="p-0">
                     {celula(item)}
                   </td>
                 ))}
@@ -150,8 +150,8 @@ export default function Calendario({ metas, hoje }) {
         </p>
       </div>
 
-      <section aria-label={diaDaSemanaEData(escolhido)} aria-live="polite" className={`${FOLHA} p-4 sm:p-5`}>
-        <h2 className="font-semibold">{diaDaSemanaEData(escolhido)}</h2>
+      <section aria-label={weekdayAndDate(escolhido)} aria-live="polite" className={`${FOLHA} p-4 sm:p-5`}>
+        <h2 className="font-semibold">{weekdayAndDate(escolhido)}</h2>
         {itens.length === 0 ? (
           <p className="mt-1 text-sm text-tinta-fraca">No steps on this day.</p>
         ) : (

@@ -3,7 +3,7 @@ import { useMetas } from '../../metas/metasContexto'
 import { idDaTarefa } from '../../metas/ligacao'
 import { contarFeitas, etapasDe } from '../../metas/model'
 import { prever } from '../../metas/ritmo'
-import { diaDaSemanaEData, mesEDia } from '../../lib/datas'
+import { weekdayAndDate, monthAndDay } from '../../lib/dates'
 import { estaEmHoje } from '../../tasks/hoje'
 import { useTasks } from '../../tasks/TasksContext'
 import { FOLHA } from '../folha'
@@ -29,26 +29,26 @@ function Etapa({ etapa, quando, onMarcar }) {
   )
 }
 
-export default function ModulosDaMeta({ meta, hoje }) {
+export default function ModulosDaMeta({ meta, today }) {
   const { getTask } = useTasks()
   const { marcarEtapa } = useMetas()
-  const datas = prever(meta, hoje)
+  const datas = prever(meta, today)
   // Escolhido só ao abrir a tela: fechar o módulo na última etapa faria a lista pular debaixo do dedo
   const [aberto] = useState(() => meta.modulos.find(({ etapas }) => etapas.some(({ feitaEm }) => feitaEm === null))?.id)
 
   function quando({ id, feitaEm }) {
-    if (feitaEm !== null) return mesEDia(feitaEm)
+    if (feitaEm !== null) return monthAndDay(feitaEm)
     const task = getTask(idDaTarefa(id))
-    if (task !== undefined && estaEmHoje(task, hoje)) return 'Today'
-    const dia = datas.get(id)
-    if (dia === undefined) return ''
-    return dia === hoje ? 'Today' : diaDaSemanaEData(dia)
+    if (task !== undefined && estaEmHoje(task, today)) return 'Today'
+    const day = datas.get(id)
+    if (day === undefined) return ''
+    return day === today ? 'Today' : weekdayAndDate(day)
   }
 
   if (etapasDe(meta).length === 0) return null
 
   return meta.modulos.map((modulo) => {
-    const lista = (
+    const list = (
       <ul>
         {modulo.etapas.map((etapa) => (
           <Etapa
@@ -63,7 +63,7 @@ export default function ModulosDaMeta({ meta, hoje }) {
     if (modulo.nome === '') {
       return (
         <div key={modulo.id} className={`${FOLHA} px-4 py-2 sm:px-5`}>
-          {lista}
+          {list}
         </div>
       )
     }
@@ -79,7 +79,7 @@ export default function ModulosDaMeta({ meta, hoje }) {
             {`${contarFeitas(modulo.etapas)} of ${modulo.etapas.length}`}
           </span>
         </summary>
-        {lista}
+        {list}
       </details>
     )
   })

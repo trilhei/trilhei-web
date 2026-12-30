@@ -30,13 +30,13 @@ function data(area) {
   return area.data.current
 }
 
-export function coordenadasEntreSecoes(evento, { context, ...resto }) {
+export function coordenadasEntreSecoes(event, { context, ...resto }) {
   const { droppableContainers } = context
   const areas = {
     get: (id) => droppableContainers.get(id),
     getEnabled: () => droppableContainers.getEnabled().filter(alcancavelPeloTeclado),
   }
-  return sortableKeyboardCoordinates(evento, { ...resto, context: { ...context, droppableContainers: areas } })
+  return sortableKeyboardCoordinates(event, { ...resto, context: { ...context, droppableContainers: areas } })
 }
 
 export function colisaoEntreSecoes(args) {

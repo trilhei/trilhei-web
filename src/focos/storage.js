@@ -1,4 +1,4 @@
-import { descartarAntigos } from '../lib/datas'
+import { discardOld } from '../lib/dates'
 import { juntarFocos, normalizarFocos } from './focos'
 
 const CHAVE = 'focos'
@@ -33,8 +33,8 @@ export function registrarFoco(storage, foco) {
   return true
 }
 
-export function limparFocosAntigos(storage, agora) {
+export function limparFocosAntigos(storage, now) {
   const atuais = carregarFocos(storage)
-  const recentes = descartarAntigos(atuais, agora)
+  const recentes = discardOld(atuais, now)
   if (recentes.length !== atuais.length) salvarFocos(storage, recentes)
 }

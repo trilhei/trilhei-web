@@ -1,8 +1,8 @@
-const indiceValido = (lista: readonly unknown[], i: number) => Number.isInteger(i) && i >= 0 && i < lista.length
+const isValidIndex = (list: readonly unknown[], i: number) => Number.isInteger(i) && i >= 0 && i < list.length
 
-export function arrayMove<T>(lista: readonly T[], from: number, to: number): T[] {
-  const copia = [...lista]
-  if (!indiceValido(lista, from) || !indiceValido(lista, to)) return copia
-  copia.splice(to, 0, ...copia.splice(from, 1))
-  return copia
+export function arrayMove<T>(list: readonly T[], from: number, to: number): T[] {
+  const copy = [...list]
+  if (!isValidIndex(list, from) || !isValidIndex(list, to)) return copy
+  copy.splice(to, 0, ...copy.splice(from, 1))
+  return copy
 }

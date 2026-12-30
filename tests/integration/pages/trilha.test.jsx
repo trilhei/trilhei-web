@@ -122,7 +122,7 @@ describe('trilha', () => {
 })
 
 describe('seguir a trilha', () => {
-  const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+  const ler = (key) => JSON.parse(localStorage.getItem(key))
   const botao = (name) => screen.getByRole('button', { name })
   const topico = (name) => screen.getByRole('checkbox', { name })
   const clicar = (name) => fireEvent.click(botao(name))
@@ -144,8 +144,8 @@ describe('seguir a trilha', () => {
     await abrirFormulario()
     for (const nome of ['Month', 'This month, until Dec 31', '1 step'])
       expect(screen.getByRole('radio', { name: nome })).toBeChecked()
-    for (const dia of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) expect(topico(dia)).toBeChecked()
-    for (const dia of ['Sat', 'Sun']) expect(topico(dia)).not.toBeChecked()
+    for (const day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) expect(topico(day)).toBeChecked()
+    for (const day of ['Sat', 'Sun']) expect(topico(day)).not.toBeChecked()
     const topicos = within(screen.getByRole('group', { name: 'Topics' })).getAllByRole('checkbox')
     expect(topicos.map(({ checked }) => checked)).toEqual([false, true, true, true, false, true])
     expect(topicos[0].closest('label')).toHaveTextContent('Processos e threadsSolid')

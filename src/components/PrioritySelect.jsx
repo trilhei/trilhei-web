@@ -1,7 +1,7 @@
 const OPCOES = [
-  { valor: 'baixa', rotulo: 'Low', cor: 'peer-checked:bg-ceu-escuro', ponto: 'bg-ceu' },
-  { valor: 'media', rotulo: 'Medium', cor: 'peer-checked:bg-ambar-escuro', ponto: 'bg-ambar' },
-  { valor: 'alta', rotulo: 'High', cor: 'peer-checked:bg-tomate', ponto: 'bg-tomate' },
+  { value: 'baixa', rotulo: 'Low', cor: 'peer-checked:bg-ceu-escuro', ponto: 'bg-ceu' },
+  { value: 'media', rotulo: 'Medium', cor: 'peer-checked:bg-ambar-escuro', ponto: 'bg-ambar' },
+  { value: 'alta', rotulo: 'High', cor: 'peer-checked:bg-tomate', ponto: 'bg-tomate' },
 ]
 
 export default function PrioritySelect({ priority, onChange }) {
@@ -9,20 +9,20 @@ export default function PrioritySelect({ priority, onChange }) {
     <fieldset className="min-w-0">
       <legend className="mb-1 text-sm font-medium text-tinta-fraca">Priority</legend>
       <div className="flex rounded-xl bg-fundo p-1">
-        {OPCOES.map(({ valor, rotulo, cor, ponto }) => (
-          <label key={valor} className="relative flex-1 cursor-pointer">
+        {OPCOES.map(({ value, rotulo, cor, ponto }) => (
+          <label key={value} className="relative flex-1 cursor-pointer">
             <input
               type="radio"
               name="prioridade"
-              value={valor}
-              checked={priority === valor}
-              onChange={() => onChange(valor)}
+              value={value}
+              checked={priority === value}
+              onChange={() => onChange(value)}
               className="peer sr-only"
             />
             <span
               className={`flex items-center justify-center min-h-10 gap-1.5 rounded-lg px-2 text-sm font-medium transition-colors hover:bg-apagado peer-checked:text-sobre peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-tinta ${cor}`}
             >
-              {priority !== valor && <span className={`h-2 w-2 rounded-full ${ponto}`} />}
+              {priority !== value && <span className={`h-2 w-2 rounded-full ${ponto}`} />}
               {rotulo}
             </span>
           </label>

@@ -26,7 +26,7 @@ const respondidos = (id, acertos, erros = 0) =>
       .slice(0, acertos + erros)
       .map((cartao, i) => [cartao.id, { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 }]),
   )
-const situacao = (id, revisoes, lista = cartoes) => situacaoDoConceito(conceitoPorId(id), lista, revisoes)
+const situacao = (id, revisoes, list = cartoes) => situacaoDoConceito(conceitoPorId(id), list, revisoes)
 const sugerido = (revisoes) => conceitoSugerido(trilha, { cartoes, revisoes })?.id
 
 describe('conteúdo das trilhas', () => {

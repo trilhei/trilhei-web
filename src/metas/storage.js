@@ -3,9 +3,9 @@ import { normalizarMetas } from './model'
 const CHAVE = 'metas'
 const CHAVE_BACKUP = 'metas_backup'
 
-function gravar(storage, chave, texto) {
+function gravar(storage, key, texto) {
   try {
-    storage.setItem(chave, texto)
+    storage.setItem(key, texto)
     return true
   } catch (erro) {
     console.error('Não foi possível salvar as metas.', erro)
@@ -17,8 +17,8 @@ export function carregarMetas(storage) {
   const texto = storage.getItem(CHAVE)
   if (texto === null) return { metas: [], corrompidas: false }
   try {
-    const valor = JSON.parse(texto)
-    if (Array.isArray(valor)) return { metas: normalizarMetas(valor), corrompidas: false }
+    const value = JSON.parse(texto)
+    if (Array.isArray(value)) return { metas: normalizarMetas(value), corrompidas: false }
   } catch {
     // Texto que não é JSON segue o mesmo caminho de um valor que não é lista
   }

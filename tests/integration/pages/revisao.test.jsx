@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { AppProviders } from '@/AppProviders'
 import { carregarProntos } from '@/cards/catalogo'
 import { PREFERENCIAS_PADRAO } from '@/cards/storage'
-import { diaLocal } from '@/lib/datas'
+import { localDay } from '@/lib/dates'
 import ReviewPage from '@/pages/ReviewPage'
 import { renderApp } from '../../helpers/renderApp'
 
@@ -16,7 +16,7 @@ beforeAll(async () => {
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
 const preferir = (extra) =>
@@ -64,7 +64,7 @@ async function comecar({ assunto, ...preferencias }) {
 
 describe('início da revisão', () => {
   it('o catálogo mostra um bloco por assunto, com a quantidade e o que vence hoje', async () => {
-    const registro = { passo: 1, proxima: diaLocal(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
+    const registro = { passo: 1, proxima: localDay(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
     localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': registro }))
     await abrirCatalogo()
     const blocos = within(screen.getByRole('list', { name: 'Topics' })).getAllByRole('link')
@@ -170,8 +170,8 @@ describe('início da revisão', () => {
   })
 
   it('usa o singular e diz quantos vencem hoje', async () => {
-    const hoje = diaLocal(Date.now())
-    const registro = { passo: 1, proxima: hoje, ultima: '2020-01-01', vezes: 1, erros: 0 }
+    const today = localDay(Date.now())
+    const registro = { passo: 1, proxima: today, ultima: '2020-01-01', vezes: 1, erros: 0 }
     localStorage.setItem('revisoes', JSON.stringify({ 'fs01-07': registro }))
     preferir({ nivel: 'avancado' })
     await abrir('web')
@@ -485,10 +485,10 @@ describe('responder', () => {
     }
     expect(screen.getByRole('heading', { name: 'Session complete' })).toHaveFocus()
     expect(screen.getByText('1 of 2 right the first time')).toBeInTheDocument()
-    const lista = screen.getByRole('list', { name: 'Worth reading again' })
-    expect(within(lista).getAllByRole('listitem')).toHaveLength(1)
-    expect(lista).toHaveTextContent(sem(errado.pergunta))
-    expect(lista).toHaveTextContent(sem(certaDe(errado).motivo))
+    const list = screen.getByRole('list', { name: 'Worth reading again' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    expect(list).toHaveTextContent(sem(errado.pergunta))
+    expect(list).toHaveTextContent(sem(certaDe(errado).motivo))
     expect(ler('revisoes')[errado.id]).toMatchObject({ passo: 0, vezes: 1, erros: 1 })
     await userEvent.click(botao('New session'))
     expect(botao('Start')).toBeInTheDocument()

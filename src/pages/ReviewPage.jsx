@@ -11,8 +11,8 @@ import { carregarProntos } from '../cards/catalogo'
 import { carregarPreferencias, carregarRevisoes, salvarPreferencias } from '../cards/storage'
 import { conceitoPorId, enderecoDaTrilha, enderecoDoConceito, trilhaDoConceito, trilhaPorId } from '../cards/trilhas'
 import { useCartoes } from '../cards/useCartoes'
-import { useAgora } from '../hooks/useAgora'
-import { diaLocal } from '../lib/datas'
+import { useNow } from '../hooks/useNow'
+import { localDay } from '../lib/dates'
 
 const CATALOGO = '/review'
 
@@ -21,7 +21,7 @@ export default function ReviewPage({ storage = window.localStorage, carregar = c
   const [escolha] = useSearchParams()
   const { key: visita } = useLocation()
   const navigate = useNavigate()
-  const hoje = diaLocal(useAgora())
+  const today = localDay(useNow())
   const { cartoes, falhou, tentarDeNovo } = useCartoes(carregar, storage)
   const [preferencias, setPreferencias] = useState(() => carregarPreferencias(storage))
   const { escondidos } = preferencias
@@ -66,7 +66,7 @@ export default function ReviewPage({ storage = window.localStorage, carregar = c
         preferencias={
           escondido ? { ...preferencias, escondidos: escondidos.filter((id) => id !== assunto) } : preferencias
         }
-        hoje={hoje}
+        today={today}
         enderecoDaBase={enderecoDaBase}
         onMudar={mudarPreferencias}
         onEsconder={escondido ? undefined : esconder}
@@ -86,7 +86,7 @@ export default function ReviewPage({ storage = window.localStorage, carregar = c
             cartoes={cartoes}
             revisoes={carregarRevisoes(storage)}
             escondidos={escondidos}
-            hoje={hoje}
+            today={today}
             onMostrar={(id) => mudarPreferencias({ escondidos: escondidos.filter((outro) => outro !== id) })}
           />
         )}

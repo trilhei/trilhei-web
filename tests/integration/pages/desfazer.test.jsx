@@ -4,7 +4,7 @@ import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
 const MIN = 60_000
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const ids = () => ler('tasks').map((t) => t.id)
 const botao = (name) => screen.getByRole('button', { name })
 const excluir = async (router, id) => {

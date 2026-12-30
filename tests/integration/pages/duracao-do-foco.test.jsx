@@ -10,7 +10,7 @@ const opcoes = () => {
   return grupo ? within(grupo).getAllByRole('radio') : []
 }
 const tempo = () => screen.getByRole('timer').textContent
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 
 describe('duração do foco por tarefa', () => {
   beforeEach(() => {

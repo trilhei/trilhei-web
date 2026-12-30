@@ -37,8 +37,8 @@ describe('preferência de som', () => {
       { tipo: 'rosa', volume: 'alto' },
       { tipo: 'rosa', volume: 30 },
     ],
-  ])('normaliza %j', (valor, esperado) => {
-    expect(normalizarSom(valor)).toEqual(esperado)
+  ])('normaliza %j', (value, esperado) => {
+    expect(normalizarSom(value)).toEqual(esperado)
   })
 
   it('armazenamento cheio não derruba o app', () => {

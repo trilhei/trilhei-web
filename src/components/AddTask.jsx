@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { CalendarIcon } from 'lucide-react'
 import Button from './Button'
 import { FOLHA } from './folha'
-import { diaLocal } from '../lib/datas'
+import { localDay } from '../lib/dates'
 import { LIMITES } from '../tasks/model'
 import { REPETICOES, textoDoPrazo } from '../tasks/prazo'
 
-const HOJE = 'hoje'
+const HOJE = 'today'
 const REPETICAO_PADRAO = 'diaria'
 
 const campo =
@@ -20,13 +20,13 @@ function abrirCalendario({ currentTarget }) {
   }
 }
 
-function AddTask({ hoje, onTaskSubmit }) {
+function AddTask({ today, onTaskSubmit }) {
   const [title, setTitle] = useState('')
   // Enquanto a pessoa não escolhe um dia, o prazo acompanha o relógio e muda à meia-noite
   const [prazo, setPrazo] = useState(HOJE)
   const [repeat, setRepeat] = useState(REPETICAO_PADRAO)
   const [error, setError] = useState('')
-  const dueDate = prazo === HOJE ? hoje : prazo
+  const dueDate = prazo === HOJE ? today : prazo
 
   // Usar <form> + onSubmit faz o Enter também adicionar a tarefa
   function handleSubmit(event) {
@@ -38,7 +38,7 @@ function AddTask({ hoje, onTaskSubmit }) {
     }
 
     onTaskSubmit(title.trim(), {
-      dueDate: prazo === HOJE ? diaLocal(Date.now()) : prazo,
+      dueDate: prazo === HOJE ? localDay(Date.now()) : prazo,
       repeat: prazo === null ? null : repeat || null,
     })
     setTitle('')
@@ -74,7 +74,7 @@ function AddTask({ hoje, onTaskSubmit }) {
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className={`${campo} relative`}>
           <CalendarIcon className="h-4 w-4 text-tinta-fraca" aria-hidden="true" />
-          <span aria-hidden="true">{dueDate ? textoDoPrazo(dueDate, hoje) : 'No due date'}</span>
+          <span aria-hidden="true">{dueDate ? textoDoPrazo(dueDate, today) : 'No due date'}</span>
           <input
             type="date"
             aria-label="Due date"
@@ -92,8 +92,8 @@ function AddTask({ hoje, onTaskSubmit }) {
             onChange={(event) => setRepeat(event.target.value)}
             className={`${campo} cursor-pointer border-r-8 border-transparent`}
           >
-            {Object.entries(REPETICOES).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
+            {Object.entries(REPETICOES).map(([value, rotulo]) => (
+              <option key={value} value={value}>
                 {rotulo}
               </option>
             ))}

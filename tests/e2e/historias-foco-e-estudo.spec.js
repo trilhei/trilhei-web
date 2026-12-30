@@ -74,9 +74,9 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
 
   test('5: a linha aparece logo depois de importar uma cópia', async ({ page }) => {
     await salvarNoNavegador(page, { revisoes: { [CARTAO]: registro() } })
-    const copia = await exportarCopia(page)
+    const copy = await exportarCopia(page)
     await page.evaluate(() => localStorage.clear())
-    await importarCopia(page, copia)
+    await importarCopia(page, copy)
     await page.keyboard.press('Escape')
     await page.getByRole('link', { name: 'Review 1 card' }).click()
     await expect(page.getByText('0 of 1 done')).toBeVisible()
@@ -187,7 +187,7 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
   test('1 a 8: cada sugestão aceita cria a revisão seguinte, até 60 dias', async ({ page }) => {
     await comTarefas(page, [estudo()])
     await cartao(page, 'Networks').getByRole('button', { name: /^Done/ }).click()
-    for (const [nome, dia] of [
+    for (const [nome, day] of [
       ['Tomorrow', '2026-12-31'],
       ['In 3 days', '2027-01-03'],
       ['In 7 days', '2027-01-10'],
@@ -200,10 +200,10 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
       expect((await tarefasSalvas(page)).at(-1)).toMatchObject({
         title: 'Review: Networks',
         description: 'Chapter 2',
-        dueDate: dia,
+        dueDate: day,
         repeat: null,
       })
-      await page.clock.setFixedTime(new Date(`${dia}T09:00:00`))
+      await page.clock.setFixedTime(new Date(`${day}T09:00:00`))
       await page.reload()
       const naTela = page.getByRole('region', { name: 'Today' }).getByRole('listitem').filter({ hasText: 'Due today' })
       await naTela.getByRole('button', { name: /^Done/ }).click()

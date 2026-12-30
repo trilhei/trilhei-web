@@ -1,5 +1,5 @@
 import { PASSOS } from '../cards/revisao'
-import { somarDias } from '../lib/datas'
+import { addDays } from '../lib/dates'
 import { LIMITES, criarTarefa } from './model'
 
 const PREFIXO = 'Review: '
@@ -18,9 +18,9 @@ function tituloDaRevisao(title) {
   return `${PREFIXO}${original}`.slice(0, LIMITES.titulo).replace(/[\uD800-\uDBFF]$/, '')
 }
 
-export function criarRevisao(task, { id, dias, hoje, now }) {
+export function criarRevisao(task, { id, dias, today, now }) {
   return criarTarefa(tituloDaRevisao(task.title), task.description, now, id, {
-    dueDate: somarDias(hoje, dias),
+    dueDate: addDays(today, dias),
     study: true,
     reviewDays: dias,
   })

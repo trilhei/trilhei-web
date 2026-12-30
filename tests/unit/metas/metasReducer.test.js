@@ -3,9 +3,9 @@ import { metasReducer } from '@/metas/metasReducer'
 import { etapasDe, normalizarMeta } from '@/metas/model'
 import { carregarMetas, salvarMetas } from '@/metas/storage'
 
-const congelar = (valor) => {
-  if (typeof valor === 'object' && valor !== null) Object.values(Object.freeze(valor)).forEach(congelar)
-  return valor
+const congelar = (value) => {
+  if (typeof value === 'object' && value !== null) Object.values(Object.freeze(value)).forEach(congelar)
+  return value
 }
 const etapa = (id, feitaEm = null) => ({ id, titulo: id.toUpperCase(), feitaEm })
 const metas = () =>
@@ -53,12 +53,12 @@ describe('metasReducer', () => {
   it('renomeia, troca o período, pausa, conclui e reabre, sem alterar o estado anterior', () => {
     expect(mudar({ type: 'renomear', nome: ' Vue ' }).nome).toBe('Vue')
     expect(mudar({ type: 'renomear', nome: ' ' }).nome).toBe('React')
-    expect(mudar({ type: 'trocarPeriodo', periodo: 'mes', proximo: true, hoje: '2026-12-29' })).toMatchObject({
+    expect(mudar({ type: 'trocarPeriodo', periodo: 'mes', proximo: true, today: '2026-12-29' })).toMatchObject({
       periodo: 'mes',
       fimDoPeriodo: '2027-01-31',
     })
     expect(mudar({ type: 'pausar', pausada: true }).pausada).toBe(true)
-    const concluida = mudar({ type: 'concluir', agora: 'X' })
+    const concluida = mudar({ type: 'concluir', now: 'X' })
     expect(concluida.concluidaEm).toBe('X')
     expect(mudar({ type: 'reabrir' }, congelar([concluida])).concluidaEm).toBeNull()
   })
@@ -97,11 +97,11 @@ describe('metasReducer', () => {
   })
 
   it('marcar e desmarcar uma etapa guarda o dia, e a última não conclui a meta', () => {
-    expect(etapasDe(mudar({ type: 'marcarEtapa', etapaId: 'b', dia: '2026-12-29' }))[1].feitaEm).toBe('2026-12-29')
-    expect(etapasDe(mudar({ type: 'marcarEtapa', etapaId: 'a', dia: null }))[0].feitaEm).toBeNull()
+    expect(etapasDe(mudar({ type: 'marcarEtapa', etapaId: 'b', day: '2026-12-29' }))[1].feitaEm).toBe('2026-12-29')
+    expect(etapasDe(mudar({ type: 'marcarEtapa', etapaId: 'a', day: null }))[0].feitaEm).toBeNull()
     const ultima = [
-      { type: 'marcarEtapa', etapaId: 'b', dia: '2026-12-29' },
-      { type: 'marcarEtapa', etapaId: 'c', dia: '2026-12-29' },
+      { type: 'marcarEtapa', etapaId: 'b', day: '2026-12-29' },
+      { type: 'marcarEtapa', etapaId: 'c', day: '2026-12-29' },
     ].reduce((estado, acao) => metasReducer(estado, { id: 'm', ...acao }), metas())
     expect(ultima[0].concluidaEm).toBeNull()
   })

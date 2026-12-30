@@ -1,5 +1,5 @@
 import { arrayMove } from '../lib/arrayMove'
-import { ehDiaValido } from '../lib/datas'
+import { isValidDay } from '../lib/dates'
 import { MINUTOS_DE_FOCO } from '../pomodoro/pomodoro'
 import { idDaTarefa } from '../metas/ligacao'
 import { LIMITES, PRIORIDADES, criarSubtarefa, criarTarefa, ehRepeticao } from './model'
@@ -16,15 +16,15 @@ function atualizarPassos(tasks, id, mudar) {
   return atualizar(tasks, id, (task) => ({ ...task, subtasks: mudar(task.subtasks) }))
 }
 
-const limitarEstimativa = (valor) => Math.min(LIMITES.pomodorosMax, Math.max(LIMITES.pomodorosMin, Math.round(valor)))
+const limitarEstimativa = (value) => Math.min(LIMITES.pomodorosMax, Math.max(LIMITES.pomodorosMin, Math.round(value)))
 
-function colocarEtapas(tasks, { etapas, hoje, now }) {
+function colocarEtapas(tasks, { etapas, today, now }) {
   const existentes = new Map(tasks.map((task) => [task.id, task]))
   const novas = etapas
     .filter(({ id }) => !existentes.has(idDaTarefa(id)))
-    .map(({ id, titulo }) => ({ ...criarTarefa(titulo, '', now, idDaTarefa(id)), stepId: id, todaySince: hoje }))
+    .map(({ id, titulo }) => ({ ...criarTarefa(titulo, '', now, idDaTarefa(id)), stepId: id, todaySince: today }))
   const aTrazer = new Set(etapas.map(({ id }) => idDaTarefa(id)))
-  const atuais = tasks.map((task) => (aTrazer.has(task.id) ? naSecao(task, 'hoje', hoje) : task))
+  const atuais = tasks.map((task) => (aTrazer.has(task.id) ? naSecao(task, 'today', today) : task))
   const nadaMudou = novas.length === 0 && atuais.every((task, indice) => task === tasks[indice])
   return nadaMudou ? tasks : [...atuais, ...novas]
 }
@@ -89,7 +89,7 @@ export function tasksReducer(tasks, action) {
           ...diaDaRotina(null, null),
         }))
       }
-      if (!ehDiaValido(action.day)) return tasks
+      if (!isValidDay(action.day)) return tasks
       return atualizar(tasks, action.id, (task) => ({
         ...task,
         dueDate: action.day,
@@ -123,8 +123,8 @@ export function tasksReducer(tasks, action) {
     case 'addReview': {
       const task = tasks.find(({ id }) => id === action.id)
       if (task === undefined) return tasks
-      const { newId, dias, hoje, now } = action
-      return [...tasks, criarRevisao(task, { id: newId, dias, hoje, now })]
+      const { newId, dias, today, now } = action
+      return [...tasks, criarRevisao(task, { id: newId, dias, today, now })]
     }
 
     case 'addSubtask': {

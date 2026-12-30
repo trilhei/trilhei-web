@@ -15,17 +15,17 @@ const pessoal = (id, extra) => ({
   ...extra,
 })
 const salvar = (dados) =>
-  Object.entries(dados).forEach(([chave, valor]) => localStorage.setItem(chave, JSON.stringify(valor)))
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+  Object.entries(dados).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const linha = (name) => screen.findByRole('link', { name })
 const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas: alertasFalsos() })
 
 async function importar(dados) {
-  const copia = criarCopia({ tasks: [], focos: [], ...dados, nowIso: new Date().toISOString() })
+  const copy = criarCopia({ tasks: [], focos: [], ...dados, nowIso: new Date().toISOString() })
   fireEvent.click(botao('Settings'))
-  fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copia], 'copia.json')] } })
+  fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copy], 'copia.json')] } })
   fireEvent.click(await screen.findByRole('button', { name: 'Merge' }))
   expect(await screen.findByText('Backup imported.')).toBeInTheDocument()
 }
@@ -52,8 +52,8 @@ describe('linha da revisão em Today', () => {
       revisoes: { a: registro(), b: registro(), c: registro('2026-12-01'), d: registro('2026-12-30') },
     })
     const { router } = abrir()
-    const hoje = screen.getByRole('region', { name: 'Today' })
-    fireEvent.click(await within(hoje).findByRole('link', { name: 'Review 3 cards' }))
+    const today = screen.getByRole('region', { name: 'Today' })
+    fireEvent.click(await within(today).findByRole('link', { name: 'Review 3 cards' }))
     expect(router.state.location.pathname).toBe('/review/today')
     expect(await screen.findByText('0 of 3 done')).toBeInTheDocument()
     await lembrar(3)

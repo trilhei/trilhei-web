@@ -6,18 +6,18 @@ import Title from '../components/Title'
 import { FOLHA } from '../components/folha'
 import CartaoDaMeta from '../components/goals/CartaoDaMeta'
 import FormularioDaMeta from '../components/goals/FormularioDaMeta'
-import { useAgora } from '../hooks/useAgora'
-import { diaLocal } from '../lib/datas'
+import { useNow } from '../hooks/useNow'
+import { localDay } from '../lib/dates'
 import { useMetas } from '../metas/metasContexto'
 import { etapasDe } from '../metas/model'
 
 const aberta = ({ concluidaEm }) => concluidaEm === null
 
-function secoesDas(metas, hoje) {
+function secoesDas(metas, today) {
   const abertas = metas.filter(aberta)
-  const noPrazo = abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo >= hoje)
+  const noPrazo = abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
   return [
-    ['Not finished', abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo < hoje)],
+    ['Not finished', abertas.filter(({ fimDoPeriodo }) => fimDoPeriodo < today)],
     ['Week', noPrazo.filter(({ periodo }) => periodo === 'semana')],
     ['Month', noPrazo.filter(({ periodo }) => periodo === 'mes')],
     ['Year', noPrazo.filter(({ periodo }) => periodo === 'ano')],
@@ -27,7 +27,7 @@ function secoesDas(metas, hoje) {
 export default function GoalsPage() {
   const { metas, corrompidas, criar, concluir, reabrir } = useMetas()
   const navigate = useNavigate()
-  const hoje = diaLocal(useAgora())
+  const today = localDay(useNow())
   const [criando, setCriando] = useState(false)
   const concluidas = metas.filter((meta) => !aberta(meta))
 
@@ -37,7 +37,7 @@ export default function GoalsPage() {
         <CartaoDaMeta
           key={meta.id}
           meta={meta}
-          hoje={hoje}
+          today={today}
           onAlternar={() => (aberta(meta) ? concluir(meta.id) : reabrir(meta.id))}
         />
       ))}
@@ -75,7 +75,7 @@ export default function GoalsPage() {
 
         {criando && (
           <FormularioDaMeta
-            hoje={hoje}
+            today={today}
             onSalvar={(dados) => navigate(`/goals/${criar(dados)}`)}
             onCancelar={() => setCriando(false)}
           />
@@ -87,7 +87,7 @@ export default function GoalsPage() {
           </p>
         )}
 
-        {secoesDas(metas, hoje).map(([titulo, itens]) => (
+        {secoesDas(metas, today).map(([titulo, itens]) => (
           <section key={titulo} aria-label={titulo} className="space-y-2">
             <h2 className="px-1 text-lg font-semibold">{titulo}</h2>
             {listar(itens)}

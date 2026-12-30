@@ -5,7 +5,7 @@ import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
 const alertas = alertasFalsos()
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const abrir = (caminho, metas = [metaDeTeste()]) => {
   localStorage.setItem('metas', JSON.stringify(metas))
   return renderApp(caminho, { alertas })
@@ -119,7 +119,7 @@ describe('nova meta', () => {
     clicar('New goal')
     escrever('Name', 'Course')
     escrever('Steps', 'A')
-    for (const dia of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) fireEvent.click(screen.getByRole('checkbox', { name: dia }))
+    for (const day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) fireEvent.click(screen.getByRole('checkbox', { name: day }))
     expect(screen.getByText('Steps will not go to Today by themselves.')).toBeInTheDocument()
     await act(async () => clicar('Save'))
     expect(ler('metas')[0].ritmo).toBeNull()

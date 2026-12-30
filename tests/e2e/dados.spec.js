@@ -19,7 +19,7 @@ test.describe('dados protegidos', () => {
   })
 
   test('a cópia exportada recupera a lista em um navegador limpo', async ({ page, browser, baseURL }) => {
-    const lista = [
+    const list = [
       {
         id: 'a',
         title: 'Relatório',
@@ -31,7 +31,7 @@ test.describe('dados protegidos', () => {
       },
       { id: 'b', title: '<img src=x onerror="window.__xss=1">', iscompleted: true },
     ]
-    await comTarefas(page, lista)
+    await comTarefas(page, list)
     const antes = await tarefasSalvas(page)
     await page.getByRole('button', { name: 'Settings' }).click()
     const baixando = page.waitForEvent('download')

@@ -200,7 +200,7 @@ for (const { largura, tema } of CASOS) {
   test(`em ${largura} px, no tema ${tema}, nada transborda, os textos têm contraste e os botões têm 40 px`, async ({
     page,
   }) => {
-    await page.addInitScript((valor) => localStorage.setItem('tema', JSON.stringify(valor)), tema)
+    await page.addInitScript((value) => localStorage.setItem('tema', JSON.stringify(value)), tema)
     await page.setViewportSize({ width: largura, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.clock.install({ time: new Date(2026, 11, 23, 9, 0) })
@@ -266,7 +266,7 @@ test('quem pede menos movimento não vê nenhuma transição nem animação', as
       () =>
         [...document.querySelectorAll('body *')].filter((el) => {
           const { transitionDuration, animationName } = getComputedStyle(el)
-          return animationName !== 'none' || transitionDuration.split(',').some((valor) => parseFloat(valor) > 0)
+          return animationName !== 'none' || transitionDuration.split(',').some((value) => parseFloat(value) > 0)
         }).length,
     )
   for (const rota of [

@@ -7,7 +7,7 @@ import { metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 
 const NOW = '2026-12-23T12:00:00.000Z'
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const titulos = () => ler('tasks').map((t) => t.title)
 const foco = criarFoco({ minutos: 10, taskId: 'b', title: 'Nova', instante: Date.parse(NOW) })
 const botao = (name) => screen.getByRole('button', { name })
@@ -72,9 +72,9 @@ describe('Seus dados', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const original = Storage.prototype.setItem
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (chave, valor) {
-      if (chave === 'tasks_backup') throw new Error('QuotaExceeded')
-      return original.call(this, chave, valor)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
+      if (key === 'tasks_backup') throw new Error('QuotaExceeded')
+      return original.call(this, key, value)
     })
     await userEvent.click(botao('Yes, replace all'))
     expect(titulos()).toEqual(['Minha'])
@@ -201,8 +201,8 @@ describe('Seus dados', () => {
     })
 
     it.each(['juntar', 'substituir'])('ao %s, o histórico de respostas se soma, sem repetir', async (modo) => {
-      const agora = new Date().toISOString()
-      const resposta = (cartao) => ({ cartao, em: agora, certo: true, formato: 'flashcards', dias: null, ms: 4000 })
+      const now = new Date().toISOString()
+      const resposta = (cartao) => ({ cartao, em: now, certo: true, formato: 'flashcards', dias: null, ms: 4000 })
       localStorage.setItem('respostas', JSON.stringify([resposta('a'), resposta('b')]))
       await escolher(comRevisoes({ respostas: [resposta('b'), resposta('c')] }))
       await userEvent.click(await screen.findByRole('button', { name: modo === 'juntar' ? 'Merge' : 'Replace' }))
@@ -224,9 +224,9 @@ describe('Seus dados', () => {
       await escolher(comRevisoes({ revisoes: { a: registro('2026-12-25', 3) } }))
       vi.spyOn(console, 'error').mockImplementation(() => {})
       const original = Storage.prototype.setItem
-      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (chave, valor) {
-        if (chave === 'revisoes') throw new Error('QuotaExceeded')
-        return original.call(this, chave, valor)
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
+        if (key === 'revisoes') throw new Error('QuotaExceeded')
+        return original.call(this, key, value)
       })
       await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
       expect(screen.getByText('Tasks imported, but there was no space for the card reviews.')).toBeInTheDocument()

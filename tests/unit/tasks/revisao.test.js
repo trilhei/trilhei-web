@@ -6,7 +6,7 @@ import { tasksReducer } from '@/tasks/tasksReducer'
 const AGORA = '2026-12-30T12:00:00.000Z'
 const HOJE = '2026-12-30'
 const estudo = (extra) => ({ ...criarTarefa('Redes', 'capítulo 2', AGORA, 'a'), study: true, ...extra })
-const revisar = (task, dias) => criarRevisao(task, { id: 'r', dias, hoje: HOJE, now: AGORA })
+const revisar = (task, dias) => criarRevisao(task, { id: 'r', dias, today: HOJE, now: AGORA })
 
 describe('campos de estudo', () => {
   it('a tarefa no formato antigo abre com estudo desligado e sem intervalo', () => {

@@ -5,7 +5,7 @@ import { prioridadePorNivel } from '../../cards/nivel'
 import { montarSessao } from '../../cards/sessao'
 import { carregarRevisoes } from '../../cards/storage'
 import { basesQueFaltam } from '../../cards/trilhas'
-import { diaLocal } from '../../lib/datas'
+import { localDay } from '../../lib/dates'
 import BasesQueFaltam from './BasesQueFaltam'
 import FocoDaRevisao from './FocoDaRevisao'
 import InicioDaRevisao from './InicioDaRevisao'
@@ -18,7 +18,7 @@ export default function EstudoDoAssunto({
   temaInicial = null,
   voltarPara,
   preferencias,
-  hoje,
+  today,
   enderecoDaBase,
   onMudar,
   onEsconder,
@@ -33,7 +33,7 @@ export default function EstudoDoAssunto({
       quantidade: preferencias.quantidade,
       revisoes,
       prioridade: preferencias.nivel === null ? prioridadePorNivel(cartoes, revisoes, preferencias.niveis) : undefined,
-      hoje: diaLocal(Date.now()),
+      today: localDay(Date.now()),
       sorteio: Math.random,
     })
     setSessao({ itens, formato: escolha.formato })
@@ -53,7 +53,7 @@ export default function EstudoDoAssunto({
         assunto={assunto}
         tema={tema}
         preferencias={preferencias}
-        hoje={hoje}
+        today={today}
         onMudar={onMudar}
         onMudarTema={setTema}
         onEsconder={onEsconder}

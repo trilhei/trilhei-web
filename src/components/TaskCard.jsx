@@ -3,7 +3,7 @@ import { ClockIcon, SunIcon } from 'lucide-react'
 import CirculoDeConcluir from './CirculoDeConcluir'
 import PontoDePrioridade from './PontoDePrioridade'
 import { BOTAO_DE_ICONE } from './folha'
-import { diasPendente } from '../lib/datas'
+import { daysPending } from '../lib/dates'
 import { FOCO_PADRAO } from '../pomodoro/pomodoro'
 import { estaEmHoje } from '../tasks/hoje'
 import { REPETICOES, seloDePrazo } from '../tasks/prazo'
@@ -11,15 +11,15 @@ import { REPETICOES, seloDePrazo } from '../tasks/prazo'
 const ROTULO_ANDAMENTO = { rodando: 'In progress', pausada: 'Paused' }
 
 const IR_PARA = {
-  hoje: { secao: 'hoje', rotulo: 'Do today', Icone: SunIcon },
+  today: { secao: 'today', rotulo: 'Do today', Icone: SunIcon },
   depois: { secao: 'depois', rotulo: 'Move to Later', Icone: ClockIcon },
 }
 
 const comMinuscula = (texto) => texto[0].toLowerCase() + texto.slice(1)
 
-function informacoes({ task, agora, hoje, andamento, selo, meta }) {
-  const prazo = seloDePrazo(task, hoje)
-  const dias = task.todaySince || task.dueDate ? null : diasPendente(task, agora)
+function informacoes({ task, now, today, andamento, selo, meta }) {
+  const prazo = seloDePrazo(task, today)
+  const dias = task.todaySince || task.dueDate ? null : daysPending(task, now)
   return [
     andamento && { texto: ROTULO_ANDAMENTO[andamento], destaque: true },
     prazo && { texto: prazo.texto, destaque: prazo.texto === 'Overdue' },
@@ -31,9 +31,9 @@ function informacoes({ task, agora, hoje, andamento, selo, meta }) {
   ].filter(Boolean)
 }
 
-export default function TaskCard({ task, agora, hoje, andamento = null, selo = null, meta = null, onToggle, onPlan }) {
-  const mudanca = estaEmHoje(task, hoje) ? IR_PARA.depois : IR_PARA.hoje
-  const infos = informacoes({ task, agora, hoje, andamento, selo, meta })
+export default function TaskCard({ task, now, today, andamento = null, selo = null, meta = null, onToggle, onPlan }) {
+  const mudanca = estaEmHoje(task, today) ? IR_PARA.depois : IR_PARA.today
+  const infos = informacoes({ task, now, today, andamento, selo, meta })
 
   return (
     <div className="flex min-w-0 flex-1 items-center">

@@ -4,9 +4,9 @@ import { normalizarRevisoes } from './storage'
 
 const SEM_CARTOES = 'This file has no cards the app can read.'
 
-const ehObjeto = (valor) => typeof valor === 'object' && valor !== null && !Array.isArray(valor)
-const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '')
-const lista = (valor) => (Array.isArray(valor) ? valor : [])
+const ehObjeto = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const texto = (value) => (typeof value === 'string' ? value.trim() : '')
+const list = (value) => (Array.isArray(value) ? value : [])
 
 // Um assunto que já existe no app recebe o cartão. Um novo usa o próprio nome, com a inicial maiúscula
 function assuntoDe(nome) {
@@ -25,7 +25,7 @@ function comAssuntoEId(raw) {
 function montarAlternativas(certa, motivo, erradas, motivos) {
   return [
     { texto: certa, certa: true, motivo },
-    ...lista(erradas).map((errada, i) => ({ texto: errada, certa: false, motivo: lista(motivos)[i] })),
+    ...list(erradas).map((errada, i) => ({ texto: errada, certa: false, motivo: list(motivos)[i] })),
   ]
 }
 
@@ -39,7 +39,7 @@ function daPagina(raw, assunto) {
   if (!ehObjeto(raw)) return null
   const base = { id: raw.id, assunto, tema: raw.t }
   if (raw.q) {
-    const [certa, ...erradas] = lista(raw.o)
+    const [certa, ...erradas] = list(raw.o)
     return { ...base, pergunta: raw.q, alternativas: montarAlternativas(certa, raw.e, erradas, raw.x) }
   }
   if (raw.f) return { ...base, pergunta: raw.f, resposta: raw.b }
@@ -59,7 +59,7 @@ function cartoesDoArquivo(raw) {
   if (!ehObjeto(raw.nomes)) return []
   return Object.entries(raw.nomes).flatMap(([id, nome]) => {
     const conhecido = ASSUNTOS.some((assunto) => assunto.id === id)
-    return lista(raw[id]).map((cartao) => daPagina(cartao, conhecido ? id : nome))
+    return list(raw[id]).map((cartao) => daPagina(cartao, conhecido ? id : nome))
   })
 }
 

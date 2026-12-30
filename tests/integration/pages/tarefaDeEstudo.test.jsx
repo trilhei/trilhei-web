@@ -16,7 +16,7 @@ const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 
 function abrir(caminho, tasks, outros = {}) {
   localStorage.setItem('tasks', JSON.stringify(tasks))
-  Object.entries(outros).forEach(([chave, valor]) => localStorage.setItem(chave, JSON.stringify(valor)))
+  Object.entries(outros).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
   return renderApp(caminho, { alertas: alertasFalsos() })
 }
 const redes = (extra) => ({

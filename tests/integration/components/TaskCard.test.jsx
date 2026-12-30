@@ -22,9 +22,9 @@ const tarefa = (extra = {}) => ({
   ...extra,
 })
 
-function renderCard(task, agora = CRIADA + HORA, handlers = {}) {
+function renderCard(task, now = CRIADA + HORA, handlers = {}) {
   const props = { onToggle: vi.fn(), onToday: vi.fn(), ...handlers }
-  const resultado = render(<TaskCard task={task} agora={agora} hoje="2026-01-05" {...props} />, {
+  const resultado = render(<TaskCard task={task} now={now} today="2026-01-05" {...props} />, {
     wrapper: MemoryRouter,
   })
   return { ...resultado, ...props }
