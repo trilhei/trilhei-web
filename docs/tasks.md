@@ -56,7 +56,7 @@ Os nós arredondados dependem da pessoa.
 
 | Tarefa | O que é | Pré-requisitos | O que libera | Situação |
 | ------ | ------- | -------------- | ------------ | -------- |
-| P-01 | Aprovar esta divisão, a decisão 80 e o [plano dos dois idiomas](plans/two-languages.md) | Nenhum | L-01, N-01 e S-01 | A fazer |
+| P-01 | Aprovar esta divisão, a decisão 80 e o [plano dos dois idiomas](plans/two-languages.md) | Nenhum | L-01, N-01 e S-01 | Feita, PR 24 |
 | P-02 | Criar na Vercel o projeto de teste do app, com `VITE_TEST_SITE=true` | Nenhum | A-01 | A fazer |
 | P-03 | Criar a conta no Neon e um projeto vazio para o servidor na Vercel, nos planos gratuitos | Nenhum | S-01 | A fazer |
 | P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes | A-01 | P-07 | A fazer |

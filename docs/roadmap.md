@@ -25,7 +25,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 29 | O mesmo app em `trilhei-web` | [12, parte 1](specs/12-trilhei-web.md) | Na `main`. Falta o endereço de teste |
 | 30 | TypeScript e nomes em inglês em todo o código, da base para a tela | [12, parte 2](specs/12-trilhei-web.md#ordem-do-typescript) | Na `main` desde 30/12/2026 |
 | 11 | Base do servidor, em `trilhei-api` | [13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | Parte 1 na `main` desde 30/12/2026. Faltam a publicação e o contrato |
-| 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | [Plano](plans/two-languages.md) aguarda aprovação (decisão 69) |
+| 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | [Plano](plans/two-languages.md) aprovado em 31/12/2026, em andamento (decisão 69) |
 | 31 | Nome, endereço gratuito e passagem dos dados | [12, parte 4](specs/12-trilhei-web.md) | Depois da 33 |
 | 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | Depois da 11 e da 31 (decisão 65) |
 | 13 | Sincronizar tarefas e focos, com cópia diária | [8, parte 4](specs/08-account-and-sync.md) | Depois da 12 |

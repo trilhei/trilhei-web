@@ -4,7 +4,7 @@
 
 **Especificação:** [12, parte 3](../specs/12-trilhei-web.md#dois-idiomas) (UC-06 e WEB-06) e decisão 69
 
-**Situação:** aguarda aprovação
+**Situação:** aprovado em 31/12/2026, em andamento
 
 **Divisão:** dez tarefas, com seis que podem ser feitas por agentes ao mesmo tempo. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
 
@@ -16,7 +16,7 @@
 
 Um script contou 561 textos em 92 arquivos de `src/`. O pacote principal tem 179,32 KB comprimidos, e o limite é 180 KB. Por isso os textos precisam sair dele, e o português não pode entrar nele.
 
-## Pontos para aprovar
+## Pontos aprovados
 
 Os cinco primeiros completam ou mudam o texto da especificação, que é corrigida na L-01.
 
