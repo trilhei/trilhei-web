@@ -7,7 +7,7 @@ import { AppProviders } from './AppProviders'
 
 const router = createBrowserRouter(routes)
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProviders>
       <RouterProvider router={router} />

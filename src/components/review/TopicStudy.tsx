@@ -27,7 +27,7 @@ type Props = {
   today: string
   addressOfBasic: (base: Concept) => string
   onPreferencesChange: (part: Partial<ReviewPreferences>) => void
-  onHide: () => void
+  onHide?: (() => void) | undefined
 }
 
 export default function TopicStudy({

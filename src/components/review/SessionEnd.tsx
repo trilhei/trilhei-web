@@ -36,10 +36,10 @@ export default function SessionEnd({ session: { total, missed }, basics, onNew }
         <p>No mistakes this time.</p>
       ) : (
         <div>
-          <h3 id="reler" className="font-semibold">
+          <h3 id="read-again" className="font-semibold">
             Worth reading again
           </h3>
-          <ul aria-labelledby="reler" lang="pt-BR" className="divide-y divide-apagado text-sm">
+          <ul aria-labelledby="read-again" lang="pt-BR" className="divide-y divide-apagado text-sm">
             {missed.map((cartao) => {
               const { texto, motivo } = answerOf(cartao)
               return (

@@ -9,8 +9,9 @@ import { loadReadyCards, topicName } from '../cards/catalog'
 import { mergeCards } from '../cards/model'
 import { loadCards, saveCards } from '../cards/storage'
 import { useActionsWithUndo } from '../tasks/undoContext'
+import type { Card } from '../cards/model'
 
-function BotaoExcluir({ nome, onClick }) {
+function DeleteButton({ nome, onClick }: { nome: string; onClick: () => void }) {
   return (
     <button type="button" aria-label={nome} className={ICON_BUTTON} onClick={onClick}>
       <Trash2Icon className="h-5 w-5" aria-hidden="true" />
@@ -18,23 +19,23 @@ function BotaoExcluir({ nome, onClick }) {
   )
 }
 
-export default function CardsPage({ storage = window.localStorage }) {
+export default function CardsPage({ storage = window.localStorage }: { storage?: Storage }) {
   const [cartoes, setCards] = useState(() => loadCards(storage))
   const { offerUndo } = useActionsWithUndo()
   const update = () => setCards(loadCards(storage))
 
-  function remove(texto, sai) {
+  function remove(texto: string, leaves: (cartao: Card) => boolean) {
     const before = loadCards(storage)
     if (
       !saveCards(
         storage,
-        before.filter((cartao) => !sai(cartao)),
+        before.filter((cartao) => !leaves(cartao)),
       )
     )
       return
     update()
     offerUndo(texto, () => {
-      // Junta com o que entrou depois da exclusão, em vez de trocar a lista toda
+      // Joins what arrived after the deletion, instead of replacing the whole list
       saveCards(storage, mergeCards(before, loadCards(storage)))
       update()
     })
@@ -56,7 +57,7 @@ export default function CardsPage({ storage = window.localStorage }) {
                   <h2 className="break-words font-semibold">{topicName(assunto)}</h2>
                   <p className="text-sm text-tinta-fraca">{countCards(ofTopic.length)}</p>
                 </div>
-                <BotaoExcluir
+                <DeleteButton
                   nome={`Delete topic: ${topicName(assunto)}`}
                   onClick={() => remove('Topic deleted', (cartao) => cartao.assunto === assunto)}
                 />
@@ -71,7 +72,7 @@ export default function CardsPage({ storage = window.localStorage }) {
                       <span lang="pt-BR" className="min-w-0 break-words py-2">
                         <TextWithCode texto={pergunta} />
                       </span>
-                      <BotaoExcluir
+                      <DeleteButton
                         nome={`Delete card: ${pergunta}`}
                         onClick={() => remove('Card deleted', (cartao) => cartao.id === id)}
                       />

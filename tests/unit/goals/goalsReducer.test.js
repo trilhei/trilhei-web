@@ -75,10 +75,8 @@ describe('goalsReducer', () => {
     const modulos = [{ id: 'z', nome: 'Z', etapas: [step('d')] }]
     const comPendente = change({ type: 'append', modulos })
     expect([order(comPendente), comPendente.ultimoDia]).toEqual(['abcd', '2026-12-29'])
-    const tudoFeito = congelar([
-      { ...metas()[0], modulos: [{ id: 'x', nome: 'X', etapas: [step('a', '2026-12-28')] }] },
-    ])
-    expect(change({ type: 'append', modulos }, tudoFeito).ultimoDia).toBeNull()
+    const allDone = congelar([{ ...metas()[0], modulos: [{ id: 'x', nome: 'X', etapas: [step('a', '2026-12-28')] }] }])
+    expect(change({ type: 'append', modulos }, allDone).ultimoDia).toBeNull()
   })
 
   it('etapas sem nome de módulo entram no último módulo', () => {

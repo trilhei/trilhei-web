@@ -13,15 +13,18 @@ import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { goalOfPath } from '../goals/taskLink'
 import { useGoals } from '../goals/goalsContext'
+import type { Card } from '../cards/model'
+import type { CardReviews } from '../cards/schedule'
+import type { Path } from '../cards/paths'
 
-function Conteudo({ path, cartoes, revisoes }) {
+function Content({ path, cartoes, revisoes }: { path: Path; cartoes: Card[]; revisoes: CardReviews }) {
   const { metas, create } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
-  const [escolhendo, setEscolhendo] = useState(false)
+  const [choosing, setChoosing] = useState(false)
   const goal = goalOfPath(metas, path.id)
 
-  if (escolhendo && goal === undefined) {
+  if (choosing && goal === undefined) {
     return (
       <FollowPath
         path={path}
@@ -29,7 +32,7 @@ function Conteudo({ path, cartoes, revisoes }) {
         revisoes={revisoes}
         today={today}
         onSave={(data) => navigate(`/goals/${create(data)}`)}
-        onCancel={() => setEscolhendo(false)}
+        onCancel={() => setChoosing(false)}
       />
     )
   }
@@ -39,7 +42,7 @@ function Conteudo({ path, cartoes, revisoes }) {
       <p className="px-1 text-tinta-fraca">Follow the order, or open any topic.</p>
       <PathConcepts path={path} cartoes={cartoes} revisoes={revisoes} goal={goal} />
       {goal === undefined ? (
-        <Button variant="primary" className="w-full" onClick={() => setEscolhendo(true)}>
+        <Button variant="primary" className="w-full" onClick={() => setChoosing(true)}>
           Follow this path
         </Button>
       ) : (
@@ -51,7 +54,9 @@ function Conteudo({ path, cartoes, revisoes }) {
   )
 }
 
-export default function PathPage({ storage = window.localStorage, load = loadReadyCards }) {
+type Props = { storage?: Storage; load?: () => Promise<Card[]> }
+
+export default function PathPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
   const { trilhaId } = useParams()
   const { cartoes, failed, retry } = useCards(load, storage)
   const path = pathById(trilhaId)
@@ -65,7 +70,7 @@ export default function PathPage({ storage = window.localStorage, load = loadRea
         {cartoes === null ? (
           <CardsLoading failed={failed} onRetry={retry} />
         ) : (
-          <Conteudo path={path} cartoes={cartoes} revisoes={loadReviews(storage)} />
+          <Content path={path} cartoes={cartoes} revisoes={loadReviews(storage)} />
         )}
       </div>
     </div>

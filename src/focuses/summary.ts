@@ -44,6 +44,8 @@ function row({ title, review, tasks, focos }: WeekGroup, dias: string[]) {
   }
 }
 
+export type WeekRow = ReturnType<typeof row>
+
 export function weekRows(tasks: Task[], focos: FocusSession[], dias: string[]) {
   const ofWeek = focos.filter((foco) => dias.includes(focusDay(foco)))
   const withFocus = new Set(ofWeek.map(({ taskId }) => taskId))

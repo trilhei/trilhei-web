@@ -41,11 +41,11 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
 
       {dueDate && (
         <div>
-          <label htmlFor="repetir" className="mb-1 block text-sm font-medium text-tinta-fraca">
+          <label htmlFor="repeat" className="mb-1 block text-sm font-medium text-tinta-fraca">
             Repeat
           </label>
           <select
-            id="repetir"
+            id="repeat"
             value={repeat ?? ''}
             onChange={(event) => onRepeatChange((event.target.value || null) as Repetition | null)}
             className={field}

@@ -127,7 +127,7 @@ The whole app is in English. What the person writes is never translated, and dat
 - A monthly task on day 31 uses the last day of short months and goes back to day 31 afterwards.
 - Reopening removes the next one if nobody touched it. If someone did, both stay.
 
-### Weekly summary (`/resumo`)
+### Weekly summary (`/summary`)
 
 - Shows focus time and tasks completed in the week, minutes per day and everything that was done.
 - Tasks with the same title are in one line ("5 times", "50 min"). Those that only had focus appear as "Not completed", and deleted ones as "Deleted". Review focuses are in their own line, "Review".
@@ -147,7 +147,7 @@ The whole app is in English. What the person writes is never translated, and dat
 - The backup also has the goals. Merge only adds the new ones, and Replace swaps all of them and saves a copy of the previous ones. An old backup, with no goals, does not touch the current ones.
 - The backup has the person's cards, and none is deleted. For the same card, Merge keeps the text on the device, and Replace uses the one in the backup.
 - The backup also has the review progress and the answer history. In both modes, the most recent review of each card wins, answers are added without repeating, and nothing is deleted.
-- **About** (`/sobre`): how to use it.
+- **About** (`/about`): how to use it.
 
 ### Installed app
 

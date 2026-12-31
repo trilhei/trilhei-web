@@ -115,7 +115,7 @@ type ReviewStartProps = {
   today: string
   onPreferencesChange: (part: Partial<ReviewPreferences>) => void
   onThemeChange: (tema: string | null) => void
-  onHide: () => void
+  onHide?: (() => void) | undefined
   onStart: (choice: SessionCards) => void
 }
 

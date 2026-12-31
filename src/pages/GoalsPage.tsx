@@ -10,35 +10,37 @@ import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useGoals } from '../goals/goalsContext'
 import { stepsOf } from '../goals/model'
+import type { Goal } from '../goals/model'
 
-const aberta = ({ concluidaEm }) => concluidaEm === null
+const isOpen = ({ concluidaEm }: Goal) => concluidaEm === null
 
-function secoesDas(metas, today) {
-  const openItems = metas.filter(aberta)
-  const noPrazo = openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
-  return [
+function sectionsOf(metas: Goal[], today: string) {
+  const openItems = metas.filter(isOpen)
+  const inTime = openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo >= today)
+  const sections: [titulo: string, items: Goal[]][] = [
     ['Not finished', openItems.filter(({ fimDoPeriodo }) => fimDoPeriodo < today)],
-    ['Week', noPrazo.filter(({ periodo }) => periodo === 'semana')],
-    ['Month', noPrazo.filter(({ periodo }) => periodo === 'mes')],
-    ['Year', noPrazo.filter(({ periodo }) => periodo === 'ano')],
-  ].filter(([, items]) => items.length > 0)
+    ['Week', inTime.filter(({ periodo }) => periodo === 'semana')],
+    ['Month', inTime.filter(({ periodo }) => periodo === 'mes')],
+    ['Year', inTime.filter(({ periodo }) => periodo === 'ano')],
+  ]
+  return sections.filter(([, items]) => items.length > 0)
 }
 
 export default function GoalsPage() {
   const { metas, corrupted, create, complete, reopen } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
-  const [criando, setCriando] = useState(false)
-  const concluidas = metas.filter((goal) => !aberta(goal))
+  const [creating, setCreating] = useState(false)
+  const completedItems = metas.filter((goal) => !isOpen(goal))
 
-  const listar = (items) => (
+  const list = (items: Goal[]) => (
     <ul className={`${SHEET} px-1 py-1`}>
       {items.map((goal) => (
         <GoalCard
           key={goal.id}
           goal={goal}
           today={today}
-          onToggle={() => (aberta(goal) ? complete(goal.id) : reopen(goal.id))}
+          onToggle={() => (isOpen(goal) ? complete(goal.id) : reopen(goal.id))}
         />
       ))}
     </ul>
@@ -50,7 +52,7 @@ export default function GoalsPage() {
         <AppBar />
         <div className="flex items-center justify-between gap-3">
           <Title>Goals</Title>
-          {!criando && (
+          {!creating && (
             <div className="flex items-center gap-1">
               {metas.some((goal) => stepsOf(goal).length > 0) && (
                 <Link
@@ -60,7 +62,7 @@ export default function GoalsPage() {
                   Calendar
                 </Link>
               )}
-              <Button variant="primary" onClick={() => setCriando(true)}>
+              <Button variant="primary" onClick={() => setCreating(true)}>
                 New goal
               </Button>
             </div>
@@ -73,33 +75,33 @@ export default function GoalsPage() {
           </p>
         )}
 
-        {criando && (
+        {creating && (
           <GoalForm
             today={today}
             onSave={(data) => navigate(`/goals/${create(data)}`)}
-            onCancel={() => setCriando(false)}
+            onCancel={() => setCreating(false)}
           />
         )}
 
-        {metas.length === 0 && !criando && (
+        {metas.length === 0 && !creating && (
           <p className={`${SHEET} p-6 text-center text-tinta-fraca`}>
             No goals yet. Add a course or a project, and do a little every day.
           </p>
         )}
 
-        {secoesDas(metas, today).map(([titulo, items]) => (
+        {sectionsOf(metas, today).map(([titulo, items]) => (
           <section key={titulo} aria-label={titulo} className="space-y-2">
             <h2 className="px-1 text-lg font-semibold">{titulo}</h2>
-            {listar(items)}
+            {list(items)}
           </section>
         ))}
 
-        {concluidas.length > 0 && (
+        {completedItems.length > 0 && (
           <details>
             <summary className="cursor-pointer rounded-lg px-1 py-2 font-medium text-tinta-fraca focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta">
-              Completed ({concluidas.length})
+              Completed ({completedItems.length})
             </summary>
-            <div className="pt-1">{listar(concluidas)}</div>
+            <div className="pt-1">{list(completedItems)}</div>
           </details>
         )}
       </div>

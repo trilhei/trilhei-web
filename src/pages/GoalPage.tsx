@@ -15,15 +15,16 @@ import { countDone, stepsOf } from '../goals/model'
 import { nextStep, paceSummary, paceText } from '../goals/pace'
 import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
+import type { Goal } from '../goals/model'
 
-function Resumo({ goal, today }) {
+function Summary({ goal, today }: { goal: Goal; today: string }) {
   const { tasks } = useTasks()
   const { pause, complete, reopen, bringOneMore } = useGoals()
   const etapas = stepsOf(goal)
   const doneItems = countDone(etapas)
   const summary = paceSummary(goal, today)
   const completed = goal.concluidaEm !== null
-  const tudoFeito = doneItems === etapas.length
+  const allDone = doneItems === etapas.length
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
@@ -57,12 +58,12 @@ function Resumo({ goal, today }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {completed && <Button onClick={() => reopen(goal.id)}>Reopen goal</Button>}
-        {!completed && tudoFeito && (
+        {!completed && allDone && (
           <Button variant="primary" onClick={() => complete(goal.id)}>
             Complete goal
           </Button>
         )}
-        {!completed && !tudoFeito && (
+        {!completed && !allDone && (
           <>
             <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => bringOneMore(goal)}>
               One more step
@@ -77,16 +78,16 @@ function Resumo({ goal, today }) {
   )
 }
 
-function Detalhes({ goal }) {
+function Details({ goal }: { goal: Goal }) {
   const { metas, edit, remove, restore } = useGoals()
   const { offerUndo } = useActionsWithUndo()
   const navigate = useNavigate()
   const today = localDay(useNow())
-  const [editando, setEditando] = useState(false)
-  const [editandoEtapas, setEditandoEtapas] = useState(false)
-  const semEtapas = stepsOf(goal).length === 0
+  const [editing, setEditing] = useState(false)
+  const [editingSteps, setEditingSteps] = useState(false)
+  const noSteps = stepsOf(goal).length === 0
 
-  function apagar() {
+  function removeGoal() {
     const index = metas.indexOf(goal)
     offerUndo('Goal deleted', () => restore(goal, index))
     navigate('/goals')
@@ -98,13 +99,13 @@ function Detalhes({ goal }) {
       <PageHeader
         backTo="/goals"
         action={
-          !editando && (
+          !editing && (
             <Button
               variant="subtle"
               className="-mr-2 px-0 hover:bg-apagado"
               aria-label="Edit goal"
               title="Edit goal"
-              onClick={() => setEditando(true)}
+              onClick={() => setEditing(true)}
             >
               <PencilIcon className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -114,27 +115,27 @@ function Detalhes({ goal }) {
         {goal.nome}
       </PageHeader>
 
-      {editando ? (
+      {editing ? (
         <GoalForm
           goal={goal}
           today={today}
           onSave={(data) => {
             edit(goal.id, data)
-            setEditando(false)
+            setEditing(false)
           }}
-          onCancel={() => setEditando(false)}
+          onCancel={() => setEditing(false)}
         />
       ) : (
-        <Resumo goal={goal} today={today} />
+        <Summary goal={goal} today={today} />
       )}
 
-      {editandoEtapas ? <StepsEditor goal={goal} /> : <GoalModules goal={goal} today={today} />}
+      {editingSteps ? <StepsEditor goal={goal} /> : <GoalModules goal={goal} today={today} />}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button variant="subtle" className="-ml-3" onClick={() => setEditandoEtapas(!editandoEtapas)}>
-          {editandoEtapas ? 'Finish editing' : semEtapas ? 'Break into steps' : 'Edit steps'}
+        <Button variant="subtle" className="-ml-3" onClick={() => setEditingSteps(!editingSteps)}>
+          {editingSteps ? 'Finish editing' : noSteps ? 'Break into steps' : 'Edit steps'}
         </Button>
-        <Button variant="danger" className="-mr-3" onClick={apagar}>
+        <Button variant="danger" className="-mr-3" onClick={removeGoal}>
           <TrashIcon className="h-5 w-5" aria-hidden="true" />
           Delete goal
         </Button>
@@ -153,7 +154,7 @@ export default function GoalPage() {
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
         {goal ? (
-          <Detalhes key={goal.id} goal={goal} />
+          <Details key={goal.id} goal={goal} />
         ) : (
           <>
             <PageHeader backTo="/goals">Goal not found</PageHeader>

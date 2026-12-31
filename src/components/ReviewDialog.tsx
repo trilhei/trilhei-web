@@ -24,10 +24,10 @@ export default function ReviewDialog({ options, onChoose, onClose }: Props) {
     <div
       ref={box}
       role="group"
-      aria-labelledby="pergunta-de-revisao"
+      aria-labelledby="review-dialog"
       className="pointer-events-auto w-full max-w-sm rounded-2xl bg-painel p-3 text-sm text-painel-texto shadow-xl"
     >
-      <p id="pergunta-de-revisao" className="px-1 font-medium">
+      <p id="review-dialog" className="px-1 font-medium">
         Review it again?
       </p>
       <div className="mt-2 flex flex-wrap gap-2">

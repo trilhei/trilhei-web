@@ -193,7 +193,7 @@ describe('foco na revisão', () => {
     await esperar(24 * 60_000 + 500)
     expect(foco().getByText('Ready for a short break')).toBeInTheDocument()
     expect(read('focos')).toMatchObject([{ taskId: 'review', title: 'Review', minutos: 25 }])
-    await act(() => router.navigate('/resumo'))
+    await act(() => router.navigate('/summary'))
     expect(screen.getByRole('list', { name: 'What you did' })).toHaveTextContent('ReviewDid 125 min')
   })
 

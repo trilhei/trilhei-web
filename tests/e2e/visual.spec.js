@@ -213,7 +213,7 @@ for (const { largura, tema } of CASOS) {
     await page.getByRole('button', { name: 'Settings' }).click()
     await check(page)
 
-    for (const rota of ['/task/a', '/task/b', '/task/nope', '/resumo', '/sobre']) {
+    for (const rota of ['/task/a', '/task/b', '/task/nope', '/summary', '/about']) {
       await page.goto(rota)
       await check(page)
     }
@@ -274,8 +274,8 @@ test('quem pede menos movimento não vê nenhuma transição nem animação', as
   for (const rota of [
     '/',
     '/task/a',
-    '/resumo',
-    '/sobre',
+    '/summary',
+    '/about',
     '/goals',
     '/goals/calendar',
     '/review',

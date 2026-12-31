@@ -50,7 +50,7 @@ export default function SettingsMenu() {
         >
           <ColorPicker />
           <YourData />
-          <Link to="/sobre" className={MENU_ITEM}>
+          <Link to="/about" className={MENU_ITEM}>
             <InfoIcon className="h-5 w-5" aria-hidden="true" />
             About
           </Link>
