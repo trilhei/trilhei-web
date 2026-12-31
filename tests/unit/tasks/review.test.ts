@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { en } from '@/language/en'
+import { pt } from '@/language/pt'
 import { createTask, normalizeTask } from '@/tasks/model'
 import { createReview, reviewOptions } from '@/tasks/review'
 import { tasksReducer } from '@/tasks/tasksReducer'
@@ -9,7 +11,8 @@ const NOW_ISO = '2026-12-30T12:00:00.000Z'
 const TODAY = '2026-12-30'
 const study = (extra?: object) =>
   ({ ...createTask('Redes', 'capítulo 2', NOW_ISO, 'a'), study: true, ...extra }) as Task
-const review = (task: Task, days: ReviewInterval) => createReview(task, { id: 'r', days, today: TODAY, now: NOW_ISO })
+const review = (task: Task, days: ReviewInterval, t = en) =>
+  createReview(task, { id: 'r', days, today: TODAY, now: NOW_ISO }, t)
 
 describe('campos de estudo', () => {
   it('a tarefa no formato antigo abre com estudo desligado e sem intervalo', () => {
@@ -74,6 +77,16 @@ describe('createReview', () => {
 
   it('não repete "Review:" no título', () => {
     expect(review(review(study(), 1), 3).title).toBe('Review: Redes')
+  })
+
+  it.each([
+    ['inglês', 'Review: Docker', en, 'Review: Docker'],
+    ['inglês', 'Revisão: Docker', en, 'Review: Docker'],
+    ['português', 'Review: Docker', pt, 'Revisão: Docker'],
+    ['português', 'Revisão: Docker', pt, 'Revisão: Docker'],
+    ['português', 'Docker', pt, 'Revisão: Docker'],
+  ])('com o app em %s, a revisão de "%s" tem um prefixo só', (_, title, t, expected) => {
+    expect(review(study({ title }), 1, t).title).toBe(expected)
   })
 
   it('corta o excesso do título sem mudar a original nem deixar meio emoji', () => {

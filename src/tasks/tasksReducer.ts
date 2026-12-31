@@ -9,6 +9,7 @@ import { complete, reopen } from './repetition'
 import { createReview } from './review'
 import { isOneOf } from '../lib/isOneOf'
 import type { ReviewInterval } from '../cards/schedule'
+import type { Texts } from '../language/en'
 import type { FocusMinutes } from '../pomodoro/pomodoro'
 import type { Priority, Subtask, Task } from './model'
 import type { DaySection, Neighbors } from './planning'
@@ -46,7 +47,7 @@ export type TasksAction =
   | { type: 'setEstimate'; id: string; value: number }
   | { type: 'setFocusMinutes'; id: string; minutes: FocusMinutes }
   | { type: 'setStudy'; id: string; study: boolean }
-  | { type: 'addReview'; id: string; newId: string; days: ReviewInterval; today: string; now: string }
+  | { type: 'addReview'; id: string; newId: string; days: ReviewInterval; today: string; now: string; t: Texts }
   | { type: 'addSubtask'; id: string; title: string; subId?: string }
   | { type: 'toggleSubtask'; id: string; subId: string }
   | { type: 'removeSubtask'; id: string; subId: string }
@@ -168,8 +169,8 @@ export function tasksReducer(tasks: Task[], action: TasksAction): Task[] {
     case 'addReview': {
       const task = tasks.find(({ id }) => id === action.id)
       if (task === undefined) return tasks
-      const { newId, days, today, now } = action
-      return [...tasks, createReview(task, { id: newId, days, today, now })]
+      const { newId, days, today, now, t } = action
+      return [...tasks, createReview(task, { id: newId, days, today, now }, t)]
     }
 
     case 'addSubtask': {

@@ -3,11 +3,13 @@ import { ClockIcon, SunIcon } from 'lucide-react'
 import CompleteCircle from './CompleteCircle'
 import PriorityDot from './PriorityDot'
 import { ICON_BUTTON } from './sheet'
+import { useLanguage } from '../language/languageContext'
 import { daysPending } from '../lib/dates'
 import { DEFAULT_FOCUS } from '../pomodoro/pomodoro'
 import { isInToday } from '../tasks/today'
-import { REPETITIONS, dueBadge } from '../tasks/dueDate'
+import { dueBadge } from '../tasks/dueDate'
 import type { LucideIcon } from 'lucide-react'
+import type { LanguageValue } from '../language/languageContext'
 import type { Task } from '../tasks/model'
 import type { DaySection } from '../tasks/planning'
 
@@ -15,18 +17,16 @@ export type TimerStatus = 'running' | 'paused'
 
 type Info = { text: string; highlight?: boolean; name?: boolean }
 
-const PROGRESS_LABEL: Record<TimerStatus, string> = { running: 'In progress', paused: 'Paused' }
-
-type Destination = { section: DaySection; label: string; Icon: LucideIcon }
+type Destination = { section: DaySection; label: 'doToday' | 'moveToLater'; Icon: LucideIcon }
 
 const GO_TO: Record<DaySection, Destination> = {
-  today: { section: 'today', label: 'Do today', Icon: SunIcon },
-  later: { section: 'later', label: 'Move to Later', Icon: ClockIcon },
+  today: { section: 'today', label: 'doToday', Icon: SunIcon },
+  later: { section: 'later', label: 'moveToLater', Icon: ClockIcon },
 }
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 
-type DetailsProps = {
+type DetailsProps = Pick<LanguageValue, 't' | 'locale'> & {
   task: Task
   now: number
   today: string
@@ -35,16 +35,16 @@ type DetailsProps = {
   goal: string | null
 }
 
-function details({ task, now, today, progress, badge, goal }: DetailsProps): Info[] {
-  const due = dueBadge(task, today)
+function details({ task, now, today, progress, badge, goal, t, locale }: DetailsProps): Info[] {
+  const due = dueBadge(task, today, t, locale)
   const days = task.todaySince || task.dueDate ? null : daysPending(task, now)
   return [
-    progress && { text: PROGRESS_LABEL[progress], highlight: true },
-    due && { text: due.text, highlight: due.text === 'Overdue' },
+    progress && { text: progress === 'running' ? t.common.inProgress : t.common.paused, highlight: true },
+    due && { text: due.text, highlight: due.overdue },
     badge && { text: badge },
-    days !== null && { text: `Pending for ${days} ${days === 1 ? 'day' : 'days'}` },
-    task.repeat && { text: REPETITIONS[task.repeat] },
-    task.focusMinutes !== DEFAULT_FOCUS && { text: `${task.focusMinutes} min` },
+    days !== null && { text: t.tasks.pendingFor(days) },
+    task.repeat && { text: t.tasks.repetitions[task.repeat] },
+    task.focusMinutes !== DEFAULT_FOCUS && { text: t.common.minutes(task.focusMinutes) },
     goal && { text: goal, name: true },
   ].filter((info) => typeof info === 'object' && info !== null)
 }
@@ -70,8 +70,9 @@ export default function TaskCard({
   onToggle,
   onPlan,
 }: TaskCardProps) {
+  const { t, locale } = useLanguage()
   const change = isInToday(task, today) ? GO_TO.later : GO_TO.today
-  const infos = details({ task, now, today, progress, badge, goal })
+  const infos = details({ task, now, today, progress, badge, goal, t, locale })
 
   return (
     <div className="flex min-w-0 flex-1 items-center">
@@ -104,8 +105,8 @@ export default function TaskCard({
       {!task.completed && (
         <button
           type="button"
-          aria-label={change.label}
-          title={change.label}
+          aria-label={t.tasks[change.label]}
+          title={t.tasks[change.label]}
           className={ICON_BUTTON}
           onClick={() => onPlan(task.id, change.section)}
         >

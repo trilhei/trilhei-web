@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { en } from '@/language/en'
+import { pt } from '@/language/pt'
 import { localDay, daysBetween } from '@/lib/dates'
 import { completedByDay, isInToday, todayProgress, todayBadge } from '@/tasks/today'
 import { createTask, normalizeTask } from '@/tasks/model'
@@ -68,11 +70,18 @@ describe('todayBadge', () => {
     ['2026-12-22', 'From yesterday'],
     ['2026-12-20', 'From 3 days ago'],
   ])('posta em %s, vista em 23/12: %s', (todaySince, badge) => {
-    expect(todayBadge(task({ todaySince }), '2026-12-23')).toBe(badge)
+    expect(todayBadge(task({ todaySince }), '2026-12-23', en)).toBe(badge)
+  })
+
+  it.each([
+    ['2026-12-22', 'De ontem'],
+    ['2026-12-20', 'De 3 dias atrás'],
+  ])('em português, posta em %s: %s', (todaySince, badge) => {
+    expect(todayBadge(task({ todaySince }), '2026-12-23', pt)).toBe(badge)
   })
 
   it('concluída não tem selo', () => {
-    expect(todayBadge(task({ todaySince: '2026-12-20', completed: true }), '2026-12-23')).toBeNull()
+    expect(todayBadge(task({ todaySince: '2026-12-20', completed: true }), '2026-12-23', en)).toBeNull()
   })
 })
 
@@ -85,7 +94,15 @@ describe('progresso de hoje', () => {
     [2, 5, '2 of 5 done'],
     [5, 5, 'All done for today'],
   ])('%i de %i vira "%s"', (doneItems, total, text) => {
-    expect(todayProgress(list(doneItems, total))).toBe(text)
+    expect(todayProgress(list(doneItems, total), en)).toBe(text)
+  })
+
+  it.each([
+    [0, 1, '0 de 1 concluída'],
+    [1, 5, '1 de 5 concluídas'],
+    [5, 5, 'Tudo feito por hoje'],
+  ])('em português, %i de %i vira "%s"', (doneItems, total, text) => {
+    expect(todayProgress(list(doneItems, total), pt)).toBe(text)
   })
 })
 
@@ -107,6 +124,8 @@ describe('concluídas por dia', () => {
         done('year', 2025, 11, 31, 9),
       ],
       '2026-12-23',
+      en,
+      'en-US',
     )
     expect(groups.map(({ label, items }) => [label, items.map(({ id }) => id)])).toEqual([
       ['Yesterday', ['ontem2', 'ontem1']],
@@ -116,8 +135,14 @@ describe('concluídas por dia', () => {
     ])
   })
 
+  it('em português, o dia começa com maiúscula', () => {
+    const tasks = [done('a', 2026, 11, 22), done('b', 2026, 11, 21), done('c', 2025, 11, 31), done('d')]
+    const labels = completedByDay(tasks, '2026-12-23', pt, 'pt-BR').map(({ label }) => label)
+    expect(labels).toEqual(['Ontem', 'Seg, 21 de dez', 'Qua, 31 de dez de 2025', 'Antes'])
+  })
+
   it('não altera a lista recebida', () => {
     const list = Object.freeze([done('a', 2026, 11, 20), done('b', 2026, 11, 21)]) as Task[]
-    expect(() => completedByDay(list, '2026-12-23')).not.toThrow()
+    expect(() => completedByDay(list, '2026-12-23', en, 'en-US')).not.toThrow()
   })
 })

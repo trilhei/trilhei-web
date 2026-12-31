@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { GripVerticalIcon } from 'lucide-react'
 import TaskSection from './TaskSection'
@@ -7,15 +7,18 @@ import TaskCard from './TaskCard'
 import { collisionBetweenSections, coordinatesBetweenSections, dropTarget, useDragSensors } from './drag'
 import { ICON_BUTTON, SHEET } from './sheet'
 import { useNow } from '../hooks/useNow'
+import { useLanguage } from '../language/languageContext'
 import { localDay } from '../lib/dates'
 import { completedBefore, completedByDay, isInToday, todayProgress, todayBadge } from '../tasks/today'
+import { useDragAnnouncements } from '../tasks/useDragAnnouncements'
 import type { Neighbors } from '../tasks/planning'
-import type { DragMoveEvent, UniqueIdentifier } from '@dnd-kit/core'
+import type { DragMoveEvent, DragStartEvent, UniqueIdentifier } from '@dnd-kit/core'
 import type { DropTarget } from './drag'
 import type { TimerStatus } from './TaskCard'
 import type { Task } from '../tasks/model'
 import type { DaySection } from '../tasks/planning'
 
+type DropEvent = Pick<DragMoveEvent, 'active' | 'over' | 'activatorEvent'>
 type Target = DropTarget & { changesSection: boolean }
 
 const sameTarget = (a: Target | null, b: Target | null) =>
@@ -32,29 +35,16 @@ type TasksProps = {
 }
 
 function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskClick, onPlan }: TasksProps) {
+  const { t, locale } = useLanguage()
   const now = useNow()
   const sensors = useDragSensors(coordinatesBetweenSections)
   const [showCompleted, setShowCompleted] = useState(false)
   const [dragged, setDragged] = useState<UniqueIdentifier | null>(null)
   const [target, setTarget] = useState<Target | null>(null)
+  // Os avisos não recebem o evento, que diz se o arraste é pelo teclado ou pelo ponteiro
+  const activator = useRef<Event | null>(null)
 
   const review = dueCount + dueBlanks > 0 && <DueRows cards={dueCount} blanks={dueBlanks} />
-
-  if (tasks.length === 0) {
-    return (
-      <div className="flex flex-col gap-5">
-        <p className={`${SHEET} p-6 text-center text-tinta-fraca`}>No tasks yet. Add your first one above!</p>
-        {review && (
-          <section aria-labelledby="today" className="space-y-2">
-            <h2 id="today" className="px-1 text-lg font-semibold">
-              Today
-            </h2>
-            {review}
-          </section>
-        )}
-      </div>
-    )
-  }
 
   const today = localDay(now)
   const ofToday = tasks.filter((task) => isInToday(task, today))
@@ -64,8 +54,10 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
   const dragging = tasks.find((task) => task.id === dragged)
   const draggingOpen = dragging !== undefined && !dragging.completed
   const hasOtherOpen = draggingOpen || others.some((task) => !task.completed)
+  const laterTitle = hasOtherOpen ? t.tasks.later : t.tasks.doneToday
+  const titleOf = { today: t.common.today, later: laterTitle }
 
-  function destination(event: DragMoveEvent): Target | null {
+  function destination(event: DropEvent): Target | null {
     const found = dropTarget(event, sections)
     if (found === null) return null
     const changesSection = !sections[found.section].includes(String(event.active.id))
@@ -73,10 +65,51 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
     return changesSection && completed ? null : { ...found, changesSection }
   }
 
+  function placeOf(id: string) {
+    const section = sections.today.includes(id) ? 'today' : 'later'
+    const ids = sections[section]
+    return { section: titleOf[section], position: ids.indexOf(id) + 1, total: ids.length }
+  }
+
+  const accessibility = useDragAnnouncements({
+    nameOf: (id) => tasks.find((task) => task.id === id)?.title,
+    placeOf,
+    destinationOf({ active, over }) {
+      const id = String(active.id)
+      if (over?.id === id) return placeOf(id)
+      const found = activator.current && destination({ active, over, activatorEvent: activator.current })
+      if (!found) return null
+      const others = sections[found.section].filter((other) => other !== id)
+      const position = found.afterId === null ? 1 : others.indexOf(found.afterId) + 2
+      return { section: titleOf[found.section], position, total: others.length + 1 }
+    },
+  })
+
+  if (tasks.length === 0) {
+    return (
+      <div className="flex flex-col gap-5">
+        <p className={`${SHEET} p-6 text-center text-tinta-fraca`}>{t.tasks.noTasks}</p>
+        {review && (
+          <section aria-labelledby="today" className="space-y-2">
+            <h2 id="today" className="px-1 text-lg font-semibold">
+              {t.common.today}
+            </h2>
+            {review}
+          </section>
+        )}
+      </div>
+    )
+  }
+
   function showTarget(event: DragMoveEvent) {
     const newItem = destination(event)
     const visible = newItem?.changesSection ? newItem : null
     setTarget((current) => (sameTarget(current, visible) ? current : visible))
+  }
+
+  function pickUp({ active, activatorEvent }: DragStartEvent) {
+    activator.current = activatorEvent
+    setDragged(active.id)
   }
 
   function finish() {
@@ -97,7 +130,7 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
         now={now}
         today={today}
         progress={progressOf(task.id)}
-        badge={todayBadge(task, today)}
+        badge={todayBadge(task, today, t)}
         goal={goalOf(task)}
         onToggle={onTaskClick}
         onPlan={onPlan}
@@ -112,7 +145,8 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
       <DndContext
         sensors={sensors}
         collisionDetection={collisionBetweenSections}
-        onDragStart={({ active }) => setDragged(active.id)}
+        accessibility={accessibility}
+        onDragStart={pickUp}
         onDragMove={showTarget}
         onDragOver={showTarget}
         onDragEnd={release}
@@ -121,9 +155,9 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
         {(ofToday.length > 0 || hasOtherOpen || review) && (
           <TaskSection
             section="today"
-            title="Today"
-            summary={ofToday.length > 0 ? todayProgress(ofToday) : null}
-            invitation={hasOtherOpen ? 'Drag a task here, or tap its sun, to do it today.' : null}
+            title={t.common.today}
+            summary={ofToday.length > 0 ? todayProgress(ofToday, t) : null}
+            invitation={hasOtherOpen ? t.tasks.dragToToday : null}
             tasks={ofToday}
             target={targetIn('today')}
             renderTask={card}
@@ -135,8 +169,8 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
         {(others.length > 0 || draggingOpen) && (
           <TaskSection
             section="later"
-            title={hasOtherOpen ? 'Later' : 'Done today'}
-            invitation="Drop here to do it later."
+            title={laterTitle}
+            invitation={t.tasks.dropForLater}
             tasks={others}
             target={targetIn('later')}
             renderTask={card}
@@ -158,11 +192,11 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
       {oldOnes.length > 0 && (
         <details onToggle={(event) => setShowCompleted(event.currentTarget.open)}>
           <summary className="cursor-pointer rounded-lg px-1 py-2 font-medium text-tinta-fraca focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta">
-            Completed ({oldOnes.length})
+            {t.common.completedCount(oldOnes.length)}
           </summary>
           {showCompleted && (
             <div className="space-y-4 pt-1">
-              {completedByDay(oldOnes, today).map(({ label, items }) => (
+              {completedByDay(oldOnes, today, t, locale).map(({ label, items }) => (
                 <section key={label} aria-label={label} className="space-y-2">
                   <h3 className="px-1 text-sm font-medium text-tinta-fraca">{label}</h3>
                   <ul className={`${SHEET} px-1 py-1`}>
