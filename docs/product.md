@@ -56,12 +56,12 @@ O aviso das metas com o app fechado (item 22 do [`roadmap.md`](roadmap.md)) só 
 
 ## Funcionalidades e regras
 
-O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas aparecem como "Dec 23".
+O app fala inglês e português, com uma escolha no menu da engrenagem. Sem escolha, vale o idioma do aparelho: português se ele começa com `pt`, e inglês nos outros casos. A tela muda na hora, sem recarregar e com o foco correndo. O que a pessoa escreve e o conteúdo de estudo nunca são traduzidos. As datas aparecem como "Dec 23" e "23 de dez". Esta página usa os nomes em inglês, e o [glossário](specs/14-engineering-rules.md#glossário) diz o de cada um em português.
 
 ### Navegação
 
 - Uma barra no topo leva às partes do app com um toque: **Tasks**, **Goals**, **Review** e **Summary**. A atual fica destacada.
-- A engrenagem, ao lado da barra, guarda só configurações: cores, exportar, importar e sobre.
+- A engrenagem, ao lado da barra, guarda só configurações: cores, idioma, exportar, importar e sobre.
 - As telas de dentro, como a de uma tarefa ou de um assunto, têm a seta de voltar no lugar da barra.
 - No endereço de teste, uma linha no topo de todas as telas diz "Test site. What you save here can be deleted."
 
@@ -133,7 +133,7 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 
 ### Revisão (`/review`)
 
-- Traz 665 cartões prontos: redes, Docker, Git, engenharia de software, estruturas de dados, lógica e matemática, sistemas operacionais, nuvem, banco de dados, segurança, linguagens e desenvolvimento full stack. O cartão fica em português, e os botões, em inglês.
+- Traz 665 cartões prontos: redes, Docker, Git, engenharia de software, estruturas de dados, lógica e matemática, sistemas operacionais, nuvem, banco de dados, segurança, linguagens e desenvolvimento full stack. O cartão fica em português nos dois idiomas da tela.
 - Abre em um catálogo, com um bloco por assunto e um para todos. Cada bloco mostra quantos cartões existem e quantos vencem hoje.
 - **Trilha:** o bloco "Concurrency in practice" abre uma lista de seis conceitos em uma ordem sugerida (`/review/path/concorrencia`). Todos ficam abertos, em qualquer ordem. "Learning" quer dizer que há resposta, e "Solid", que a pessoa acertou 80% de pelo menos 5 cartões na última vez. "Suggested next" marca o primeiro que não está firme.
 - **Seguir a trilha:** "Follow this path" pede o período, os conceitos e o ritmo, e cria uma meta com uma etapa por conceito marcado. Os firmes vêm desmarcados. Enquanto a meta está aberta, a trilha mostra "Open goal" e sugere a próxima etapa dela. Excluir ou concluir a meta para de seguir, e as respostas ficam.
@@ -191,6 +191,7 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 
 ### Menu da engrenagem
 
+- **Language** troca o idioma da tela, na hora e em todas as abas. A escolha fica no aparelho e vale mais que o idioma dele. Se os textos não chegarem, a tela continua como está, e o menu avisa. Na segunda falha, com o servidor respondendo, o app grava a escolha e recarrega.
 - **Colors** troca as cores do app, com uma amostra de cada tema: "Gray" (o padrão), "Light", "Dark" e "Dracula". Vale na hora, em todas as abas, e fica guardado no aparelho.
 - **Export** baixa uma cópia em JSON. **Import** mostra uma prévia e oferece Merge ou Replace.
 - Merge nunca altera uma tarefa que já existe. Replace pede confirmação e guarda uma cópia da lista anterior.

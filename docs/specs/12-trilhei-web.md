@@ -52,7 +52,7 @@ A [constituição](../constitution.md) só muda com aprovação. Estes textos fo
 | 4. A pessoa decide | O app só troca de versão com o aceite dela | O app não conclui nem apaga tarefa por conta própria. A versão nova entra sozinha na abertura seguinte, nunca com o app em uso |
 | 8. Dois idiomas | O app fala inglês. Conversa, documentos e commits são em português | O app fala inglês e português, e a pessoa escolhe. Os nomes no código, os commits e os nomes de branch são em inglês. Documentos, comentários do código, conversa e descrição do PR são em português (decisão 77) |
 
-A parte do princípio 8 sobre código e documentos já vale. A parte sobre a tela entra com a parte 3.
+O princípio 8 já vale por inteiro, desde a parte 3.
 
 ## Quem participa
 

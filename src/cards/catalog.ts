@@ -31,7 +31,7 @@ export const TOPICS: Topic[] = [
 const FILES = import.meta.glob<unknown[]>('./ready/*.json', { import: 'default' })
 
 // Um assunto criado pela pessoa não está na lista, e o id é o nome que ela escreveu
-export function topicName(id: string, language: Language = 'en') {
+export function topicName(id: string, language: Language) {
   const topic = TOPICS.find((item) => item.id === id)
   if (topic === undefined) return id
   return language === 'pt' ? topic.namePt : topic.name

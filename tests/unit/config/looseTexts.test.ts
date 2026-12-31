@@ -6,13 +6,6 @@ import { looseTexts } from '../../helpers/looseTexts'
 // Os textos ficam em `src/language/`. Os nomes dos assuntos ficam ao lado do id deles, nos dois idiomas
 const HAS_TEXTS = /^src\/(language\/|cards\/catalog\.ts$)/
 
-// O que falta traduzir, com um arquivo por tarefa. A tarefa apaga o seu, e a pasta some no fim
-const LISTS = 'tests/unit/config/loose-texts'
-const pending: Record<string, string[]> = Object.assign(
-  {},
-  ...readdirSync(LISTS).map((list) => JSON.parse(readFileSync(join(LISTS, list), 'utf8'))),
-)
-
 // Valores gravados nos dados, que não mudam com o idioma. "Geral" é o tema de um cartão sem tema, e mudá-lo separaria os
 // cartões antigos. "Review" é o título dos focos feitos na revisão, e a tela mostra o nome da área no lugar dele
 const SAVED: Record<string, string[]> = {
@@ -30,7 +23,7 @@ describe('textos soltos', () => {
   it('WEB-06.3: um texto da tela vem de src/language, nunca do meio do código', () => {
     const found = files.flatMap((file) =>
       looseTexts(file, readFileSync(file, 'utf8'))
-        .filter((text) => !pending[file]?.includes(text) && !SAVED[file]?.includes(text))
+        .filter((text) => !SAVED[file]?.includes(text))
         .map((text) => `${file}: ${text}`),
     )
     expect(found).toEqual([])
