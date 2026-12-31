@@ -186,7 +186,7 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-settings`
 - **Arquivos:** `src/backup/`, `src/theme/`, `src/pwa/`, `AboutPage` e, em `src/components/`, `AppBar`, `ColorPicker`, `NewVersionNotice`, `NotSavedNotice`, `PageHeader`, `SettingsMenu`, `TestSiteNotice` e `YourData`; `settings.ts` nos dois idiomas; `tests/unit/backup/`, `tests/unit/theme/` e `tests/unit/pwa/`
 
-- [ ] `readBackup` continua lançando o erro com a mensagem de hoje, agora como `FileError` com `code`, e `YourData` escreve a frase pelo `code`
+- [x] `readBackup` continua lançando o erro com a mensagem de hoje, agora como `FileError` com `code`, e `YourData` escreve a frase pelo `code`
 
 ### L-09: escolha do idioma
 
