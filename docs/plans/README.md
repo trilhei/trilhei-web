@@ -8,6 +8,7 @@ A [especificação](../specs/README.md) diz o que o app deve fazer. O plano diz 
 | [TypeScript e nomes em inglês](typescript-and-english-names.md) | [12, parte 2](../specs/12-trilhei-web.md#ordem-do-typescript) | Concluído em 30/12/2026 |
 | [Inglês e português na tela](two-languages.md) | [12, parte 3](../specs/12-trilhei-web.md#dois-idiomas) | Em andamento |
 | [Nome, endereço e passagem dos dados](name-and-address.md) | [12, partes 4 e 5](../specs/12-trilhei-web.md#entregas) | Aprovado em 31/12/2026 |
+| [Conta](account.md) | [8, parte 3](../specs/08-account-and-sync.md#entregas) | Aguardando a aprovação |
 | [Completar o que falta, parte 1](fill-in-the-blank.md) | [15](../specs/15-fill-in-the-blank.md) | Concluído em 30/12/2026 |
 
 Os planos já entregues estão na [pasta original](https://github.com/trilhei/trilhei-web/tree/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/plans).

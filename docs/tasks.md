@@ -47,7 +47,8 @@ flowchart LR
   S01 --> S02["S-02 Publicar"] --> S03["S-03 Plano do contrato"]
   P02(["P-02 Endereço de teste"]) --> A01["A-01 Conferir"] --> S03
   S03 --> S["S-04 e S-05 Contrato"]
-  S & P07 --> C["C-01 a C-08 Conta e sincronização"]
+  P01 --> C01["C-01 Plano da conta"] --> C02["C-02a a C-02e Conta no servidor"]
+  C02 & S & P07 --> C["C-03 a C-08 Telas e sincronização"]
   C --> G["C-09 Convidados"] & M["C-10 e C-11 Metas e cartões"]
 ```
 
@@ -65,7 +66,7 @@ Os nós arredondados dependem da pessoa.
 | P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes, e ver uma versão nova entrar | A-01, N-02 e N-04 | P-07 | A fazer |
 | P-05 | Ler os textos em português no endereço de teste | L-10 e A-01 | N-03 | A fazer |
 | P-06 | Pedir a conferência jurídica e escolher o contato de privacidade | Nenhum | C-09 | A fazer |
-| P-07 | Pôr o app em `trilhei.vercel.app` e passar os dados, com o [passo a passo](plans/name-and-address.md#p-07-o-dia-da-troca) | N-03 e P-04 | N-05 e C-02 | A fazer |
+| P-07 | Pôr o app em `trilhei.vercel.app` e passar os dados, com o [passo a passo](plans/name-and-address.md#p-07-o-dia-da-troca) | N-03 e P-04 | N-05 e C-06 | A fazer |
 
 ## App: endereço de teste
 
@@ -120,16 +121,20 @@ Repositório `trilhei-api`, [especificação 13](https://github.com/trilhei/tril
 
 ## Conta e sincronização
 
-Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas). As divisões são prévias, e a C-01 e a C-04 as confirmam.
+Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas). As divisões a partir da C-05 são prévias, e a C-04 as confirma.
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| C-01 | O plano da conta | S-05 | A pessoa aprovou o plano | A fazer |
-| C-02 | No servidor: convite, entrar, sair, sessões, exportar e excluir a conta | C-01 e P-07 | CONTA-03, CONTA-04 e CONTA-06, na API | A fazer |
-| C-03 | No app: as telas da conta, com a de criar a conta por convite | C-02 | CONTA-03, CONTA-04 e CONTA-06, na tela | A fazer |
-| C-04 | O plano da sincronização e da cópia diária | C-02 | A pessoa aprovou o plano | A fazer |
+| C-01 | O [plano da conta](plans/account.md) | P-01 | A pessoa aprovou o plano | A fazer |
+| C-02a | No servidor: convite, criação da conta e recusa de quem vem de outro site | C-01 | CONTA-06, critérios 1 a 4 e 6, na API | A fazer |
+| C-02b | No servidor: entrar, sair, sessões e espera depois de erros | C-02a | CONTA-03, critérios 1 a 7 e 11, na API | A fazer |
+| C-02c | No servidor: autenticador | C-02b | CONTA-03, critérios 9 e 10, na API | A fazer |
+| C-02d | No servidor: senha nova por link | C-02c | CONTA-03, critério 8, e CONTA-06, critério 5, na API | A fazer |
+| C-02e | No servidor: exportar, excluir e a conferência da conta | C-02d | CONTA-04, critérios 1 a 3, na API | A fazer |
+| C-03 | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02e, S-05 e L-10 | CONTA-03, critérios 1 a 11, CONTA-04 e CONTA-06, na tela | A fazer |
+| C-04 | O plano da sincronização e da cópia diária | C-02e | A pessoa aprovou o plano | A fazer |
 | C-05 | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, na API | A fazer |
-| C-06 | No app: enviar e buscar, com e sem internet | C-03 e C-05 | CONTA-05, na tela | A fazer |
+| C-06 | No app: enviar e buscar, com e sem internet | C-03, C-05 e P-07 | CONTA-05 e CONTA-03, critérios 12 a 15, na tela | A fazer |
 | C-07 | A cópia diária cifrada e a execução que confere o servidor | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
 | C-08 | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta | A fazer |
 | C-09 | Abrir os convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
