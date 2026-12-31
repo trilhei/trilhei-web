@@ -16,9 +16,10 @@ async function boxOf(target: Locator) {
   return box
 }
 
-// Os textos são baixados antes da primeira tela, e o `page.goto` termina antes disso. Um teste que mede a página, ou que
-// confere que algo não aparece, precisa esperar por ela, para não passar com a tela vazia
-export const appReady = (page: Page) => expect(page.locator('#root > *').first()).toBeAttached()
+// Os textos e as telas da revisão são baixados antes de a página aparecer, e o `page.goto` termina antes disso. Um teste
+// que mede a página, ou que confere que algo não aparece, precisa esperar por ela, para não passar com a tela vazia
+export const appReady = (page: Page) =>
+  expect(page.locator('#root > .min-h-screen:not([aria-busy="true"])')).toBeAttached()
 
 type SavedItems = Partial<Record<keyof Saved | 'theme', unknown>>
 

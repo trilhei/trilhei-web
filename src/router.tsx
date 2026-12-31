@@ -1,15 +1,14 @@
+import PageOnDemand from './components/PageOnDemand'
 import AboutPage from './pages/AboutPage'
 import CalendarPage from './pages/CalendarPage'
-import CardsPage from './pages/CardsPage'
 import GoalPage from './pages/GoalPage'
 import GoalsPage from './pages/GoalsPage'
 import HomePage from './pages/HomePage'
-import PathPage from './pages/PathPage'
-import ReviewPage from './pages/ReviewPage'
 import SummaryPage from './pages/SummaryPage'
 import TaskPage from './pages/TaskPage'
 import type { RouteObject } from 'react-router-dom'
 
+// A `key` separa as telas: sem ela, passar de uma para outra mostraria a que já estava baixada
 export const routes: RouteObject[] = [
   {
     path: '/',
@@ -33,15 +32,15 @@ export const routes: RouteObject[] = [
   },
   {
     path: '/cards',
-    element: <CardsPage />,
+    element: <PageOnDemand key="cards" load={() => import('./pages/CardsPage')} />,
   },
   {
     path: '/review/path/:pathId',
-    element: <PathPage />,
+    element: <PageOnDemand key="path" load={() => import('./pages/PathPage')} />,
   },
   {
     path: '/review/:topic?',
-    element: <ReviewPage />,
+    element: <PageOnDemand key="review" load={() => import('./pages/ReviewPage')} />,
   },
   {
     path: '/summary',

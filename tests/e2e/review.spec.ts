@@ -154,9 +154,24 @@ test.describe('sem o service worker, que guarda tudo para uso offline', () => {
 
   test('se os cartões não chegam, "Try again" busca de novo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' })
-    await page.route('**/*.js', (address) => address.abort())
+    // A tela chega, e só os cartões falham
+    await page.route('**/*.js', async (address) => {
+      const answer = await address.fetch()
+      if (isCardsFile(await answer.text())) await address.abort()
+      else await address.fulfill({ response: answer })
+    })
     await page.getByRole('link', { name: 'Review', exact: true }).click()
     await expect(page.getByText('Could not load the cards.')).toBeVisible()
+    await page.unrouteAll({ behavior: 'wait' })
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByText('665 cards', { exact: true })).toBeVisible()
+  })
+
+  test('se a tela da revisão não chega, "Try again" a busca de novo', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.route('**/*.js', (address) => address.abort())
+    await page.getByRole('link', { name: 'Review', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText('The app could not load.')
     await page.unroute('**/*.js')
     await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByText('665 cards', { exact: true })).toBeVisible()
