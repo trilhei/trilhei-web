@@ -188,7 +188,7 @@ Cada camada importa só as de baixo. Uma regra não sabe que existe React, e uma
 
 | Qualidade | Limite | Como conferir |
 | --------- | ------ | ------------- |
-| Peso | Pacote principal de até 180 KB comprimidos. Hoje são 174,81 KB. Só o idioma em uso é carregado, e o outro fica guardado para uso sem internet | Build na verificação |
+| Peso | Pacote principal de até 180 KB comprimidos. Conta o que o navegador baixa para abrir a lista de tarefas, sem os textos: os arquivos JavaScript citados no `index.html` do build, no tamanho `gzip` que o Vite mostra. Só o idioma em uso é carregado, e o outro fica guardado para uso sem internet | Build na verificação |
 | Idioma | As duas versões cabem na tela a partir de 320 px | Testes de navegador nos dois idiomas |
 | Uso sem internet | O app abre e grava depois da primeira visita | Teste de navegador |
 | Acessibilidade | Contraste de 4,5 para 1, botão de 40 px, tudo pelo teclado e a partir de 320 px | `visual.spec.ts` e teste por papel e nome |
@@ -251,7 +251,7 @@ Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
 2. O sistema DEVE usar o modo estrito, e cada `any` DEVE ter o motivo escrito ao lado
 3. QUANDO um dado é lido do aparelho ou de um arquivo, o sistema DEVE continuar passando pelas funções `normalize`
 4. QUANDO uma etapa é convertida, o sistema DEVE passar nos mesmos casos de teste, com os mesmos resultados esperados
-5. O sistema DEVE manter o pacote principal com no máximo 180 KB comprimidos
+5. O sistema DEVE manter o pacote principal com no máximo 180 KB comprimidos, medidos como em [Requisitos de qualidade](#requisitos-de-qualidade)
 6. QUANDO a etapa 6 termina, o sistema DEVE recusar arquivo JavaScript novo fora das três exceções da [ordem](#ordem-do-typescript)
 7. QUANDO um arquivo de exemplo do app antigo é convertido, o sistema DEVE manter todos os itens, ids, datas e textos
 8. QUANDO a parte 2 termina, o sistema DEVE ter nomes antigos só no conversor, nas mensagens e nos arquivos de exemplo

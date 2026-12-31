@@ -1,14 +1,21 @@
+import PageFailure from './components/PageFailure'
 import AboutPage from './pages/AboutPage'
 import CalendarPage from './pages/CalendarPage'
-import CardsPage from './pages/CardsPage'
 import GoalPage from './pages/GoalPage'
 import GoalsPage from './pages/GoalsPage'
 import HomePage from './pages/HomePage'
-import PathPage from './pages/PathPage'
-import ReviewPage from './pages/ReviewPage'
 import SummaryPage from './pages/SummaryPage'
 import TaskPage from './pages/TaskPage'
+import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router-dom'
+
+// As telas da revisão são grandes e só são baixadas quando a pessoa entra nelas. O service worker as guarda em segundo
+// plano, para abrirem sem internet
+export const onDemand = (load: () => Promise<{ default: ComponentType }>) => ({
+  lazy: async () => ({ Component: (await load()).default }),
+  errorElement: <PageFailure />,
+  hydrateFallbackElement: <></>,
+})
 
 export const routes: RouteObject[] = [
   {
@@ -33,15 +40,15 @@ export const routes: RouteObject[] = [
   },
   {
     path: '/cards',
-    element: <CardsPage />,
+    ...onDemand(() => import('./pages/CardsPage')),
   },
   {
     path: '/review/path/:pathId',
-    element: <PathPage />,
+    ...onDemand(() => import('./pages/PathPage')),
   },
   {
     path: '/review/:topic?',
-    element: <ReviewPage />,
+    ...onDemand(() => import('./pages/ReviewPage')),
   },
   {
     path: '/summary',
