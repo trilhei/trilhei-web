@@ -4,6 +4,8 @@ import { buildMonth } from '@/goals/calendar'
 import { followTasks, stepTaskId, goalOfStep } from '@/goals/taskLink'
 import { normalizeGoal } from '@/goals/model'
 import { dailySteps, forecast, nextStep, paceSummary, paceText } from '@/goals/pace'
+import { en } from '@/language/en'
+import { pt } from '@/language/pt'
 import { normalizeTask } from '@/tasks/model'
 import { tasksReducer } from '@/tasks/tasksReducer'
 import type { Step } from '@/goals/model'
@@ -125,10 +127,18 @@ describe('previsão', () => {
   })
 
   it('o ritmo é escrito em inglês, com singular e plural', () => {
-    expect(paceText({ perDay: 1, days: WEEKDAYS })).toBe('1 step a day, Mon to Fri')
-    expect(paceText({ perDay: 2, days: [0, 1, 2, 3, 4, 5, 6] })).toBe('2 steps a day, every day')
-    expect(paceText({ perDay: 1, days: [0, 1, 6] })).toBe('1 step a day, Mon, Sat, Sun')
-    expect(paceText(null)).toBe('No daily pace')
+    expect(paceText({ perDay: 1, days: WEEKDAYS }, en, 'en-US')).toBe('1 step a day, Mon to Fri')
+    expect(paceText({ perDay: 2, days: [0, 1, 2, 3, 4, 5, 6] }, en, 'en-US')).toBe('2 steps a day, every day')
+    expect(paceText({ perDay: 1, days: [0, 1, 6] }, en, 'en-US')).toBe('1 step a day, Mon, Sat, Sun')
+    expect(paceText(null, en, 'en-US')).toBe('No daily pace')
+  })
+
+  it('em português, os dias saem minúsculos e na ordem da semana', () => {
+    const text = (perDay: number, days: number[]) => paceText({ perDay, days }, pt, 'pt-BR')
+    expect(text(1, WEEKDAYS)).toBe('1 etapa por dia, de seg a sex')
+    expect(text(2, [0, 1, 2, 3, 4, 5, 6])).toBe('2 etapas por dia, todos os dias')
+    expect(text(1, [0, 1, 6])).toBe('1 etapa por dia, seg, sáb, dom')
+    expect(paceText(null, pt, 'pt-BR')).toBe('Sem ritmo diário')
   })
 })
 

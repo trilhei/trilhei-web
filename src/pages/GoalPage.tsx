@@ -7,8 +7,9 @@ import { SHEET } from '../components/sheet'
 import StepsEditor from '../components/goals/StepsEditor'
 import GoalForm from '../components/goals/GoalForm'
 import GoalModules from '../components/goals/GoalModules'
-import { count, shortDate, endText, progress } from '../components/goals/labels'
+import { shortDate, endText, progress } from '../components/goals/labels'
 import { useNow } from '../hooks/useNow'
+import { useLanguage } from '../language/languageContext'
 import { localDay } from '../lib/dates'
 import { useGoals } from '../goals/goalsContext'
 import { countDone, stepsOf } from '../goals/model'
@@ -18,22 +19,24 @@ import { useTasks } from '../tasks/TasksContext'
 import type { Goal } from '../goals/model'
 
 function Summary({ goal, today }: { goal: Goal; today: string }) {
+  const { t, locale } = useLanguage()
   const { tasks } = useTasks()
   const { pause, complete, reopen, bringOneMore } = useGoals()
   const steps = stepsOf(goal)
   const doneItems = countDone(steps)
   const summary = paceSummary(goal, today)
   const completed = goal.completedAt !== null
+  const end = endText(goal, today, t, locale)
   const allDone = doneItems === steps.length
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       {steps.length > 0 && (
         <div className="space-y-2">
-          <p className="font-semibold">{progress(steps)}</p>
+          <p className="font-semibold">{progress(steps, t)}</p>
           <div
             role="progressbar"
-            aria-label="Goal progress"
+            aria-label={t.goals.goalProgress}
             aria-valuemin={0}
             aria-valuenow={doneItems}
             aria-valuemax={steps.length}
@@ -47,29 +50,28 @@ function Summary({ goal, today }: { goal: Goal; today: string }) {
         </div>
       )}
       <div className="text-sm text-tinta-fraca">
-        {steps.length > 0 && !completed && <p>{paceText(goal.pace)}</p>}
-        <p>{endText(goal, today) + (summary ? `, ${count(summary.inWeek, 'step')} this week` : '')}</p>
+        {steps.length > 0 && !completed && <p>{paceText(goal.pace, t, locale)}</p>}
+        <p>{summary === null ? end : t.goals.thisWeek(end, summary.inWeek)}</p>
         {!completed && goal.endDate < today && (
-          <p className="mt-2 text-tinta">
-            This goal ended on {shortDate(goal.endDate, today)}. Edit it to choose a new period, complete it, or delete
-            it.
-          </p>
+          <p className="mt-2 text-tinta">{t.goals.ended(shortDate(goal.endDate, today, locale))}</p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {completed && <Button onClick={() => reopen(goal.id)}>Reopen goal</Button>}
+        {completed && <Button onClick={() => reopen(goal.id)}>{t.goals.reopen}</Button>}
         {!completed && allDone && (
           <Button variant="primary" onClick={() => complete(goal.id)}>
-            Complete goal
+            {t.goals.complete}
           </Button>
         )}
         {!completed && !allDone && (
           <>
             <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => bringOneMore(goal)}>
-              One more step
+              {t.goals.oneMoreStep}
             </Button>
             {goal.pace !== null && (
-              <Button onClick={() => pause(goal.id, !goal.paused)}>{goal.paused ? 'Resume' : 'Pause'}</Button>
+              <Button onClick={() => pause(goal.id, !goal.paused)}>
+                {goal.paused ? t.common.resume : t.common.pause}
+              </Button>
             )}
           </>
         )}
@@ -79,6 +81,7 @@ function Summary({ goal, today }: { goal: Goal; today: string }) {
 }
 
 function Details({ goal }: { goal: Goal }) {
+  const { t } = useLanguage()
   const { goals, edit, remove, restore } = useGoals()
   const { offerUndo } = useActionsWithUndo()
   const navigate = useNavigate()
@@ -89,7 +92,7 @@ function Details({ goal }: { goal: Goal }) {
 
   function removeGoal() {
     const index = goals.indexOf(goal)
-    offerUndo('Goal deleted', () => restore(goal, index))
+    offerUndo(t.goals.deleted, () => restore(goal, index))
     navigate('/goals')
     remove(goal.id)
   }
@@ -103,8 +106,8 @@ function Details({ goal }: { goal: Goal }) {
             <Button
               variant="subtle"
               className="-mr-2 px-0 hover:bg-apagado"
-              aria-label="Edit goal"
-              title="Edit goal"
+              aria-label={t.goals.edit}
+              title={t.goals.edit}
               onClick={() => setEditing(true)}
             >
               <PencilIcon className="h-5 w-5" aria-hidden="true" />
@@ -133,11 +136,11 @@ function Details({ goal }: { goal: Goal }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="subtle" className="-ml-3" onClick={() => setEditingSteps(!editingSteps)}>
-          {editingSteps ? 'Finish editing' : noSteps ? 'Break into steps' : 'Edit steps'}
+          {editingSteps ? t.goals.finishEditing : noSteps ? t.goals.breakIntoSteps : t.goals.editSteps}
         </Button>
         <Button variant="danger" className="-mr-3" onClick={removeGoal}>
           <TrashIcon className="h-5 w-5" aria-hidden="true" />
-          Delete goal
+          {t.goals.delete}
         </Button>
       </div>
     </>
@@ -145,6 +148,7 @@ function Details({ goal }: { goal: Goal }) {
 }
 
 export default function GoalPage() {
+  const { t } = useLanguage()
   const { id } = useParams()
   const { goals } = useGoals()
   const navigate = useNavigate()
@@ -157,9 +161,9 @@ export default function GoalPage() {
           <Details key={goal.id} goal={goal} />
         ) : (
           <>
-            <PageHeader backTo="/goals">Goal not found</PageHeader>
+            <PageHeader backTo="/goals">{t.goals.notFound}</PageHeader>
             <Button variant="primary" className="w-full" onClick={() => navigate('/goals')}>
-              Back to goals
+              {t.goals.backToGoals}
             </Button>
           </>
         )}
