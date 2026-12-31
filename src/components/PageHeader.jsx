@@ -1,9 +1,9 @@
-import { useNavigate } from "react-router-dom";
-import { ChevronLeftIcon } from "lucide-react";
-import Title from "./Title";
+import { useNavigate } from 'react-router-dom'
+import { ChevronLeftIcon } from 'lucide-react'
+import Title from './Title'
 
-export default function PageHeader({ children, acao = null, voltarPara = "/" }) {
-  const navigate = useNavigate();
+export default function PageHeader({ children, acao = null, voltarPara = '/' }) {
+  const navigate = useNavigate()
 
   return (
     <header className="flex items-start gap-1">
@@ -20,5 +20,5 @@ export default function PageHeader({ children, acao = null, voltarPara = "/" }) 
       </div>
       {acao}
     </header>
-  );
+  )
 }

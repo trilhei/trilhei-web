@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import { aplicarVersao, vigiarVersao } from "../pwa/atualizacao";
+import { useEffect, useState } from 'react'
+import { aplicarVersao, vigiarVersao } from '../pwa/atualizacao'
 
-const doNavegador = import.meta.env.PROD ? navigator.serviceWorker : undefined;
+const doNavegador = import.meta.env.PROD ? navigator.serviceWorker : undefined
 
 export default function AvisoNovaVersao({ container = doNavegador, recarregar = () => window.location.reload() }) {
-  const [registro, setRegistro] = useState(null);
+  const [registro, setRegistro] = useState(null)
 
-  useEffect(() => (container ? vigiarVersao(container, setRegistro) : undefined), [container]);
+  useEffect(() => (container ? vigiarVersao(container, setRegistro) : undefined), [container])
 
   return (
     <div role="status">
@@ -23,5 +23,5 @@ export default function AvisoNovaVersao({ container = doNavegador, recarregar = 
         </p>
       )}
     </div>
-  );
+  )
 }

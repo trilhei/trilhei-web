@@ -1,17 +1,17 @@
-import { Link } from "react-router-dom";
-import { nomeDoAssunto } from "../../cards/catalogo";
-import { progressoPor } from "../../cards/progresso";
-import { anoSeDiferente, mesEDia } from "../../lib/datas";
+import { Link } from 'react-router-dom'
+import { nomeDoAssunto } from '../../cards/catalogo'
+import { progressoPor } from '../../cards/progresso'
+import { yearIfDifferent, monthAndDay } from '../../lib/dates'
 
 const NOME =
-  "min-h-10 min-w-10 break-words text-left font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta";
+  'min-h-10 min-w-10 break-words text-left font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta'
 
-function numeros({ paraHoje, proxima, acerto }, hoje) {
+function numeros({ paraHoje, proxima, acerto }, today) {
   return [
     paraHoje > 0 && `${paraHoje} for today`,
-    proxima !== null && `next ${mesEDia(proxima)}${anoSeDiferente(proxima, hoje)}`,
+    proxima !== null && `next ${monthAndDay(proxima)}${yearIfDifferent(proxima, today)}`,
     acerto !== null && `${Math.round(acerto * 100)}% right`,
-  ].filter(Boolean);
+  ].filter(Boolean)
 }
 
 function etapas({ novos, aprendendo, firmando, dominados }) {
@@ -20,13 +20,13 @@ function etapas({ novos, aprendendo, firmando, dominados }) {
     aprendendo > 0 && `${aprendendo} learning`,
     firmando > 0 && `${firmando} getting solid`,
     dominados > 0 && `${dominados} mastered`,
-  ].filter(Boolean);
+  ].filter(Boolean)
 }
 
-export default function Progresso({ cartoes, revisoes, porAssunto, hoje, onEscolherTema }) {
-  const itens = progressoPor(porAssunto ? "assunto" : "tema", cartoes, revisoes, hoje);
-  const comecados = itens.filter(({ acerto }) => acerto !== null);
-  if (comecados.length === 0) return null;
+export default function Progresso({ cartoes, revisoes, porAssunto, today, onEscolherTema }) {
+  const itens = progressoPor(porAssunto ? 'assunto' : 'tema', cartoes, revisoes, today)
+  const comecados = itens.filter(({ acerto }) => acerto !== null)
+  if (comecados.length === 0) return null
 
   return (
     <details className="text-sm">
@@ -50,11 +50,11 @@ export default function Progresso({ cartoes, revisoes, porAssunto, hoje, onEscol
                 <span className="font-medium text-tomate-escuro">Review first</span>
               )}
             </div>
-            {item.acerto !== null && <p>{numeros(item, hoje).join(", ")}</p>}
-            <p className="text-tinta-fraca">{etapas(item).join(", ")}</p>
+            {item.acerto !== null && <p>{numeros(item, today).join(', ')}</p>}
+            <p className="text-tinta-fraca">{etapas(item).join(', ')}</p>
           </li>
         ))}
       </ul>
     </details>
-  );
+  )
 }

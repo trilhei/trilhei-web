@@ -1,7 +1,7 @@
 export const NIVEIS = ['iniciante', 'intermediario', 'avancado']
 export const FORMATOS = ['flashcards', 'alternativas', 'verdadeiro-falso']
 
-const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '')
+const texto = (value) => (typeof value === 'string' ? value.trim() : '')
 
 function normalizarAlternativas(raw) {
   if (!Array.isArray(raw)) return []

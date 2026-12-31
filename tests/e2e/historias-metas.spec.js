@@ -20,7 +20,7 @@ async function criarMeta(page, { nome = 'React course', etapas = CURSO, porDia, 
   await page.getByText(/^Next (week|month|year)/).click()
   await page.getByLabel('Steps', { exact: true }).fill(etapas)
   if (porDia) await page.getByRole('group', { name: 'Steps per day' }).getByText(porDia, { exact: true }).click()
-  for (const dia of dias) await page.getByRole('group', { name: 'Days' }).getByText(dia, { exact: true }).click()
+  for (const day of dias) await page.getByRole('group', { name: 'Days' }).getByText(day, { exact: true }).click()
   await botao(page, 'Save').click()
   await expect(page.getByRole('heading', { level: 1, name: nome })).toBeVisible()
   return page.url()
@@ -78,7 +78,9 @@ test.describe('META-01: metas, módulos e etapas', () => {
     await expect(page.getByText('0 of 6 steps')).toBeVisible()
   })
 
-  test('8: a meta com o período encerrado vai para "Not finished", e um período novo a traz de volta', async ({ page }) => {
+  test('8: a meta com o período encerrado vai para "Not finished", e um período novo a traz de volta', async ({
+    page,
+  }) => {
     const url = await criarMeta(page, { periodo: 'Week' })
     await page.clock.fastForward(20 * DIA)
     await page.goto('/goals')
@@ -110,14 +112,14 @@ test.describe('META-01: metas, módulos e etapas', () => {
   test('10: a cópia do app leva as metas, e uma cópia antiga não as apaga', async ({ page }) => {
     await criarMeta(page)
     const metas = await lerDoNavegador(page, 'metas')
-    const copia = await exportarCopia(page)
-    const antiga = JSON.parse(copia)
+    const copy = await exportarCopia(page)
+    const antiga = JSON.parse(copy)
     delete antiga.metas
     await importarCopia(page, Buffer.from(JSON.stringify(antiga)))
     expect(await lerDoNavegador(page, 'metas')).toEqual(metas)
 
     await page.evaluate(() => localStorage.clear())
-    await importarCopia(page, copia)
+    await importarCopia(page, copy)
     await page.goto('/goals')
     await expect(page.getByRole('link', { name: /React course/ })).toContainText('0 of 6 steps')
     expect((await tarefasSalvas(page)).map(({ title }) => title)).toEqual(['JSX'])
@@ -140,7 +142,9 @@ test.describe('META-02: ritmo diário', () => {
     ])
   })
 
-  test('4: concluir e reabrir vale nos dois sentidos, da tarefa para a etapa e da etapa para a tarefa', async ({ page }) => {
+  test('4: concluir e reabrir vale nos dois sentidos, da tarefa para a etapa e da etapa para a tarefa', async ({
+    page,
+  }) => {
     const url = await criarMeta(page)
     await page.goto('/')
     await botao(page, 'Done: JSX').click()

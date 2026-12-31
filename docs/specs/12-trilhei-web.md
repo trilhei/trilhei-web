@@ -136,9 +136,10 @@ In the end, all the code is in TypeScript: the app, the tests and the configurat
 | 4. Components | `src/components/` | 63 files, 3,684 lines | They get the types from the previous stages |
 | 5. Pages and routes | `src/pages/`, `router`, `AppProviders` and `main` | 13 files, 1,059 lines | They put everything together |
 | 6. Tests and tools | `tests/`, `pwa/plugin.js` and the Vite, Playwright and Tailwind configurations | 117 test files | Until here they only change names, imports and fields, so they show if the behavior changed |
-| 7. Layers | The 15 imports that break the layers: 13 in screens, which start using a hook, and 2 in rules, which stop using storage | 11 files | It needs the types ready, for the change to be safe |
+| 7. Layers | The 18 imports that break the layers: 16 in screens, which start using a hook, and 2 in rules, which stop using storage | 14 files | It needs the types ready, for the change to be safe |
 
 - **By layer:** `tasks` and `metas` use each other's rules, so converting a whole folder at a time would leave types missing. By layers, only `DesfazerProvider` uses something from a later stage.
+- **Saved fields after the screens:** the names saved on the device and in the file change in one PR, between stages 5 and 6. A screen without types would read a renamed field as `undefined` and show nothing, without an error. Until then, the exported file is equal to the one of the previous app.
 - **PR size:** each stage has one or more PRs. Stage 2 is split into the two groups of the table, and 4 and 6, by area.
 - **Only types and names, in stages 1 to 6:** the PR does not change a rule or the look. The commit of the types comes before the commit of the names, so each can be reviewed alone. An error found on the way becomes a separate PR, with a test.
 - **During the transition:** JavaScript and TypeScript live together, and both go through the same tests.
@@ -151,6 +152,7 @@ In the end, all the code is in TypeScript: the app, the tests and the configurat
 - **A single converter:** it receives the old file and returns the new one, and lives in `backup`. The rest of the code does not know the old names
 - **How it is proved:** before stage 2, the previous app generates sample files with every kind of data. They live in `tests/fixtures/` and are never edited
 - **The person's cards:** the card file starts using English names, and the two formats accepted today are still accepted
+- **Addresses:** `/resumo` becomes `/summary` and `/sobre` becomes `/about`
 - **Existing ids do not change:** not those of tasks, nor those of cards, subjects and paths. Changing one would separate the card from its progress
 
 ### Two languages
@@ -175,7 +177,7 @@ Each layer only imports the ones below. A rule does not know React exists, and a
 | Rule | The other files of each area | Other rules and base | React, storage, browser and network. The time arrives as a parameter |
 | Base | `src/lib/`, `src/hooks/` | Only the base itself | Any area |
 
-- **Checked by a test:** a test reads the imports and refuses the forbidden ones. It starts with the list of the 15 current cases, which can only shrink and ends empty in stage 7
+- **Checked by a test:** a test reads the imports and refuses the forbidden ones. It starts with the list of the 18 current cases, which can only shrink and ends empty in stage 7
 - **Areas:** `tasks`, `goals`, `focuses`, `pomodoro`, `cards`, `sounds`, `theme`, `backup` and `language`. A new area needs a recorded decision
 - **Not preparing what does not exist:** no network layer gets in before [spec 8](08-account-and-sync.md)
 - **Device keys:** in English, with the new format. The address is new, so there is no old key to convert. After part 4, changing one of them needs a spec

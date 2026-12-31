@@ -1,4 +1,4 @@
-const TRECHO_DE_CODIGO = /`([^`]+)`/;
+const TRECHO_DE_CODIGO = /`([^`]+)`/
 
 export default function TextoComCodigo({ texto }) {
   // O split com grupo devolve texto e código alternados: os de posição ímpar são código
@@ -10,5 +10,5 @@ export default function TextoComCodigo({ texto }) {
     ) : (
       parte
     ),
-  );
+  )
 }

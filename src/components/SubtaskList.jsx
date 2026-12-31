@@ -1,26 +1,26 @@
-import { useState } from "react";
-import { TrashIcon } from "lucide-react";
-import Button from "./Button";
-import Input from "./Input";
-import SortableList from "./SortableList";
-import { BOTAO_DE_ICONE } from "./folha";
-import { LIMITES } from "../tasks/model";
+import { useState } from 'react'
+import { TrashIcon } from 'lucide-react'
+import Button from './Button'
+import Input from './Input'
+import SortableList from './SortableList'
+import { BOTAO_DE_ICONE } from './folha'
+import { LIMITES } from '../tasks/model'
 
 export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMove }) {
-  const [titulo, setTitulo] = useState("");
-  const [erro, setErro] = useState("");
-  const feitas = subtasks.filter((sub) => sub.done).length;
-  const atual = subtasks.find((sub) => !sub.done);
+  const [titulo, setTitulo] = useState('')
+  const [erro, setErro] = useState('')
+  const feitas = subtasks.filter((sub) => sub.done).length
+  const atual = subtasks.find((sub) => !sub.done)
 
   function handleSubmit(event) {
-    event.preventDefault();
-    if (titulo.trim() === "") {
-      setErro("Enter a step.");
-      return;
+    event.preventDefault()
+    if (titulo.trim() === '') {
+      setErro('Enter a step.')
+      return
     }
-    onAdd(titulo.trim());
-    setTitulo("");
-    setErro("");
+    onAdd(titulo.trim())
+    setTitulo('')
+    setErro('')
   }
 
   return (
@@ -59,9 +59,9 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
         className="-mx-2"
         renderItem={(sub) => (
           <div
-            aria-current={sub === atual ? "step" : undefined}
+            aria-current={sub === atual ? 'step' : undefined}
             className={`flex flex-1 min-w-0 items-center rounded-xl pl-2 ${
-              sub === atual ? "bg-fundo font-medium" : ""
+              sub === atual ? 'bg-fundo font-medium' : ''
             }`}
           >
             <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
@@ -72,7 +72,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
                 checked={sub.done}
                 onChange={() => onToggle(sub.id)}
               />
-              <span className={`min-w-0 break-words ${sub.done ? "text-tinta-fraca line-through" : ""}`}>
+              <span className={`min-w-0 break-words ${sub.done ? 'text-tinta-fraca line-through' : ''}`}>
                 {sub.title}
               </span>
             </label>
@@ -96,8 +96,8 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
           maxLength={LIMITES.subtarefa}
           value={titulo}
           onChange={(event) => {
-            setTitulo(event.target.value);
-            if (erro) setErro("");
+            setTitulo(event.target.value)
+            if (erro) setErro('')
           }}
         />
         <Button type="submit" className="shrink-0">
@@ -106,5 +106,5 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
       </form>
       {erro && <p className="text-sm text-tomate-escuro">{erro}</p>}
     </section>
-  );
+  )
 }

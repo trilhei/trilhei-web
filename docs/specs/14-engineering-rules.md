@@ -105,6 +105,11 @@ Each concept has a single name, the same in the app, the exported file, the cont
 | Review | Step and next date of a card | Review | `revisao` | `cardReview` |
 | Answer | Record of an answer that changed the date | Answer | `resposta` | `reviewAnswer` |
 | Path | Suggested order of concepts | Path | `trilha` | `path` |
+| Topic | Subject of a card, such as Docker | Topic | `assunto` | `topic` |
+| Theme | Part of a topic | Theme | `tema` | `theme` |
+| Color theme | Colors of the screen | Colors | `tema` | `colorTheme` in the code, `theme` for the area and the key |
+
+The saved fields and values are in the [plan of part 2](../plans/typescript-and-english-names.md#saved-format).
 
 The Portuguese name shown on the screen is chosen in part 3 of the [app](12-trilhei-web.md#two-languages) and gets a new column in this table. On the server, a name only enters the code when its module is approved.
 
@@ -148,7 +153,7 @@ They run in GitHub Actions on every PR, in both repositories (decision 63). Each
 | Job | `trilhei-web` | `trilhei-api` |
 | --- | ------------- | ------------- |
 | Lint | `oxlint` | `ruff check` |
-| Format | To be chosen | `ruff format --check` |
+| Format | `prettier --check` | `ruff format --check` |
 | Types | `tsc --noEmit`, with TypeScript | `mypy` |
 | Tests | Vitest | pytest, with a real PostgreSQL |
 | Browser | Playwright, on desktop, Android and iPhone (WebKit) | Does not apply |

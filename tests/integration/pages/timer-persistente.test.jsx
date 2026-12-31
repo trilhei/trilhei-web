@@ -17,7 +17,13 @@ describe('timer persistente', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
     localStorage.clear()
-    localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Tarefa A' }, { id: 'b', title: 'Tarefa B' }]))
+    localStorage.setItem(
+      'tasks',
+      JSON.stringify([
+        { id: 'a', title: 'Tarefa A' },
+        { id: 'b', title: 'Tarefa B' },
+      ]),
+    )
     alertas = alertasFalsos()
   })
 

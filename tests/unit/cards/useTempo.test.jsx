@@ -4,14 +4,16 @@ import { useTempo } from '@/cards/useTempo'
 
 let escondida = false
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const mudarAba = (valor) =>
+const mudarAba = (value) =>
   act(() => {
-    escondida = valor
+    escondida = value
     document.dispatchEvent(new Event('visibilitychange'))
   })
 const usar = (extra) => {
   const aoAcabar = vi.fn()
-  const hook = renderHook((props) => useTempo({ ligado: true, segundos: 15, aoAcabar, ...props }), { initialProps: extra })
+  const hook = renderHook((props) => useTempo({ ligado: true, segundos: 15, aoAcabar, ...props }), {
+    initialProps: extra,
+  })
   return { ...hook, aoAcabar }
 }
 

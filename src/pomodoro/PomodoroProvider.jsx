@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { criarFoco } from '../focos/focos'
 import { REVISAO } from '../focos/revisao'
 import { limparFocosAntigos, registrarFoco } from '../focos/storage'
-import { useOutraAba } from '../hooks/useOutraAba'
+import { useOtherTab } from '../hooks/useOtherTab'
 import { useTasks } from '../tasks/TasksContext'
 import { criarAlertas } from './alertas'
 import { mensagemDoAviso, tituloDaAba } from './avisos'
@@ -36,7 +36,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
   const avisos = alertas ?? alertasPadrao()
   const { tasks, getTask, incrementPomodoro } = useTasks()
   const [timers, setTimers] = useState(() => carregarTimers(storage, Date.now()))
-  const [agora, setAgora] = useState(() => Date.now())
+  const [now, setNow] = useState(() => Date.now())
   const timersRef = useRef(timers)
   const tituloOriginal = useRef(null)
   const retaAvisada = useRef(null)
@@ -85,19 +85,16 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
   const conferir = useCallback(
     ({ avisar }) => {
       const instante = Date.now()
-      setAgora(instante)
+      setNow(instante)
       conferirRetaFinal(instante, avisar)
-      const { timers: novo, evento } = avancarTimers(timersRef.current, instante)
-      if (evento === null) return
+      const { timers: novo, event } = avancarTimers(timersRef.current, instante)
+      if (event === null) return
       definir(novo)
-      if (evento.focoConcluido) contarFoco(evento.id, evento.fimEm, evento.minutos)
+      if (event.focoConcluido) contarFoco(event.id, event.fimEm, event.minutos)
       if (!avisar) return
       anunciar()
-      const { focosConcluidos } = timerDe(novo, evento.id)
-      avisos.avisar(
-        mensagemDoAviso(evento.terminado, evento.proximo, minutosDe(evento.id), focosConcluidos),
-        evento.fimEm,
-      )
+      const { focosConcluidos } = timerDe(novo, event.id)
+      avisos.avisar(mensagemDoAviso(event.terminado, event.proximo, minutosDe(event.id), focosConcluidos), event.fimEm)
     },
     [avisos, anunciar, conferirRetaFinal, definir, contarFoco, minutosDe],
   )
@@ -134,13 +131,13 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
     salvarTimers(storage, timers)
   }, [storage, timers])
 
-  useOutraAba(storage, 'pomodoro', (valor) => {
+  useOtherTab(storage, 'pomodoro', (value) => {
     const instante = Date.now()
-    setAgora(instante)
-    definir(normalizarTimers(valor, instante))
+    setNow(instante)
+    definir(normalizarTimers(value, instante))
   })
 
-  const titulo = rodando ? tituloDaAba(restante(estadoAtivo, agora), estadoAtivo.periodo) : null
+  const titulo = rodando ? tituloDaAba(restante(estadoAtivo, now), estadoAtivo.periodo) : null
 
   useEffect(() => {
     if (titulo !== null) {
@@ -162,7 +159,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
   const value = useMemo(() => {
     const noInstante = (mudar) => {
       const instante = Date.now()
-      setAgora(instante)
+      setNow(instante)
       definir(mudar(timersRef.current, instante))
     }
     return {
@@ -177,8 +174,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
         }
         noInstante((atual, instante) => iniciarTimer(atual, id, instante, minutosDe(id)))
       },
-      pausar: (id) =>
-        noInstante((atual, instante) => alterarTimer(atual, id, (estado) => pausar(estado, instante))),
+      pausar: (id) => noInstante((atual, instante) => alterarTimer(atual, id, (estado) => pausar(estado, instante))),
       reiniciar: (id) => definir(reiniciarTimer(timersRef.current, id)),
       pular: (id) => {
         const { timers: novo, focoConcluido, minutos } = pularTimer(timersRef.current, id, minutosDe(id))
@@ -194,7 +190,7 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
 
   return (
     <TimersContext.Provider value={value}>
-      <RelogioContext.Provider value={agora}>{children}</RelogioContext.Provider>
+      <RelogioContext.Provider value={now}>{children}</RelogioContext.Provider>
     </TimersContext.Provider>
   )
 }

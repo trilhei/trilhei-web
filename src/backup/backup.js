@@ -11,10 +11,10 @@ export const LIMITE_BYTES = 5 * 1024 * 1024
 
 const NAO_E_COPIA = 'This file is not a Task Manager backup.'
 
-const doisDigitos = (n) => String(n).padStart(2, '0')
+const twoDigits = (n) => String(n).padStart(2, '0')
 
 export function nomeDoArquivo(data) {
-  return `tasks-${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}.json`
+  return `tasks-${data.getFullYear()}-${twoDigits(data.getMonth() + 1)}-${twoDigits(data.getDate())}.json`
 }
 
 export function criarCopia({ tasks, focos, metas, cartoes, revisoes, respostas, preferencias, nowIso }) {

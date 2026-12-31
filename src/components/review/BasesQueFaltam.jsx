@@ -1,14 +1,14 @@
-import { Fragment } from "react";
-import { Link } from "react-router-dom";
+import { Fragment } from 'react'
+import { Link } from 'react-router-dom'
 
 export default function BasesQueFaltam({ bases, enderecoDaBase }) {
-  if (bases.length === 0) return null;
+  if (bases.length === 0) return null
   return (
     <p className="break-words text-sm text-tinta-fraca">
-      Builds on:{" "}
+      Builds on:{' '}
       {bases.map((base, indice) => (
         <Fragment key={base.id}>
-          {indice > 0 && ", "}
+          {indice > 0 && ', '}
           <Link
             to={enderecoDaBase(base)}
             lang="pt-BR"
@@ -19,5 +19,5 @@ export default function BasesQueFaltam({ bases, enderecoDaBase }) {
         </Fragment>
       ))}
     </p>
-  );
+  )
 }

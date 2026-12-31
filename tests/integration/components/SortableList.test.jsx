@@ -32,11 +32,7 @@ describe('SortableList', () => {
 
   it('renderiza os itens na ordem recebida, cada um com sua alça', () => {
     renderLista()
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Primeiro',
-      'Segundo',
-      'Terceiro',
-    ])
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Primeiro', 'Segundo', 'Terceiro'])
     expect(screen.getByRole('button', { name: 'Drag: Segundo' })).toBeInTheDocument()
   })
 

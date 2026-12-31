@@ -6,18 +6,26 @@ import { renderApp } from '../../helpers/renderApp'
 
 const HOJE = '2026-12-29'
 const registro = (proxima = HOJE) => ({ passo: 1, proxima, ultima: '2026-12-26', vezes: 1, erros: 0 })
-const pessoal = (id, extra) => ({ id, assunto: 'Culinaria', tema: 'Massas', pergunta: `Pergunta ${id}`, resposta: `Resposta ${id}`, ...extra })
-const salvar = (dados) => Object.entries(dados).forEach(([chave, valor]) => localStorage.setItem(chave, JSON.stringify(valor)))
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const pessoal = (id, extra) => ({
+  id,
+  assunto: 'Culinaria',
+  tema: 'Massas',
+  pergunta: `Pergunta ${id}`,
+  resposta: `Resposta ${id}`,
+  ...extra,
+})
+const salvar = (dados) =>
+  Object.entries(dados).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const linha = (name) => screen.findByRole('link', { name })
 const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas: alertasFalsos() })
 
 async function importar(dados) {
-  const copia = criarCopia({ tasks: [], focos: [], ...dados, nowIso: new Date().toISOString() })
+  const copy = criarCopia({ tasks: [], focos: [], ...dados, nowIso: new Date().toISOString() })
   fireEvent.click(botao('Settings'))
-  fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copia], 'copia.json')] } })
+  fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copy], 'copia.json')] } })
   fireEvent.click(await screen.findByRole('button', { name: 'Merge' }))
   expect(await screen.findByText('Backup imported.')).toBeInTheDocument()
 }
@@ -44,8 +52,8 @@ describe('linha da revisão em Today', () => {
       revisoes: { a: registro(), b: registro(), c: registro('2026-12-01'), d: registro('2026-12-30') },
     })
     const { router } = abrir()
-    const hoje = screen.getByRole('region', { name: 'Today' })
-    fireEvent.click(await within(hoje).findByRole('link', { name: 'Review 3 cards' }))
+    const today = screen.getByRole('region', { name: 'Today' })
+    fireEvent.click(await within(today).findByRole('link', { name: 'Review 3 cards' }))
     expect(router.state.location.pathname).toBe('/review/today')
     expect(await screen.findByText('0 of 3 done')).toBeInTheDocument()
     await lembrar(3)
@@ -56,7 +64,11 @@ describe('linha da revisão em Today', () => {
   })
 
   it('fica fora da contagem de tarefas, e um cartão só vem no singular', async () => {
-    salvar({ tasks: [{ id: 'a', title: 'Ler', todaySince: HOJE }], cartoes: [pessoal('a')], revisoes: { a: registro() } })
+    salvar({
+      tasks: [{ id: 'a', title: 'Ler', todaySince: HOJE }],
+      cartoes: [pessoal('a')],
+      revisoes: { a: registro() },
+    })
     abrir()
     expect(await linha('Review 1 card')).toBeInTheDocument()
     expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
@@ -64,12 +76,17 @@ describe('linha da revisão em Today', () => {
 
   it.each([
     ['sem nenhuma tarefa', []],
-    ['só com tarefas de outros dias concluídas', [{ id: 'a', title: 'Ler', iscompleted: true, completedAt: '2026-12-20T12:00:00.000Z' }]],
+    [
+      'só com tarefas de outros dias concluídas',
+      [{ id: 'a', title: 'Ler', iscompleted: true, completedAt: '2026-12-20T12:00:00.000Z' }],
+    ],
   ])('aparece em Today %s', async (_caso, tasks) => {
     salvar({ tasks, cartoes: [pessoal('a')], revisoes: { a: registro() } })
     abrir()
     await linha('Review 1 card')
-    expect(within(screen.getByRole('region', { name: 'Today' })).getByRole('link', { name: 'Review 1 card' })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Today' })).getByRole('link', { name: 'Review 1 card' }),
+    ).toBeInTheDocument()
     expect(screen.queryByText(/Drag a task here/)).toBeNull()
   })
 
@@ -88,7 +105,9 @@ describe('linha da revisão em Today', () => {
     abrir()
     await linha('Review 2 cards')
     const newValue = JSON.stringify({ a: registro(), b: registro('2027-01-05') })
-    act(() => window.dispatchEvent(new StorageEvent('storage', { key: 'revisoes', newValue, storageArea: localStorage })))
+    act(() =>
+      window.dispatchEvent(new StorageEvent('storage', { key: 'revisoes', newValue, storageArea: localStorage })),
+    )
     expect(await linha('Review 1 card')).toBeInTheDocument()
   })
 
@@ -126,15 +145,26 @@ describe('sessão do dia', () => {
   })
 
   it('com só perguntas abertas, usa Flashcards mesmo com outro formato escolhido', async () => {
-    salvar({ cartoes: [pessoal('a')], revisoes: { a: registro() }, revisao_preferencias: { formato: 'alternativas', nivel: 'avancado' } })
+    salvar({
+      cartoes: [pessoal('a')],
+      revisoes: { a: registro() },
+      revisao_preferencias: { formato: 'alternativas', nivel: 'avancado' },
+    })
     abrir('/review/today')
     await lembrar(1)
     expect(ler('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
   })
 
   it('um cartão importado sem frases de True or false é revisado como flashcard', async () => {
-    const alternativas = [{ texto: 'Sim', certa: true }, { texto: 'Não', certa: false }]
-    salvar({ cartoes: [{ ...pessoal('a'), alternativas }], revisoes: { a: registro() }, revisao_preferencias: { formato: 'verdadeiro-falso' } })
+    const alternativas = [
+      { texto: 'Sim', certa: true },
+      { texto: 'Não', certa: false },
+    ]
+    salvar({
+      cartoes: [{ ...pessoal('a'), alternativas }],
+      revisoes: { a: registro() },
+      revisao_preferencias: { formato: 'verdadeiro-falso' },
+    })
     abrir('/review/today')
     await lembrar(1)
     expect(ler('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })

@@ -7,7 +7,9 @@ test.describe('lista de tarefas', () => {
     await expect(page.getByText('No tasks yet. Add your first one above!')).toBeVisible()
   })
 
-  test('criar uma tarefa mostra o título na lista e a data nos detalhes, e sobrevive ao recarregar', async ({ page }) => {
+  test('criar uma tarefa mostra o título na lista e a data nos detalhes, e sobrevive ao recarregar', async ({
+    page,
+  }) => {
     await page.goto('/')
     await page.getByLabel('Task title').fill('Comprar pão')
     await page.getByRole('button', { name: 'Add' }).click()
@@ -31,10 +33,10 @@ test.describe('lista de tarefas', () => {
   })
 
   test('concluir e reabrir atualiza o contador e grava completedAt', async ({ page }) => {
-    const hoje = new Date().toLocaleDateString('en-CA')
+    const today = new Date().toLocaleDateString('en-CA')
     await comTarefas(page, [
-      { id: 'a', title: 'Lavar louça', todaySince: hoje },
-      { id: 'b', title: 'Estudar React', todaySince: hoje },
+      { id: 'a', title: 'Lavar louça', todaySince: today },
+      { id: 'b', title: 'Estudar React', todaySince: today },
     ])
     await expect(page.getByText('0 of 2 done')).toBeVisible()
 

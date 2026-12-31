@@ -1,6 +1,6 @@
 import { minutosDeFoco } from '../pomodoro/pomodoro'
 
-const ehTexto = (valor) => typeof valor === 'string' && valor !== ''
+const ehTexto = (value) => typeof value === 'string' && value !== ''
 
 export function criarFoco({ taskId, title, instante, minutos }) {
   return { id: `${taskId}:${instante}`, taskId, title, em: new Date(instante).toISOString(), minutos }

@@ -11,12 +11,23 @@ const concluir = (tasks, id = 'a', nextId = 'n', now = NOW) => tasksReducer(task
 
 describe('campos de prazo em normalizar', () => {
   it('tarefa antiga fica sem prazo e sem repetição', () => {
-    expect(normalizar({ id: 'v', title: 'V' }, NOW)).toMatchObject({ dueDate: null, repeat: null, repeatDay: null, nextId: null })
+    expect(normalizar({ id: 'v', title: 'V' }, NOW)).toMatchObject({
+      dueDate: null,
+      repeat: null,
+      repeatDay: null,
+      nextId: null,
+    })
   })
 
   it('descarta prazo e repetição inválidos', () => {
-    expect(normalizar({ id: 'v', dueDate: '2026-02-30', repeat: 'semanal' }, NOW)).toMatchObject({ dueDate: null, repeat: null })
-    expect(normalizar({ id: 'v', dueDate: HOJE, repeat: 'constructor' }, NOW)).toMatchObject({ dueDate: HOJE, repeat: null })
+    expect(normalizar({ id: 'v', dueDate: '2026-02-30', repeat: 'semanal' }, NOW)).toMatchObject({
+      dueDate: null,
+      repeat: null,
+    })
+    expect(normalizar({ id: 'v', dueDate: HOJE, repeat: 'constructor' }, NOW)).toMatchObject({
+      dueDate: HOJE,
+      repeat: null,
+    })
   })
 
   it('repetição semanal sem dia da semana válido usa o do prazo, e a tarefa antiga também', () => {
@@ -70,8 +81,8 @@ describe('proximaData', () => {
     ['mensal volta ao dia 31', { dueDate: '2027-02-28', repeat: 'mensal', repeatDay: 31 }, '2027-02-28', '2027-03-31'],
     ['mensal em ano bissexto', { dueDate: '2028-01-30', repeat: 'mensal', repeatDay: 30 }, '2028-01-30', '2028-02-29'],
     ['mensal atrasada', { dueDate: '2026-09-10', repeat: 'mensal', repeatDay: 10 }, HOJE, '2027-01-10'],
-  ])('%s', (_, campos, hoje, esperada) => {
-    expect(proximaData(campos, hoje)).toBe(esperada)
+  ])('%s', (_, campos, today, esperada) => {
+    expect(proximaData(campos, today)).toBe(esperada)
   })
 })
 
@@ -90,8 +101,16 @@ describe('concluir uma tarefa que se repete', () => {
     expect(resto).toEqual([])
     expect(feita).toMatchObject({ iscompleted: true, nextId: 'n', pomodorosDone: 3 })
     expect(proxima).toMatchObject({
-      id: 'n', title: 'Regar', priority: 'alta', iscompleted: false, completedAt: null, createdAt: NOW,
-      dueDate: '2026-12-30', repeat: 'semanal', todaySince: null, pomodorosDone: 0,
+      id: 'n',
+      title: 'Regar',
+      priority: 'alta',
+      iscompleted: false,
+      completedAt: null,
+      createdAt: NOW,
+      dueDate: '2026-12-30',
+      repeat: 'semanal',
+      todaySince: null,
+      pomodorosDone: 0,
       subtasks: [{ id: 's', title: 'Encher', done: false }],
     })
   })
@@ -121,12 +140,16 @@ describe('ações de prazo', () => {
     const mensal = tasksReducer(com, { type: 'setRepeat', id: 'a', repeat: 'mensal' })
     expect(mensal[0]).toMatchObject({ repeat: 'mensal', repeatDay: 31 })
     expect(tasksReducer(mensal, { type: 'setDue', id: 'a', day: '2026-12-05' })[0].repeatDay).toBe(5)
-    expect(tasksReducer(mensal, { type: 'setDue', id: 'a', day: null })[0]).toMatchObject({ dueDate: null, repeat: null, repeatDay: null })
+    expect(tasksReducer(mensal, { type: 'setDue', id: 'a', day: null })[0]).toMatchObject({
+      dueDate: null,
+      repeat: null,
+      repeatDay: null,
+    })
   })
 
   it('setRepeat sem prazo ou com valor desconhecido não muda nada', () => {
-    const lista = [tarefa()]
-    expect(tasksReducer(lista, { type: 'setRepeat', id: 'a', repeat: 'semanal' })).toEqual(lista)
-    expect(tasksReducer(lista, { type: 'setRepeat', id: 'a', repeat: 'x' })).toBe(lista)
+    const list = [tarefa()]
+    expect(tasksReducer(list, { type: 'setRepeat', id: 'a', repeat: 'semanal' })).toEqual(list)
+    expect(tasksReducer(list, { type: 'setRepeat', id: 'a', repeat: 'x' })).toBe(list)
   })
 })

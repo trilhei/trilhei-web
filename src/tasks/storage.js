@@ -15,16 +15,16 @@ export function loadTasks(storage, nowIso) {
   const texto = storage.getItem(CHAVE)
   if (texto === null) return []
 
-  const valor = lerJson(texto)
-  if (Array.isArray(valor)) return normalizarLista(valor, nowIso)
+  const value = lerJson(texto)
+  if (Array.isArray(value)) return normalizarLista(value, nowIso)
 
   storage.setItem(CHAVE_BACKUP, texto)
   return []
 }
 
-function gravar(storage, chave, tasks) {
+function gravar(storage, key, tasks) {
   try {
-    storage.setItem(chave, JSON.stringify(tasks))
+    storage.setItem(key, JSON.stringify(tasks))
     return true
   } catch (erro) {
     console.error('Não foi possível salvar as tarefas.', erro)

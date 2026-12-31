@@ -7,7 +7,7 @@ const MIN = 60_000
 const INICIO = new Date(2026, 11, 23, 9, 0).getTime()
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const alertas = alertasFalsos()
 
 describe('histórico de focos', () => {
@@ -30,7 +30,13 @@ describe('histórico de focos', () => {
     clicar('Start')
     passar(5 * MIN + 1_000)
     expect(ler('focos')).toEqual([
-      { id: `a:${INICIO + 25 * MIN}`, taskId: 'a', title: 'Tarefa A', em: new Date(INICIO + 25 * MIN).toISOString(), minutos: 25 },
+      {
+        id: `a:${INICIO + 25 * MIN}`,
+        taskId: 'a',
+        title: 'Tarefa A',
+        em: new Date(INICIO + 25 * MIN).toISOString(),
+        minutos: 25,
+      },
     ])
   })
 
@@ -48,7 +54,9 @@ describe('histórico de focos', () => {
     clicar('Start')
     localStorage.setItem(
       'focos',
-      JSON.stringify([{ id: `a:${INICIO + 25 * MIN}`, taskId: 'a', title: 'Tarefa A', em: '2026-12-23T12:25:00.000Z' }]),
+      JSON.stringify([
+        { id: `a:${INICIO + 25 * MIN}`, taskId: 'a', title: 'Tarefa A', em: '2026-12-23T12:25:00.000Z' },
+      ]),
     )
     passar(25 * MIN + 1_000)
     expect(ler('focos')).toHaveLength(1)

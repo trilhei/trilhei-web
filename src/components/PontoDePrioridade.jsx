@@ -1,11 +1,11 @@
 const PONTOS = {
-  alta: { cor: "bg-tomate", texto: "High priority" },
-  media: { cor: "bg-ambar", texto: "Medium priority" },
-  baixa: { cor: "bg-ceu", texto: "Low priority" },
-};
+  alta: { cor: 'bg-tomate', texto: 'High priority' },
+  media: { cor: 'bg-ambar', texto: 'Medium priority' },
+  baixa: { cor: 'bg-ceu', texto: 'Low priority' },
+}
 
 export default function PontoDePrioridade({ priority }) {
-  const { cor, texto } = PONTOS[priority];
+  const { cor, texto } = PONTOS[priority]
   return (
     <span
       data-prioridade={priority}
@@ -14,5 +14,5 @@ export default function PontoDePrioridade({ priority }) {
     >
       <span className="sr-only">{texto}</span>
     </span>
-  );
+  )
 }

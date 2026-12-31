@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
-import { useOutraAba } from '../hooks/useOutraAba'
+import { useOtherTab } from '../hooks/useOtherTab'
 import { aplicarTema, carregarTema, normalizarTema, salvarTema } from './tema'
 import { TemaContext } from './temaContexto'
 
@@ -14,7 +14,7 @@ export function TemaProvider({ storage = window.localStorage, children }) {
     [storage],
   )
 
-  useOutraAba(storage, 'tema', (valor) => setTema(normalizarTema(valor)))
+  useOtherTab(storage, 'tema', (value) => setTema(normalizarTema(value)))
   useLayoutEffect(() => aplicarTema(tema), [tema])
 
   const value = useMemo(() => ({ tema, mudarTema }), [tema, mudarTema])

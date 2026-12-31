@@ -34,7 +34,7 @@ export function metasReducer(metas, acao) {
       return atualizar(metas, id, (meta) => ({
         ...meta,
         periodo: acao.periodo,
-        fimDoPeriodo: fimDoPeriodo(acao.periodo, acao.proximo, acao.hoje),
+        fimDoPeriodo: fimDoPeriodo(acao.periodo, acao.proximo, acao.today),
       }))
 
     case 'trocarRitmo':
@@ -44,7 +44,7 @@ export function metasReducer(metas, acao) {
       return atualizar(metas, id, (meta) => ({ ...meta, pausada: acao.pausada }))
 
     case 'concluir':
-      return atualizar(metas, id, (meta) => ({ ...meta, concluidaEm: acao.agora }))
+      return atualizar(metas, id, (meta) => ({ ...meta, concluidaEm: acao.now }))
 
     case 'reabrir':
       return atualizar(metas, id, (meta) => ({ ...meta, concluidaEm: null }))
@@ -84,7 +84,7 @@ export function metasReducer(metas, acao) {
     }
 
     case 'marcarEtapa':
-      return naEtapa(metas, acao, { feitaEm: acao.dia })
+      return naEtapa(metas, acao, { feitaEm: acao.day })
 
     case 'moverEtapa':
       return nosModulos(metas, id, (modulos) =>
@@ -97,7 +97,7 @@ export function metasReducer(metas, acao) {
       return nasEtapas(metas, id, (etapas) => etapas.filter((etapa) => etapa.id !== acao.etapaId))
 
     case 'marcarDia':
-      return metas.map((meta) => (acao.ids.includes(meta.id) ? { ...meta, ultimoDia: acao.hoje } : meta))
+      return metas.map((meta) => (acao.ids.includes(meta.id) ? { ...meta, ultimoDia: acao.today } : meta))
 
     case 'acompanhar':
       return acompanharTarefas(metas, acao.tasks)

@@ -1,4 +1,4 @@
-import { descartarAntigos, ehDiaValido } from '../lib/datas'
+import { discardOld, isValidDay } from '../lib/dates'
 import { FORMATOS, NIVEIS, normalizarCartao } from './model'
 import { criarResposta, juntarRespostas, normalizarRespostas } from './respostas'
 import { PASSOS, esgotarTempo, responder } from './revisao'
@@ -22,9 +22,9 @@ export const PREFERENCIAS_PADRAO = {
   niveis: {},
 }
 
-const ehObjeto = (valor) => typeof valor === 'object' && valor !== null && !Array.isArray(valor)
-const contador = (valor, minimo) => Number.isInteger(valor) && valor >= minimo
-const ehTexto = (valor) => typeof valor === 'string' && valor !== ''
+const ehObjeto = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const contador = (value, minimo) => Number.isInteger(value) && value >= minimo
+const ehTexto = (value) => typeof value === 'string' && value !== ''
 
 function lerJson(texto) {
   try {
@@ -34,9 +34,9 @@ function lerJson(texto) {
   }
 }
 
-function gravar(storage, chave, valor) {
+function gravar(storage, key, value) {
   try {
-    storage.setItem(chave, JSON.stringify(valor))
+    storage.setItem(key, JSON.stringify(value))
     return true
   } catch (erro) {
     console.error('Não foi possível salvar a revisão.', erro)
@@ -49,8 +49,8 @@ function ehRegistro(raw) {
     ehObjeto(raw) &&
     contador(raw.passo, 0) &&
     raw.passo < PASSOS.length &&
-    ehDiaValido(raw.proxima) &&
-    ehDiaValido(raw.ultima) &&
+    isValidDay(raw.proxima) &&
+    isValidDay(raw.ultima) &&
     contador(raw.vezes, 1) &&
     contador(raw.erros, 0)
   )
@@ -65,9 +65,9 @@ export function normalizarRevisoes(raw) {
   )
 }
 
-function guardarCorrompido(storage, chave, texto) {
+function guardarCorrompido(storage, key, texto) {
   try {
-    storage.setItem(chave, texto)
+    storage.setItem(key, texto)
   } catch (erro) {
     console.error('Não foi possível guardar a revisão corrompida.', erro)
   }
@@ -76,18 +76,18 @@ function guardarCorrompido(storage, chave, texto) {
 export function carregarRevisoes(storage) {
   const texto = storage.getItem(REVISOES)
   if (texto === null) return {}
-  const valor = lerJson(texto)
-  if (ehObjeto(valor)) return normalizarRevisoes(valor)
+  const value = lerJson(texto)
+  if (ehObjeto(value)) return normalizarRevisoes(value)
   guardarCorrompido(storage, REVISOES_BACKUP, texto)
   return {}
 }
 
 export const carregarRespostas = (storage) => normalizarRespostas(lerJson(storage.getItem(RESPOSTAS)))
 
-export function acrescentarRespostas(storage, novas, agora) {
+export function acrescentarRespostas(storage, novas, now) {
   const atuais = carregarRespostas(storage)
   const juntas = juntarRespostas(atuais, novas)
-  return juntas === atuais || gravar(storage, RESPOSTAS, descartarAntigos(juntas, agora))
+  return juntas === atuais || gravar(storage, RESPOSTAS, discardOld(juntas, now))
 }
 
 // Lê de novo antes de gravar, para não apagar uma resposta dada em outra aba
@@ -107,12 +107,12 @@ export function registrarResposta(storage, id, resposta) {
     storage,
     id,
     (registro) => responder(registro, resposta),
-    (anterior) => acrescentarRespostas(storage, [criarResposta(id, anterior, resposta)], resposta.agora),
+    (anterior) => acrescentarRespostas(storage, [criarResposta(id, anterior, resposta)], resposta.now),
   )
 }
 
-export function registrarTempoEsgotado(storage, id, hoje) {
-  return mudarRevisao(storage, id, (registro) => esgotarTempo(registro, hoje))
+export function registrarTempoEsgotado(storage, id, today) {
+  return mudarRevisao(storage, id, (registro) => esgotarTempo(registro, today))
 }
 
 export function acrescentarRevisoes(storage, novas) {
@@ -157,8 +157,8 @@ export const normalizarCartoes = (raw) => (Array.isArray(raw) ? raw.map(normaliz
 export function carregarCartoes(storage) {
   const texto = storage.getItem(CARTOES)
   if (texto === null) return []
-  const valor = lerJson(texto)
-  if (Array.isArray(valor)) return normalizarCartoes(valor)
+  const value = lerJson(texto)
+  if (Array.isArray(value)) return normalizarCartoes(value)
   guardarCorrompido(storage, CARTOES_BACKUP, texto)
   return []
 }

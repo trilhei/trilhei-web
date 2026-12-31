@@ -6,8 +6,8 @@ function criarStorageFalso(inicial = {}) {
   const dados = new Map(Object.entries(inicial))
   return {
     dados,
-    getItem: (chave) => (dados.has(chave) ? dados.get(chave) : null),
-    setItem: (chave, valor) => dados.set(chave, String(valor)),
+    getItem: (key) => (dados.has(key) ? dados.get(key) : null),
+    setItem: (key, value) => dados.set(key, String(value)),
   }
 }
 
@@ -20,9 +20,7 @@ function renderUseTasks(storage) {
 describe('useTasks', () => {
   it('lança erro claro quando usado fora do provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => renderHook(() => useTasks())).toThrow(
-      'useTasks precisa estar dentro de <TasksProvider>',
-    )
+    expect(() => renderHook(() => useTasks())).toThrow('useTasks precisa estar dentro de <TasksProvider>')
     vi.restoreAllMocks()
   })
 
@@ -53,7 +51,10 @@ describe('useTasks', () => {
 
   it('planTask reordena e grava a nova ordem', () => {
     const storage = criarStorageFalso({
-      tasks: JSON.stringify([{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }]),
+      tasks: JSON.stringify([
+        { id: 'a', title: 'A' },
+        { id: 'b', title: 'B' },
+      ]),
     })
     const { result } = renderUseTasks(storage)
     act(() => result.current.planTask('b', 'depois', { antesDe: 'a' }))

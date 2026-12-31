@@ -24,7 +24,11 @@ describe('armazenamento dos timers', () => {
 
   it('falha ao gravar não derruba o app', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const cheio = { setItem: () => { throw new Error('QuotaExceeded') } }
+    const cheio = {
+      setItem: () => {
+        throw new Error('QuotaExceeded')
+      },
+    }
     expect(salvarTimers(cheio, timersVazios())).toBe(false)
   })
 })

@@ -10,7 +10,9 @@ self.addEventListener('install', (evento) => {
 self.addEventListener('activate', (evento) => {
   const limpar = async () => {
     const nomes = await caches.keys()
-    await Promise.all(nomes.filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE).map((nome) => caches.delete(nome)))
+    await Promise.all(
+      nomes.filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE).map((nome) => caches.delete(nome)),
+    )
     await self.clients.claim()
   }
   evento.waitUntil(limpar())

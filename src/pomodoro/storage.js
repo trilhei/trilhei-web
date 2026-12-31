@@ -2,9 +2,9 @@ import { normalizarTimers, timersVazios } from './timers'
 
 const CHAVE = 'pomodoro'
 
-export function carregarTimers(storage, agora) {
+export function carregarTimers(storage, now) {
   try {
-    return normalizarTimers(JSON.parse(storage.getItem(CHAVE)), agora)
+    return normalizarTimers(JSON.parse(storage.getItem(CHAVE)), now)
   } catch {
     return timersVazios()
   }

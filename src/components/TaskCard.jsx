@@ -1,39 +1,39 @@
-import { Link } from "react-router-dom";
-import { ClockIcon, SunIcon } from "lucide-react";
-import CirculoDeConcluir from "./CirculoDeConcluir";
-import PontoDePrioridade from "./PontoDePrioridade";
-import { BOTAO_DE_ICONE } from "./folha";
-import { diasPendente } from "../lib/datas";
-import { FOCO_PADRAO } from "../pomodoro/pomodoro";
-import { estaEmHoje } from "../tasks/hoje";
-import { REPETICOES, seloDePrazo } from "../tasks/prazo";
+import { Link } from 'react-router-dom'
+import { ClockIcon, SunIcon } from 'lucide-react'
+import CirculoDeConcluir from './CirculoDeConcluir'
+import PontoDePrioridade from './PontoDePrioridade'
+import { BOTAO_DE_ICONE } from './folha'
+import { daysPending } from '../lib/dates'
+import { FOCO_PADRAO } from '../pomodoro/pomodoro'
+import { estaEmHoje } from '../tasks/hoje'
+import { REPETICOES, seloDePrazo } from '../tasks/prazo'
 
-const ROTULO_ANDAMENTO = { rodando: "In progress", pausada: "Paused" };
+const ROTULO_ANDAMENTO = { rodando: 'In progress', pausada: 'Paused' }
 
 const IR_PARA = {
-  hoje: { secao: "hoje", rotulo: "Do today", Icone: SunIcon },
-  depois: { secao: "depois", rotulo: "Move to Later", Icone: ClockIcon },
-};
+  today: { secao: 'today', rotulo: 'Do today', Icone: SunIcon },
+  depois: { secao: 'depois', rotulo: 'Move to Later', Icone: ClockIcon },
+}
 
-const comMinuscula = (texto) => texto[0].toLowerCase() + texto.slice(1);
+const comMinuscula = (texto) => texto[0].toLowerCase() + texto.slice(1)
 
-function informacoes({ task, agora, hoje, andamento, selo, meta }) {
-  const prazo = seloDePrazo(task, hoje);
-  const dias = task.todaySince || task.dueDate ? null : diasPendente(task, agora);
+function informacoes({ task, now, today, andamento, selo, meta }) {
+  const prazo = seloDePrazo(task, today)
+  const dias = task.todaySince || task.dueDate ? null : daysPending(task, now)
   return [
     andamento && { texto: ROTULO_ANDAMENTO[andamento], destaque: true },
-    prazo && { texto: prazo.texto, destaque: prazo.texto === "Overdue" },
+    prazo && { texto: prazo.texto, destaque: prazo.texto === 'Overdue' },
     selo && { texto: selo },
-    dias !== null && { texto: `Pending for ${dias} ${dias === 1 ? "day" : "days"}` },
+    dias !== null && { texto: `Pending for ${dias} ${dias === 1 ? 'day' : 'days'}` },
     task.repeat && { texto: REPETICOES[task.repeat] },
     task.focusMinutes !== FOCO_PADRAO && { texto: `${task.focusMinutes} min` },
     meta && { texto: meta, nome: true },
-  ].filter(Boolean);
+  ].filter(Boolean)
 }
 
-export default function TaskCard({ task, agora, hoje, andamento = null, selo = null, meta = null, onToggle, onPlan }) {
-  const mudanca = estaEmHoje(task, hoje) ? IR_PARA.depois : IR_PARA.hoje;
-  const infos = informacoes({ task, agora, hoje, andamento, selo, meta });
+export default function TaskCard({ task, now, today, andamento = null, selo = null, meta = null, onToggle, onPlan }) {
+  const mudanca = estaEmHoje(task, today) ? IR_PARA.depois : IR_PARA.today
+  const infos = informacoes({ task, now, today, andamento, selo, meta })
 
   return (
     <div className="flex min-w-0 flex-1 items-center">
@@ -45,7 +45,7 @@ export default function TaskCard({ task, agora, hoje, andamento = null, selo = n
       >
         <span
           className={`line-clamp-2 break-words font-medium leading-snug ${
-            task.iscompleted ? "text-tinta-fraca line-through" : "text-tinta"
+            task.iscompleted ? 'text-tinta-fraca line-through' : 'text-tinta'
           }`}
         >
           {task.title}
@@ -54,8 +54,10 @@ export default function TaskCard({ task, agora, hoje, andamento = null, selo = n
           <PontoDePrioridade priority={task.priority} />
           {infos.map(({ texto, destaque, nome }, indice) => (
             <span key={texto}>
-              {indice > 0 && ", "}
-              <span className={destaque ? "font-semibold text-tomate-escuro" : ""}>{indice > 0 && !nome ? comMinuscula(texto) : texto}</span>
+              {indice > 0 && ', '}
+              <span className={destaque ? 'font-semibold text-tomate-escuro' : ''}>
+                {indice > 0 && !nome ? comMinuscula(texto) : texto}
+              </span>
             </span>
           ))}
         </span>
@@ -73,5 +75,5 @@ export default function TaskCard({ task, agora, hoje, andamento = null, selo = n
         </button>
       )}
     </div>
-  );
+  )
 }

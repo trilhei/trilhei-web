@@ -84,7 +84,12 @@ describe('TaskPage', () => {
   describe('tarefa de uma etapa da trilha', () => {
     const etapaDaTrilha = { id: 'e1', titulo: 'Transações', conceitoId: 'bd-transacoes' }
     const meta = (extra = {}, etapa = {}) =>
-      metaDeTeste({ trilhaId: 'concorrencia', ritmo: null, modulos: [{ id: 'x', nome: '', etapas: [{ ...etapaDaTrilha, ...etapa }] }], ...extra })
+      metaDeTeste({
+        trilhaId: 'concorrencia',
+        ritmo: null,
+        modulos: [{ id: 'x', nome: '', etapas: [{ ...etapaDaTrilha, ...etapa }] }],
+        ...extra,
+      })
     const guardar = (metas, extra = {}) => {
       localStorage.setItem('metas', JSON.stringify(metas))
       localStorage.setItem('tasks', JSON.stringify([{ id: 'step-e1', stepId: 'e1', title: 'Transações', ...extra }]))
@@ -98,7 +103,9 @@ describe('TaskPage', () => {
       guardar(metas, extra)
       const { router } = renderApp('/task/step-e1')
       await userEvent.click(estudar())
-      expect(router.state.location.pathname + router.state.location.search).toBe('/review/banco?concept=bd-transacoes&path=concorrencia')
+      expect(router.state.location.pathname + router.state.location.search).toBe(
+        '/review/banco?concept=bd-transacoes&path=concorrencia',
+      )
       expect(await screen.findByRole('radio', { name: 'Transações' })).toBeChecked()
       await userEvent.click(screen.getByRole('button', { name: 'Back' }))
       expect(router.state.location.pathname).toBe('/review/path/concorrencia')

@@ -10,8 +10,17 @@ describe('BarraDoApp', () => {
 
   it('leva às partes do app com um toque e marca a atual', async () => {
     const { router } = renderApp('/')
-    expect(barra().getAllByRole('link').map((link) => link.textContent)).toEqual(['Tasks', 'Goals', 'Review', 'Summary'])
-    for (const [nome, caminho] of [['Goals', '/goals'], ['Review', '/review'], ['Summary', '/resumo'], ['Tasks', '/']]) {
+    expect(
+      barra()
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Tasks', 'Goals', 'Review', 'Summary'])
+    for (const [nome, caminho] of [
+      ['Goals', '/goals'],
+      ['Review', '/review'],
+      ['Summary', '/resumo'],
+      ['Tasks', '/'],
+    ]) {
       await userEvent.click(barra().getByRole('link', { name: nome }))
       expect(router.state.location.pathname).toBe(caminho)
       expect(barra().getByRole('link', { current: 'page' })).toHaveTextContent(nome)

@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react";
+import { CheckIcon } from 'lucide-react'
 
 export default function CirculoDeConcluir({ titulo, feito, onClick }) {
   return (
@@ -11,11 +11,11 @@ export default function CirculoDeConcluir({ titulo, feito, onClick }) {
     >
       <span
         className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-          feito ? "border-folha bg-folha" : "border-borda group-hover:border-folha"
+          feito ? 'border-folha bg-folha' : 'border-borda group-hover:border-folha'
         }`}
       >
         {feito && <CheckIcon className="h-4 w-4 text-sobre" strokeWidth={3} aria-hidden="true" />}
       </span>
     </button>
-  );
+  )
 }

@@ -1,32 +1,32 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { InfoIcon, SettingsIcon } from "lucide-react";
-import EscolhaDeCores from "./EscolhaDeCores";
-import SeusDados from "./SeusDados";
-import { ITEM_DE_MENU } from "./itemDeMenu";
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { InfoIcon, SettingsIcon } from 'lucide-react'
+import EscolhaDeCores from './EscolhaDeCores'
+import SeusDados from './SeusDados'
+import { ITEM_DE_MENU } from './itemDeMenu'
 
 export default function MenuConfiguracoes() {
-  const [aberto, setAberto] = useState(false);
-  const caixa = useRef(null);
-  const engrenagem = useRef(null);
+  const [aberto, setAberto] = useState(false)
+  const caixa = useRef(null)
+  const engrenagem = useRef(null)
 
   useEffect(() => {
-    if (!aberto) return undefined;
-    function fecharFora(evento) {
-      if (!caixa.current.contains(evento.target)) setAberto(false);
+    if (!aberto) return undefined
+    function fecharFora(event) {
+      if (!caixa.current.contains(event.target)) setAberto(false)
     }
-    function fecharComEsc(evento) {
-      if (evento.key !== "Escape") return;
-      setAberto(false);
-      engrenagem.current.focus();
+    function fecharComEsc(event) {
+      if (event.key !== 'Escape') return
+      setAberto(false)
+      engrenagem.current.focus()
     }
-    document.addEventListener("pointerdown", fecharFora);
-    document.addEventListener("keydown", fecharComEsc);
+    document.addEventListener('pointerdown', fecharFora)
+    document.addEventListener('keydown', fecharComEsc)
     return () => {
-      document.removeEventListener("pointerdown", fecharFora);
-      document.removeEventListener("keydown", fecharComEsc);
-    };
-  }, [aberto]);
+      document.removeEventListener('pointerdown', fecharFora)
+      document.removeEventListener('keydown', fecharComEsc)
+    }
+  }, [aberto])
 
   return (
     <div ref={caixa} className="relative z-20 shrink-0">
@@ -57,5 +57,5 @@ export default function MenuConfiguracoes() {
         </div>
       )}
     </div>
-  );
+  )
 }

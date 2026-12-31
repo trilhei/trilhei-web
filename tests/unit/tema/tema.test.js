@@ -6,7 +6,9 @@ import { TEMAS, TEMA_PADRAO, carregarTema, normalizarTema, salvarTema } from '@/
 const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
 const cores = (id) => {
   const bloco = css.match(new RegExp(`\\[data-tema="${id}"\\] \\{([^}]*)\\}`))[1]
-  return Object.fromEntries([...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, nome, valor]) => [nome, valor.split(' ').map(Number)]))
+  return Object.fromEntries(
+    [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, nome, value]) => [nome, value.split(' ').map(Number)]),
+  )
 }
 const luz = (cor) => {
   const [r, g, b] = cor.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
@@ -57,7 +59,11 @@ describe('temas de cores', () => {
 
   it('sem espaço para gravar, avisa quem chamou e não derruba a tela', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const cheio = { setItem: () => { throw new Error('cheio') } }
+    const cheio = {
+      setItem: () => {
+        throw new Error('cheio')
+      },
+    }
     expect(salvarTema(cheio, 'escuro')).toBe(false)
     vi.restoreAllMocks()
   })

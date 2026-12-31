@@ -67,12 +67,12 @@ test('TRILHA-02: seguir a trilha leva a etapa para Today, dela ao estudo, e a su
 
 test('a cópia leva a trilha seguida para um navegador limpo', async ({ page, browser, baseURL }) => {
   await seguir(page, 'Memória')
-  const copia = await exportarCopia(page)
+  const copy = await exportarCopia(page)
   const metas = await lerDoNavegador(page, 'metas')
 
   const outro = await browser.newContext({ baseURL })
   const limpo = await outro.newPage()
-  await importarCopia(limpo, copia)
+  await importarCopia(limpo, copy)
   expect(await lerDoNavegador(limpo, 'metas')).toEqual(metas)
   await limpo.goto('/review/path/concorrencia')
   await expect(limpo.getByRole('button', { name: 'Open goal' })).toBeVisible()

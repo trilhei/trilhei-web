@@ -51,7 +51,10 @@ describe('PomodoroTimer', () => {
   it('os botões acompanham a situação: Start, Pause e Restart, Resume e Restart', () => {
     renderComTimer(PomodoroTimer, tarefa)
     const botoes = () =>
-      screen.getAllByRole('button').map((botao) => botao.textContent).filter((nome) => nome !== 'Skip to break')
+      screen
+        .getAllByRole('button')
+        .map((botao) => botao.textContent)
+        .filter((nome) => nome !== 'Skip to break')
     expect(botoes()).toEqual(['Start'])
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(botoes()).toEqual(['Pause', 'Restart'])
@@ -106,7 +109,6 @@ describe('PomodoroTimer', () => {
   })
 
   describe('avisos', () => {
-
     afterEach(() => {
       document.title = 'Task Manager'
     })
@@ -125,7 +127,13 @@ describe('PomodoroTimer', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
       expect(alertas.avisar).toHaveBeenCalledTimes(1)
-      expect(alertas.avisar).toHaveBeenCalledWith({ titulo: 'Focus complete!', corpo: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.' }, expect.any(Number))
+      expect(alertas.avisar).toHaveBeenCalledWith(
+        {
+          titulo: 'Focus complete!',
+          corpo: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
+        },
+        expect.any(Number),
+      )
     })
 
     it('no fim da pausa avisa para voltar ao foco', () => {
@@ -135,7 +143,10 @@ describe('PomodoroTimer', () => {
       act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
-      expect(alertas.avisar).toHaveBeenLastCalledWith({ titulo: 'Break is over!', corpo: 'Time to focus again for 25 minutes.' }, expect.any(Number))
+      expect(alertas.avisar).toHaveBeenLastCalledWith(
+        { titulo: 'Break is over!', corpo: 'Time to focus again for 25 minutes.' },
+        expect.any(Number),
+      )
     })
 
     it('com o timer rodando, o título da aba mostra o tempo e o período', () => {

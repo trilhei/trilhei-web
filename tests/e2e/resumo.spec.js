@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { comTarefas } from './helpers'
 
-test('UC-06 e UC-10: escolher 10 minutos; o foco feito hoje aparece no resumo, com o estimado contra o feito', async ({ page }) => {
+test('UC-06 e UC-10: escolher 10 minutos; o foco feito hoje aparece no resumo, com o estimado contra o feito', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date(2026, 11, 23, 9, 0) })
   await comTarefas(page, [{ id: 'a', title: 'Relatório' }])
   await page.getByRole('listitem').getByRole('link').click()
@@ -17,7 +19,9 @@ test('UC-06 e UC-10: escolher 10 minutos; o foco feito hoje aparece no resumo, c
 
   await page.getByRole('link', { name: 'Summary', exact: true }).click()
   await expect(page.getByRole('list', { name: 'Focus time per day' })).toContainText('Wed10 min')
-  await expect(page.getByRole('list', { name: 'What you did' })).toHaveText('RelatórioCompleted, estimated 1, did 110 min')
+  await expect(page.getByRole('list', { name: 'What you did' })).toHaveText(
+    'RelatórioCompleted, estimated 1, did 110 min',
+  )
   await page.getByRole('button', { name: 'Previous week' }).click()
   await expect(page.getByText('Nothing recorded this week.')).toBeVisible()
 })
@@ -25,15 +29,24 @@ test('UC-06 e UC-10: escolher 10 minutos; o foco feito hoje aparece no resumo, c
 test('UC-12: a rotina da semana vira uma linha, e a tarefa excluída continua no resumo', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 25, 18, 0) })
   const dias = [21, 22, 23, 24, 25]
-  const em = (dia) => new Date(2026, 11, dia, 9).toISOString()
+  const em = (day) => new Date(2026, 11, day, 9).toISOString()
   await comTarefas(page, [
-    ...dias.map((dia) => ({ id: `d${dia}`, title: 'Duolingo', iscompleted: true, completedAt: em(dia), pomodorosDone: 1 })),
+    ...dias.map((day) => ({
+      id: `d${day}`,
+      title: 'Duolingo',
+      iscompleted: true,
+      completedAt: em(day),
+      pomodorosDone: 1,
+    })),
     { id: 'x', title: 'Old idea' },
   ])
-  await page.evaluate((focos) => localStorage.setItem('focos', JSON.stringify(focos)), [
-    ...dias.map((dia) => ({ id: `d${dia}:1`, taskId: `d${dia}`, title: 'Duolingo', em: em(dia), minutos: 10 })),
-    { id: 'x:1', taskId: 'x', title: 'Old idea', em: em(22) },
-  ])
+  await page.evaluate(
+    (focos) => localStorage.setItem('focos', JSON.stringify(focos)),
+    [
+      ...dias.map((day) => ({ id: `d${day}:1`, taskId: `d${day}`, title: 'Duolingo', em: em(day), minutos: 10 })),
+      { id: 'x:1', taskId: 'x', title: 'Old idea', em: em(22) },
+    ],
+  )
   await page.goto('/task/x')
   await page.getByRole('button', { name: 'Delete task' }).click()
   await page.goto('/resumo')

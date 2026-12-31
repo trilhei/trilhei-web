@@ -19,10 +19,10 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const carregar = async () => cartoes
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (segundos) => act(() => vi.advanceTimersByTime(segundos * 1000))
-const limite = () => within(screen.getByRole('group', { name: 'Time limit' }))
+const limit = () => within(screen.getByRole('group', { name: 'Time limit' }))
 const resultado = () => screen.getByRole('status', { name: 'Result' })
 
 async function abrir(preferencias) {
@@ -48,7 +48,7 @@ async function comecar(preferencias) {
 describe('tempo por questão', () => {
   it('começa desligado, sem relógio na sessão', async () => {
     await abrir({ tempo: undefined })
-    expect(limite().getByRole('radio', { name: 'Off' })).toBeChecked()
+    expect(limit().getByRole('radio', { name: 'Off' })).toBeChecked()
     clicar('Start')
     expect(screen.queryByText('30 s')).toBeNull()
     passar(300)
@@ -58,28 +58,37 @@ describe('tempo por questão', () => {
   it('a pessoa liga, vê quantos segundos terá, e o app lembra', async () => {
     await abrir({ formato: 'verdadeiro-falso' })
     expect(screen.queryByText('15 seconds per card')).toBeNull()
-    fireEvent.click(limite().getByRole('radio', { name: 'On' }))
+    fireEvent.click(limit().getByRole('radio', { name: 'On' }))
     expect(screen.getByText('15 seconds per card')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Multiple choice' }))
     expect(screen.getByText('30 seconds per card')).toBeInTheDocument()
     expect(ler('revisao_preferencias').tempo).toBe(true)
   })
 
-  it.each([['verdadeiro-falso', 15], ['alternativas', 30]])('em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo', async (formato, segundos) => {
-    await comecar({ formato })
-    expect(screen.getByText(`${segundos} s`)).toBeInTheDocument()
-    passar(segundos - 1)
-    expect(ler('revisoes')).toBeNull()
-    passar(1)
-    expect(resultado()).toHaveTextContent('Time is up')
-    expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
-    expect(screen.queryByText('Your answer')).toBeNull()
-    expect(ler('revisoes')).toBeNull()
-    passar(60)
-    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
-  })
+  it.each([
+    ['verdadeiro-falso', 15],
+    ['alternativas', 30],
+  ])(
+    'em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo',
+    async (formato, segundos) => {
+      await comecar({ formato })
+      expect(screen.getByText(`${segundos} s`)).toBeInTheDocument()
+      passar(segundos - 1)
+      expect(ler('revisoes')).toBeNull()
+      passar(1)
+      expect(resultado()).toHaveTextContent('Time is up')
+      expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
+      expect(screen.queryByText('Your answer')).toBeNull()
+      expect(ler('revisoes')).toBeNull()
+      passar(60)
+      expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
+    },
+  )
 
-  it.each([['verdadeiro-falso', 15], ['alternativas', 30]])('em %s, o cartão vencido mantém o passo, volta amanhã e se repete na sessão', async (formato, segundos) => {
+  it.each([
+    ['verdadeiro-falso', 15],
+    ['alternativas', 30],
+  ])('em %s, o cartão vencido mantém o passo, volta amanhã e se repete na sessão', async (formato, segundos) => {
     vi.setSystemTime(new Date(2027, 2, 10, 9, 0))
     const vencido = { passo: 4, proxima: '2027-03-10', ultima: '2027-02-08', vezes: 6, erros: 1 }
     cartoes = cartoes.slice(0, 1)

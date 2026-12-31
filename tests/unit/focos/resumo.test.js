@@ -5,8 +5,8 @@ const SEMANA = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12
 const em = (...partes) => new Date(...partes).toISOString()
 
 describe('diasDaSemana', () => {
-  it.each([['2026-12-21'], ['2026-12-23'], ['2026-12-27']])('%s cai na semana de segunda a domingo', (dia) => {
-    expect(diasDaSemana(dia)).toEqual(SEMANA)
+  it.each([['2026-12-21'], ['2026-12-23'], ['2026-12-27']])('%s cai na semana de segunda a domingo', (day) => {
+    expect(diasDaSemana(day)).toEqual(SEMANA)
   })
 
   it('anda entre semanas, atravessando o ano', () => {
@@ -30,15 +30,27 @@ describe('minutosPorDia', () => {
 })
 
 describe('linhasDaSemana', () => {
-  const t = (id, title, dia, extra) => ({
-    id, title, iscompleted: dia !== null, completedAt: dia && em(2026, 11, dia, 10), pomodorosEstimated: 1, pomodorosDone: 1, ...extra,
+  const t = (id, title, day, extra) => ({
+    id,
+    title,
+    iscompleted: day !== null,
+    completedAt: day && em(2026, 11, day, 10),
+    pomodorosEstimated: 1,
+    pomodorosDone: 1,
+    ...extra,
   })
-  const f = (taskId, title, dia, minutos = 10) => ({ id: `${taskId}:${dia}`, taskId, title, em: em(2026, 11, dia, 9), minutos })
+  const f = (taskId, title, day, minutos = 10) => ({
+    id: `${taskId}:${day}`,
+    taskId,
+    title,
+    em: em(2026, 11, day, 9),
+    minutos,
+  })
 
   it('reúne a rotina de mesmo título: "Duolingo, 5 vezes, 50 min"', () => {
     const dias = [21, 22, 23, 24, 25]
-    const tasks = dias.map((dia) => t(`d${dia}`, 'Duolingo', dia))
-    const focos = dias.map((dia) => f(`d${dia}`, 'Duolingo', dia))
+    const tasks = dias.map((day) => t(`d${day}`, 'Duolingo', day))
+    const focos = dias.map((day) => f(`d${day}`, 'Duolingo', day))
     expect(linhasDaSemana(tasks, focos, SEMANA)).toEqual([
       { title: 'Duolingo', vezes: 5, minutos: 50, revisao: false, excluida: false, estimados: 5, feitos: 5 },
     ])
@@ -80,6 +92,11 @@ describe('linhasDaSemana', () => {
   })
 })
 
-it.each([[0, '0 min'], [10, '10 min'], [60, '1 h'], [75, '1 h 15 min']])('%i minutos viram "%s"', (total, texto) => {
+it.each([
+  [0, '0 min'],
+  [10, '10 min'],
+  [60, '1 h'],
+  [75, '1 h 15 min'],
+])('%i minutos viram "%s"', (total, texto) => {
   expect(formatarMinutos(total)).toBe(texto)
 })

@@ -1,16 +1,16 @@
-import { DndContext, closestCenter } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import SortableItem from "./SortableItem";
-import { useSensoresDeArraste } from "./arraste";
+import { DndContext, closestCenter } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import SortableItem from './SortableItem'
+import { useSensoresDeArraste } from './arraste'
 
-export default function SortableList({ items, getLabel, onMove, renderItem, className = "", itemClassName = "" }) {
-  const sensors = useSensoresDeArraste();
+export default function SortableList({ items, getLabel, onMove, renderItem, className = '', itemClassName = '' }) {
+  const sensors = useSensoresDeArraste()
 
   function onDragEnd({ active, over }) {
-    if (!over || active.id === over.id) return;
-    const from = items.findIndex((item) => item.id === active.id);
-    const to = items.findIndex((item) => item.id === over.id);
-    onMove(from, to);
+    if (!over || active.id === over.id) return
+    const from = items.findIndex((item) => item.id === active.id)
+    const to = items.findIndex((item) => item.id === over.id)
+    onMove(from, to)
   }
 
   return (
@@ -25,5 +25,5 @@ export default function SortableList({ items, getLabel, onMove, renderItem, clas
         </ul>
       </SortableContext>
     </DndContext>
-  );
+  )
 }

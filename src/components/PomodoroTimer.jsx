@@ -1,19 +1,19 @@
-import Button from "./Button";
-import DuracaoDoFoco from "./DuracaoDoFoco";
-import SomDoFoco from "./SomDoFoco";
-import Tracos from "./Tracos";
-import { situacaoDoTimer } from "../pomodoro/avisos";
-import { mensagemDaSessao } from "../pomodoro/mensagens";
-import { duracaoDe, formatarMmSs, naoComecou, passoAtual, rotuloIniciar } from "../pomodoro/pomodoro";
-import { usePomodoro } from "../pomodoro/usePomodoro";
+import Button from './Button'
+import DuracaoDoFoco from './DuracaoDoFoco'
+import SomDoFoco from './SomDoFoco'
+import Tracos from './Tracos'
+import { situacaoDoTimer } from '../pomodoro/avisos'
+import { mensagemDaSessao } from '../pomodoro/mensagens'
+import { duracaoDe, formatarMmSs, naoComecou, passoAtual, rotuloIniciar } from '../pomodoro/pomodoro'
+import { usePomodoro } from '../pomodoro/usePomodoro'
 
-const emTelaDeToque = () => window.matchMedia?.("(pointer: coarse)").matches ?? false;
+const emTelaDeToque = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 
 export default function PomodoroTimer({ task, onMinutesChange }) {
-  const { estado, restanteMs, iniciar, pausar, reiniciar, pular, voltarAoFoco } = usePomodoro(task);
-  const concluida = task.iscompleted;
-  const emFoco = estado.periodo === "foco";
-  const parado = naoComecou(estado);
+  const { estado, restanteMs, iniciar, pausar, reiniciar, pular, voltarAoFoco } = usePomodoro(task)
+  const concluida = task.iscompleted
+  const emFoco = estado.periodo === 'foco'
+  const parado = naoComecou(estado)
 
   return (
     <section aria-label="Focus timer">
@@ -27,7 +27,7 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
         </p>
       </div>
 
-      <Tracos duracaoMs={duracaoDe(estado)} restanteMs={restanteMs} tom={emFoco ? "foco" : "descanso"} />
+      <Tracos duracaoMs={duracaoDe(estado)} restanteMs={restanteMs} tom={emFoco ? 'foco' : 'descanso'} />
 
       {emFoco && parado && !concluida && <DuracaoDoFoco minutos={task.focusMinutes} onChange={onMinutesChange} />}
 
@@ -45,7 +45,7 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
           </Button>
         ) : (
           <Button
-            variante={emFoco ? "foco" : "principal"}
+            variante={emFoco ? 'foco' : 'principal'}
             className="min-h-12 flex-1"
             disabled={concluida}
             onClick={iniciar}
@@ -66,7 +66,7 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
         disabled={concluida}
         onClick={emFoco ? pular : voltarAoFoco}
       >
-        {emFoco ? "Skip to break" : "Back to focus"}
+        {emFoco ? 'Skip to break' : 'Back to focus'}
       </Button>
 
       {emFoco && !concluida && <SomDoFoco />}
@@ -75,5 +75,5 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
         <p className="mt-2 text-sm text-tinta-fraca">Task completed. Reopen it in the list to use the timer.</p>
       )}
     </section>
-  );
+  )
 }

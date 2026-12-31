@@ -5,15 +5,15 @@ const MINIMO_PARA_EQUILIBRAR = 10
 // Ler quatro alternativas, ou lembrar sem opções, leva mais tempo que julgar uma frase
 export const segundosPorCartao = (formato) => (formato === 'verdadeiro-falso' ? 15 : 30)
 
-const inteiroAte = (limite, sorteio) => Math.floor(sorteio() * limite)
+const inteiroAte = (limit, sorteio) => Math.floor(sorteio() * limit)
 
-function embaralhar(lista, sorteio) {
-  const copia = [...lista]
-  for (let i = copia.length - 1; i > 0; i--) {
+function embaralhar(list, sorteio) {
+  const copy = [...list]
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = inteiroAte(i + 1, sorteio)
-    ;[copia[i], copia[j]] = [copia[j], copia[i]]
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
   }
-  return copia
+  return copy
 }
 
 export const nivelDe = (cartao, niveis) => niveis[cartao.id] ?? cartao.nivel
@@ -37,9 +37,9 @@ export function serveEm(formato, { tipo, alternativas }) {
   return tipo === 'alternativas'
 }
 
-export function cartoesDoDia(cartoes, { revisoes, escondidos, hoje }) {
+export function cartoesDoDia(cartoes, { revisoes, escondidos, today }) {
   return cartoes.filter(
-    ({ id, assunto }) => !escondidos.includes(assunto) && situacao(revisoes[id], hoje) === 'vencido',
+    ({ id, assunto }) => !escondidos.includes(assunto) && situacao(revisoes[id], today) === 'vencido',
   )
 }
 
@@ -61,15 +61,15 @@ function afirmacaoMostrada({ alternativas }, verdadeira, sorteio) {
   return indices[inteiroAte(indices.length, sorteio)]
 }
 
-export function montarSessao({ cartoes, revisoes, formato, quantidade, hoje, sorteio, prioridade = () => 0 }) {
+export function montarSessao({ cartoes, revisoes, formato, quantidade, today, sorteio, prioridade = () => 0 }) {
   const usaveis = cartoes.filter((cartao) => serveEm(formato, cartao))
   const grupo = (nome) =>
     embaralhar(
-      usaveis.filter(({ id }) => situacao(revisoes[id], hoje) === nome),
+      usaveis.filter(({ id }) => situacao(revisoes[id], today) === nome),
       sorteio,
     )
   // A ordenação mantém o sorteio entre cartões de mesma prioridade. Os vencidos não esperam por nível
-  const porPrioridade = (lista) => lista.toSorted((a, b) => prioridade(a) - prioridade(b))
+  const porPrioridade = (list) => list.toSorted((a, b) => prioridade(a) - prioridade(b))
   const ordenados = [...grupo('vencido'), ...porPrioridade(grupo('novo')), ...porPrioridade(grupo('treino'))]
   const escolhidos = quantidade === 0 ? ordenados : ordenados.slice(0, quantidade)
   const verdadeiras = formato === 'verdadeiro-falso' ? sortearVerdadeiras(escolhidos.length, sorteio) : []
@@ -78,7 +78,7 @@ export function montarSessao({ cartoes, revisoes, formato, quantidade, hoje, sor
     deFora: cartoes.length - usaveis.length,
     itens: escolhidos.map((cartao, i) => ({
       cartao,
-      treino: situacao(revisoes[cartao.id], hoje) === 'treino',
+      treino: situacao(revisoes[cartao.id], today) === 'treino',
       ordem: embaralhar(
         cartao.alternativas.map((_, indice) => indice),
         sorteio,

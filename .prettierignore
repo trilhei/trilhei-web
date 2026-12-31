@@ -1,0 +1,8 @@
+# Study content and documents keep the form in which they were written
+*.json
+*.md
+dist
+playwright-report
+test-results
+.specs
+.vercel

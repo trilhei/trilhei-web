@@ -49,7 +49,9 @@ const enviar = (page, conteudo) =>
 test.beforeEach(({ page }) => page.clock.install({ time: TERCA }))
 
 test.describe('CARTAO-01: cartões prontos no app', () => {
-  test('4: esconder um assunto o tira do catálogo e de "All topics", e mostrá-lo devolve o progresso', async ({ page }) => {
+  test('4: esconder um assunto o tira do catálogo e de "All topics", e mostrá-lo devolve o progresso', async ({
+    page,
+  }) => {
     await salvarNoNavegador(page, { revisoes: { [CARTAO]: registro() } })
     await page.goto('/review')
     await expect(page.getByRole('link', { name: /^Networks/ })).toContainText('1 to review')
@@ -65,17 +67,21 @@ test.describe('CARTAO-01: cartões prontos no app', () => {
     await expect(page.getByRole('link', { name: /^Networks/ })).toContainText('1 to review')
   })
 
-  test('5: a cópia leva o progresso a outro navegador, e fica a revisão mais recente de cada lado', async ({ page, browser, baseURL }) => {
+  test('5: a cópia leva o progresso a outro navegador, e fica a revisão mais recente de cada lado', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
     const antigo = registro({ ultima: '2026-12-20' })
     const novo = registro({ passo: 3, proxima: '2027-01-10', ultima: '2026-12-26', vezes: 4 })
     await salvarNoNavegador(page, { revisoes: { a: novo, b: antigo } })
-    const copia = await exportarCopia(page)
+    const copy = await exportarCopia(page)
 
     const contexto = await browser.newContext({ baseURL })
     const outra = await contexto.newPage()
     await outra.clock.install({ time: TERCA })
     await salvarNoNavegador(outra, { revisoes: { a: antigo, b: novo } })
-    await importarCopia(outra, copia)
+    await importarCopia(outra, copy)
     await expect.poll(() => lerDoNavegador(outra, 'revisoes')).toEqual({ a: novo, b: novo })
     await contexto.close()
   })
@@ -134,7 +140,9 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
     expect((await cartaoDaTela(page)).nivel).toBe('intermediario')
 
     const revisoes = await lerDoNavegador(page, 'revisoes')
-    const erradas = Object.fromEntries(Object.entries(revisoes).map(([id, dados]) => [id, { ...dados, passo: 0, erros: 1 }]))
+    const erradas = Object.fromEntries(
+      Object.entries(revisoes).map(([id, dados]) => [id, { ...dados, passo: 0, erros: 1 }]),
+    )
     await salvarNoNavegador(page, { revisoes: erradas })
     await page.goto('/review/redes')
     await expect(page.getByText('Your level in Networks: Beginner')).toBeVisible()
@@ -142,7 +150,9 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
 })
 
 test.describe('CARTAO-03: sessão de revisão', () => {
-  test('4, 7 e 10: o erro explica tudo, volta no fim da sessão, fica para amanhã e aparece no resumo', async ({ page }) => {
+  test('4, 7 e 10: o erro explica tudo, volta no fim da sessão, fica para amanhã e aparece no resumo', async ({
+    page,
+  }) => {
     const total = await prepararRevisao(page, { tema: 'DNS', formato: 'alternativas' })
     await comecar(page)
     const errado = await cartaoDaTela(page)
@@ -167,7 +177,9 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     await proximo(page)
 
     await expect(page.getByText(`${total - 1} of ${total} right the first time`)).toBeVisible()
-    await expect(page.getByRole('list', { name: 'Worth reading again' })).toContainText(errado.pergunta.replaceAll('`', ''))
+    await expect(page.getByRole('list', { name: 'Worth reading again' })).toContainText(
+      errado.pergunta.replaceAll('`', ''),
+    )
     expect((await lerDoNavegador(page, 'revisoes'))[errado.id]).toMatchObject({ proxima: AMANHA, vezes: 1 })
   })
 
@@ -272,8 +284,8 @@ test.describe('CARTAO-04: tempo por questão', () => {
 
   test('7: com o app fora da tela, o tempo para', async ({ page }) => {
     const mostrar = (visivel) =>
-      page.evaluate((valor) => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => !valor })
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => !value })
         document.dispatchEvent(new Event('visibilitychange'))
       }, visivel)
     await prepararRevisao(page, { formato: 'verdadeiro-falso' })
@@ -289,7 +301,9 @@ test.describe('CARTAO-04: tempo por questão', () => {
 })
 
 test.describe('CARTAO-05: trazer os próprios cartões', () => {
-  test('3, 4 e 9: importar atualiza o texto, mantém a data mais recente e não troca um cartão pronto', async ({ page }) => {
+  test('3, 4 e 9: importar atualiza o texto, mantém a data mais recente e não troca um cartão pronto', async ({
+    page,
+  }) => {
     const cartao = { id: 'meu', assunto: 'Docker', pergunta: 'Old question?', resposta: 'Yes' }
     await salvarNoNavegador(page, { revisoes: { meu: registro({ passo: 3, proxima: '2027-01-20', ultima: HOJE }) } })
     await page.goto('/cards')
@@ -312,8 +326,16 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
 
   test('5 e 8: avisa o que ficou de fora e o que está sem explicação', async ({ page }) => {
     await page.goto('/cards')
-    const alternativas = [{ texto: 'Yes', certa: true }, { texto: 'No', certa: false, motivo: 'It is.' }]
-    await enviar(page, { cartoes: [{ id: 'a', assunto: 'Go', pergunta: 'Is it?', alternativas }, { id: 'b', assunto: 'Go' }] })
+    const alternativas = [
+      { texto: 'Yes', certa: true },
+      { texto: 'No', certa: false, motivo: 'It is.' },
+    ]
+    await enviar(page, {
+      cartoes: [
+        { id: 'a', assunto: 'Go', pergunta: 'Is it?', alternativas },
+        { id: 'b', assunto: 'Go' },
+      ],
+    })
     await expect(page.getByText('1 new, 0 changed, 0 repeated.')).toBeVisible()
     await expect(page.getByText('1 was left out, with no question or no answer.')).toBeVisible()
     await expect(page.getByText('1 card with an answer that has no explanation.')).toBeVisible()
@@ -335,9 +357,9 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     await page.getByRole('button', { name: 'Import' }).click()
     await expect(page.getByText('Cards imported.')).toBeVisible()
     const antes = await lerDoNavegador(page, 'cartoes')
-    const copia = await exportarCopia(page)
+    const copy = await exportarCopia(page)
     await page.evaluate(() => localStorage.clear())
-    await importarCopia(page, copia)
+    await importarCopia(page, copy)
     await expect.poll(() => lerDoNavegador(page, 'cartoes')).toEqual(antes)
   })
 

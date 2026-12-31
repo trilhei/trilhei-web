@@ -1,0 +1,101 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, normalize } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const CODE = /\.(js|jsx|ts|tsx)$/
+
+const ALLOWED = {
+  page: ['page', 'component', 'state', 'rule', 'base'],
+  component: ['component', 'state', 'rule', 'base'],
+  state: ['state', 'storage', 'rule', 'base'],
+  storage: ['storage', 'rule', 'base'],
+  rule: ['rule', 'base'],
+  base: ['base'],
+}
+
+const PAGES = ['router', 'main', 'AppProviders']
+
+// Files that talk to storage or to the browser
+const STORAGE = [
+  'tasks/storage',
+  'metas/storage',
+  'focos/storage',
+  'pomodoro/storage',
+  'pomodoro/alertas',
+  'cards/storage',
+  'sons/preferencia',
+  'sons/tocador',
+  'tema/tema',
+  'backup/aviso',
+  'pwa/atualizacao',
+]
+
+// This list only goes down. The last one stays: undoing needs a dialog
+const EXCEPTIONS = [
+  'backup/backup -> cards/storage',
+  'cards/importar -> cards/storage',
+  'components/AvisoNovaVersao -> pwa/atualizacao',
+  'components/EscolhaDeCores -> tema/tema',
+  'components/SeusDados -> backup/aviso',
+  'components/SeusDados -> cards/storage',
+  'components/SeusDados -> focos/storage',
+  'components/SeusDados -> metas/storage',
+  'components/SeusDados -> tasks/storage',
+  'components/SomDoFoco -> sons/preferencia',
+  'components/review/EstudoDoAssunto -> cards/storage',
+  'components/review/ImportarCartoes -> cards/storage',
+  'components/review/RevisaoDoDia -> cards/storage',
+  'components/review/SessaoDeCartoes -> cards/storage',
+  'pages/CardsPage -> cards/storage',
+  'pages/PathPage -> cards/storage',
+  'pages/ReviewPage -> cards/storage',
+  'pages/SummaryPage -> focos/storage',
+  'tasks/DesfazerProvider -> components/PerguntaDeRevisao',
+]
+
+const files = readdirSync('src', { recursive: true })
+  .map(String)
+  .filter((file) => CODE.test(file))
+  .map((file) => ({ name: file.replace(CODE, ''), text: readFileSync(join('src', file), 'utf8') }))
+
+const byName = new Map(files.map((file) => [file.name, file]))
+
+function layerOf({ name, text }) {
+  if (name.startsWith('lib/') || name.startsWith('hooks/')) return 'base'
+  if (name.startsWith('pages/') || PAGES.includes(name)) return 'page'
+  if (name.startsWith('components/')) return 'component'
+  if (STORAGE.includes(name)) return 'storage'
+  return /from 'react'/.test(text) ? 'state' : 'rule'
+}
+
+function importsOf({ name, text }) {
+  return [...text.matchAll(/(?:from|import) '(\.[^']+|@\/[^']+)'/g)]
+    .map(([, path]) => (path.startsWith('@/') ? path.slice(2) : normalize(join(name, '..', path))))
+    .map((path) => byName.get(path))
+    .filter((file) => file !== undefined)
+}
+
+const forbidden = files.flatMap((file) =>
+  importsOf(file)
+    .filter((target) => !ALLOWED[layerOf(file)].includes(layerOf(target)))
+    .map((target) => `${file.name} -> ${target.name}`),
+)
+
+describe('layers', () => {
+  it('COM-02.1 WEB-05.1: a file only imports the layers below it', () => {
+    expect(forbidden.filter((item) => !EXCEPTIONS.includes(item))).toEqual([])
+  })
+
+  it('WEB-05.2: an exception that was solved leaves the list', () => {
+    expect(EXCEPTIONS.filter((item) => !forbidden.includes(item))).toEqual([])
+  })
+
+  it('every file of the storage layer exists', () => {
+    expect(STORAGE.filter((name) => !byName.has(name))).toEqual([])
+  })
+
+  it('a rule does not use the browser or the clock', () => {
+    const uses = /\b(window|document|localStorage|navigator)\.|\bDate\.now\(|\bnew Date\(\)/
+    expect(files.filter((file) => layerOf(file) === 'rule' && uses.test(file.text)).map(({ name }) => name)).toEqual([])
+  })
+})

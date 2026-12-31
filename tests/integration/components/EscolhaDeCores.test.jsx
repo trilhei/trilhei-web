@@ -39,7 +39,9 @@ describe('escolha de cores', () => {
   it('a troca feita em outra aba aparece aqui', () => {
     renderApp('/')
     act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { storageArea: localStorage, key: 'tema', newValue: '"escuro"' }))
+      window.dispatchEvent(
+        new StorageEvent('storage', { storageArea: localStorage, key: 'tema', newValue: '"escuro"' }),
+      )
     })
     expect(doApp()).toBe('escuro')
   })

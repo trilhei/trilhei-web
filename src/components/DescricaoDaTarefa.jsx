@@ -1,22 +1,22 @@
-import { useState } from "react";
-import { FOLHA } from "./folha";
-import { LIMITES } from "../tasks/model";
+import { useState } from 'react'
+import { FOLHA } from './folha'
+import { LIMITES } from '../tasks/model'
 
-const TEXTO = "col-start-1 row-start-1 whitespace-pre-wrap break-words text-base";
+const TEXTO = 'col-start-1 row-start-1 whitespace-pre-wrap break-words text-base'
 
 export default function DescricaoDaTarefa({ description, onChange }) {
-  const [edicao, setEdicao] = useState(null);
-  const texto = edicao?.texto ?? description;
+  const [edicao, setEdicao] = useState(null)
+  const texto = edicao?.texto ?? description
 
   function handleChange(event) {
-    setEdicao({ antes: edicao?.antes ?? description, texto: event.target.value });
-    onChange(event.target.value);
+    setEdicao({ antes: edicao?.antes ?? description, texto: event.target.value })
+    onChange(event.target.value)
   }
 
   function handleKeyDown(event) {
-    if (event.key !== "Escape") return;
-    if (edicao) onChange(edicao.antes);
-    event.currentTarget.blur();
+    if (event.key !== 'Escape') return
+    if (edicao) onChange(edicao.antes)
+    event.currentTarget.blur()
   }
 
   return (
@@ -36,5 +36,5 @@ export default function DescricaoDaTarefa({ description, onChange }) {
         className={`${TEXTO} block w-full resize-none overflow-hidden bg-transparent p-0 text-tinta outline-none placeholder:text-tinta-fraca`}
       />
     </label>
-  );
+  )
 }

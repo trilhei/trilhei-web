@@ -6,7 +6,11 @@ const titulos = async (page) => (await tarefasSalvas(page)).map((t) => t.title)
 
 test.describe('dados protegidos', () => {
   test('excluir e desfazer devolve a tarefa à mesma posição, mesmo depois de recarregar', async ({ page }) => {
-    await comTarefas(page, [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }])
+    await comTarefas(page, [
+      { id: 'a', title: 'A' },
+      { id: 'b', title: 'B' },
+      { id: 'c', title: 'C' },
+    ])
     await excluir(page, 'B')
     await expect(cartao(page, 'B')).toBeHidden()
     await page.getByRole('button', { name: 'Undo' }).click()
@@ -15,11 +19,19 @@ test.describe('dados protegidos', () => {
   })
 
   test('a cópia exportada recupera a lista em um navegador limpo', async ({ page, browser, baseURL }) => {
-    const lista = [
-      { id: 'a', title: 'Relatório', description: 'Linha 1\nLinha 2', priority: 'alta', pomodorosEstimated: 4, pomodorosDone: 2, subtasks: [{ id: 's', title: 'Dados', done: true }] },
+    const list = [
+      {
+        id: 'a',
+        title: 'Relatório',
+        description: 'Linha 1\nLinha 2',
+        priority: 'alta',
+        pomodorosEstimated: 4,
+        pomodorosDone: 2,
+        subtasks: [{ id: 's', title: 'Dados', done: true }],
+      },
       { id: 'b', title: '<img src=x onerror="window.__xss=1">', iscompleted: true },
     ]
-    await comTarefas(page, lista)
+    await comTarefas(page, list)
     const antes = await tarefasSalvas(page)
     await page.getByRole('button', { name: 'Settings' }).click()
     const baixando = page.waitForEvent('download')
@@ -30,7 +42,9 @@ test.describe('dados protegidos', () => {
     const limpo = await outro.newPage()
     await limpo.goto('/')
     await limpo.getByRole('button', { name: 'Settings' }).click()
-    await limpo.getByLabel('Import').setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(texto) })
+    await limpo
+      .getByLabel('Import')
+      .setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(texto) })
     await limpo.getByRole('button', { name: 'Replace' }).click()
     await limpo.getByRole('button', { name: 'Yes, replace all' }).click()
     await expect(limpo.getByText('Backup imported.')).toBeVisible()

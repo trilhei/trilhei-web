@@ -28,10 +28,10 @@ function rosa(sortear) {
 // Cada valor parte do anterior, o que derruba 6 dB por oitava
 function marrom(sortear) {
   const proximo = branco(sortear)
-  let valor = 0
+  let value = 0
   return () => {
-    valor = (valor + 0.02 * proximo()) / 1.02
-    return valor
+    value = (value + 0.02 * proximo()) / 1.02
+    return value
   }
 }
 
@@ -42,12 +42,12 @@ export const TIPOS_DE_RUIDO = Object.keys(FONTES)
 function nivelar(amostras) {
   let soma = 0
   let pico = 0
-  for (const valor of amostras) {
-    soma += valor * valor
-    pico = Math.max(pico, Math.abs(valor))
+  for (const value of amostras) {
+    soma += value * value
+    pico = Math.max(pico, Math.abs(value))
   }
   const ganho = Math.min(VOLUME_MEDIO / Math.sqrt(soma / amostras.length), PICO_MAXIMO / pico)
-  return amostras.map((valor) => valor * ganho)
+  return amostras.map((value) => value * ganho)
 }
 
 export function gerarRuido(tipo, { taxa, segundos = 10, sortear = Math.random }) {

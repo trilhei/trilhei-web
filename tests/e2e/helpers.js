@@ -6,7 +6,7 @@ const semCrases = (texto) => texto.replaceAll('`', '')
 
 export async function comTarefas(page, tarefas) {
   await page.goto('/')
-  await page.evaluate((lista) => localStorage.setItem('tasks', JSON.stringify(lista)), tarefas)
+  await page.evaluate((list) => localStorage.setItem('tasks', JSON.stringify(list)), tarefas)
   await page.reload()
 }
 
@@ -22,12 +22,12 @@ export async function excluir(page, titulo) {
 export async function arrastarComMouse(page, alca, destino) {
   await destino.scrollIntoViewIfNeeded()
   await alca.scrollIntoViewIfNeeded()
-  const de = await alca.boundingBox()
+  const from = await alca.boundingBox()
   const para = await destino.boundingBox()
-  await page.mouse.move(de.x + de.width / 2, de.y + de.height / 2)
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  const sentido = para.y < de.y ? -1 : 1
-  await page.mouse.move(de.x + de.width / 2, de.y + de.height / 2 + 10 * sentido, { steps: 5 })
+  const sentido = para.y < from.y ? -1 : 1
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 10 * sentido, { steps: 5 })
   await page.mouse.move(para.x + para.width / 2, para.y + para.height / 2, { steps: 15 })
   await page.mouse.up()
 }
@@ -49,9 +49,9 @@ export async function levarAte(page, destino, fracao = 0.5) {
 export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } = {}) {
   await destino.scrollIntoViewIfNeeded()
   await alca.scrollIntoViewIfNeeded()
-  const de = await alca.boundingBox()
+  const from = await alca.boundingBox()
   const para = await destino.boundingBox()
-  const inicio = { x: de.x + de.width / 2, y: de.y + de.height / 2 }
+  const inicio = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
   const fim = { x: para.x + para.width / 2, y: para.y + para.height / 2 }
   const alvo = await alca.elementHandle()
 
@@ -62,7 +62,11 @@ export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } 
         const toque = { identifier: 1, target: el, clientX: x, clientY: y }
         const ativos = tipo === 'touchend' ? [] : [toque]
         const evento = new TouchEvent(tipo, { bubbles: true, cancelable: true })
-        for (const [lista, value] of Object.entries({ touches: ativos, targetTouches: ativos, changedTouches: [toque] })) {
+        for (const [lista, value] of Object.entries({
+          touches: ativos,
+          targetTouches: ativos,
+          changedTouches: [toque],
+        })) {
           Object.defineProperty(evento, lista, { value })
         }
         el.dispatchEvent(evento)
@@ -84,16 +88,21 @@ export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } 
 
 export async function prepararRevisao(page, { tema = '', formato }) {
   await page.goto('/review')
-  await page.evaluate((valor) => localStorage.setItem('revisao_preferencias', JSON.stringify(valor)), { formato })
+  await page.evaluate((value) => localStorage.setItem('revisao_preferencias', JSON.stringify(value)), { formato })
   await page.goto('/review/redes')
-  await page.getByRole('group', { name: 'Theme' }).getByText(tema || 'All themes', { exact: true }).click()
+  await page
+    .getByRole('group', { name: 'Theme' })
+    .getByText(tema || 'All themes', { exact: true })
+    .click()
   return REDES.filter((cartao) => tema === '' || cartao.tema === tema).length
 }
 
 export async function cartaoDaTela(page) {
   const naTela = await page.getByRole('heading', { level: 2 }).textContent()
   const igual = (texto) => texto !== undefined && semCrases(texto) === naTela
-  return REDES.find(({ pergunta, alternativas }) => igual(pergunta) || alternativas.some(({ afirmacao }) => igual(afirmacao)))
+  return REDES.find(
+    ({ pergunta, alternativas }) => igual(pergunta) || alternativas.some(({ afirmacao }) => igual(afirmacao)),
+  )
 }
 
 export async function respostaCerta(page, formato) {
@@ -107,11 +116,11 @@ export async function respostaCerta(page, formato) {
 export async function salvarNoNavegador(page, dados) {
   await page.goto('/')
   await page.evaluate((itens) => {
-    for (const [chave, valor] of Object.entries(itens)) localStorage.setItem(chave, JSON.stringify(valor))
+    for (const [key, value] of Object.entries(itens)) localStorage.setItem(key, JSON.stringify(value))
   }, dados)
 }
 
-export const lerDoNavegador = (page, chave) => page.evaluate((nome) => JSON.parse(localStorage.getItem(nome)), chave)
+export const lerDoNavegador = (page, key) => page.evaluate((nome) => JSON.parse(localStorage.getItem(nome)), key)
 
 export async function exportarCopia(page) {
   await page.goto('/')

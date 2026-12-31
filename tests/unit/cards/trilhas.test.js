@@ -17,13 +17,16 @@ beforeAll(async () => {
 })
 
 const trilha = trilhaPorId('concorrencia')
-const doTema = (id) => cartoes.filter(({ assunto, tema }) => assunto === conceitoPorId(id).assunto && tema === conceitoPorId(id).tema)
+const doTema = (id) =>
+  cartoes.filter(({ assunto, tema }) => assunto === conceitoPorId(id).assunto && tema === conceitoPorId(id).tema)
 // passo 0 quer dizer que a última revisão foi um erro
 const respondidos = (id, acertos, erros = 0) =>
   Object.fromEntries(
-    doTema(id).slice(0, acertos + erros).map((cartao, i) => [cartao.id, { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 }]),
+    doTema(id)
+      .slice(0, acertos + erros)
+      .map((cartao, i) => [cartao.id, { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 }]),
   )
-const situacao = (id, revisoes, lista = cartoes) => situacaoDoConceito(conceitoPorId(id), lista, revisoes)
+const situacao = (id, revisoes, list = cartoes) => situacaoDoConceito(conceitoPorId(id), list, revisoes)
 const sugerido = (revisoes) => conceitoSugerido(trilha, { cartoes, revisoes })?.id
 
 describe('conteúdo das trilhas', () => {
@@ -31,7 +34,12 @@ describe('conteúdo das trilhas', () => {
     expect(TRILHAS).toHaveLength(1)
     expect(trilha.nome).toBe('Concurrency in practice')
     expect(trilha.conceitos.map(({ tema }) => tema)).toEqual([
-      'Processos e threads', 'Memória', 'Concorrência', 'Tarefas ao mesmo tempo', 'Transações', 'Falhas entre serviços',
+      'Processos e threads',
+      'Memória',
+      'Concorrência',
+      'Tarefas ao mesmo tempo',
+      'Transações',
+      'Falhas entre serviços',
     ])
   })
 
@@ -96,7 +104,9 @@ describe('conceitoSugerido', () => {
     }
 
     it('é a próxima etapa pendente da meta, na ordem dela', () => {
-      expect(seguindo(doConceito('so-memoria', HOJE), doConceito('eng-falhas'), doConceito('py-tarefas'))).toBe('eng-falhas')
+      expect(seguindo(doConceito('so-memoria', HOJE), doConceito('eng-falhas'), doConceito('py-tarefas'))).toBe(
+        'eng-falhas',
+      )
       expect(seguindo(doConceito('so-memoria'), doConceito('eng-falhas'))).toBe('so-memoria')
     })
 

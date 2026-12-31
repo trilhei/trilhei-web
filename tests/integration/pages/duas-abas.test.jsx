@@ -7,12 +7,12 @@ import { alertasFalsos } from '../../helpers/alertas'
 const tarefa = (id, extra = {}) => ({ id, title: `Tarefa ${id}`, ...extra })
 const alertas = alertasFalsos()
 
-function outraAbaGrava(chave, valor) {
-  const texto = typeof valor === 'string' || valor === null ? valor : JSON.stringify(valor)
-  if (texto === null) localStorage.removeItem(chave)
-  else localStorage.setItem(chave, texto)
+function outraAbaGrava(key, value) {
+  const texto = typeof value === 'string' || value === null ? value : JSON.stringify(value)
+  if (texto === null) localStorage.removeItem(key)
+  else localStorage.setItem(key, texto)
   act(() => {
-    window.dispatchEvent(new StorageEvent('storage', { key: chave, newValue: texto, storageArea: localStorage }))
+    window.dispatchEvent(new StorageEvent('storage', { key: key, newValue: texto, storageArea: localStorage }))
   })
 }
 
@@ -39,15 +39,16 @@ describe('duas abas', () => {
     expect(screen.getByRole('complementary', { name: 'In progress' })).toHaveTextContent('Tarefa A')
   })
 
-  it.each([['texto quebrado', '{x'], ['objeto no lugar da lista', { a: 1 }], ['chave apagada', null]])(
-    'ignora valor inválido de outra aba: %s',
-    (_, valor) => {
-      renderApp('/', { alertas })
-      outraAbaGrava('tasks', valor)
-      expect(screen.getByText('Tarefa A')).toBeInTheDocument()
-      expect(localStorage.getItem('tasks_backup')).toBeNull()
-    },
-  )
+  it.each([
+    ['texto quebrado', '{x'],
+    ['objeto no lugar da lista', { a: 1 }],
+    ['chave apagada', null],
+  ])('ignora valor inválido de outra aba: %s', (_, value) => {
+    renderApp('/', { alertas })
+    outraAbaGrava('tasks', value)
+    expect(screen.getByText('Tarefa A')).toBeInTheDocument()
+    expect(localStorage.getItem('tasks_backup')).toBeNull()
+  })
 
   it('receber da outra aba não muda o texto salvo, então as abas não ficam respondendo uma à outra', () => {
     renderApp('/', { alertas })
@@ -59,13 +60,13 @@ describe('duas abas', () => {
   })
 
   it('ao fechar o app, para de ouvir a outra aba', () => {
-    const ouvir = vi.spyOn(window, 'addEventListener')
+    const listen = vi.spyOn(window, 'addEventListener')
     const parar = vi.spyOn(window, 'removeEventListener')
     const { unmount } = renderApp('/', { alertas })
     unmount()
     const contar = (espia) => espia.mock.calls.filter(([tipo]) => tipo === 'storage').length
-    expect(contar(ouvir)).toBeGreaterThan(0)
-    expect(contar(parar)).toBe(contar(ouvir))
+    expect(contar(listen)).toBeGreaterThan(0)
+    expect(contar(parar)).toBe(contar(listen))
   })
 })
 
@@ -75,10 +76,10 @@ describe('falha ao salvar', () => {
     let cheio = false
     const dados = new Map([['tasks', JSON.stringify([tarefa('A')])]])
     const storage = {
-      getItem: (chave) => dados.get(chave) ?? null,
-      setItem: (chave, valor) => {
+      getItem: (key) => dados.get(key) ?? null,
+      setItem: (key, value) => {
         if (cheio) throw new Error('QuotaExceeded')
-        dados.set(chave, valor)
+        dados.set(key, value)
       },
     }
     renderApp('/', { alertas, storage })

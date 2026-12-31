@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { AppProviders } from '@/AppProviders'
 import { carregarProntos } from '@/cards/catalogo'
 import { PREFERENCIAS_PADRAO } from '@/cards/storage'
-import { diaLocal } from '@/lib/datas'
+import { localDay } from '@/lib/dates'
 import ReviewPage from '@/pages/ReviewPage'
 import { renderApp } from '../../helpers/renderApp'
 
@@ -16,10 +16,11 @@ beforeAll(async () => {
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
-const ler = (chave) => JSON.parse(localStorage.getItem(chave))
+const ler = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
-const preferir = (extra) => localStorage.setItem('revisao_preferencias', JSON.stringify({ ...PREFERENCIAS_PADRAO, ...extra }))
+const preferir = (extra) =>
+  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...PREFERENCIAS_PADRAO, ...extra }))
 const pergunta = () => screen.getByRole('heading', { level: 2 })
 const sem = (texto) => texto.replaceAll('`', '')
 const naTela = (texto) => sem(texto) === pergunta().textContent
@@ -63,7 +64,7 @@ async function comecar({ assunto, ...preferencias }) {
 
 describe('início da revisão', () => {
   it('o catálogo mostra um bloco por assunto, com a quantidade e o que vence hoje', async () => {
-    const registro = { passo: 1, proxima: diaLocal(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
+    const registro = { passo: 1, proxima: localDay(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
     localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': registro }))
     await abrirCatalogo()
     const blocos = within(screen.getByRole('list', { name: 'Topics' })).getAllByRole('link')
@@ -93,7 +94,10 @@ describe('início da revisão', () => {
     expect(screen.queryByRole('button', { name: 'Hide this topic' })).toBeNull()
   })
 
-  it.each([['que não existe', 'cobol', []], ['escondido', 'git', ['git']]])('o endereço de um assunto %s volta ao catálogo', async (_, assunto, escondidos) => {
+  it.each([
+    ['que não existe', 'cobol', []],
+    ['escondido', 'git', ['git']],
+  ])('o endereço de um assunto %s volta ao catálogo', async (_, assunto, escondidos) => {
     preferir({ escondidos })
     const { router } = renderApp(`/review/${assunto}`)
     await screen.findByRole('link', { name: /^All topics/ })
@@ -112,7 +116,12 @@ describe('início da revisão', () => {
     await abrir('redes')
     const temas = within(screen.getByRole('group', { name: 'Theme' }))
     expect(temas.getAllByRole('radio').map((el) => el.closest('label').textContent)).toEqual([
-      'All themes30', 'Camadas4', 'IP e sub-redes7', 'TCP e UDP6', 'DNS5', 'HTTP e HTTPS8',
+      'All themes30',
+      'Camadas4',
+      'IP e sub-redes7',
+      'TCP e UDP6',
+      'DNS5',
+      'HTTP e HTTPS8',
     ])
     expect(opcao('All themes')).toBeChecked()
   })
@@ -161,8 +170,8 @@ describe('início da revisão', () => {
   })
 
   it('usa o singular e diz quantos vencem hoje', async () => {
-    const hoje = diaLocal(Date.now())
-    const registro = { passo: 1, proxima: hoje, ultima: '2020-01-01', vezes: 1, erros: 0 }
+    const today = localDay(Date.now())
+    const registro = { passo: 1, proxima: today, ultima: '2020-01-01', vezes: 1, erros: 0 }
     localStorage.setItem('revisoes', JSON.stringify({ 'fs01-07': registro }))
     preferir({ nivel: 'avancado' })
     await abrir('web')
@@ -260,23 +269,25 @@ describe('tema pelo endereço', () => {
     expect(cartaoDaTela().tema).toBe('Transações')
   })
 
-  it.each([['da trilha', PELA_TRILHA, '/review/path/concorrencia'], ['de Review', 'banco?concept=bd-transacoes', '/review'], ['de uma trilha que não existe', 'banco?concept=bd-transacoes&path=outra', '/review']])(
-    'quem veio %s volta para lá',
-    async (_, endereco, destino) => {
-      const { router } = await abrir(endereco)
-      await userEvent.click(botao('Back'))
-      expect(router.state.location.pathname).toBe(destino)
-    },
-  )
+  it.each([
+    ['da trilha', PELA_TRILHA, '/review/path/concorrencia'],
+    ['de Review', 'banco?concept=bd-transacoes', '/review'],
+    ['de uma trilha que não existe', 'banco?concept=bd-transacoes&path=outra', '/review'],
+  ])('quem veio %s volta para lá', async (_, endereco, destino) => {
+    const { router } = await abrir(endereco)
+    await userEvent.click(botao('Back'))
+    expect(router.state.location.pathname).toBe(destino)
+  })
 
-  it.each([['não existe', 'banco?concept=nada'], ['é de outro assunto', 'banco?concept=so-memoria'], ['vem com todos os assuntos', 'all?concept=so-memoria']])(
-    'um conceito que %s é ignorado',
-    async (_, endereco) => {
-      await abrir(endereco)
-      expect(screen.queryByRole('radio', { name: 'All themes' })?.checked ?? true).toBe(true)
-      expect(screen.getByText(endereco.startsWith('all') ? '665 cards' : '30 cards')).toBeInTheDocument()
-    },
-  )
+  it.each([
+    ['não existe', 'banco?concept=nada'],
+    ['é de outro assunto', 'banco?concept=so-memoria'],
+    ['vem com todos os assuntos', 'all?concept=so-memoria'],
+  ])('um conceito que %s é ignorado', async (_, endereco) => {
+    await abrir(endereco)
+    expect(screen.queryByRole('radio', { name: 'All themes' })?.checked ?? true).toBe(true)
+    expect(screen.getByText(endereco.startsWith('all') ? '665 cards' : '30 cards')).toBeInTheDocument()
+  })
 
   it('pela trilha, um assunto escondido abre para estudar e continua escondido', async () => {
     preferir({ escondidos: ['banco'] })
@@ -302,7 +313,10 @@ describe('base que ajuda', () => {
   const base = (name) => screen.getByRole('link', { name })
   const firmar = (tema) => {
     const registro = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
-    localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, registro]))))
+    localStorage.setItem(
+      'revisoes',
+      JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, registro]))),
+    )
   }
   async function terminar(certas) {
     await userEvent.click(botao('Start'))
@@ -471,10 +485,10 @@ describe('responder', () => {
     }
     expect(screen.getByRole('heading', { name: 'Session complete' })).toHaveFocus()
     expect(screen.getByText('1 of 2 right the first time')).toBeInTheDocument()
-    const lista = screen.getByRole('list', { name: 'Worth reading again' })
-    expect(within(lista).getAllByRole('listitem')).toHaveLength(1)
-    expect(lista).toHaveTextContent(sem(errado.pergunta))
-    expect(lista).toHaveTextContent(sem(certaDe(errado).motivo))
+    const list = screen.getByRole('list', { name: 'Worth reading again' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    expect(list).toHaveTextContent(sem(errado.pergunta))
+    expect(list).toHaveTextContent(sem(certaDe(errado).motivo))
     expect(ler('revisoes')[errado.id]).toMatchObject({ passo: 0, vezes: 1, erros: 1 })
     await userEvent.click(botao('New session'))
     expect(botao('Start')).toBeInTheDocument()

@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const tocadorFalso = () => ({ tocar: vi.fn(), parar: vi.fn(), mudarVolume: vi.fn(), acordar: vi.fn(), abaixar: vi.fn() })
+const tocadorFalso = () => ({
+  tocar: vi.fn(),
+  parar: vi.fn(),
+  mudarVolume: vi.fn(),
+  acordar: vi.fn(),
+  abaixar: vi.fn(),
+})
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
 const ultimo = ({ tocar, parar }) => {
@@ -106,10 +112,22 @@ describe('ruído durante o foco', () => {
   })
 
   it('reaberto com o foco rodando, o primeiro toque acorda o som', async () => {
-    const agora = Date.now()
+    const now = Date.now()
     localStorage.setItem(
       'pomodoro',
-      JSON.stringify({ ativa: 'a', porTarefa: { a: { periodo: 'foco', rodando: true, fimEm: agora + 200_000, restanteMs: 300_000, focosConcluidos: 0, minutos: 5 } } }),
+      JSON.stringify({
+        ativa: 'a',
+        porTarefa: {
+          a: {
+            periodo: 'foco',
+            rodando: true,
+            fimEm: now + 200_000,
+            restanteMs: 300_000,
+            focosConcluidos: 0,
+            minutos: 5,
+          },
+        },
+      }),
     )
     const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
     expect(ultimo(tocador)).toBe('rosa')

@@ -4,7 +4,14 @@ import { extname, join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { tarefasSalvas } from './helpers'
 
-const TIPOS = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const TIPOS = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+}
 
 async function servirBuild() {
   let sufixo = ''
@@ -12,8 +19,12 @@ async function servirBuild() {
     const caminho = new URL(pedido.url, 'http://x').pathname
     const arquivo = extname(caminho) ? caminho : '/index.html'
     const conteudo = await readFile(join('dist', arquivo)).catch(() => null)
-    resposta.writeHead(conteudo ? 200 : 404, { 'Content-Type': TIPOS[extname(arquivo)] ?? 'text/plain', 'Cache-Control': 'no-cache' })
-    if (arquivo === '/sw.js') resposta.end(conteudo.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
+    resposta.writeHead(conteudo ? 200 : 404, {
+      'Content-Type': TIPOS[extname(arquivo)] ?? 'text/plain',
+      'Cache-Control': 'no-cache',
+    })
+    if (arquivo === '/sw.js')
+      resposta.end(conteudo.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
     else if (arquivo === '/index.html') resposta.end(conteudo.toString().replace('</title>', `${sufixo}</title>`))
     else resposta.end(conteudo ?? '')
   })
@@ -21,13 +32,20 @@ async function servirBuild() {
   return {
     url: `http://localhost:${servidor.address().port}`,
     publicar: (novo) => (sufixo = novo),
-    fechar: () => new Promise((pronto) => { servidor.close(pronto); servidor.closeAllConnections() }),
+    fechar: () =>
+      new Promise((pronto) => {
+        servidor.close(pronto)
+        servidor.closeAllConnections()
+      }),
   }
 }
 
 const pronto = (page) => page.waitForFunction(() => navigator.serviceWorker.controller !== null)
 
-test('depois da primeira visita, abre sem internet com as tarefas salvas, até direto nos detalhes', async ({ page, context }) => {
+test('depois da primeira visita, abre sem internet com as tarefas salvas, até direto nos detalhes', async ({
+  page,
+  context,
+}) => {
   await page.goto('/')
   await pronto(page)
   await page.getByLabel('Task title').fill('Sem sinal')

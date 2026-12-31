@@ -11,7 +11,7 @@ export function useCartoes(carregar, storage) {
     if (cartoes !== null || falhou) return undefined
     let ativo = true
     carregar().then(
-      (lista) => ativo && setEstado({ cartoes: comOsDaPessoa(lista, storage), falhou: false }),
+      (list) => ativo && setEstado({ cartoes: comOsDaPessoa(list, storage), falhou: false }),
       (erro) => {
         console.error('Não foi possível carregar os cartões.', erro)
         if (ativo) setEstado({ cartoes: null, falhou: true })

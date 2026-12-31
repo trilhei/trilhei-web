@@ -1,9 +1,9 @@
-import { diaLocal, ehDiaValido } from '../lib/datas'
+import { localDay, isValidDay } from '../lib/dates'
 import { proximaData } from './prazo'
 
 function criarProxima(task, id, nowIso) {
-  const dueDate = proximaData(task, diaLocal(Date.parse(nowIso)))
-  if (!ehDiaValido(dueDate)) return null
+  const dueDate = proximaData(task, localDay(Date.parse(nowIso)))
+  if (!isValidDay(dueDate)) return null
   return {
     ...task,
     id,

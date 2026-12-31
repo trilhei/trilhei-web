@@ -1,13 +1,13 @@
-import { anoSeDiferente, diaDaSemanaEData, diaLocal, diasEntre } from '../lib/datas'
+import { yearIfDifferent, weekdayAndDate, localDay, daysBetween } from '../lib/dates'
 import { venceAteHoje } from './prazo'
 
-export function concluidaAntesDe(task, hoje) {
-  return task.iscompleted && (!task.completedAt || diaLocal(Date.parse(task.completedAt)) < hoje)
+export function concluidaAntesDe(task, today) {
+  return task.iscompleted && (!task.completedAt || localDay(Date.parse(task.completedAt)) < today)
 }
 
-export function estaEmHoje(task, hoje) {
-  if (concluidaAntesDe(task, hoje)) return false
-  return Boolean(task.todaySince) || venceAteHoje(task, hoje)
+export function estaEmHoje(task, today) {
+  if (concluidaAntesDe(task, today)) return false
+  return Boolean(task.todaySince) || venceAteHoje(task, today)
 }
 
 export function progressoDeHoje(deHoje) {
@@ -15,25 +15,25 @@ export function progressoDeHoje(deHoje) {
   return feitas === deHoje.length ? 'All done for today' : `${feitas} of ${deHoje.length} done`
 }
 
-function rotuloDoDia(dia, hoje) {
-  if (dia === null) return 'Earlier'
-  if (diasEntre(dia, hoje) === 1) return 'Yesterday'
-  return `${diaDaSemanaEData(dia)}${anoSeDiferente(dia, hoje)}`
+function rotuloDoDia(day, today) {
+  if (day === null) return 'Earlier'
+  if (daysBetween(day, today) === 1) return 'Yesterday'
+  return `${weekdayAndDate(day)}${yearIfDifferent(day, today)}`
 }
 
-export function concluidasPorDia(tasks, hoje) {
+export function concluidasPorDia(tasks, today) {
   const recentes = [...tasks].sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))
   const grupos = new Map()
   for (const task of recentes) {
-    const dia = task.completedAt ? diaLocal(Date.parse(task.completedAt)) : null
-    grupos.set(dia, [...(grupos.get(dia) ?? []), task])
+    const day = task.completedAt ? localDay(Date.parse(task.completedAt)) : null
+    grupos.set(day, [...(grupos.get(day) ?? []), task])
   }
-  return [...grupos].map(([dia, itens]) => ({ rotulo: rotuloDoDia(dia, hoje), itens }))
+  return [...grupos].map(([day, itens]) => ({ rotulo: rotuloDoDia(day, today), itens }))
 }
 
-export function seloDeHoje(task, hoje) {
-  if (!task.todaySince || task.iscompleted || venceAteHoje(task, hoje)) return null
-  const dias = diasEntre(task.todaySince, hoje)
+export function seloDeHoje(task, today) {
+  if (!task.todaySince || task.iscompleted || venceAteHoje(task, today)) return null
+  const dias = daysBetween(task.todaySince, today)
   if (dias <= 0) return null
   return dias === 1 ? 'From yesterday' : `From ${dias} days ago`
 }

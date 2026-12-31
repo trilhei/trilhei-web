@@ -8,7 +8,10 @@ const REDES = NIVEIS.flatMap((nivel) => serie(nivel, 10))
 // passo 0 quer dizer que a última revisão foi um erro
 const respondidos = (nivel, acertos, erros, assunto = 'redes') =>
   Object.fromEntries(
-    serie(nivel, acertos + erros, assunto).map(({ id }, i) => [id, { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 }]),
+    serie(nivel, acertos + erros, assunto).map(({ id }, i) => [
+      id,
+      { passo: i < acertos ? 1 : 0, vezes: 1, erros: i < acertos ? 0 : 1 },
+    ]),
   )
 
 describe('nivelAtual', () => {
@@ -17,9 +20,17 @@ describe('nivelAtual', () => {
     ['4 certos ainda são poucos', respondidos('iniciante', 4, 0), 'iniciante'],
     ['3 de 5 no básico: falta firmar', respondidos('iniciante', 3, 2), 'iniciante'],
     ['4 de 5 no básico: avança', respondidos('iniciante', 4, 1), 'intermediario'],
-    ['firme nos dois primeiros', { ...respondidos('iniciante', 5, 0), ...respondidos('intermediario', 5, 0) }, 'avancado'],
+    [
+      'firme nos dois primeiros',
+      { ...respondidos('iniciante', 5, 0), ...respondidos('intermediario', 5, 0) },
+      'avancado',
+    ],
     ['firme em tudo', Object.assign({}, ...NIVEIS.map((n) => respondidos(n, 10, 0))), 'avancado'],
-    ['voltou a errar o básico', { ...respondidos('iniciante', 5, 5), ...respondidos('intermediario', 5, 0) }, 'iniciante'],
+    [
+      'voltou a errar o básico',
+      { ...respondidos('iniciante', 5, 5), ...respondidos('intermediario', 5, 0) },
+      'iniciante',
+    ],
   ])('%s', (_, revisoes, esperado) => {
     expect(nivelAtual(REDES, revisoes, {})).toBe(esperado)
   })
@@ -54,8 +65,8 @@ describe('prioridadePorNivel', () => {
   it('mede cada assunto em separado', () => {
     const cartoes = [...REDES, ...NIVEIS.flatMap((nivel) => serie(nivel, 5, 'docker'))]
     const prioridade = prioridadePorNivel(cartoes, respondidos('iniciante', 5, 0, 'docker'), {})
-    const de = (assunto, nivel) => prioridade({ id: 'y', assunto, nivel })
-    expect([de('docker', 'intermediario'), de('redes', 'iniciante')]).toEqual([0, 0])
-    expect(de('docker', 'iniciante')).toBeGreaterThan(0)
+    const from = (assunto, nivel) => prioridade({ id: 'y', assunto, nivel })
+    expect([from('docker', 'intermediario'), from('redes', 'iniciante')]).toEqual([0, 0])
+    expect(from('docker', 'iniciante')).toBeGreaterThan(0)
   })
 })

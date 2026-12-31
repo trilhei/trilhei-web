@@ -9,7 +9,14 @@ test.describe('timer persistente', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-23T09:00:00') })
     await comTarefas(page, [
-      { id: 'a', title: 'Tarefa A', subtasks: [{ id: 's1', title: 'Rascunho', done: true }, { id: 's2', title: 'Revisão' }] },
+      {
+        id: 'a',
+        title: 'Tarefa A',
+        subtasks: [
+          { id: 's1', title: 'Rascunho', done: true },
+          { id: 's2', title: 'Revisão' },
+        ],
+      },
       { id: 'b', title: 'Tarefa B' },
     ])
     await page.goto('/task/a')
@@ -59,7 +66,9 @@ test.describe('timer persistente', () => {
     await page.clock.fastForward(25 * 60_000 + 1_000)
     await expect(painel(page)).toContainText('Short break')
     await expect.poll(async () => (await tarefasSalvas(page)).map((t) => t.pomodorosDone)).toEqual([1, 0])
-    await cartao(page, 'Tarefa A').getByRole('button', { name: /^Done: Tarefa A/ }).click()
+    await cartao(page, 'Tarefa A')
+      .getByRole('button', { name: /^Done: Tarefa A/ })
+      .click()
     await expect(painel(page)).toBeHidden()
   })
 })

@@ -6,7 +6,14 @@ const ordemSalva = async (page) => (await tarefasSalvas(page)).map((t) => t.titl
 test.describe('reordenar com o dedo (celular)', () => {
   test.beforeEach(async ({ page }) => {
     await comTarefas(page, [
-      { id: 'a', title: 'Primeira', subtasks: [{ id: 's1', title: 'Passo A' }, { id: 's2', title: 'Passo B' }] },
+      {
+        id: 'a',
+        title: 'Primeira',
+        subtasks: [
+          { id: 's1', title: 'Passo A' },
+          { id: 's2', title: 'Passo B' },
+        ],
+      },
       { id: 'b', title: 'Segunda' },
       { id: 'c', title: 'Terceira' },
     ])
@@ -24,21 +31,37 @@ test.describe('reordenar com o dedo (celular)', () => {
   test('segurar e arrastar muda a ordem das etapas de uma meta', async ({ page }) => {
     await page.evaluate(() => {
       const etapas = ['One', 'Two', 'Three'].map((titulo) => ({ id: titulo, titulo, feitaEm: null }))
-      const meta = { id: 'm', nome: 'Course', periodo: 'ano', fimDoPeriodo: '2099-12-31', ritmo: null, modulos: [{ id: 'x', nome: '', etapas }] }
+      const meta = {
+        id: 'm',
+        nome: 'Course',
+        periodo: 'ano',
+        fimDoPeriodo: '2099-12-31',
+        ritmo: null,
+        modulos: [{ id: 'x', nome: '', etapas }],
+      }
       localStorage.setItem('metas', JSON.stringify([meta]))
     })
     await page.goto('/goals/m')
     await page.getByRole('button', { name: 'Edit steps' }).tap()
-    await arrastarComToque(page, page.getByRole('button', { name: 'Drag: Three' }), page.getByRole('button', { name: 'Drag: One' }))
-    const ordem = () => page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.map(({ id }) => id))
+    await arrastarComToque(
+      page,
+      page.getByRole('button', { name: 'Drag: Three' }),
+      page.getByRole('button', { name: 'Drag: One' }),
+    )
+    const ordem = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.map(({ id }) => id))
     await expect.poll(ordem).toEqual(['Three', 'One', 'Two'])
   })
 
   test('UC-11: segurar e arrastar leva a tarefa de Later para Today', async ({ page }) => {
-    const hoje = new Date().toLocaleDateString('en-CA')
-    await arrastarComToque(page, page.getByRole('button', { name: 'Drag: Segunda' }), page.getByText('Drag a task here'))
+    const today = new Date().toLocaleDateString('en-CA')
+    await arrastarComToque(
+      page,
+      page.getByRole('button', { name: 'Drag: Segunda' }),
+      page.getByText('Drag a task here'),
+    )
     await expect(page.getByRole('region', { name: 'Today' }).getByRole('listitem')).toHaveText([/Segunda/])
-    expect((await tarefasSalvas(page)).map((t) => t.todaySince)).toEqual([null, hoje, null])
+    expect((await tarefasSalvas(page)).map((t) => t.todaySince)).toEqual([null, today, null])
   })
 
   test('arrastar sem segurar (rolagem rápida) não reordena', async ({ page }) => {

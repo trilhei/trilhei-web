@@ -1,23 +1,23 @@
-import { useState } from "react";
-import Button from "./Button";
-import Input from "./Input";
-import { LIMITES } from "../tasks/model";
+import { useState } from 'react'
+import Button from './Button'
+import Input from './Input'
+import { LIMITES } from '../tasks/model'
 
 export default function TitleEditor({ title: atual, onSave, onCancel }) {
-  const [title, setTitle] = useState(atual);
-  const [error, setError] = useState("");
+  const [title, setTitle] = useState(atual)
+  const [error, setError] = useState('')
 
   function handleSubmit(event) {
-    event.preventDefault();
-    if (title.trim() === "") {
-      setError("Enter a task title.");
-      return;
+    event.preventDefault()
+    if (title.trim() === '') {
+      setError('Enter a task title.')
+      return
     }
-    onSave(title);
+    onSave(title)
   }
 
   function handleKeyDown(event) {
-    if (event.key === "Escape") onCancel();
+    if (event.key === 'Escape') onCancel()
   }
 
   return (
@@ -30,20 +30,18 @@ export default function TitleEditor({ title: atual, onSave, onCancel }) {
           maxLength={LIMITES.titulo}
           value={title}
           onChange={(event) => {
-            setTitle(event.target.value);
-            if (error) setError("");
+            setTitle(event.target.value)
+            if (error) setError('')
           }}
         />
       </label>
       {error && <p className="text-sm text-tomate-escuro">{error}</p>}
       <div className="flex justify-end gap-2">
-        <Button onClick={onCancel}>
-          Cancel
-        </Button>
+        <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variante="principal">
           Save
         </Button>
       </div>
     </form>
-  );
+  )
 }

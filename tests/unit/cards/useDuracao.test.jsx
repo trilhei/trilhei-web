@@ -5,9 +5,9 @@ import { useDuracao } from '@/cards/useDuracao'
 
 let escondida = false
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const mudarAba = (valor) =>
+const mudarAba = (value) =>
   act(() => {
-    escondida = valor
+    escondida = value
     document.dispatchEvent(new Event('visibilitychange'))
   })
 

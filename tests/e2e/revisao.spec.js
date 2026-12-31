@@ -62,7 +62,9 @@ test('CU-01: sair no meio mantém o que foi respondido, também depois de recarr
   expect(await revisoesSalvas(page)).toMatchObject({ [id]: { passo: 1, vezes: 1, erros: 0 } })
 })
 
-test('CU-01: do app aberto à primeira pergunta em até 4 toques, e o voltar do navegador leva ao catálogo', async ({ page }) => {
+test('CU-01: do app aberto à primeira pergunta em até 4 toques, e o voltar do navegador leva ao catálogo', async ({
+  page,
+}) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Review', exact: true }).click()
   await page.getByRole('link', { name: /^Networks/ }).click()
@@ -90,7 +92,11 @@ test('com o tempo ligado, 15 segundos sem resposta mostram a explicação sem co
   expect(await revisoesSalvas(page)).toEqual({ [id]: { ...vencido, proxima: '2026-12-24', ultima: '2026-12-23' } })
 })
 
-test('o histórico de respostas vai na cópia e volta em um navegador limpo, sem repetir', async ({ page, browser, baseURL }) => {
+test('o histórico de respostas vai na cópia e volta em um navegador limpo, sem repetir', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
   const total = await prepararRevisao(page, { tema: 'DNS', formato: 'alternativas' })
   await page.getByRole('button', { name: 'Start' }).click()
   for (let feitos = 0; feitos < total; feitos += 1) {
@@ -102,11 +108,11 @@ test('o histórico de respostas vai na cópia e volta em um navegador limpo, sem
   expect(respostas).toHaveLength(total)
   expect(respostas[0]).toMatchObject({ certo: true, formato: 'alternativas', dias: null, ms: expect.any(Number) })
 
-  const copia = await exportarCopia(page)
+  const copy = await exportarCopia(page)
   const outro = await browser.newContext({ baseURL })
   const limpo = await outro.newPage()
-  await importarCopia(limpo, copia)
-  await importarCopia(limpo, copia)
+  await importarCopia(limpo, copy)
+  await importarCopia(limpo, copy)
   expect(await lerDoNavegador(limpo, 'respostas')).toEqual(respostas)
   await outro.close()
 })

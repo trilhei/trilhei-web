@@ -44,10 +44,10 @@ export function criarTocador(janela) {
   function atenuar() {
     const faltaMs = avisoAte - Date.now()
     if (atenuacao === null || faltaMs <= 0) return
-    const agora = contexto.currentTime
-    atenuacao.gain.cancelScheduledValues(agora)
-    atenuacao.gain.setTargetAtTime(VOLUME_NO_AVISO, agora, 0.03)
-    atenuacao.gain.setTargetAtTime(1, agora + faltaMs / 1_000, 0.2)
+    const now = contexto.currentTime
+    atenuacao.gain.cancelScheduledValues(now)
+    atenuacao.gain.setTargetAtTime(VOLUME_NO_AVISO, now, 0.03)
+    atenuacao.gain.setTargetAtTime(1, now + faltaMs / 1_000, 0.2)
   }
 
   function amostrasDe(tipo) {
@@ -63,24 +63,24 @@ export function criarTocador(janela) {
   function calar() {
     if (atual === null) return
     const { fonte, entrada } = atual
-    const agora = contexto.currentTime
-    entrada.gain.cancelScheduledValues(agora)
-    entrada.gain.setValueAtTime(entrada.gain.value, agora)
-    entrada.gain.linearRampToValueAtTime(0, agora + TRANSICAO)
-    fonte.stop(agora + TRANSICAO)
+    const now = contexto.currentTime
+    entrada.gain.cancelScheduledValues(now)
+    entrada.gain.setValueAtTime(entrada.gain.value, now)
+    entrada.gain.linearRampToValueAtTime(0, now + TRANSICAO)
+    fonte.stop(now + TRANSICAO)
     atual = null
   }
 
   function soar() {
     if (atual?.tipo === pedido) return
     calar()
-    const agora = contexto.currentTime
+    const now = contexto.currentTime
     const fonte = contexto.createBufferSource()
     const entrada = contexto.createGain()
     fonte.buffer = amostrasDe(pedido)
     fonte.loop = true
-    entrada.gain.setValueAtTime(0, agora)
-    entrada.gain.linearRampToValueAtTime(1, agora + TRANSICAO)
+    entrada.gain.setValueAtTime(0, now)
+    entrada.gain.linearRampToValueAtTime(1, now + TRANSICAO)
     fonte.connect(entrada)
     entrada.connect(volumeGeral)
     fonte.start()

@@ -11,10 +11,10 @@ describe('arrayMove', () => {
   })
 
   it('mover para a mesma posição devolve uma cópia igual', () => {
-    const lista = ['a', 'b']
-    const resultado = arrayMove(lista, 1, 1)
+    const list = ['a', 'b']
+    const resultado = arrayMove(list, 1, 1)
     expect(resultado).toEqual(['a', 'b'])
-    expect(resultado).not.toBe(lista)
+    expect(resultado).not.toBe(list)
   })
 
   it.each([
@@ -27,8 +27,8 @@ describe('arrayMove', () => {
   })
 
   it('não altera a lista original', () => {
-    const lista = Object.freeze(['a', 'b', 'c'])
-    arrayMove(lista, 0, 2)
-    expect(lista).toEqual(['a', 'b', 'c'])
+    const list = Object.freeze(['a', 'b', 'c'])
+    arrayMove(list, 0, 2)
+    expect(list).toEqual(['a', 'b', 'c'])
   })
 })

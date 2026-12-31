@@ -2,7 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const salvar = (lista) => localStorage.setItem('tasks', JSON.stringify(lista))
+const salvar = (list) => localStorage.setItem('tasks', JSON.stringify(list))
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 const secao = (name) => within(screen.getByRole('region', { name }))
 const card = (titulo) => within(screen.getByText(titulo).closest('li'))

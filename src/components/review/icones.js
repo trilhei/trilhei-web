@@ -18,7 +18,7 @@ import {
   TerminalIcon,
   TriangleIcon,
   WrenchIcon,
-} from "lucide-react";
+} from 'lucide-react'
 
 export const ICONES_DOS_ASSUNTOS = {
   redes: NetworkIcon,
@@ -40,4 +40,4 @@ export const ICONES_DOS_ASSUNTOS = {
   seguranca: ShieldCheckIcon,
   nuvem: CloudIcon,
   ia: BrainIcon,
-};
+}
