@@ -132,7 +132,7 @@ describe('cópia dos dados em português', () => {
     await choose(file(fullCopy))
     failToSave('cardReviews')
     fireEvent.click(await screen.findByRole('button', { name: 'Juntar' }))
-    expect(screen.getByText(pt.settings.importResults['without-reviews'])).toBeInTheDocument()
+    expect(screen.getByText(pt.settings.leftOut([pt.settings.parts.cardReviews]))).toBeInTheDocument()
   })
 
   it('avisa que a cópia foi baixada', () => {
