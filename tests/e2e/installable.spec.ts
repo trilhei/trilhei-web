@@ -18,10 +18,13 @@ const CONTENT_TYPES: Record<string, string> = {
 async function serveBuild() {
   let suffix = ''
   let missing = ''
+  let refused = 0
   const server = createServer(async (request, answer) => {
     const path = new URL(request.url!, 'http://x').pathname
     const file = extname(path) ? path : '/index.html'
-    const content = missing && file.endsWith(missing) ? null : await readFile(join('dist', file)).catch(() => null)
+    const isLost = missing !== '' && file.endsWith(missing)
+    if (isLost) refused += 1
+    const content = isLost ? null : await readFile(join('dist', file)).catch(() => null)
     answer.writeHead(content ? 200 : 404, {
       'Content-Type': CONTENT_TYPES[extname(file)] ?? 'text/plain',
       'Cache-Control': 'no-cache',
@@ -36,6 +39,7 @@ async function serveBuild() {
     url: `http://localhost:${(server.address() as AddressInfo).port}`,
     publish: (newItem: string) => (suffix = newItem),
     loseFiles: (ending: string) => (missing = ending),
+    refused: () => refused,
     close: () =>
       new Promise((ready) => {
         server.close(ready)
@@ -72,6 +76,17 @@ test('o navegador considera o app instalável', async ({ page, context }) => {
   expect(installabilityErrors.filter(({ errorId }) => errorId !== 'in-incognito')).toEqual([])
 })
 
+test('se os textos não chegam, o service worker é registrado mesmo assim, e uma correção ainda pode chegar', async ({
+  page,
+}) => {
+  await page.route('**/assets/en-*.js', (route) => route.abort())
+  await page.goto('/')
+  await expect(page.getByRole('alert')).toContainText('The app could not load.')
+  await expect
+    .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration()) !== undefined))
+    .toBe(true)
+})
+
 test.describe('versão nova', () => {
   let site: Awaited<ReturnType<typeof serveBuild>>
   test.beforeEach(async () => {
@@ -101,6 +116,8 @@ test.describe('versão nova', () => {
   // `page.waitForFunction` não espera uma função assíncrona, e o teste seguiria antes de a versão baixar
   const isWaiting = (page: Page) =>
     page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting))
+  const isInstalling = (page: Page) =>
+    page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.installing))
   const downloaded = (page: Page) => expect.poll(() => isWaiting(page)).toBe(true)
 
   // O navegador avisa a página assim quando a pessoa volta para o app
@@ -156,31 +173,33 @@ test.describe('versão nova', () => {
     await expectVersion(third, 'v1')
     await expectVersion(first, 'v1')
     expect(await isWaiting(first)).toBe(true)
+
+    await first.close()
+    await reopen(context, third, 'v2')
   })
 
   test('com um arquivo que falta, continua na atual e tenta de novo na abertura seguinte', async ({ context }) => {
     const page = await installed(context)
     site.publish('v2')
     site.loseFiles('.css')
-    const failed = page.evaluate(async () => {
-      const record = (await navigator.serviceWorker.getRegistration())!
-      await new Promise((found) => record.addEventListener('updatefound', found, { once: true }))
-      const worker = record.installing!
-      await new Promise<void>((end) =>
-        worker.addEventListener('statechange', () => worker.state === 'redundant' && end()),
-      )
-    })
     await comeBack(page)
-    await failed
+    await expect.poll(() => site.refused()).toBeGreaterThan(0)
     await page.close()
+    const before = site.refused()
     const again = await open(context)
     await expectVersion(again, 'v1')
+    await comeBack(again)
+    // Uma recusa a mais prova que a abertura seguinte tentou de novo
+    await expect.poll(() => site.refused()).toBeGreaterThan(before)
+    await expect.poll(() => isInstalling(again)).toBe(false)
     expect(await isWaiting(again)).toBe(false)
 
-    site.loseFiles('')
+    // Com o app fechado, para a versão não baixar antes da próxima abertura
     await again.close()
+    site.loseFiles('')
     const working = await open(context)
     await expectVersion(working, 'v1')
+    await comeBack(working)
     await downloaded(working)
     await reopen(context, working, 'v2')
   })
