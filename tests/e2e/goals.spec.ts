@@ -78,7 +78,7 @@ test('CU-03: pelo teclado, reordenar as etapas muda a previsão', async ({ page 
   await page.keyboard.press('ArrowUp')
   await page.clock.runFor(100)
   // O app só troca a ordem depois de anunciar o novo lugar
-  await expect(page.getByText(/item (\S+) was moved over droppable area (?!\1)/)).toHaveCount(1)
+  await expect(page.getByText('State: position 2 of 3.', { exact: true })).toHaveCount(1)
   await page.keyboard.press('Space')
   await page.clock.runFor(500)
   await page.getByRole('button', { name: 'Finish editing' }).click()

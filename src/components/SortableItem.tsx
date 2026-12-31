@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { GripVerticalIcon } from 'lucide-react'
+import { useLanguage } from '../language/languageContext'
 import { ICON_BUTTON } from './sheet'
 import type { ReactNode } from 'react'
 
@@ -31,8 +32,10 @@ export default function SortableItem({
   dragStyle = 'direct',
   children,
 }: Props) {
+  const { t } = useLanguage()
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
+    attributes: { roleDescription: t.tasks.sortable },
   })
 
   return (
@@ -47,7 +50,7 @@ export default function SortableItem({
       <button
         type="button"
         ref={setActivatorNodeRef}
-        aria-label={`Drag: ${label}`}
+        aria-label={t.tasks.drag(label)}
         className={`${ICON_BUTTON} touch-none cursor-grab active:cursor-grabbing`}
         {...attributes}
         {...listeners}

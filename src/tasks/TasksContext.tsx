@@ -7,6 +7,7 @@ import { loadTasks, saveTasks } from './storage'
 import { tasksReducer } from './tasksReducer'
 import type { ReactNode } from 'react'
 import type { ReviewInterval } from '../cards/schedule'
+import type { Texts } from '../language/en'
 import type { FocusMinutes } from '../pomodoro/pomodoro'
 import type { Repetition } from './dueDate'
 import type { Priority, Task } from './model'
@@ -24,7 +25,7 @@ export type TasksValue = {
   completedStudy: string | null
   closeCompletedStudy: () => void
   toggleTask: (id: string) => void
-  addReview: (id: string, days: ReviewInterval) => string
+  addReview: (id: string, days: ReviewInterval, t: Texts) => string
   removeTask: (id: string) => void
   restoreTask: (task: Task, index: number) => void
   importTasks: (tasks: Task[], mode: ImportMode) => void
@@ -88,9 +89,9 @@ export function TasksProvider({ storage = window.localStorage, children }: Provi
         setCompletedStudy(task?.study && !task.completed ? id : null)
         dispatch({ type: 'toggle', id, now: nowIso(), nextId: v4() })
       },
-      addReview(id, days) {
+      addReview(id, days, t) {
         const newId = v4()
-        dispatch({ type: 'addReview', id, days, newId, today: localDay(Date.now()), now: nowIso() })
+        dispatch({ type: 'addReview', id, days, newId, today: localDay(Date.now()), now: nowIso(), t })
         return newId
       },
       removeTask: (id) => dispatch({ type: 'remove', id }),

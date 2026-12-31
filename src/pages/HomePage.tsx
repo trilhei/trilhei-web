@@ -7,7 +7,8 @@ import { useDailyCards } from '../cards/useDailyCards'
 import { useDailyExercises } from '../exercises/useDailyExercises'
 import { REVIEW } from '../focuses/reviewFocus'
 import { useNow } from '../hooks/useNow'
-import { weekdayAndDate, localDay } from '../lib/dates'
+import { useLanguage } from '../language/languageContext'
+import { capitalized, weekdayAndDate, localDay } from '../lib/dates'
 import { goalOfStep } from '../goals/taskLink'
 import { useGoals } from '../goals/goalsContext'
 import { timerOf } from '../pomodoro/timers'
@@ -16,6 +17,7 @@ import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
 
 function HomePage() {
+  const { locale } = useLanguage()
   const { tasks, getTask, addTask, toggleTask } = useTasks()
   const { plan } = useActionsWithUndo()
   const { timers } = useTimers()
@@ -38,7 +40,7 @@ function HomePage() {
     >
       <div className="space-y-5 lg:col-start-2">
         <AppBar />
-        <Title>{weekdayAndDate(today)}</Title>
+        <Title>{capitalized(weekdayAndDate(today, locale))}</Title>
         <AddTask today={today} onTaskSubmit={addTask} />
         <Tasks
           tasks={tasks}

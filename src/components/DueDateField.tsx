@@ -1,3 +1,4 @@
+import { useLanguage } from '../language/languageContext'
 import { REPETITIONS } from '../tasks/dueDate'
 import type { Repetition } from '../tasks/dueDate'
 
@@ -12,12 +13,13 @@ type Props = {
 }
 
 export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatChange }: Props) {
+  const { t } = useLanguage()
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <div className="mb-1 flex items-center justify-between text-sm">
           <label htmlFor="due" className="font-medium text-tinta-fraca">
-            Due date
+            {t.tasks.dueDate}
           </label>
           {dueDate && (
             <button
@@ -25,7 +27,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
               className="-my-3 min-h-10 rounded-lg text-tinta-fraca underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
               onClick={() => onDueChange(null)}
             >
-              Remove due date
+              {t.tasks.removeDueDate}
             </button>
           )}
         </div>
@@ -42,7 +44,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
       {dueDate && (
         <div>
           <label htmlFor="repeat" className="mb-1 block text-sm font-medium text-tinta-fraca">
-            Repeat
+            {t.tasks.repeat}
           </label>
           <select
             id="repeat"
@@ -50,10 +52,10 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
             onChange={(event) => onRepeatChange((event.target.value || null) as Repetition | null)}
             className={field}
           >
-            <option value="">Don't repeat</option>
-            {Object.entries(REPETITIONS).map(([value, label]) => (
+            <option value="">{t.tasks.noRepeat}</option>
+            {REPETITIONS.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {t.tasks.repetitions[value]}
               </option>
             ))}
           </select>

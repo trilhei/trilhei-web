@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent, KeyboardEvent } from 'react'
+import { useLanguage } from '../language/languageContext'
 import { SHEET } from './sheet'
 import { LIMITS } from '../tasks/model'
 
@@ -8,6 +9,7 @@ const TEXT = 'col-start-1 row-start-1 whitespace-pre-wrap break-words text-base'
 type Props = { description: string; onChange: (description: string) => void }
 
 export default function TaskDescription({ description, onChange }: Props) {
+  const { t } = useLanguage()
   const [edit, setEdit] = useState<{ before: string; text: string } | null>(null)
   const text = edit?.text ?? description
 
@@ -28,8 +30,8 @@ export default function TaskDescription({ description, onChange }: Props) {
         {`${text} `}
       </span>
       <textarea
-        aria-label="Description"
-        placeholder="Add a description"
+        aria-label={t.tasks.description}
+        placeholder={t.tasks.addDescription}
         rows={1}
         maxLength={LIMITS.description}
         value={text}

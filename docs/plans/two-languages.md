@@ -133,9 +133,9 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-tasks`
 - **Arquivos:** `src/tasks/`, `TaskPage`, `HomePage` e, em `src/components/`, `AddTask`, `CompleteCircle`, `DueDateField`, `PriorityDot`, `PrioritySelect`, `ReviewDialog`, `SortableItem`, `SortableList`, `SubtaskList`, `TaskCard`, `TaskDescription`, `TaskSection`, `Tasks` e `TitleEditor`; `tasks.ts` nos dois idiomas; `tests/unit/tasks/`
 
-- [ ] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
-- [ ] `TaskPage` usa `dateAndTime`, e "Created" vai para `tasks.ts`
-- [ ] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
+- [x] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
+- [x] `TaskPage` usa `dateAndTime`, e "Created" vai para `tasks.ts`
+- [x] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
 
 ### L-04: foco e resumo
 

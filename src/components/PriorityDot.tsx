@@ -1,20 +1,18 @@
+import { useLanguage } from '../language/languageContext'
 import type { Priority } from '../tasks/model'
 
-const DOTS = {
-  high: { color: 'bg-tomate', text: 'High priority' },
-  medium: { color: 'bg-ambar', text: 'Medium priority' },
-  low: { color: 'bg-ceu', text: 'Low priority' },
-}
+const COLORS = { high: 'bg-tomate', medium: 'bg-ambar', low: 'bg-ceu' }
 
 type Props = { priority: Priority }
 
 export default function PriorityDot({ priority }: Props) {
-  const { color, text } = DOTS[priority]
+  const { t } = useLanguage()
+  const text = t.tasks.priorityNames[priority]
   return (
     <span
       data-priority={priority}
       title={text}
-      className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-full ${color}`}
+      className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-full ${COLORS[priority]}`}
     >
       <span className="sr-only">{text}</span>
     </span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ReviewDialog from '../components/ReviewDialog'
 import { yearIfDifferent, localDay, monthAndDay, addDays } from '../lib/dates'
+import { useLanguage } from '../language/languageContext'
 import { useTimers } from '../pomodoro/usePomodoro'
 import { UndoContext } from './undoContext'
 import { inSection } from './planning'
@@ -8,15 +9,16 @@ import { reviewOptions } from './review'
 import { useTasks } from './TasksContext'
 import type { ReactNode } from 'react'
 import type { ReviewInterval } from '../cards/schedule'
+import type { Texts } from '../language/en'
 import type { DaySection, Neighbors } from './planning'
 
 const UNDO_TIME_MS = 8_000
 
-function whenItIs(days: number) {
-  if (days === 1) return 'tomorrow'
+function reviewSetText(days: number, t: Texts, locale: string) {
+  if (days === 1) return t.tasks.reviewSetForTomorrow
   const today = localDay(Date.now())
   const day = addDays(today, days)
-  return `${monthAndDay(day)}${yearIfDifferent(day, today)}`
+  return t.tasks.reviewSetFor(`${monthAndDay(day, locale)}${yearIfDifferent(day, today, locale)}`)
 }
 
 export function UndoProvider({ children }: { children: ReactNode }) {
@@ -31,6 +33,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     completedStudy,
     closeCompletedStudy,
   } = useTasks()
+  const { t, locale } = useLanguage()
   const { keep, restore } = useTimers()
   const [notice, setNotice] = useState<{ text: string; undo: () => void } | null>(null)
 
@@ -47,7 +50,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     const task = tasks[index]
     if (task === undefined) return
     const timer = keep(id)
-    offerUndo('Task deleted', () => {
+    offerUndo(t.tasks.deleted, () => {
       restoreTask(task, index)
       restore(id, timer)
     })
@@ -59,7 +62,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     const task = tasks[index]
     if (task === undefined) return
     const postponed = inSection(task, section, localDay(Date.now())).dueDate !== task.dueDate
-    if (postponed) offerUndo('Moved to tomorrow', () => unplanTask(task, index))
+    if (postponed) offerUndo(t.tasks.movedToTomorrow, () => unplanTask(task, index))
     planTask(id, section, neighbors)
   }
 
@@ -68,9 +71,9 @@ export function UndoProvider({ children }: { children: ReactNode }) {
 
   function review(days: ReviewInterval) {
     if (studied === undefined) return
-    const id = addReview(studied.id, days)
+    const id = addReview(studied.id, days, t)
     closeCompletedStudy()
-    offerUndo(`Review set for ${whenItIs(days)}`, () => removeTask(id))
+    offerUndo(reviewSetText(days, t, locale), () => removeTask(id))
   }
 
   function undo() {
@@ -90,7 +93,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
               onClick={undo}
               className="min-h-10 rounded-xl bg-painel-texto px-4 font-semibold text-painel transition-colors hover:bg-painel-fraco focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto"
             >
-              Undo
+              {t.common.undo}
             </button>
           </div>
         )}

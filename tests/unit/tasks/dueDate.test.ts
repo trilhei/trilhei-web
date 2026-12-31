@@ -1,5 +1,7 @@
 import { like } from '../../helpers/like'
 import { describe, expect, it } from 'vitest'
+import { en } from '@/language/en'
+import { pt } from '@/language/pt'
 import { isInToday } from '@/tasks/today'
 import { createTask, normalizeTask } from '@/tasks/model'
 import { nextDate, dueBadge } from '@/tasks/dueDate'
@@ -56,13 +58,22 @@ describe('seloDePrazo e Hoje', () => {
     ['2026-12-24', 'Due Dec 24', false],
     ['2027-01-05', 'Due Jan 5, 2027', false],
   ])('prazo %s: %s', (dueDate, text, inToday) => {
-    expect(dueBadge(task({ dueDate }), TODAY)!.text).toBe(text)
+    expect(dueBadge(task({ dueDate }), TODAY, en, 'en-US')!.text).toBe(text)
     expect(isInToday(task({ dueDate }), TODAY)).toBe(inToday)
   })
 
+  it.each([
+    ['2026-12-22', 'Atrasada', true],
+    ['2026-12-23', 'Para hoje', false],
+    ['2026-12-24', 'Para 24 de dez', false],
+    ['2027-01-05', 'Para 5 de jan de 2027', false],
+  ])('em português, prazo %s: %s', (dueDate, text, overdue) => {
+    expect(dueBadge(task({ dueDate }), TODAY, pt, 'pt-BR')).toEqual({ text, overdue })
+  })
+
   it('sem prazo ou concluída não tem selo', () => {
-    expect(dueBadge(task(), TODAY)).toBeNull()
-    expect(dueBadge(task({ dueDate: TODAY, completed: true }), TODAY)).toBeNull()
+    expect(dueBadge(task(), TODAY, en, 'en-US')).toBeNull()
+    expect(dueBadge(task({ dueDate: TODAY, completed: true }), TODAY, en, 'en-US')).toBeNull()
   })
 
   it('a que vencia e foi concluída hoje continua em Hoje até o dia virar', () => {
