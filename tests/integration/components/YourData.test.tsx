@@ -369,6 +369,17 @@ describe('Seus dados', () => {
     )
   })
 
+  it('um Replace guarda também a etapa de uma meta que não está no arquivo', async () => {
+    const step = { id: 'step-e', title: 'Etapa', stepId: 'e', description: 'Anotada', createdAt: NOW }
+    const dated = fromFile.map((task) => ({ ...task, createdAt: NOW }))
+    localStorage.setItem('tasks', JSON.stringify([...dated, step]))
+    await choose(file(backupOf({ tasks: dated, focusSessions: [], nowIso: NOW })))
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
+    await userEvent.click(buttonOf('Yes, replace all'))
+    expect(titles()).toEqual(['Do arquivo', 'Nova'])
+    expect(readSaved('tasks_backup').map((t) => t.title)).toEqual(['Do arquivo', 'Nova', 'Etapa'])
+  })
+
   it('um Replace em uma lista vazia não apaga a lista corrompida que está guardada', async () => {
     localStorage.setItem('tasks', '{quebrado')
     localStorage.setItem('goals', '{quebrada')

@@ -199,7 +199,7 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 - A cópia leva os cartões da pessoa, e nenhum é apagado. No mesmo cartão, Merge mantém o texto do aparelho, e Replace usa o da cópia.
 - A cópia leva também o progresso da revisão e o histórico de respostas. Nos dois modos, vale a revisão mais recente de cada cartão, as respostas se somam sem repetir, e nada é apagado.
 - As preferências da revisão são as do arquivo em um Replace, e também em um Merge quando o app está vazio ou ainda não tem nenhuma. Nos outros casos, Merge mantém as do aparelho e soma os assuntos escondidos e os níveis.
-- As tarefas são gravadas primeiro. Se elas não couberem no aparelho, nada entra. Se outra parte não couber, a mensagem diz o nome dela e o botão para repetir com o mesmo arquivo: Merge depois de um Merge ou do app vazio, e Replace depois de um Replace. Repetir o Replace mantém guardada a lista de antes do primeiro.
+- As tarefas são gravadas primeiro. Se elas não couberem no aparelho, nada entra. Se outra parte não couber, a mensagem diz o nome dela e o botão para repetir com o mesmo arquivo: Merge depois de um Merge ou do app vazio, e Replace depois de um Replace. Se nada mudou entre os dois, repetir o Replace mantém guardada a lista de antes do primeiro.
 - **About** (`/about`): como usar.
 
 ### App instalado

@@ -111,7 +111,7 @@ A N-02 e a N-04 podem ser feitas ao mesmo tempo. O único arquivo em comum é `d
 - [ ] *Dado* um app vazio com preferências gravadas, porque a pessoa só abriu a Revisão, *quando* importa pelo bloco, *então* valem as do arquivo
 - [ ] *Dado* uma lista de tarefas corrompida, *quando* a pessoa importa pelo bloco, *então* o texto original continua em `tasks_backup`
 - [ ] WEB-03.4. *Dado* um arquivo recusado, de outro app ou com mais de 5 MB, *quando* ele é escolhido no bloco, *então* o motivo aparece e nada é gravado
-- [ ] WEB-03.8. Uma vez para cada parte, fora as tarefas: *dado* um aparelho sem espaço para ela, *quando* a pessoa importa, *então* a mensagem diz o nome dela, o resto entra e a parte antiga continua como estava. *Quando* há espaço e o mesmo arquivo é importado com "Merge", *então* tudo fica igual ao do arquivo, sem nada repetido
+- [ ] WEB-03.8. Uma vez para cada parte, fora as tarefas: *dado* um aparelho sem espaço para ela, *quando* a pessoa importa, *então* a mensagem diz o nome dela, o resto entra e a parte antiga continua como estava. *Quando* há espaço e o mesmo arquivo é importado de novo, com o botão que a mensagem diz, *então* tudo fica igual ao do arquivo, sem nada repetido
 - [ ] *Dado* um aparelho sem espaço para as tarefas, *quando* a pessoa importa, *então* nada entra, e a mensagem diz isso
 - [ ] WEB-03.6. *Dado* `backup-v2-full.json`, *quando* ele é importado e exportado, *então* o texto é igual, fora a data. Um campo novo quebra este teste, e o comentário dele aponta para o UC-03: primeiro uma versão que lê, depois a que grava
 - [ ] Teste de navegador: importar pelo bloco em 320 e 375 px, sem rolagem lateral, e pelo teclado

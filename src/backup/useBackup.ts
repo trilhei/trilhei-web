@@ -68,12 +68,10 @@ export function useBackup(storage: Storage) {
       nowIso: now.toISOString(),
     })
 
-  // Uma lista vazia não tem o que guardar, e a que já é a do arquivo vem de um Replace que ficou pela metade. Nos dois
-  // casos, a cópia que existe vale mais. A etapa que uma meta pôs em Today depois dele não conta como mudança
+  // Uma lista vazia não tem o que guardar, e a que já é igual à do arquivo vem de um Replace que ficou pela metade.
+  // Nos dois casos, a cópia que existe vale mais
   function keepCurrent(newTasks: Task[], newGoals: Goal[] | undefined) {
-    const inFile = new Set(newTasks.map(({ id }) => id))
-    const kept = tasks.filter(({ id, stepId }) => stepId === null || inFile.has(id))
-    const keepTasks = tasks.length > 0 && !same(kept, newTasks)
+    const keepTasks = tasks.length > 0 && !same(tasks, newTasks)
     const keepGoals = newGoals !== undefined && goals.length > 0 && !same(goals, newGoals)
     return (!keepTasks || saveBackup(storage, tasks)) && (!keepGoals || saveGoalsBackup(storage, goals))
   }
