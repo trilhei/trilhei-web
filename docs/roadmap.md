@@ -22,7 +22,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | -- | ------- | ------------- | -------- |
 | 29 | O mesmo app em `trilhei-web` | [12, parte 1](specs/12-trilhei-web.md) | Código pronto. Falta a verificação no GitHub e o endereço de teste |
 | 30 | TypeScript e nomes em inglês em todo o código, da base para a tela | [12, parte 2](specs/12-trilhei-web.md#ordem-do-typescript) | Código pronto. Falta publicar, depois da 29 |
-| 11 | Base do servidor, em `trilhei-api` | [13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) | Aprovada. Começa depois dos formatos em TypeScript |
+| 11 | Base do servidor, em `trilhei-api` | [13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | Parte 1 pronta no código. Falta rodar no GitHub |
 | 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | Depois da 30 (decisão 69) |
 | 31 | Nome, endereço gratuito e passagem dos dados | [12, parte 4](specs/12-trilhei-web.md) | Depois da 33 |
 | 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | Depois da 11 e da 31 (decisão 65) |

@@ -1,7 +1,7 @@
 # Conta e sincronização
 
 **Situação:** aprovada, ainda não construída. Vem depois do [app novo](12-trilhei-web.md) (decisão 65)
-**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md)
+**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md)
 
 ## Problema
 
@@ -33,7 +33,7 @@ Os dados ficam presos a um aparelho. Quem usa o celular e o computador precisa e
 
 ## Princípio que muda
 
-A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita também este texto. O princípio 6 muda antes, com a [especificação 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md#princípio-que-muda):
+A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita também este texto. O princípio 6 muda antes, com a [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md#princípio-que-muda):
 
 | Princípio | Hoje | Proposta |
 | --------- | ---- | -------- |
@@ -90,7 +90,7 @@ Cada parte tem branch e PR próprios.
 | Parte | O que entra | Dados reais? |
 | ----- | ----------- | ------------ |
 | 1 | Proteção do repositório anterior: testes a cada PR, `main` protegida e alerta de biblioteca vulnerável | Não |
-| 2 | Base do servidor, na [especificação 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) | Não |
+| 2 | Base do servidor, na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | Não |
 | 3 | Convite, entrar, sair, ver e encerrar sessões, exportar e excluir a conta | Só e-mail e senha da pessoa responsável |
 | 4 | Sincronizar tarefas e focos, com a cópia diária | Sim, depois da revisão de segurança |
 | 5 | Abrir para os convidados | Sim, quando a [lista](#antes-do-primeiro-convidado) estiver completa |
@@ -149,7 +149,7 @@ A escolha foi pela terceira opção (decisão 58).
 | **Dois repositórios, mesmo endereço (escolhida)** | Testes, versões e histórico próprios. Só a API muda de lugar na ida para a AWS | Dois PRs, em ordem, quando a mudança atravessa as partes. A API precisa [recusar quem não vem pelo app](https://vercel.com/docs/routing/rewrites) |
 | Dois repositórios, dois endereços | A API pode atender outros apps | O navegador trata [cada endereço da Vercel como um site](https://vercel.com/kb/guide/can-i-set-a-cookie-from-my-vercel-project-subdomain-to-vercel-app), e o cookie de login precisaria de regras mais frouxas |
 
-Em qualquer opção o servidor é um serviço só. Na [especificação 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md), um teste confirma que o cookie passa pelo repasse antes de o login ser escrito.
+Em qualquer opção o servidor é um serviço só. Na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md), um teste confirma que o cookie passa pelo repasse antes de o login ser escrito.
 
 ## Histórias de usuário
 
@@ -307,7 +307,7 @@ O GitHub [desliga execuções agendadas de um repositório público depois de 60
 
 ## Ferramentas a aprovar
 
-São as que a conta acrescenta às da [base do servidor](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md#ferramentas-a-aprovar).
+São as que a conta acrescenta às da [base do servidor](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md#ferramentas-a-aprovar).
 
 | Ferramenta | Para que serve |
 | ---------- | -------------- |
@@ -344,7 +344,7 @@ O plano gratuito do banco volta no tempo [só até 6 horas](https://neon.com/faq
 | Requisito | História | Parte | Situação |
 | --------- | -------- | ----- | -------- |
 | CONTA-01 | P1: Repositório protegido | 1 | Pendente |
-| CONTA-02 | Virou API-01 a API-03, na [especificação 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) | 2 | Movido |
+| CONTA-02 | Virou API-01 a API-03, na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | 2 | Movido |
 | CONTA-03 | P1: Entrar e sair | 3 | Pendente |
 | CONTA-04 | P1: Meus dados | 3 | Pendente |
 | CONTA-05 | P1: Sincronizar | 4 | Pendente |

@@ -26,7 +26,7 @@ O app cresceu em um repositório de curso, com nome e endereço provisórios. Tr
 | Traduzir o conteúdo de estudo | São 665 cartões, e entender a pergunta importa mais que praticar o idioma. Só a interface muda. Questões em inglês podem vir depois, com especificação própria |
 | Domínio próprio | Vem quando o Trilhei virar produto (decisão 71) |
 | Conta e sincronização | Ficam na [especificação 8](08-account-and-sync.md) |
-| Servidor | Fica na [especificação 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) |
+| Servidor | Fica na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) |
 | CloudFront e S3 | O app fica na Vercel até ter domínio próprio (decisão 71) |
 
 ## O que acontece com o repositório anterior

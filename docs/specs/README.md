@@ -8,7 +8,7 @@ O que foi aprovado antes de cada entrega. Para saber como o app funciona hoje, l
 | 12 | [Trilhei Web: o app no repositório novo](12-trilhei-web.md) | 7 | Partes 1 e 2 em andamento |
 | 14 | [Regras comuns aos dois repositórios](14-engineering-rules.md) | 3 | Aprovada, em uso |
 
-A especificação 13, sobre o servidor, vai para o `trilhei-api` quando esse repositório existir. Até lá, ela está na [versão original](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md).
+A [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md), sobre o servidor, fica no `trilhei-api`.
 
 **Já entregues:** cada uma é um registro da época, com os nomes antigos do código.
 
