@@ -2,11 +2,13 @@ import { pendingOf } from '../goals/model'
 import { isSolid } from './level'
 import data from './paths.json'
 import type { Goal } from '../goals/model'
+import type { Language } from '../language/languages'
 import type { Card } from './model'
 import type { CardReviews } from './schedule'
 
 export type Concept = { id: string; topic: string; theme: string; basics: string[] }
 
+// `name` fica em inglês, e `namePt`, em português
 export type Path = Omit<(typeof data.paths)[number], 'concepts'> & { concepts: Concept[] }
 
 export type ConceptStatus = 'new' | 'learning' | 'solid'
@@ -21,6 +23,9 @@ const conceptsOf = (ids: string[]) => ids.map(conceptById).filter((concept) => c
 export const PATHS: Path[] = data.paths.map((path) => ({ ...path, concepts: conceptsOf(path.concepts) }))
 
 export const pathById = (id: string | null | undefined) => PATHS.find((path) => path.id === id)
+
+export const pathName = ({ name, namePt }: Pick<Path, 'name' | 'namePt'>, language: Language) =>
+  language === 'pt' ? namePt : name
 
 export function conceptStatus({ topic, theme }: Theme, cards: Card[], cardReviews: CardReviews): ConceptStatus {
   const ofTheme = cards.filter((card) => card.topic === topic && card.theme === theme)

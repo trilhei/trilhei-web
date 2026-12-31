@@ -5,6 +5,7 @@ import { priorityByLevel } from '../../cards/level'
 import { buildSession } from '../../cards/session'
 import { useReviews } from '../../cards/useReviews'
 import { missingBasics } from '../../cards/paths'
+import { useLanguage } from '../../language/languageContext'
 import { localDay } from '../../lib/dates'
 import MissingBasics from './MissingBasics'
 import ReviewFocus from './ReviewFocus'
@@ -42,6 +43,7 @@ export default function TopicStudy({
   onPreferencesChange,
   onHide,
 }: Props) {
+  const { language, t } = useLanguage()
   const { readReviews } = useReviews(storage)
   const [theme, setTheme] = useState(initialTheme)
   const [filling, setFilling] = useState(false)
@@ -111,7 +113,7 @@ export default function TopicStudy({
 
   return (
     <>
-      <PageHeader backTo={backTo}>{topic === null ? 'All topics' : topicName(topic)}</PageHeader>
+      <PageHeader backTo={backTo}>{topic === null ? t.review.allTopics : topicName(topic, language)}</PageHeader>
       <ReviewFocus />
       {study()}
     </>
