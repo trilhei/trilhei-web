@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { card, withSavedTasks } from './helpers'
+import { appReady, card, withSavedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 
 const SAVED_TASKS = [
@@ -76,6 +76,7 @@ const measure = (page: Page) =>
   })
 
 async function check(page: Page) {
+  await appReady(page)
   const { texts, ...problems } = await measure(page)
   expect(texts).toBeGreaterThan(1)
   expect(problems).toEqual({ overflowWidth: 0, lowContrast: [], smallButtons: [] })

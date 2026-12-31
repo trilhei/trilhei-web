@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { card, withSavedTasks, exportBackup, mergeBackup, readFromBrowser, savedTasks } from './helpers'
+import { appReady, card, withSavedTasks, exportBackup, mergeBackup, readFromBrowser, savedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 import type { Step } from '@/goals/model'
 
@@ -194,6 +194,7 @@ test.describe('META-02: ritmo diário', () => {
     await inToday(page).click()
     await buttonOf(page, 'Delete task').click()
     await page.goto('/')
+    await appReady(page)
     await expect(page.getByRole('link', { name: /^JSX/ })).toHaveCount(0)
 
     await page.clock.fastForward(ONE_DAY)
@@ -215,6 +216,7 @@ test.describe('META-02: ritmo diário', () => {
     await expect(page.getByText(/Ends around/)).toHaveCount(0)
     await page.clock.fastForward(ONE_DAY)
     await page.goto('/')
+    await appReady(page)
     await expect(page.getByRole('link', { name: /^Props/ })).toHaveCount(0)
     await page.goto(url)
     await buttonOf(page, 'Resume').click()
