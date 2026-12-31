@@ -1,9 +1,11 @@
 export function vigiarVersao(container, aoHaverNova, pagina = document) {
   let registro = null
   let ativo = true
+  // Sem uma versão instalada antes desta página, o que termina de instalar é a primeira, e não uma nova
+  const jaInstalado = Boolean(container.controller)
 
   function avisar() {
-    if (ativo && registro.waiting && container.controller) aoHaverNova(registro)
+    if (ativo && jaInstalado && registro.waiting) aoHaverNova(registro)
   }
 
   function acompanhar() {

@@ -116,11 +116,11 @@ Cada PR passa por quatro jobs no GitHub Actions (`.github/workflows/ci.yml`), qu
 | Job | Comando |
 | --- | ------- |
 | Lint | `npm run lint` |
-| Testes | `npm test` |
+| Tests | `npm test` |
 | Build | `npm run build` |
-| Navegador | `npm run test:e2e`, nos três perfis, com o iPhone |
+| Browser | `npm run test:e2e`, nos três perfis, com o iPhone |
 
-A `main` passa pelos mesmos jobs depois do merge. Quando o job Navegador falha, o relatório do Playwright fica na página da
+A `main` passa pelos mesmos jobs depois do merge. Quando o job Browser falha, o relatório do Playwright fica na página da
 execução por 7 dias, em `playwright-report`.
 
 ## Deploy
