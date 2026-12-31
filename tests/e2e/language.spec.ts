@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { card, withSavedTasks, savedTasks } from './helpers'
+import { appReady, card, withSavedTasks, savedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 
 const PORTUGUESE =
@@ -19,6 +19,7 @@ const texts = (page: Page) =>
   })
 
 async function onlyEnglish(page: Page) {
+  await appReady(page)
   const found = await texts(page)
   expect(found.length).toBeGreaterThan(3)
   expect(found.filter((text) => PORTUGUESE.test(text))).toEqual([])
