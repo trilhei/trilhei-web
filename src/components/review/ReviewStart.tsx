@@ -2,16 +2,17 @@ import Button from '../Button'
 import InlineOptions from '../InlineOptions'
 import { SHEET } from '../sheet'
 import introduction from '../../cards/introduction.json'
-import { LEVELS as CARD_LEVELS } from '../../cards/model'
+import { FORMATS, LEVELS } from '../../cards/model'
 import { topicName } from '../../cards/catalog'
 import { currentLevel } from '../../cards/level'
 import { status } from '../../cards/schedule'
 import { hasExercises } from '../../exercises/catalog'
 import { filterCards, secondsPerCard, fitsFormat } from '../../cards/session'
+import { useLanguage } from '../../language/languageContext'
 import Progress from './Progress'
 import TextWithCode from './TextWithCode'
 import Themes from './Themes'
-import { LEVEL_NAMES, countCards } from './labels'
+import type { Texts } from '../../language/en'
 import type { Card, ReviewPreferences } from '../../cards/model'
 import type { CardReviews } from '../../cards/schedule'
 import type { InlineOption, InlineOptionsProps } from '../InlineOptions'
@@ -22,23 +23,18 @@ import type { AnswerFormat, CardFormat, CardLevel } from '../../cards/model'
 const introductions: Record<string, { text: string; themes: Record<string, string> }> = introduction
 
 const ALL = ''
-const LEVELS: InlineOption<CardLevel | ''>[] = [
-  { value: ALL, label: 'For you' },
-  ...CARD_LEVELS.map((value) => ({ value, label: LEVEL_NAMES[value] })),
+const levelOptions = (t: Texts): InlineOption<CardLevel | ''>[] => [
+  { value: ALL, label: t.review.forYou },
+  ...LEVELS.map((value) => ({ value, label: t.common.levels[value] })),
 ]
 const FILL_BLANK = 'fill-blank'
-const FORMATS: InlineOption<CardFormat>[] = [
-  { value: 'flashcards', label: 'Flashcards' },
-  { value: 'multiple-choice', label: 'Multiple choice' },
-  { value: 'true-false', label: 'True or false' },
+const countOptions = (t: Texts): InlineOption<ReviewPreferences['count']>[] => [
+  ...([10, 20, 30] as const).map((value) => ({ value, label: value, description: t.common.cards(value) })),
+  { value: 0, label: t.review.all, description: t.review.allCards },
 ]
-const COUNTS: InlineOption<ReviewPreferences['count']>[] = [
-  ...([10, 20, 30] as const).map((value) => ({ value, label: value, description: `${value} cards` })),
-  { value: 0, label: 'All', description: 'All cards' },
-]
-const TIME = [
-  { value: 'off', label: 'Off' },
-  { value: 'on', label: 'On' },
+const timeOptions = (t: Texts) => [
+  { value: 'off', label: t.common.off },
+  { value: 'on', label: t.review.on },
 ]
 
 // Do que a sessão é feita. O formato aqui é um que serve aos cartões escolhidos
@@ -100,6 +96,7 @@ export default function ReviewStart({
   onStart,
   onStartExercises,
 }: ReviewStartProps) {
+  const { language, t } = useLanguage()
   const { level, count, timed, levels } = preferences
   const ofTopic = cards.filter((card) => card.topic === topic)
 
@@ -113,8 +110,8 @@ export default function ReviewStart({
   const forToday = ofSession.filter(({ id }) => status(cardReviews[id], today) === 'due').length
 
   function levelHelp() {
-    if (topic === null) return 'Follows your past answers in each topic.'
-    return `Your level in ${topicName(topic)}: ${LEVEL_NAMES[currentLevel(ofTopic, cardReviews, levels)]}`
+    if (topic === null) return t.review.levelFromAnswers
+    return t.review.yourLevel(topicName(topic, language), t.common.levels[currentLevel(ofTopic, cardReviews, levels)])
   }
 
   function chooseFormat(chosen: AnswerFormat) {
@@ -122,12 +119,13 @@ export default function ReviewStart({
     if (chosen !== FILL_BLANK) onPreferencesChange({ format: chosen })
   }
 
-  const formats: InlineOption<AnswerFormat>[] = FORMATS.map((option) => ({
-    ...option,
-    disabled: isUnused(option.value),
+  const formats: InlineOption<AnswerFormat>[] = FORMATS.map((value) => ({
+    value,
+    label: t.review.formats[value],
+    disabled: isUnused(value),
   }))
   const offersExercises = topic !== null && hasExercises(topic)
-  if (offersExercises) formats.push({ value: FILL_BLANK, label: 'Fill in the blank' })
+  if (offersExercises) formats.push({ value: FILL_BLANK, label: t.review.formats[FILL_BLANK] })
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
@@ -151,19 +149,19 @@ export default function ReviewStart({
             onChooseTheme={onThemeChange}
           />
           <Options
-            title="Level"
+            title={t.review.level}
             help={level === null && levelHelp()}
             name="level"
             layout="grid grid-cols-2 sm:grid-cols-4"
-            options={LEVELS}
+            options={levelOptions(t)}
             value={level ?? ALL}
             onChange={(newItem) => onPreferencesChange({ level: newItem || null })}
           />
         </>
       )}
       <Options
-        title="Format"
-        help={filling && 'Complete the missing part of a command.'}
+        title={t.review.format}
+        help={filling && t.review.aboutFillBlank}
         name="format"
         layout={offersExercises ? 'grid grid-cols-2' : 'grid grid-cols-3'}
         options={formats}
@@ -173,39 +171,25 @@ export default function ReviewStart({
       {!filling && (
         <>
           <Options
-            title="Cards"
+            title={t.review.count}
             name="count"
-            options={COUNTS}
+            options={countOptions(t)}
             value={count}
             onChange={(newItem) => onPreferencesChange({ count: newItem })}
           />
           <Options
-            title="Time limit"
-            help={timed && `${secondsPerCard(format)} seconds per card`}
+            title={t.review.timeLimit}
+            help={timed && t.review.secondsPerCard(secondsPerCard(format))}
             name="timed"
-            options={TIME}
+            options={timeOptions(t)}
             value={timed ? 'on' : 'off'}
             onChange={(newItem) => onPreferencesChange({ timed: newItem === 'on' })}
           />
 
           <div aria-live="polite" className="text-sm text-tinta-fraca">
-            <p>
-              {ofSession.length === 0
-                ? 'No cards here yet'
-                : `${countCards(ofSession.length)}${forToday > 0 ? `, ${forToday} to review today` : ''}`}
-            </p>
-            {openLeftOut > 0 && (
-              <p>
-                {openLeftOut === 1
-                  ? '1 open question only works as a flashcard.'
-                  : `${openLeftOut} open questions only work as flashcards.`}
-              </p>
-            )}
-            {withoutStatements > 0 && (
-              <p>
-                {countCards(withoutStatements)} {withoutStatements === 1 ? 'has' : 'have'} no true or false version.
-              </p>
-            )}
+            <p>{ofSession.length === 0 ? t.review.noCards : t.review.sessionCards(ofSession.length, forToday)}</p>
+            {openLeftOut > 0 && <p>{t.review.openLeftOut(openLeftOut)}</p>}
+            {withoutStatements > 0 && <p>{t.review.withoutStatements(withoutStatements)}</p>}
           </div>
         </>
       )}
@@ -215,12 +199,12 @@ export default function ReviewStart({
         disabled={!filling && ofSession.length === 0}
         onClick={() => (filling ? onStartExercises() : onStart({ cards: chosenItems, format }))}
       >
-        Start
+        {t.common.start}
       </Button>
 
       {topic !== null && onHide && (
         <Button variant="subtle" className="w-full text-sm" onClick={onHide}>
-          Hide this topic
+          {t.review.hideTopic}
         </Button>
       )}
     </div>

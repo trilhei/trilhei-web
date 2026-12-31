@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { SHEET } from '../sheet'
 import { topicName } from '../../cards/catalog'
 import { suggestedConcept, conceptAddress, conceptStatus } from '../../cards/paths'
-import { STATUS_NAMES } from './labels'
+import { useLanguage } from '../../language/languageContext'
 import type { Card } from '../../cards/model'
 import type { CardReviews } from '../../cards/schedule'
 import type { Goal } from '../../goals/model'
@@ -11,12 +11,13 @@ import type { Path } from '../../cards/paths'
 type Props = { path: Path; cards: Card[]; cardReviews: CardReviews; goal: Goal | undefined }
 
 export default function PathConcepts({ path, cards, cardReviews, goal }: Props) {
+  const { language, t } = useLanguage()
   const suggested = suggestedConcept(path, { cards, cardReviews, goal })
 
   return (
-    <ol aria-label="Topics in this path" className={`${SHEET} divide-y divide-apagado overflow-hidden`}>
+    <ol aria-label={t.review.pathTopics} className={`${SHEET} divide-y divide-apagado overflow-hidden`}>
       {path.concepts.map((concept, index) => {
-        const status = STATUS_NAMES[conceptStatus(concept, cards, cardReviews)]
+        const status = conceptStatus(concept, cards, cardReviews)
         return (
           <li key={concept.id}>
             <Link
@@ -28,10 +29,12 @@ export default function PathConcepts({ path, cards, cardReviews, goal }: Props) 
                 <span className="block break-words font-semibold leading-tight">
                   <span lang="pt-BR">{concept.theme}</span>
                 </span>
-                <span className="block text-sm text-tinta-fraca">{topicName(concept.topic)}</span>
-                {concept === suggested && <span className="block text-sm font-medium">Suggested next</span>}
+                <span className="block text-sm text-tinta-fraca">{topicName(concept.topic, language)}</span>
+                {concept === suggested && <span className="block text-sm font-medium">{t.review.suggestedNext}</span>}
               </span>
-              {status && <span className="shrink-0 text-sm text-tinta-fraca">{status}</span>}
+              {status !== 'new' && (
+                <span className="shrink-0 text-sm text-tinta-fraca">{t.common.statuses[status]}</span>
+              )}
             </Link>
           </li>
         )

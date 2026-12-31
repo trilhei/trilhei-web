@@ -86,7 +86,7 @@ Repositório `trilhei-web`, [especificação 12, parte 3](specs/12-trilhei-web.m
 | L-03 | Textos das tarefas | L-01 | `feat/language-tasks` | Feita, PR 30 |
 | L-04 | Textos do foco e do resumo | L-01 | `feat/language-focus` | Feita, PR 28 |
 | L-05 | Textos das metas e do calendário | L-01 | `feat/language-goals` | Feita, PR 32 |
-| L-06 | Textos da revisão e das trilhas | L-02 | `feat/language-review` | A fazer |
+| L-06 | Textos da revisão e das trilhas | L-02 | `feat/language-review` | Feita, PR 33 |
 | L-07 | Textos das sessões, dos exercícios e da importação de cartões | L-02 | `feat/language-sessions` | A fazer |
 | L-08 | Textos do menu, da cópia, dos avisos e de "About" | L-01 | `feat/language-settings` | A fazer |
 | L-09 | A escolha do idioma no menu | L-03 a L-08 | `feat/language-menu` | A fazer |

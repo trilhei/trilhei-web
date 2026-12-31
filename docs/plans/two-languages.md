@@ -163,9 +163,9 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-review`
 - **Arquivos:** `src/cards/`, menos `catalog.ts` e `import.ts`; `ReviewPage`, `PathPage` e, em `src/components/review/`, `CardsLoading`, `Catalog`, `DailyBlanks`, `DailyReview`, `DueRows`, `FollowPath`, `MissingBasics`, `PathConcepts`, `Progress`, `ReviewRow`, `ReviewStart`, `Themes` e `TopicStudy`; `review.ts` nos dois idiomas; `tests/unit/cards/`, menos `import.test.ts` e `catalog.test.ts`
 
-- [ ] `CardsLoading` continua recebendo `what="cards"` ou `what="exercises"` como código, porque a L-07 também o usa, e escolhe a frase inteira em `review.ts`
-- [ ] As trilhas guardam o nome nos dois idiomas, em `paths.json`. Os ids não mudam
-- [ ] *Dado* o app em português, *quando* a pessoa segue uma trilha, *então* a meta recebe o nome em português
+- [x] `CardsLoading` continua recebendo `what="cards"` ou `what="exercises"` como código, porque a L-07 também o usa, e escolhe a frase inteira em `review.ts`
+- [x] As trilhas guardam o nome nos dois idiomas, em `paths.json`. Os ids não mudam
+- [x] *Dado* o app em português, *quando* a pessoa segue uma trilha, *então* a meta recebe o nome em português
 
 ### L-07: sessões, exercícios e importação
 

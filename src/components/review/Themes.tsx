@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language/languageContext'
 import type { Card } from '../../cards/model'
 
 type Theme = { value: string | null; name: string; total: number; language?: string }
@@ -5,9 +6,10 @@ type Theme = { value: string | null; name: string; total: number; language?: str
 type Props = { cards: Card[]; value: string | null; onChange: (theme: string | null) => void }
 
 export default function Themes({ cards, value, onChange }: Props) {
+  const { t } = useLanguage()
   const names = [...new Set(cards.map(({ theme }) => theme))]
   const themes: Theme[] = [
-    { value: null, name: 'All themes', total: cards.length },
+    { value: null, name: t.review.allThemes, total: cards.length },
     ...names.map((name) => ({
       value: name,
       name,
@@ -17,7 +19,7 @@ export default function Themes({ cards, value, onChange }: Props) {
   ]
   return (
     <fieldset className="min-w-0 text-sm">
-      <legend className="mb-1 font-medium text-tinta-fraca">Theme</legend>
+      <legend className="mb-1 font-medium text-tinta-fraca">{t.review.theme}</legend>
       <div className="flex flex-wrap gap-2">
         {themes.map(({ value: theme, name, total, language }) => (
           <label key={name} className="relative max-w-full cursor-pointer">
