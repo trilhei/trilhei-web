@@ -154,7 +154,7 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-goals`
 - **Arquivos:** `src/goals/`, `src/components/goals/`, `GoalsPage`, `GoalPage` e `CalendarPage`; `goals.ts` nos dois idiomas; `tests/unit/goals/`
 
-- [ ] Em `readList`, cada item de `errors` passa a ter `code` e os números. `listError(error, t)` escreve a frase, e o teste dela confere as mesmas frases de hoje
+- [x] Em `readList`, cada item de `errors` passa a ter `code` e os números. `listError(error, t)` escreve a frase, e o teste dela confere as mesmas frases de hoje
 
 ### L-06: revisão e trilhas
 

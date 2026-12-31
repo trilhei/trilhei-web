@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { readList } from '@/goals/stepList'
+import { listError, readList } from '@/goals/stepList'
+import { en } from '@/language/en'
+import { pt } from '@/language/pt'
 import { createGoal, stepsOf, endOfPeriod, normalizeGoal, normalizeGoals } from '@/goals/model'
 
 const NOW_ISO = '2026-12-29T12:00:00.000Z'
@@ -28,6 +30,9 @@ describe('endDate', () => {
 })
 
 describe('readList', () => {
+  const phrases = (text: string, alreadyThere = 0, texts = en) =>
+    readList(text, alreadyThere).errors.map((error) => listError(error, texts))
+
   it('conta módulos e etapas, e ignora linhas vazias e marcadores', () => {
     const { modules, steps, errors } = readList(
       '# Basics\n- JSX\n* Props\n1. State\n\n  ## Hooks  \n2) useEffect\n• useMemo\n[ ] useRef\n',
@@ -49,12 +54,21 @@ describe('readList', () => {
   })
 
   it('aponta a linha longa demais e o excesso de etapas', () => {
-    expect(readList(`A\n${'x'.repeat(201)}`).errors).toEqual(['Line 2 is longer than 200 characters.'])
+    expect(phrases(`A\n${'x'.repeat(201)}`)).toEqual(['Line 2 is longer than 200 characters.'])
     expect(readList(`# ${'x'.repeat(201)}`).errors).toHaveLength(1)
-    expect(readList(Array(501).fill('A').join('\n')).errors).toEqual(['The list has 501 steps. The limit is 500.'])
+    expect(phrases(Array(501).fill('A').join('\n'))).toEqual(['The list has 501 steps. The limit is 500.'])
     expect(readList(Array(500).fill('A').join('\n')).errors).toEqual([])
-    expect(readList('A\nB', 499).errors).toEqual(['The goal would have 501 steps. The limit is 500.'])
+    expect(phrases('A\nB', 499)).toEqual(['The goal would have 501 steps. The limit is 500.'])
     expect(readList('A', 499).errors).toEqual([])
+  })
+
+  it('o erro guarda o código e os números, e a frase sai no idioma pedido', () => {
+    const long = `A\n${'x'.repeat(201)}`
+    expect(readList(long).errors).toEqual([{ code: 'lineTooLong', line: 2, limit: 200 }])
+    expect(readList('A\nB', 499).errors).toEqual([{ code: 'goalTooLong', steps: 501, limit: 500 }])
+    expect(phrases(long, 0, pt)).toEqual(['A linha 2 tem mais de 200 caracteres.'])
+    expect(phrases(Array(501).fill('A').join('\n'), 0, pt)).toEqual(['A lista tem 501 etapas. O limite é 500.'])
+    expect(phrases('A\nB', 499, pt)).toEqual(['A meta ficaria com 501 etapas. O limite é 500.'])
   })
 })
 

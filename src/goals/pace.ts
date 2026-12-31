@@ -1,11 +1,11 @@
 import { isInToday } from '../tasks/today'
 import { stepTaskId } from './taskLink'
-import { addDays } from '../lib/dates'
+import { addDays, weekdays } from '../lib/dates'
 import { weekdayOf, stepsOf, endOfWeek, pendingOf } from './model'
 import type { Task } from '../tasks/model'
 import type { Goal, Pace } from './model'
+import type { Texts } from '../language/en'
 
-const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONDAY_TO_SUNDAY = [1, 2, 3, 4, 5, 6, 0]
 
 // O ritmo que vale hoje: nenhum para uma meta pausada ou concluída
@@ -72,14 +72,14 @@ export function paceSummary(goal: Goal, today: string) {
   return { inWeek: doneItems.length + days.filter((day) => day <= sunday).length, endDay }
 }
 
-function dayNames(days: number[]) {
+function dayNames(days: number[], t: Texts, locale: string) {
+  const names = weekdays(locale)
+  const nameOf = (day: number) => names[day] ?? ''
   const inOrder = MONDAY_TO_SUNDAY.filter((day) => days.includes(day))
-  if (inOrder.length === 7) return 'every day'
-  if (inOrder.join() === '1,2,3,4,5') return 'Mon to Fri'
-  return inOrder.map((day) => NAMES[day]).join(', ')
+  if (inOrder.length === 7) return t.goals.everyDay
+  if (inOrder.join() === '1,2,3,4,5') return t.goals.workdays(nameOf(1), nameOf(5))
+  return inOrder.map(nameOf).join(', ')
 }
 
-export function paceText(pace: Pace | null) {
-  if (pace === null) return 'No daily pace'
-  return `${pace.perDay} ${pace.perDay === 1 ? 'step' : 'steps'} a day, ${dayNames(pace.days)}`
-}
+export const paceText = (pace: Pace | null, t: Texts, locale: string) =>
+  pace === null ? t.goals.noPace : t.goals.pace(pace.perDay, dayNames(pace.days, t, locale))
