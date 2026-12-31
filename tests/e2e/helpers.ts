@@ -16,6 +16,10 @@ async function boxOf(target: Locator) {
   return box
 }
 
+// Os textos são baixados antes da primeira tela, e o `page.goto` termina antes disso. Um teste que mede a página, ou que
+// confere que algo não aparece, precisa esperar por ela, para não passar com a tela vazia
+export const appReady = (page: Page) => expect(page.locator('#root > *').first()).toBeAttached()
+
 type SavedItems = Partial<Record<keyof Saved | 'theme', unknown>>
 
 let seeds = 0
@@ -38,6 +42,7 @@ export async function withSavedTasks(page: Page, tasks: object[], others: SavedI
   await page.goto('/')
   await saveForNextVisit(page, { tasks, ...others })
   await page.reload()
+  await appReady(page)
 }
 
 export const savedTasks = (page: Page): Promise<Task[]> =>

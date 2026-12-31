@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { withSavedTasks } from './helpers'
+import { appReady, withSavedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 
 const START_TONES = 2
@@ -121,6 +121,7 @@ test.describe('avisos do Pomodoro', () => {
 
   test('com a permissão pendente, o pedido só acontece no clique em Iniciar', async ({ page }) => {
     await page.goto('/task/luz')
+    await appReady(page)
     expect((await notices(page)).permissionRequests).toBe(0)
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     expect((await notices(page)).permissionRequests).toBe(1)
