@@ -39,8 +39,10 @@ flowchart LR
   L09 --> L10["L-10 Testes em português"]
   P01 --> N01["N-01 Plano do endereço"]
   L10 & N01 --> N02["N-02 Atualização"] & N04["N-04 Trazer os dados"]
-  N04 --> P05(["P-05 Ler os textos"])
-  N02 & P05 --> N03["N-03 Nome"] --> P07(["P-07 Dia da troca"])
+  L10 --> P05(["P-05 Ler os textos"])
+  N02 & N04 --> P04(["P-04 Android"])
+  N02 & N04 & P05 --> N03["N-03 Nome"]
+  N03 & P04 --> P07(["P-07 Dia da troca"])
   P01 & P03(["P-03 Contas"]) --> S01["S-01 Plano da publicação"]
   S01 --> S02["S-02 Publicar"] --> S03["S-03 Plano do contrato"]
   P02(["P-02 Endereço de teste"]) --> A01["A-01 Conferir"] --> S03
@@ -60,8 +62,8 @@ Os nós arredondados dependem da pessoa.
 | P-01 | Aprovar esta divisão, a decisão 80 e o [plano dos dois idiomas](plans/two-languages.md) | Nenhum | L-01, N-01 e S-01 | Feita, PR 24 |
 | P-02 | Criar na Vercel o projeto de teste do app, com `VITE_TEST_SITE=true`, e [reservar `trilhei.vercel.app`](plans/name-and-address.md#o-que-depende-da-pessoa) | Nenhum | A-01 | A fazer |
 | P-03 | Criar a conta no Neon e um projeto vazio para o servidor na Vercel, nos planos gratuitos | Nenhum | S-01 | A fazer |
-| P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes | A-01 | P-07 | A fazer |
-| P-05 | Ler os textos em português no endereço de teste | L-10, N-04 e A-01 | N-03 | A fazer |
+| P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes, e ver uma versão nova entrar | A-01, N-02 e N-04 | P-07 | A fazer |
+| P-05 | Ler os textos em português no endereço de teste | L-10 e A-01 | N-03 | A fazer |
 | P-06 | Pedir a conferência jurídica e escolher o contato de privacidade | Nenhum | C-09 | A fazer |
 | P-07 | Pôr o app em `trilhei.vercel.app` e passar os dados, com o [passo a passo](plans/name-and-address.md#p-07-o-dia-da-troca) | N-03 e P-04 | N-05 e C-02 | A fazer |
 
