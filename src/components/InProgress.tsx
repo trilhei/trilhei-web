@@ -2,24 +2,27 @@ import { Link } from 'react-router-dom'
 import { CheckIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import Ticks from './Ticks'
 import { REVIEW } from '../focuses/reviewFocus'
-import { LABELS, durationOf, formatMmSs, currentStep, startLabel } from '../pomodoro/pomodoro'
+import { useLanguage } from '../language/languageContext'
+import { durationOf, formatMmSs, currentStep, startLabel } from '../pomodoro/pomodoro'
 import { usePomodoro } from '../pomodoro/usePomodoro'
 import { useTasks } from '../tasks/TasksContext'
 import type { FocusTarget } from '../focuses/reviewFocus'
+import type { Texts } from '../language/en'
 import type { TimerState } from '../pomodoro/pomodoro'
 
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto'
 const BUTTON = `flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition-colors ${FOCUS_RING}`
 
-function status(state: TimerState) {
-  if (state.period !== 'focus') return LABELS[state.period]
-  return state.running ? 'Focus now' : 'Focus paused'
+function status(state: TimerState, t: Texts) {
+  if (state.period !== 'focus') return t.focus.periods[state.period]
+  return state.running ? t.focus.focusNow : t.focus.statuses.focus.paused
 }
 
 type Props = { task: FocusTarget }
 
 export default function InProgress({ task }: Props) {
+  const { t } = useLanguage()
   const { state, remainingMs, start, pause, endSession } = usePomodoro(task)
   const { toggleTask, toggleSubtask } = useTasks()
   const fromReview = task.id === REVIEW.id
@@ -32,19 +35,19 @@ export default function InProgress({ task }: Props) {
       to={fromReview ? '/review' : `/task/${encodeURIComponent(task.id)}`}
       className={`rounded underline-offset-4 hover:underline ${FOCUS_RING}`}
     >
-      {task.title}
+      {fromReview ? t.common.review : task.title}
     </Link>
   )
 
   return (
     <aside
-      aria-label="In progress"
+      aria-label={t.common.inProgress}
       className={`fixed inset-x-3 bottom-3 z-20 rounded-2xl p-4 text-painel-texto lg:sticky lg:inset-auto lg:top-6 lg:w-full lg:max-w-80 lg:p-5 ${
         focused ? 'bg-painel' : 'bg-painel-descanso'
       }`}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm text-painel-fraco">{status(state)}</p>
+        <p className="text-sm text-painel-fraco">{status(state, t)}</p>
         <p role="timer" className="text-2xl font-semibold leading-none tabular-nums">
           {formatMmSs(remainingMs)}
         </p>
@@ -56,12 +59,10 @@ export default function InProgress({ task }: Props) {
       {step !== -1 && (
         <div className="flex items-baseline justify-between gap-3 text-sm text-painel-fraco lg:mt-1">
           <p className="truncate">{taskLink}</p>
-          <p className="shrink-0">
-            Step {step + 1} of {task.subtasks.length}
-          </p>
+          <p className="shrink-0">{t.focus.stepOf(step + 1, task.subtasks.length)}</p>
         </div>
       )}
-      {step === -1 && task.subtasks.length > 0 && <p className="text-sm text-painel-fraco">Steps completed</p>}
+      {step === -1 && task.subtasks.length > 0 && <p className="text-sm text-painel-fraco">{t.focus.stepsCompleted}</p>}
 
       <Ticks
         durationMs={durationOf(state)}
@@ -77,7 +78,7 @@ export default function InProgress({ task }: Props) {
             onClick={endSession}
             className={`${BUTTON} bg-painel-texto/10 hover:bg-painel-texto/20`}
           >
-            {focused ? 'End focus' : 'End break'}
+            {focused ? t.focus.endFocus : t.focus.endBreak}
           </button>
         ) : (
           <button
@@ -86,7 +87,7 @@ export default function InProgress({ task }: Props) {
             className={`${BUTTON} bg-painel-texto/10 hover:bg-painel-texto/20`}
           >
             <CheckIcon className="h-4 w-4" aria-hidden="true" />
-            {step === -1 ? 'Complete task' : 'Complete step'}
+            {step === -1 ? t.focus.completeTask : t.focus.completeStep}
           </button>
         )}
         <button
@@ -95,7 +96,7 @@ export default function InProgress({ task }: Props) {
           className={`${BUTTON} bg-painel-texto text-painel hover:bg-painel-fraco`}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
-          {state.running ? 'Pause' : startLabel(state)}
+          {state.running ? t.common.pause : startLabel(state, t)}
         </button>
       </div>
     </aside>
