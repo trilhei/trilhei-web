@@ -7,13 +7,13 @@ Os princípios que não mudam de uma entrega para outra. Toda especificação, d
 1. **Foco antes de tudo.** O app ajuda a escolher em que colocar a energia, a manter o foco e a lembrar do que foi estudado. Uma função só entra se vai ser usada e serve a um desses três momentos. A pessoa entra, faz o que veio fazer e volta para a atividade: o app nunca tenta segurá-la na tela. A seção "Simples na tela" diz como isso vale.
 2. **Nenhuma tarefa se perde.** Tarefas antigas abrem em qualquer versão nova. Excluir uma tarefa pode ser desfeito, e substituir a lista pede confirmação.
 3. **Os dados são da pessoa.** Eles ficam no aparelho dela. O app não envia, não mede uso e não carrega nada de outros sites.
-4. **A pessoa decide.** O app não conclui nem apaga tarefa por conta própria, e só troca de versão com o aceite dela. A `main` só recebe um merge pedido por ela.
+4. **A pessoa decide.** O app não conclui nem apaga tarefa por conta própria. A versão nova entra sozinha na abertura seguinte, nunca com o app em uso. A `main` só recebe um merge pedido por ela.
 5. **Funciona para todos.** De 320 px ao computador, com mouse, toque ou teclado, com contraste legível e sem movimento para quem prefere assim.
 6. **Simples de manter.** Regras em funções puras, um servidor só, e nenhuma biblioteca nova sem explicação e aprovação.
 7. **Teste antes do código.** Cada critério de aceite tem um teste. O que não foi testado é dito com clareza.
 8. **Dois idiomas, cada um no seu lugar.** O app fala inglês. Os nomes no código, nos arquivos, nos commits e nas branches são em inglês. Documentos, comentários do código, conversa e descrição do PR são em português (decisão 77).
 
-Os princípios 3, 4 e a parte da interface do 8 têm mudanças aprovadas nas especificações [8](specs/08-account-and-sync.md#princípio-que-muda) e [12](specs/12-trilhei-web.md#princípios-que-mudam). O 6 já mudou, com a base do [servidor](https://github.com/trilhei/trilhei-api). Cada texto novo entra aqui no mesmo PR que muda o comportamento (decisão 76).
+O princípio 3 e a parte da interface do 8 têm mudanças aprovadas nas especificações [8](specs/08-account-and-sync.md#princípio-que-muda) e [12](specs/12-trilhei-web.md#princípios-que-mudam). O 6 já mudou, com a base do [servidor](https://github.com/trilhei/trilhei-api). Cada texto novo entra aqui no mesmo PR que muda o comportamento (decisão 76).
 
 ## Simples na tela
 

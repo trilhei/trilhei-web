@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { savedTasks } from './helpers'
-import type { Page } from '@playwright/test'
+import { appReady, savedTasks } from './helpers'
+import type { BrowserContext, Page } from '@playwright/test'
 import type { AddressInfo } from 'node:net'
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -17,23 +17,26 @@ const CONTENT_TYPES: Record<string, string> = {
 
 async function serveBuild() {
   let suffix = ''
+  let missing = ''
   const server = createServer(async (request, answer) => {
     const path = new URL(request.url!, 'http://x').pathname
     const file = extname(path) ? path : '/index.html'
-    const content = await readFile(join('dist', file)).catch(() => null)
+    const content = missing && file.endsWith(missing) ? null : await readFile(join('dist', file)).catch(() => null)
     answer.writeHead(content ? 200 : 404, {
       'Content-Type': CONTENT_TYPES[extname(file)] ?? 'text/plain',
       'Cache-Control': 'no-cache',
     })
     if (file === '/sw.js') answer.end(content!.toString().replace(/`\$\{PREFIX\}(\w+)`/, `\`\${PREFIX}$1${suffix}\``))
-    else if (file === '/index.html') answer.end(content!.toString().replace('</title>', `${suffix}</title>`))
+    else if (file === '/index.html')
+      answer.end(content!.toString().replace('</title>', `</title><meta name="version" content="${suffix || 'v1'}">`))
     else answer.end(content ?? '')
   })
   await new Promise<void>((ready) => server.listen(0, 'localhost', ready))
   return {
     url: `http://localhost:${(server.address() as AddressInfo).port}`,
     publish: (newItem: string) => (suffix = newItem),
-    closeForm: () =>
+    loseFiles: (ending: string) => (missing = ending),
+    close: () =>
       new Promise((ready) => {
         server.close(ready)
         server.closeAllConnections()
@@ -69,26 +72,129 @@ test('o navegador considera o app instalável', async ({ page, context }) => {
   expect(installabilityErrors.filter(({ errorId }) => errorId !== 'in-incognito')).toEqual([])
 })
 
-test('versão nova: avisa, espera a pessoa e só então troca, sem perder tarefas', async ({ page }) => {
-  const site = await serveBuild()
-  try {
+test.describe('versão nova', () => {
+  let site: Awaited<ReturnType<typeof serveBuild>>
+  test.beforeEach(async () => {
+    site = await serveBuild()
+  })
+  test.afterEach(() => site.close())
+
+  async function open(context: BrowserContext) {
+    const page = await context.newPage()
     await page.goto(site.url)
+    await appReady(page)
+    return page
+  }
+
+  async function installed(context: BrowserContext) {
+    const page = await open(context)
     await ready(page)
-    await expect(page.getByText('A new version of the app is available.')).toHaveCount(0)
     await page.getByLabel('Task title').fill('Fica aqui')
     await page.getByRole('button', { name: 'Add' }).click()
+    await expect(page.getByText('Fica aqui')).toBeVisible()
+    // Na visita que instala o app, nenhuma versão conta como nova. Os testes partem da seguinte
+    await page.reload()
+    await appReady(page)
+    return page
+  }
+
+  // `page.waitForFunction` não espera uma função assíncrona, e o teste seguiria antes de a versão baixar
+  const isWaiting = (page: Page) =>
+    page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting))
+  const downloaded = (page: Page) => expect.poll(() => isWaiting(page)).toBe(true)
+
+  // O navegador avisa a página assim quando a pessoa volta para o app
+  const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+
+  async function expectVersion(page: Page, version: string) {
+    await expect(page.locator('meta[name="version"]')).toHaveAttribute('content', version)
+    await expect(page.getByText('Fica aqui').first()).toBeVisible()
+  }
+
+  async function reopen(context: BrowserContext, last: Page, version: string) {
+    await last.close()
+    const page = await open(context)
+    await expectVersion(page, version)
+    return page
+  }
+
+  test('baixa com um foco rodando sem mudar a tela, e entra depois de fechar e abrir', async ({ context }) => {
+    const page = await installed(context)
+    await page.getByRole('link', { name: 'Fica aqui' }).click()
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+    const timer = await page.evaluate(() => localStorage.getItem('pomodoro'))
+    const buttons = await page.getByRole('button').allTextContents()
+    await page.evaluate(() => Object.assign(window, { sameScreen: true }))
 
     site.publish('v2')
-    await page.reload()
-    await expect(page.getByText('A new version of the app is available.')).toBeVisible()
-    await expect(page).toHaveTitle('Task Manager')
+    await comeBack(page)
+    await downloaded(page)
+    // Um aviso apareceria depois de baixar, e não junto. O relógio que anda prova que a tela teve tempo de mudar
+    const time = await page.getByRole('timer').textContent()
+    await expect(page.getByRole('timer')).not.toHaveText(time!)
+    await expectVersion(page, 'v1')
+    expect(await page.evaluate(() => 'sameScreen' in window)).toBe(true)
+    expect(await page.getByRole('button').allTextContents()).toEqual(buttons)
+    expect(await page.evaluate(() => localStorage.getItem('pomodoro'))).toBe(timer)
 
-    await page.getByRole('button', { name: 'Update' }).click()
-    await expect(page).toHaveTitle('Task Managerv2')
-    await expect(page.getByText('A new version of the app is available.')).toHaveCount(0)
-    await expect(page.getByText('Fica aqui')).toBeVisible()
-    expect(await page.evaluate(() => caches.keys())).toHaveLength(1)
-  } finally {
-    await site.closeForm()
-  }
+    const next = await reopen(context, page, 'v2')
+    await expect.poll(() => next.evaluate(() => caches.keys().then((names) => names.length))).toBe(1)
+  })
+
+  test('com duas abas, recarregar ou reabrir uma delas mantém as duas na versão em uso', async ({ context }) => {
+    const first = await installed(context)
+    const second = await open(context)
+    site.publish('v2')
+    await comeBack(first)
+    await downloaded(first)
+
+    await first.reload()
+    await expectVersion(first, 'v1')
+    await second.close()
+    const third = await open(context)
+    await expectVersion(third, 'v1')
+    await expectVersion(first, 'v1')
+    expect(await isWaiting(first)).toBe(true)
+  })
+
+  test('com um arquivo que falta, continua na atual e tenta de novo na abertura seguinte', async ({ context }) => {
+    const page = await installed(context)
+    site.publish('v2')
+    site.loseFiles('.css')
+    const failed = page.evaluate(async () => {
+      const record = (await navigator.serviceWorker.getRegistration())!
+      await new Promise((found) => record.addEventListener('updatefound', found, { once: true }))
+      const worker = record.installing!
+      await new Promise<void>((end) =>
+        worker.addEventListener('statechange', () => worker.state === 'redundant' && end()),
+      )
+    })
+    await comeBack(page)
+    await failed
+    await page.close()
+    const again = await open(context)
+    await expectVersion(again, 'v1')
+    expect(await isWaiting(again)).toBe(false)
+
+    site.loseFiles('')
+    await again.close()
+    const working = await open(context)
+    await expectVersion(working, 'v1')
+    await downloaded(working)
+    await reopen(context, working, 'v2')
+  })
+
+  test('quando a hospedagem volta para a versão anterior, ela entra na abertura seguinte', async ({ context }) => {
+    const page = await installed(context)
+    site.publish('v2')
+    await comeBack(page)
+    await downloaded(page)
+    const newer = await reopen(context, page, 'v2')
+
+    site.publish('')
+    await comeBack(newer)
+    await downloaded(newer)
+    await reopen(context, newer, 'v1')
+  })
 })

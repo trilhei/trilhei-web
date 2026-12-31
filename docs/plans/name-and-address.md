@@ -77,7 +77,7 @@ A N-02 e a N-04 podem ser feitas ao mesmo tempo. O único arquivo em comum é `d
 - **Objetivo:** atualizar o app sem aviso e sem mexer em uma tela aberta
 - **Pré-requisitos:** N-01 e L-10
 - **Branch:** `feat/update-on-next-open`
-- **Arquivos:** `src/pwa/`, `src/main.tsx`, `src/AppProviders.tsx`, `src/components/NewVersionNotice.tsx`, `pwa/sw.js`, `tests/unit/pwa/`, `tests/e2e/installable.spec.ts` e, em `docs/`, `constitution.md`, `architecture.md` (só a linha de `src/pwa/`) e `product.md` (só a linha "A versão nova só entra")
+- **Arquivos:** `src/pwa/`, `src/main.tsx`, `src/AppProviders.tsx`, `src/components/NewVersionNotice.tsx`, `pwa/sw.js`, `tests/unit/pwa/`, `tests/e2e/installable.spec.ts`, o caso do aviso em `tests/unit/backup/screensInPortuguese.test.tsx` (a L-08 o criou depois deste plano) e, em `docs/`, `constitution.md`, `architecture.md` (só a linha de `src/pwa/`) e `product.md` (só a linha "A versão nova só entra")
 - **Como funciona:** o navegador já faz o que a decisão 72 pede. A versão baixada espera e entra quando nenhuma aba usa mais a anterior. O trabalho é tirar o que hoje pula essa espera
 
 - [ ] WEB-07.1. *Dado* o app aberto com um foco rodando, *quando* uma versão nova termina de baixar, *então* a tela não muda, nenhum aviso aparece e o foco continua
