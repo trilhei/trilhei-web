@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4181
+// Dois agentes na mesma máquina usam portas diferentes. Sem isso, os testes de um abririam o app do outro
+const PORT = Number(process.env.E2E_PORT ?? 4181)
 
 export default defineConfig({
   testDir: './tests/e2e',

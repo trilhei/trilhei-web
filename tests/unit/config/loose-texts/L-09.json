@@ -1,0 +1,16 @@
+{
+  "src/components/review/labels.ts": [
+    "Advanced",
+    "Beginner",
+    "Intermediate",
+    "Learning",
+    "Solid",
+    "blank",
+    "blanks",
+    "card",
+    "cards"
+  ],
+  "src/lib/dates.ts": [
+    "Created {}"
+  ]
+}

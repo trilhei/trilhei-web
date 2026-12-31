@@ -1,0 +1,88 @@
+{
+  "src/backup/backup.ts": [
+    "This file is from a newer version of the app.",
+    "This file is not a Task Manager backup."
+  ],
+  "src/components/AppBar.tsx": [
+    "Goals",
+    "Main",
+    "Review",
+    "Summary",
+    "Tasks"
+  ],
+  "src/components/ColorPicker.tsx": [
+    "Colors"
+  ],
+  "src/components/NewVersionNotice.tsx": [
+    "A new version of the app is available.",
+    "Update"
+  ],
+  "src/components/NotSavedNotice.tsx": [
+    "Your last change was not saved. Your browser storage may be full."
+  ],
+  "src/components/PageHeader.tsx": [
+    "Back"
+  ],
+  "src/components/SettingsMenu.tsx": [
+    "About",
+    "Settings"
+  ],
+  "src/components/TestSiteNotice.tsx": [
+    "Test site. What you save here can be deleted."
+  ],
+  "src/components/YourData.tsx": [
+    " It also has {} of your own cards.",
+    " It also has {} reviewed {}.",
+    " It also has {} {}.",
+    ") with the backup (",
+    "). Are you sure?",
+    "Backup downloaded.",
+    "Backup imported.",
+    "Cancel",
+    "Export",
+    "Import",
+    "Merge",
+    "Not enough space to back up your current list. Nothing was changed.",
+    "Replace",
+    "Tasks imported, but there was no space for the card reviews.",
+    "The file is larger than 5 MB.",
+    "This backup has",
+    "This replaces your current list (",
+    "Yes, replace all",
+    "card",
+    "cards",
+    "goal",
+    "goals",
+    "new to you.",
+    "task",
+    "tasks"
+  ],
+  "src/pages/AboutPage.tsx": [
+    "A short title is enough. You can add a description later, in the task details.",
+    "About",
+    "After each focus session you get a 5-minute break, and a 15-minute break after every 4 sessions.",
+    "Break it into steps",
+    "Choose 5 to 30 minutes for a single task. The timer keeps running even if you leave the page. You can also turn on a background noise.",
+    "Complete the steps and the task right in the panel. Done early? Skip to the break, and the session still counts.",
+    "Finish it",
+    "List the steps in the task details. The app always highlights the next one.",
+    "New tasks are due today and repeat every day, unless you change that. Drag tasks between Today and Later, or use the button on each one. Anything left open is still there tomorrow.",
+    "Open Goals at the top and paste the steps of a course or project. On the days you choose, the next step goes to Today.",
+    "Open Review at the top, choose a topic and a level, and answer a few cards. Each one comes back later, so you remember it longer. To study from your own notes, import them in Your cards. For a task without cards, turn on Study task in its details.",
+    "Plan your day",
+    "Reach a bigger goal",
+    "Review what you study",
+    "Start the focus timer",
+    "Take a break",
+    "This app helps you decide where to put your attention now and work on one thing at a time, with breaks.",
+    "To use it like an app, open the browser menu and choose Install or Add to Home screen. After your first visit, it even opens offline.",
+    "Write the task",
+    "Your tasks, goals and card reviews are stored only in this browser. Open the settings and export a backup to keep them safe or move them to another device."
+  ],
+  "src/theme/colorThemes.ts": [
+    "Dark",
+    "Dracula",
+    "Gray",
+    "Light"
+  ]
+}
