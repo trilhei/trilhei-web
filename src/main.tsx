@@ -6,12 +6,10 @@ import { routes } from './router'
 import { AppProviders } from './AppProviders'
 import StartFailure from './components/StartFailure'
 import { LanguageProvider } from './language/LanguageProvider'
-import { loadTexts } from './language/storage'
+import { loadLanguage, loadTexts } from './language/storage'
 import type { Texts } from './language/en'
-import type { Language } from './language/languages'
 
-// Sempre em inglês até a escolha do idioma chegar ao menu, para a tela não misturar os dois
-const language: Language = 'en'
+const language = loadLanguage(window.localStorage, navigator.language)
 const root = createRoot(document.getElementById('root')!)
 
 const showApp = (t: Texts) =>

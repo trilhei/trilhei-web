@@ -12,6 +12,9 @@ import type { ReviewInterval } from '../cards/schedule'
 import type { Texts } from '../language/en'
 import type { DaySection, Neighbors } from './planning'
 
+// O texto e o botão ficam no idioma em que o aviso apareceu
+type Notice = { text: string; button: string; undo: () => void }
+
 const UNDO_TIME_MS = 8_000
 
 function reviewSetText(days: number, t: Texts, locale: string) {
@@ -35,7 +38,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
   } = useTasks()
   const { t, locale } = useLanguage()
   const { keep, restore } = useTimers()
-  const [notice, setNotice] = useState<{ text: string; undo: () => void } | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
 
   useEffect(() => {
     if (notice === null) return undefined
@@ -43,7 +46,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(id)
   }, [notice])
 
-  const offerUndo = (text: string, undo: () => void) => setNotice({ text, undo })
+  const offerUndo = (text: string, undo: () => void) => setNotice({ text, button: t.common.undo, undo })
 
   function remove(id: string) {
     const index = tasks.findIndex((task) => task.id === id)
@@ -93,7 +96,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
               onClick={undo}
               className="min-h-10 rounded-xl bg-painel-texto px-4 font-semibold text-painel transition-colors hover:bg-painel-fraco focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto"
             >
-              {t.common.undo}
+              {notice.button}
             </button>
           </div>
         )}

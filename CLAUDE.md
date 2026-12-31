@@ -53,7 +53,7 @@ Pedido ambíguo que mude o resultado: pergunte. Se o código e os documentos dis
 ## Idioma
 - **Em inglês:** nomes no código (variáveis, funções, componentes, tipos, campos gravados), nomes de arquivo, commits e branches.
 - **Em português:** documentos, comentários do código, títulos dos testes e descrição do PR (decisão 77). O glossário da [especificação 14](docs/specs/14-engineering-rules.md#glossário) liga cada palavra ao nome no código.
-- Textos do app em inglês simples e curtos, dizendo o que a pessoa pode fazer. O português na tela entra na parte 3 da especificação 12.
+- Textos do app em inglês e em português, simples e curtos, dizendo o que a pessoa pode fazer. Eles ficam em `src/language/`.
 - O conteúdo de estudo (perguntas, alternativas, explicações) fica em português (decisão 69).
 - Ids de assunto, como `redes`, e nomes de cor, como `tinta`, não mudam.
 

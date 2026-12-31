@@ -16,6 +16,7 @@ type Props = {
 
 export function LanguageProvider({ initial, storage = window.localStorage, load = loadTexts, children }: Props) {
   const [shown, setShown] = useState(initial)
+  const [arriving, setArriving] = useState<Language | null>(null)
   const [failed, setFailed] = useState(false)
   const lastRequest = useRef(0)
 
@@ -23,15 +24,18 @@ export function LanguageProvider({ initial, storage = window.localStorage, load 
   const show = useCallback(
     async (language: Language, onShown?: () => void) => {
       const request = (lastRequest.current += 1)
+      setArriving(language)
+      setFailed(false)
       try {
         const t = await load(language)
         if (request !== lastRequest.current) return
         setShown({ language, t })
-        setFailed(false)
+        setArriving(null)
         onShown?.()
       } catch (error) {
         if (request !== lastRequest.current) return
         console.error('Could not load the texts of the language.', error)
+        setArriving(null)
         setFailed(true)
       }
     },
@@ -49,8 +53,14 @@ export function LanguageProvider({ initial, storage = window.localStorage, load 
   }, [shown.language])
 
   const value = useMemo(
-    () => ({ ...shown, locale: optionOf(shown.language).locale, failed, changeLanguage }),
-    [shown, failed, changeLanguage],
+    () => ({
+      ...shown,
+      locale: optionOf(shown.language).locale,
+      chosen: arriving ?? shown.language,
+      failed,
+      changeLanguage,
+    }),
+    [shown, arriving, failed, changeLanguage],
   )
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

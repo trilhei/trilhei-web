@@ -9,12 +9,8 @@ describe('nomes dos assuntos', () => {
     expect(topicName('banco', 'pt')).toBe('Bancos de dados')
   })
 
-  it('sem idioma, o nome sai em inglês, como as telas de hoje esperam', () => {
-    expect(topicName('banco')).toBe('Databases')
-  })
-
   it('um assunto criado pela pessoa aparece como ela escreveu, nos dois idiomas', () => {
-    expect(topicName('Direito')).toBe('Direito')
+    expect(topicName('Direito', 'en')).toBe('Direito')
     expect(topicName('Direito', 'pt')).toBe('Direito')
   })
 
