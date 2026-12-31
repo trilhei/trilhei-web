@@ -7,6 +7,7 @@ import { ICON_BUTTON, SHEET } from '../sheet'
 import { readList } from '../../goals/stepList'
 import { useGoals } from '../../goals/goalsContext'
 import { GOAL_LIMITS, stepsOf } from '../../goals/model'
+import { useLanguage } from '../../language/languageContext'
 import { useActionsWithUndo } from '../../tasks/undoContext'
 import StepsField from './StepsField'
 import type { Goal } from '../../goals/model'
@@ -28,7 +29,7 @@ function NameField({ label, value, onSave, className = '' }: NameFieldProps) {
   return (
     <Input
       type="text"
-      aria-label={`${label}: ${value}`}
+      aria-label={label}
       maxLength={GOAL_LIMITS.title}
       value={text}
       className={className}
@@ -42,6 +43,7 @@ function NameField({ label, value, onSave, className = '' }: NameFieldProps) {
 type NewStepsProps = { goal: Goal }
 
 function NewSteps({ goal }: NewStepsProps) {
+  const { t } = useLanguage()
   const { append } = useGoals()
   const [text, setText] = useState('')
   const list = readList(text, stepsOf(goal).length)
@@ -55,9 +57,9 @@ function NewSteps({ goal }: NewStepsProps) {
 
   return (
     <form onSubmit={save} className={`${SHEET} space-y-3 p-4 sm:p-5`}>
-      <StepsField label="New steps" value={text} list={list} onChange={setText} />
+      <StepsField label={t.goals.newSteps} value={text} list={list} onChange={setText} />
       <Button type="submit" variant="primary" className="w-full">
-        Add steps
+        {t.goals.addSteps}
       </Button>
     </form>
   )
@@ -66,6 +68,7 @@ function NewSteps({ goal }: NewStepsProps) {
 type StepsEditorProps = { goal: Goal }
 
 export default function StepsEditor({ goal }: StepsEditorProps) {
+  const { t } = useLanguage()
   const { renameModule, moveModule, removeModule, renameStep, moveStep, removeStep, setModules } = useGoals()
   const { offerUndo } = useActionsWithUndo()
   const withUndo = (text: string, remove: () => void) => {
@@ -76,19 +79,19 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
   return (
     <>
       {goal.modules.map((module, index) => (
-        <section key={module.id} aria-label={module.name || 'Steps'} className={`${SHEET} space-y-2 p-3`}>
+        <section key={module.id} aria-label={module.name || t.common.steps} className={`${SHEET} space-y-2 p-3`}>
           {module.name !== '' && (
             <div className="flex items-center">
               <NameField
                 key={module.name}
-                label="Module"
+                label={t.goals.moduleName(module.name)}
                 value={module.name}
                 className="font-semibold"
                 onSave={(name) => renameModule(goal.id, module.id, name)}
               />
               <button
                 type="button"
-                aria-label={`Move up: ${module.name}`}
+                aria-label={t.goals.moveUp(module.name)}
                 disabled={index === 0}
                 className={ICON}
                 onClick={() => moveModule(goal.id, index, index - 1)}
@@ -97,7 +100,7 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Move down: ${module.name}`}
+                aria-label={t.goals.moveDown(module.name)}
                 disabled={index === goal.modules.length - 1}
                 className={ICON}
                 onClick={() => moveModule(goal.id, index, index + 1)}
@@ -106,9 +109,9 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Delete module: ${module.name}`}
+                aria-label={t.goals.deleteModule(module.name)}
                 className={ICON}
-                onClick={() => withUndo('Module deleted', () => removeModule(goal.id, module.id))}
+                onClick={() => withUndo(t.goals.moduleDeleted, () => removeModule(goal.id, module.id))}
               >
                 <TrashIcon className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -123,15 +126,15 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
               <>
                 <NameField
                   key={step.title}
-                  label="Step"
+                  label={t.goals.stepName(step.title)}
                   value={step.title}
                   onSave={(title) => renameStep(goal.id, step.id, title)}
                 />
                 <button
                   type="button"
-                  aria-label={`Delete step: ${step.title}`}
+                  aria-label={t.common.deleteStep(step.title)}
                   className={ICON}
-                  onClick={() => withUndo('Step deleted', () => removeStep(goal.id, step.id))}
+                  onClick={() => withUndo(t.goals.stepDeleted, () => removeStep(goal.id, step.id))}
                 >
                   <TrashIcon className="h-5 w-5" aria-hidden="true" />
                 </button>

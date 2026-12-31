@@ -3,17 +3,19 @@ import CompleteCircle from '../CompleteCircle'
 import { stepsOf } from '../../goals/model'
 import { paceText } from '../../goals/pace'
 import { endText, progress } from './labels'
+import { useLanguage } from '../../language/languageContext'
 import type { Goal } from '../../goals/model'
 
 type Props = { goal: Goal; today: string; onToggle: () => void }
 
 export default function GoalCard({ goal, today, onToggle }: Props) {
+  const { t, locale } = useLanguage()
   const steps = stepsOf(goal)
   const completed = goal.completedAt !== null
   const infos = [
-    steps.length > 0 && progress(steps),
-    steps.length > 0 && !completed && goal.pace !== null && paceText(goal.pace),
-    !completed && endText(goal, today),
+    steps.length > 0 && progress(steps, t),
+    steps.length > 0 && !completed && goal.pace !== null && paceText(goal.pace, t, locale),
+    !completed && endText(goal, today, t, locale),
   ].filter((info) => typeof info === 'string')
 
   return (

@@ -1,33 +1,28 @@
 import InlineOptions from '../InlineOptions'
-import { endOfPeriod } from '../../goals/model'
+import { PERIODS, endOfPeriod } from '../../goals/model'
+import { useLanguage } from '../../language/languageContext'
 import { shortDate } from './labels'
 import type { InlineOption } from '../InlineOptions'
 import type { GoalPeriod } from '../../goals/model'
+import type { Texts } from '../../language/en'
 
-const PERIODS: InlineOption<GoalPeriod>[] = [
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-  { value: 'year', label: 'Year' },
-]
-const NAMES: Record<GoalPeriod, string> = { week: 'week', month: 'month', year: 'year' }
-
-function endOptions(period: GoalPeriod, end: string, today: string) {
+function endOptions(period: GoalPeriod, end: string, today: string, t: Texts, locale: string) {
   const options: InlineOption<string>[] = [
-    { name: `This ${NAMES[period]}`, value: endOfPeriod(period, false, today) },
-    { name: `Next ${NAMES[period]}`, value: endOfPeriod(period, true, today) },
+    { name: t.goals.thisPeriod[period], value: endOfPeriod(period, false, today) },
+    { name: t.goals.nextPeriod[period], value: endOfPeriod(period, true, today) },
   ].map(({ name, value }) => ({
     value,
-    description: `${name}, until ${shortDate(value, today)}`,
+    description: t.goals.periodUntil(name, shortDate(value, today, locale)),
     label: (
       <span>
         {name}
-        <span className="block text-xs font-normal">until {shortDate(value, today)}</span>
+        <span className="block text-xs font-normal">{t.goals.untilDate(shortDate(value, today, locale))}</span>
       </span>
     ),
   }))
   // Um período que já passou continua à vista, para que editar o nome não o troque sem querer
   if (options.some(({ value }) => value === end)) return options
-  const previous = `Until ${shortDate(end, today)}`
+  const previous = t.goals.until(shortDate(end, today, locale))
   return [{ value: end, label: previous, description: previous }, ...options]
 }
 
@@ -39,18 +34,19 @@ type Props = {
 }
 
 export default function PeriodPicker({ period, end, today, onChange }: Props) {
+  const { t, locale } = useLanguage()
   return (
     <fieldset className="min-w-0 space-y-2 text-sm">
-      <legend className="mb-1 font-medium text-tinta-fraca">Period</legend>
+      <legend className="mb-1 font-medium text-tinta-fraca">{t.goals.period}</legend>
       <InlineOptions
         name="period"
-        options={PERIODS}
+        options={PERIODS.map((value) => ({ value, label: t.goals.periods[value] }))}
         value={period}
         onChange={(newItem) => onChange({ period: newItem, end: endOfPeriod(newItem, false, today) })}
       />
       <InlineOptions
         name="end"
-        options={endOptions(period, end, today)}
+        options={endOptions(period, end, today, t, locale)}
         value={end}
         onChange={(newItem) => onChange({ period, end: newItem })}
       />

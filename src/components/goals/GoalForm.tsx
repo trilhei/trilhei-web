@@ -4,6 +4,7 @@ import Input from '../Input'
 import { SHEET } from '../sheet'
 import { readList } from '../../goals/stepList'
 import { GOAL_LIMITS, SUGGESTED_PACE, endOfPeriod, normalizePace } from '../../goals/model'
+import { useLanguage } from '../../language/languageContext'
 import StepsField from './StepsField'
 import PeriodPicker from './PeriodPicker'
 import PacePicker from './PacePicker'
@@ -22,6 +23,7 @@ type Props = { today: string; onCancel: () => void } & (
 )
 
 export default function GoalForm({ today, onCancel, ...mode }: Props) {
+  const { t } = useLanguage()
   const { goal } = mode
   const [name, setName] = useState(goal?.name ?? '')
   const [{ period, end }, setPeriod] = useState<{ period: GoalPeriod; end: string }>({
@@ -30,13 +32,13 @@ export default function GoalForm({ today, onCancel, ...mode }: Props) {
   })
   const [pace, setPace] = useState(goal === undefined ? SUGGESTED_PACE : (goal.pace ?? NO_PACE))
   const [text, setText] = useState('')
-  const [error, setError] = useState('')
+  const [nameMissing, setNameMissing] = useState(false)
   const list = readList(text)
 
   function save(event: SyntheticEvent) {
     event.preventDefault()
     if (name.trim() === '') {
-      setError('Enter a goal name.')
+      setNameMissing(true)
       return
     }
     if (list.errors.length > 0) return
@@ -58,7 +60,7 @@ export default function GoalForm({ today, onCancel, ...mode }: Props) {
     <form onSubmit={save} className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       <div>
         <label className="block text-sm font-medium text-tinta-fraca">
-          Name
+          {t.goals.name}
           <Input
             type="text"
             autoFocus
@@ -67,26 +69,26 @@ export default function GoalForm({ today, onCancel, ...mode }: Props) {
             value={name}
             onChange={(event) => {
               setName(event.target.value)
-              if (error) setError('')
+              setNameMissing(false)
             }}
           />
         </label>
-        {error && (
+        {nameMissing && (
           <p role="alert" className="mt-1 text-sm text-tomate-escuro">
-            {error}
+            {t.goals.nameMissing}
           </p>
         )}
       </div>
 
       <PeriodPicker period={period} end={end} today={today} onChange={setPeriod} />
 
-      {goal === undefined && <StepsField label="Steps" value={text} list={list} onChange={setText} />}
+      {goal === undefined && <StepsField label={t.common.steps} value={text} list={list} onChange={setText} />}
       {(goal !== undefined || list.steps > 0) && <PacePicker {...pace} onChange={setPace} />}
 
       <div className="flex justify-end gap-2">
-        <Button onClick={onCancel}>Cancel</Button>
+        <Button onClick={onCancel}>{t.common.cancel}</Button>
         <Button type="submit" variant="primary">
-          Save
+          {t.common.save}
         </Button>
       </div>
     </form>

@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { ICON_BUTTON, SHEET } from '../sheet'
-import { weekdayAndDate, fullMonth } from '../../lib/dates'
+import { addDays, capitalized, weekdayAndDate, weekdays, fullMonth } from '../../lib/dates'
+import { useLanguage } from '../../language/languageContext'
 import { buildMonth } from '../../goals/calendar'
-import { addDays } from '../../lib/dates'
 import { endOfWeek, endOfPeriod } from '../../goals/model'
 import type { KeyboardEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { CalendarDay } from '../../goals/calendar'
 import type { Goal } from '../../goals/model'
-
-const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const monthOf = (day: string) => day.slice(0, 7)
 const firstDay = (day: string) => `${monthOf(day)}-01`
@@ -42,24 +40,19 @@ function Mark({ done = false, highlighted = false }: MarkProps) {
   return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full border-2 ${color} ${background}`} />
 }
 
-function dayName({ day, doneItems, planned }: CalendarDay) {
-  return [
-    weekdayAndDate(day),
-    doneItems.length > 0 && `${doneItems.length} done`,
-    planned.length > 0 && `${planned.length} planned`,
-  ]
-    .filter(Boolean)
-    .join(', ')
-}
-
 type CalendarProps = { goals: Goal[]; today: string }
 
 export default function Calendar({ goals, today }: CalendarProps) {
+  const { t, locale } = useLanguage()
   const [chosen, setChosen] = useState(today)
   const dayButton = useRef<HTMLButtonElement>(null)
   const focusOn = useRef(false)
   const weeks = buildMonth(goals, monthOf(chosen), today)
   const { doneItems = [], planned = [] } = weeks.flat().find(({ day }) => day === chosen) ?? {}
+  // `weekdays` começa no domingo, e o calendário, na segunda
+  const [sunday = '', ...workdays] = weekdays(locale)
+  const names = [...workdays, sunday].map(capitalized)
+  const dateOf = (day: string) => capitalized(weekdayAndDate(day, locale))
 
   useEffect(() => {
     if (!focusOn.current) return
@@ -94,7 +87,7 @@ export default function Calendar({ goals, today }: CalendarProps) {
       <button
         type="button"
         ref={current ? dayButton : null}
-        aria-label={dayName(item)}
+        aria-label={t.goals.daySteps(dateOf(day), item.doneItems.length, item.planned.length)}
         aria-pressed={current}
         aria-current={day === today ? 'date' : undefined}
         tabIndex={current ? 0 : -1}
@@ -121,16 +114,16 @@ export default function Calendar({ goals, today }: CalendarProps) {
     <>
       <div className={`${SHEET} px-1 py-3 sm:px-4`}>
         <div className="flex items-center justify-between px-1">
-          {arrow('Previous month', -1, ChevronLeftIcon)}
+          {arrow(t.goals.previousMonth, -1, ChevronLeftIcon)}
           <h2 aria-live="polite" className="font-semibold">
-            {fullMonth(chosen)}
+            {capitalized(fullMonth(chosen, locale))}
           </h2>
-          {arrow('Next month', 1, ChevronRightIcon)}
+          {arrow(t.goals.nextMonth, 1, ChevronRightIcon)}
         </div>
         <table className="mt-2 w-full table-fixed" onKeyDown={handleKeys}>
           <thead>
             <tr>
-              {NAMES.map((name) => (
+              {names.map((name) => (
                 <th key={name} scope="col" className="pb-1 text-xs font-medium text-tinta-fraca">
                   {name}
                 </th>
@@ -151,18 +144,18 @@ export default function Calendar({ goals, today }: CalendarProps) {
         </table>
         <p className="mt-2 flex justify-center gap-4 text-sm text-tinta-fraca">
           <span className="flex items-center gap-1.5">
-            <Mark done /> Done
+            <Mark done /> {t.goals.done}
           </span>
           <span className="flex items-center gap-1.5">
-            <Mark /> Planned
+            <Mark /> {t.goals.planned}
           </span>
         </p>
       </div>
 
-      <section aria-label={weekdayAndDate(chosen)} aria-live="polite" className={`${SHEET} p-4 sm:p-5`}>
-        <h2 className="font-semibold">{weekdayAndDate(chosen)}</h2>
+      <section aria-label={dateOf(chosen)} aria-live="polite" className={`${SHEET} p-4 sm:p-5`}>
+        <h2 className="font-semibold">{dateOf(chosen)}</h2>
         {items.length === 0 ? (
-          <p className="mt-1 text-sm text-tinta-fraca">No steps on this day.</p>
+          <p className="mt-1 text-sm text-tinta-fraca">{t.goals.emptyDay}</p>
         ) : (
           <ul className="mt-2 space-y-3">
             {items.map(({ id, title, goal, done }) => (
@@ -173,7 +166,7 @@ export default function Calendar({ goals, today }: CalendarProps) {
                 <span className="min-w-0">
                   <span className="block break-words">{title}</span>
                   <span className="block break-words text-[13px] text-tinta-fraca">
-                    {`${goal}, ${done ? 'done' : 'planned'}`}
+                    {done ? t.goals.doneFor(goal) : t.goals.plannedFor(goal)}
                   </span>
                 </span>
               </li>
