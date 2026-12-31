@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import EstimateStepper from '@/components/EstimateStepper'
+import { render } from '../../helpers/render'
 
 const less = () => screen.getByRole('button', { name: 'Decrease estimated pomodoros' })
 const more = () => screen.getByRole('button', { name: 'Increase estimated pomodoros' })

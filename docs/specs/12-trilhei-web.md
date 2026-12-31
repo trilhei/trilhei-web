@@ -158,10 +158,12 @@ No fim, o código inteiro está em TypeScript: o app, os testes e a configuraç�
 ### Dois idiomas
 
 - **Como o app escolhe:** português se o idioma do aparelho começa com `pt`, e inglês nos outros casos. A escolha no menu vale mais que o aparelho
-- **Onde ficam os textos:** um arquivo por idioma, com as mesmas chaves e tipos. Uma tradução que falta quebra a verificação de tipos
-- **Sem biblioteca nova:** o navegador já formata data e plural com `Intl`
+- **Onde ficam os textos:** uma pasta por idioma, com um arquivo por área e as mesmas chaves e tipos. Uma tradução que falta quebra a verificação de tipos
+- **Sem biblioteca nova:** o navegador já formata as datas com `Intl`. O plural é do app: o singular só vale para 1, nos dois idiomas, porque o `Intl` escreveria "0 tarefa"
+- **Datas em português sem ponto:** "Qua, 23 de dez", no lugar de "qua., 23 de dez."
 - **O que muda junto:** botões, avisos, mensagens de erro, textos para leitor de tela, títulos das trilhas do app, datas e o idioma da página
 - **O que não muda:** o conteúdo de estudo fica em português nos dois idiomas da interface. Isso inclui perguntas, alternativas, frases do verdadeiro ou falso, flashcards, motivos das respostas e explicações de assuntos e temas. O que a pessoa escreveu também fica como está
+- **O que o app escreve nos dados:** "Review: " no título de uma tarefa de revisão e o nome da trilha na meta que a segue ficam no idioma do momento em que foram criados
 - **Nomes em inglês no código não traduzem conteúdo:** muda o nome do campo, como `pergunta` para `question`, e nunca o texto dentro dele
 
 ## Arquitetura do app

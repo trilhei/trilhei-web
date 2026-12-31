@@ -18,6 +18,9 @@ const MAY_USE_OLD_NAMES = [
   'tests/unit/config/language.test.ts',
 ]
 
+// Aqui as mesmas palavras são texto da tela. Os nomes de campo continuam conferidos
+const PORTUGUESE_TEXTS = /^src\/language\/pt\//
+
 const OLD_FIELDS =
   `iscompleted focos minutos metas nome periodo fimDoPeriodo ritmo porDia dias pausada criadaEm concluidaEm
   ultimoDia trilhaId modulos etapas titulo feitaEm conceitoId cartoes assunto tema nivel pergunta dica resposta fonte
@@ -70,7 +73,7 @@ describe('idioma do código', () => {
         const { fields, values } = wordsOf(parseSync(file, readFileSync(file, 'utf8')).program)
         return [
           ...fields.filter((name) => OLD_FIELDS.includes(name)),
-          ...values.filter((value) => OLD_VALUES.includes(value)),
+          ...(PORTUGUESE_TEXTS.test(file) ? [] : values.filter((value) => OLD_VALUES.includes(value))),
         ].map((name) => `${file}: ${name}`)
       })
     expect([...new Set(found)]).toEqual([])

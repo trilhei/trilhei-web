@@ -12,19 +12,22 @@ Os textos usam as palavras em português do [glossário](specs/14-engineering-ru
 | `src/pomodoro/` | Timer: `pomodoro.ts` (um timer), `timers.ts` (um por tarefa), `PomodoroProvider.tsx`, `alerts.ts` (som, notificação, vibração), `notices.ts` (textos da notificação e da situação), `messages.ts` (linha do foco e da pausa) |
 | `src/sounds/` | Ruído de fundo: `noise.ts` (gera as amostras), `focusSound.ts` (opções e volume), `preference.ts` (grava a escolha), `player.ts` (liga e desliga o áudio do navegador), `SoundProvider.tsx` (decide quando tocar) |
 | `src/theme/` | Cores do app: `colorThemes.ts` (lista), `theme.ts` (grava e aplica a escolha), `ThemeProvider.tsx` (aplica em `data-theme`). `public/theme.js` faz o mesmo antes da primeira pintura, para a tela não piscar |
+| `src/language/` | Idioma da tela: `en/` e `pt/` (textos, um arquivo por área), `languages.ts` (lista e escolha pelo aparelho), `storage.ts` (grava a escolha e baixa os textos), `LanguageProvider.tsx` e `useLanguage()`, com os textos em `t`. Até a tarefa L-09, o app abre sempre em inglês |
 | `src/focuses/` | Histórico de focos, `useFocuses.ts` (entrega o histórico às telas), contas do resumo da semana e `reviewFocus.ts` (o item fixo que recebe os focos da revisão) |
 | `src/cards/` | Revisão: `ready/` (um JSON por assunto), `catalog.ts` (nomes e carga), `model.ts` (formato), `schedule.ts` (intervalos), `level.ts` (nível atual por assunto), `paths.json` e `paths.ts` (ordem sugerida entre temas e situação de cada um), `session.ts` (filtrar e montar), `progress.ts` (números por tema ou assunto), `useDailyCards.ts` (conta da linha em Today), `useSavedReviews.ts` (revisões gravadas, com o que outra aba ou uma cópia importada mudou), `sessionProgress.ts` (fila da sessão), `useCountdown.ts` (tempo por questão), `import.ts` (lê o arquivo da pessoa), `storage.ts`, `useReviews.ts`, `usePreferences.ts` e `useOwnCards.ts` (entregam às telas o que está gravado), `introduction.json` (explicação breve de cada assunto e tema) |
 | `src/exercises/` | Completar o que falta: `ready/` (um JSON por assunto, com o id do assunto no nome), `catalog.ts` (carga), `model.ts` (formato, comparação da resposta, peças ou digitação, e sessão), `useExercises.ts` e `useDailyExercises.ts` (conta da linha em Today). Datas, respostas e fila são as de `src/cards/` |
 | `src/goals/` | Metas: `model.ts` (formato), `stepList.ts` (lê a lista colada), `goalsReducer.ts` (todas as mudanças), `pace.ts` (etapas do dia e previsão), `taskLink.ts` (etapa e tarefa), `calendar.ts` (dias do mês), `storage.ts`, `GoalsProvider.tsx` e `goalsContext.ts` (`useGoals`) |
 | `src/backup/` | Monta e lê o arquivo de cópia, `useBackup.ts` (exporta e importa na tela), converte os arquivos do app anterior (`legacy.ts`) e avisa a tela quando uma cópia é importada (`importEvent.ts`) |
 | `src/pwa/` e `pwa/` | `update.ts` e `useNewVersion.ts` (aviso de versão nova no app), e geração do `sw.js` no build |
-| `src/lib/` | Datas, `arrayMove`, `isOneOf` e o tipo do armazenamento (`textStorage.ts`) |
+| `src/lib/` | Datas nos dois idiomas, `arrayMove`, `isOneOf`, `FileError` (erro de arquivo com um código, para a tela escolher a frase) e o tipo do armazenamento (`textStorage.ts`) |
 | `src/hooks/` | `useNow` (relógio da tela), `useOtherTab` (evento `storage`) e `useLoad` (baixa um pedaço do conteúdo, com nova tentativa) |
 | `src/components/`, `src/pages/` | Interface. As cores estão em `tailwind.config.ts`, e os estilos repetidos, em `sheet.ts`, `menuItem.ts` e `Button.tsx` (`variant`). As rotas estão em `src/router.tsx` |
 
-Ordem dos providers, em `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Os testes usam a mesma montagem por `tests/helpers/renderApp.tsx`.
+Ordem dos providers, em `src/AppProviders.tsx`: `LanguageProvider`, em `src/main.tsx` → `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Os testes usam a mesma montagem por `tests/helpers/renderApp.tsx`, e um componente sozinho usa o `render` de `tests/helpers/render.tsx`, que põe os textos em volta.
 
 Uma tela nunca lê o localStorage direto: um hook da área faz isso. `tests/unit/config/layers.test.ts` confere quem pode importar o quê, e tem uma exceção, `UndoProvider`, que precisa de um diálogo.
+
+Um texto da tela vem de `src/language/`. `tests/unit/config/looseTexts.test.ts` acusa o que for escrito direto no código. O que falta traduzir está em `tests/unit/config/loose-texts/`, com um arquivo por tarefa.
 
 `TestSiteNotice.tsx` só aparece quando o build recebe `VITE_TEST_SITE=true`. O aviso e o cabeçalho `X-Robots-Tag: noindex` do `vercel.json` saem junto com o endereço de teste, na parte 4 da [especificação 12](specs/12-trilhei-web.md).
 
@@ -40,6 +43,7 @@ Uma tela nunca lê o localStorage direto: um hook da área faz isso. `tests/unit
 | `goals` | Lista de metas, no formato abaixo |
 | `goals_backup` | Texto original de `goals` quando estava corrompido, ou as metas anteriores a um "Replace" |
 | `theme` | Texto com o tema de cores: `default`, `light`, `dark` ou `dracula`. Fica fora da cópia exportada |
+| `language` | Idioma da tela: `en` ou `pt`. Só é gravado quando a pessoa escolher no menu, a partir da tarefa L-09. Fica fora da cópia exportada |
 | `cardReviews` | `{ [id do cartão ou do exercício]: { stage, dueDate, lastDate, reviews, misses } }`. `stage` é a posição em 1, 3, 7, 15, 30 e 60 dias, e as datas são `AAAA-MM-DD` |
 | `reviewAnswers` | Um registro por resposta que mudou a data de um cartão: `{ cardId, at, correct, format, days, ms }`, por 12 meses. `days` conta desde `lastDate` e é nulo no cartão novo, e `ms` é o tempo até responder ou virar o cartão. Treino e tempo esgotado ficam de fora. Um exercício usa o formato `fill-blank`, e o texto digitado não é guardado. Corrompida, abre vazia |
 | `reviewPreferences` | `{ level, format, count, timed, hidden, levels }`: últimas escolhas, assuntos escondidos e níveis trocados pela pessoa |

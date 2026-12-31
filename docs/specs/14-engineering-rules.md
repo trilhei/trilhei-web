@@ -98,28 +98,28 @@ Cada etapa produz um texto e para em um aceite. A etapa seguinte não começa se
 
 O mesmo conceito tem um nome só, igual no app, no arquivo exportado, no contrato e no banco. Um nome novo entra aqui antes de entrar no código. Classe e tipo usam a inicial maiúscula, como `FocusSession`.
 
-| Conceito | O que é | Na tela em inglês | No app anterior | No código |
-| -------- | ------- | ----------------- | ----------------- | ---------------------- |
-| Tarefa | Algo a fazer, com ou sem prazo | Task | `task` | `task` |
-| Etapa da tarefa | Parte de uma tarefa | Step | `subtask` | `subtask` |
-| Foco | Um período de trabalho contado | Focus | `foco` | `focusSession` |
-| Meta | Um objetivo com período e etapas | Goal | `meta` | `goal` |
-| Módulo | Grupo de etapas de uma meta | Module | `modulo` | `goalModule` |
-| Etapa da meta | Item de uma meta, que pode virar tarefa | Step | `etapa` | `goalStep` |
-| Ritmo | Quantas etapas por dia, e em quais dias | Pace | `ritmo` | `pace` |
-| Cartão | Pergunta de estudo | Card | `cartao` | `card` |
-| Revisão | Passo e próxima data de um cartão | Review | `revisao` | `cardReview` |
-| Resposta | Registro de uma resposta que mudou a data | Answer | `resposta` | `reviewAnswer` |
-| Exercício | Linha com uma parte que falta, para completar | Fill in the blank | Não existia | `exercise` |
-| Peça | Pedaço da resposta de um exercício, para tocar | Sem nome | Não existia | `piece` |
-| Trilha | Ordem sugerida de conceitos | Path | `trilha` | `path` |
-| Assunto | Do que o cartão trata, como Docker | Topic | `assunto` | `topic` |
-| Tema | Parte de um assunto | Theme | `tema` | `theme` |
-| Tema de cores | Cores da tela | Colors | `tema` | `colorTheme` no código, `theme` na área e na chave |
+| Conceito | O que é | Na tela em inglês | Na tela em português | No app anterior | No código |
+| -------- | ------- | ----------------- | --- | ----------------- | ---------------------- |
+| Tarefa | Algo a fazer, com ou sem prazo | Task | Tarefa | `task` | `task` |
+| Etapa da tarefa | Parte de uma tarefa | Step | Etapa | `subtask` | `subtask` |
+| Foco | Um período de trabalho contado | Focus | Foco | `foco` | `focusSession` |
+| Meta | Um objetivo com período e etapas | Goal | Meta | `meta` | `goal` |
+| Módulo | Grupo de etapas de uma meta | Module | Módulo | `modulo` | `goalModule` |
+| Etapa da meta | Item de uma meta, que pode virar tarefa | Step | Etapa | `etapa` | `goalStep` |
+| Ritmo | Quantas etapas por dia, e em quais dias | Pace | Ritmo | `ritmo` | `pace` |
+| Cartão | Pergunta de estudo | Card | Cartão | `cartao` | `card` |
+| Revisão | Passo e próxima data de um cartão | Review | Revisão | `revisao` | `cardReview` |
+| Resposta | Registro de uma resposta que mudou a data | Answer | Resposta | `resposta` | `reviewAnswer` |
+| Exercício | Linha com uma parte que falta, para completar | Fill in the blank | Complete o que falta | Não existia | `exercise` |
+| Peça | Pedaço da resposta de um exercício, para tocar | Sem nome | Sem nome | Não existia | `piece` |
+| Trilha | Ordem sugerida de conceitos | Path | Trilha | `trilha` | `path` |
+| Assunto | Do que o cartão trata, como Docker | Topic | Assunto | `assunto` | `topic` |
+| Tema | Parte de um assunto | Theme | Tema | `tema` | `theme` |
+| Tema de cores | Cores da tela | Colors | Cores | `tema` | `colorTheme` no código, `theme` na área e na chave |
 
 Os documentos usam a primeira coluna, e o código usa a última. Os campos e os valores gravados estão no [plano da parte 2](../plans/typescript-and-english-names.md#formato-gravado).
 
-O nome em português que aparece na tela é escolhido na parte 3 do [app](12-trilhei-web.md#dois-idiomas) e entra em uma coluna nova desta tabela. No servidor, um nome só entra no código quando o módulo dele for aprovado.
+Os outros nomes da tela, como botões e situações, estão no [plano dos dois idiomas](../plans/two-languages.md#nomes-na-tela). No servidor, um nome só entra no código quando o módulo dele for aprovado.
 
 ## Regras de código
 

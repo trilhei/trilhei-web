@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 const CODE = /\.(js|jsx|ts|tsx)$/
 
 const ALLOWED = {
+  // Só o main.tsx, que liga o app: ele lê o idioma gravado antes de existir uma tela
+  entry: ['page', 'component', 'state', 'storage', 'rule', 'base'],
   page: ['page', 'component', 'state', 'rule', 'base'],
   component: ['component', 'state', 'rule', 'base'],
   state: ['state', 'storage', 'rule', 'base'],
@@ -13,7 +15,7 @@ const ALLOWED = {
   base: ['base'],
 }
 
-const PAGES = ['router', 'main', 'AppProviders']
+const PAGES = ['router', 'AppProviders']
 
 // Arquivos que falam com o armazenamento ou com o navegador
 const STORAGE = [
@@ -26,6 +28,7 @@ const STORAGE = [
   'sounds/preference',
   'sounds/player',
   'theme/theme',
+  'language/storage',
   'backup/importEvent',
   'pwa/update',
 ]
@@ -42,6 +45,7 @@ const byName = new Map(files.map((file) => [file.name, file]))
 
 function layerOf({ name, text }: { text: string; name: string }) {
   if (name.startsWith('lib/') || name.startsWith('hooks/')) return 'base'
+  if (name === 'main') return 'entry'
   if (name.startsWith('pages/') || PAGES.includes(name)) return 'page'
   if (name.startsWith('components/')) return 'component'
   if (STORAGE.includes(name)) return 'storage'

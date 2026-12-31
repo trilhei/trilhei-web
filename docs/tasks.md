@@ -79,7 +79,7 @@ Repositório `trilhei-web`, [especificação 12, parte 3](specs/12-trilhei-web.m
 
 | Tarefa | O que entrega | Pré-requisitos | Branch | Situação |
 | ------ | ------------- | -------------- | ------ | -------- |
-| L-01 | A base dos dois idiomas, as datas e o que evita conflito entre as tarefas seguintes | P-01 | `feat/language-base` | A fazer |
+| L-01 | A base dos dois idiomas, as datas e o que evita conflito entre as tarefas seguintes | P-01 | `feat/language-base` | Feita, PR 25 |
 | L-02 | Nomes de assuntos, níveis e situações da revisão nos dois idiomas | L-01 | `feat/language-review-names` | A fazer |
 | L-03 | Textos das tarefas | L-01 | `feat/language-tasks` | A fazer |
 | L-04 | Textos do foco e do resumo | L-01 | `feat/language-focus` | A fazer |

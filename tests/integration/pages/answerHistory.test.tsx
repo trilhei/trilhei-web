@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/AppProviders'
@@ -7,6 +7,7 @@ import { DEFAULT_PREFERENCES } from '@/cards/model'
 import ReviewPage from '@/pages/ReviewPage'
 import { readSaved } from '../../helpers/readSaved'
 import type { Card, ReviewPreferences } from '@/cards/model'
+import { render } from '../../helpers/render'
 
 let cards: Card[]
 beforeAll(async () => {

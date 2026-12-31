@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import PrioritySelect from '@/components/PrioritySelect'
+import { render } from '../../helpers/render'
 
 describe('PrioritySelect', () => {
   it('mostra Baixa, Média e Alta com a atual marcada', () => {

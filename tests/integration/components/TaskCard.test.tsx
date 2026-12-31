@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -6,6 +6,7 @@ import TaskCard from '@/components/TaskCard'
 import type { Task } from '@/tasks/model'
 import type { ComponentProps } from 'react'
 import { like } from '../../helpers/like'
+import { render } from '../../helpers/render'
 
 const HOUR = 60 * 60 * 1000
 const CREATED_AT = new Date(2026, 0, 5, 9, 7).getTime()
