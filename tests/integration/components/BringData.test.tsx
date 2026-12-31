@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { fireEvent, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { convertLegacyBackup } from '@/backup/legacy'
 import { DEFAULT_PREFERENCES } from '@/cards/model'
@@ -22,18 +21,20 @@ const PARTS = ['tasks', ...OTHER_PARTS] as const
 
 const fileOf = (text: string) => new File([text], 'copia.json', { type: 'application/json' })
 const chooseFile = () => screen.queryByLabelText('Choose file')
-const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const give = (label: string, text: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { files: [fileOf(text)] } })
 const save = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value))
 
 async function bring(text = oldText) {
-  await userEvent.upload(screen.getByLabelText('Choose file'), fileOf(text))
-  await userEvent.click(await screen.findByRole('button', { name: 'Import' }))
+  give('Choose file', text)
+  fireEvent.click(await screen.findByRole('button', { name: 'Import' }))
 }
 
 async function mergeInTheMenu(text = oldText) {
-  await press('Settings')
-  await userEvent.upload(screen.getByLabelText('Import'), fileOf(text))
-  await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
+  press('Settings')
+  give('Import', text)
+  fireEvent.click(await screen.findByRole('button', { name: 'Merge' }))
 }
 
 async function exportedText() {
@@ -41,8 +42,8 @@ async function exportedText() {
   URL.createObjectURL = vi.fn((content) => ((blob = content as Blob), 'blob:x'))
   URL.revokeObjectURL = vi.fn()
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-  if (screen.queryByRole('button', { name: 'Export' }) === null) await press('Settings')
-  await press('Export')
+  if (screen.queryByRole('button', { name: 'Export' }) === null) press('Settings')
+  press('Export')
   return blob!.text()
 }
 
@@ -80,10 +81,11 @@ describe('quando o bloco aparece', () => {
 
   it('WEB-03.9: some quando a pessoa cria uma tarefa, e volta se ela apagar tudo', async () => {
     renderApp('/')
-    await userEvent.type(screen.getByLabelText('Task title'), 'Ler{Enter}')
+    fireEvent.change(screen.getByLabelText('Task title'), { target: { value: 'Ler' } })
+    press('Add')
     expect(chooseFile()).toBeNull()
     fireEvent.click(screen.getByRole('link', { name: /Ler/ }))
-    await press('Delete task')
+    press('Delete task')
     expect(chooseFile()).toBeInTheDocument()
   })
 
@@ -106,7 +108,7 @@ describe('quando o bloco aparece', () => {
 describe('trazer os dados pelo bloco', () => {
   it('mostra o que o arquivo tem antes de gravar, e Cancelar não muda nada', async () => {
     renderApp('/')
-    await userEvent.upload(screen.getByLabelText('Choose file'), fileOf(oldText))
+    give('Choose file', oldText)
     const block = await screen.findByRole('region', { name: 'This file has:' })
     expect([...block.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
       '13 tasks',
@@ -116,7 +118,7 @@ describe('trazer os dados pelo bloco', () => {
       '3 focus sessions',
     ])
     expect(readSaved('tasks')).toEqual([])
-    await press('Cancel')
+    press('Cancel')
     expect(chooseFile()).toBeInTheDocument()
     expect(readSaved('tasks')).toEqual([])
   })
@@ -124,7 +126,7 @@ describe('trazer os dados pelo bloco', () => {
   it('a prévia deixa de fora o que o arquivo não tem', async () => {
     renderApp('/')
     const text = backupOf({ tasks: [{ id: 'a', title: 'A' }], focusSessions: [], nowIso: '2026-12-30T12:00:00.000Z' })
-    await userEvent.upload(screen.getByLabelText('Choose file'), fileOf(text))
+    give('Choose file', text)
     const block = await screen.findByRole('region', { name: 'This file has:' })
     expect([...block.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['1 task'])
   })
@@ -132,7 +134,7 @@ describe('trazer os dados pelo bloco', () => {
   it('um arquivo sem nada diz que tem 0 tarefas', async () => {
     renderApp('/')
     const text = backupOf({ tasks: [], focusSessions: [], nowIso: '2026-12-30T12:00:00.000Z' })
-    await userEvent.upload(screen.getByLabelText('Choose file'), fileOf(text))
+    give('Choose file', text)
     expect(await screen.findByText('0 tasks')).toBeInTheDocument()
   })
 
@@ -172,9 +174,9 @@ describe('trazer os dados pelo bloco', () => {
   it('o foco do teclado acompanha o que muda: a prévia, o arquivo de novo e o resultado', async () => {
     renderApp('/')
     expect(document.body).toHaveFocus()
-    await userEvent.upload(screen.getByLabelText('Choose file'), fileOf(oldText))
+    give('Choose file', oldText)
     expect(await screen.findByRole('list', { name: 'This file has:' })).toHaveFocus()
-    await press('Cancel')
+    press('Cancel')
     expect(chooseFile()).toHaveFocus()
     await bring()
     expect(screen.getByText('Backup imported.')).toHaveFocus()
@@ -193,7 +195,7 @@ describe('quando algo não dá certo', () => {
   ])('WEB-03.4: um arquivo %s é recusado com o motivo, e nada é gravado', async (_, text, reason) => {
     renderApp('/')
     const before = { ...localStorage }
-    await userEvent.upload(screen.getByLabelText('Choose file'), fileOf(text))
+    give('Choose file', text)
     expect(await screen.findByText(reason)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Import' })).toBeNull()
     expect({ ...localStorage }).toEqual(before)
@@ -209,6 +211,8 @@ describe('quando algo não dá certo', () => {
       if (other !== part) expect(readSaved(other), other).toEqual(converted[other])
     }
     expect(localStorage.getItem(part)).toBe(old)
+    // A tela também não mostra o que não foi gravado
+    expect(screen.queryByText(en.settings.notSaved)).toBeNull()
 
     spy.mockRestore()
     await mergeInTheMenu()
@@ -250,7 +254,7 @@ describe('em português', () => {
   it('convida, mostra o que o arquivo tem e importa', async () => {
     renderApp('/', { language: 'pt' })
     expect(screen.getByRole('region', { name: 'Já usa o app em outro endereço ou aparelho?' })).toBeInTheDocument()
-    await userEvent.upload(screen.getByLabelText('Escolher arquivo'), fileOf(oldText))
+    give('Escolher arquivo', oldText)
     const block = await screen.findByRole('region', { name: 'Este arquivo tem:' })
     expect([...block.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
       '13 tarefas',
@@ -259,7 +263,7 @@ describe('em português', () => {
       '6 cartões revisados',
       '3 focos',
     ])
-    await press('Importar')
+    press('Importar')
     expect(screen.getByText('Cópia importada.')).toBeInTheDocument()
   })
 
