@@ -1,22 +1,24 @@
-import type { Card } from './model'
 import type { SessionItem } from './session'
 
-export type SessionProgress = {
-  queue: SessionItem[]
+// Um cartão ou um exercício. A fila só precisa saber qual é
+type Queued = { card: { id: string } }
+
+export type SessionProgress<T extends Queued = SessionItem> = {
+  queue: T[]
   total: number
   doneCount: number
   // A primeira resposta de cada cartão, por id do cartão
   firstOnes: Record<string, boolean>
-  missed: Card[]
+  missed: T['card'][]
   answer: boolean | null
   turn: number
 }
 
-export function start(items: SessionItem[]): SessionProgress {
+export function start<T extends Queued>(items: T[]): SessionProgress<T> {
   return { queue: items, total: items.length, doneCount: 0, firstOnes: {}, missed: [], answer: null, turn: 0 }
 }
 
-export function answerItem(state: SessionProgress, correct: boolean): SessionProgress {
+export function answerItem<T extends Queued>(state: SessionProgress<T>, correct: boolean): SessionProgress<T> {
   const [first] = state.queue
   if (state.answer !== null || first === undefined) return state
   const { card } = first
@@ -29,7 +31,7 @@ export function answerItem(state: SessionProgress, correct: boolean): SessionPro
   }
 }
 
-export function advance(state: SessionProgress): SessionProgress {
+export function advance<T extends Queued>(state: SessionProgress<T>): SessionProgress<T> {
   const [current, ...rest] = state.queue
   if (state.answer === null || current === undefined) return state
   return {

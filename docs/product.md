@@ -31,6 +31,7 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 - O que ficou aberto continua em Today no dia seguinte, com o selo "From yesterday" ou "From N days ago".
 - **Later** mostra as outras. **Completed (N)** recolhe o que foi concluído em dias anteriores, em grupos por dia: "Yesterday", "Mon, Dec 21" e "Earlier" para as sem data.
 - Quando há cartões vencidos, Today termina com a linha "Review N cards", que abre a sessão com eles. Ela fica fora da contagem, some quando a revisão do dia acaba e aparece logo depois de importar uma cópia com cartões vencidos.
+- Exercícios de "Fill in the blank" vencidos ganham uma linha própria, "Fill in N blanks", com as mesmas regras.
 - Uma tarefa concluída continua à vista até o dia virar.
 - Arrastar reordena dentro da seção e leva a tarefa de Today para Later e de volta, na posição em que foi solta. Os botões "Do today" e "Move to Later" fazem o mesmo.
 - Ir para Today não muda o prazo. Ir para Later muda só o de quem vence hoje ou está atrasada, para amanhã, com "Moved to tomorrow" e Undo por 8 segundos.
@@ -98,7 +99,7 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 - Cada assunto e cada tema trazem uma explicação breve, em português: o que é e por que importa no trabalho. Quem nunca viu o conceito sabe do que se trata antes de responder.
 - O tempo por questão começa desligado. Ligado, dá 15 segundos em "True or false" e 30 nos outros, e pausa com o app fora da tela. No fim, o app mostra a explicação sem contar erro: o cartão vencido mantém o intervalo e volta amanhã, e o novo continua novo. Ele também se repete no fim da sessão. Em "Flashcards", o tempo só vira o cartão.
 - Os níveis são "Beginner", "Intermediate" e "Advanced". Em "For you", o app usa as respostas anteriores: traz o básico até a pessoa ficar firme nele, depois o intermediário e o avançado, e volta ao básico se ela passar a errar. Isso é medido em cada assunto.
-- São três exercícios diferentes, e a sessão inteira usa um só:
+- Os cartões têm três exercícios diferentes, e a sessão inteira usa um só:
   - **Flashcards** mostra só a pergunta. A pessoa tenta lembrar, vira o cartão e diz se sabia. Serve para todos os cartões, inclusive os de pergunta aberta.
   - **Multiple choice** mostra a pergunta e quatro alternativas, em ordem sorteada. A pessoa escolhe uma.
   - **True or false** mostra só uma frase completa, escrita para ele, e a pessoa diz se ela é verdadeira. A pergunta e as alternativas aparecem depois da resposta.
@@ -110,6 +111,10 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 - O treino é avisado na tela e não muda a data.
 - O app guarda, por 12 meses, cada resposta que muda a data de um cartão: se acertou, em qual formato, quantos dias depois da última revisão e quanto tempo levou. O histórico fica no aparelho e ainda não aparece em nenhuma tela.
 - **Your progress**, recolhido na tela do assunto, mostra em cada tema os cartões para hoje, a próxima data, o acerto e quantos são novos, estão sendo aprendidos, estão firmando ou foram dominados. O primeiro tema com cartões para hoje traz "Review first", e tocar em um tema o escolhe. Em "All topics", a lista é por assunto já começado.
+- **Fill in the blank** é um quarto formato, sem cartões: mostra uma situação e uma linha com uma parte faltando. Existe em Git e Docker, com 10 exercícios em cada um, e a sessão traz até 10. Escolhê-lo esconde tema, nível, quantidade, tempo e "Your progress", que são dos cartões. A escolha não fica guardada.
+  - Um exercício novo, ou que volta em 1 ou 3 dias, é montado com peças: as certas e três erradas. A partir de 7 dias, a pessoa digita. Os intervalos são os dos cartões, e um erro traz as peças de volta no dia seguinte e no fim da sessão.
+  - Quem acerta vê só a linha completa. Quem erra, ou toca em "Show answer", vê a linha certa, a explicação e a fonte.
+  - Digitar algo diferente mostra as duas respostas, e a pessoa diz se foi "I missed it" ou "Just a typo". Antes disso, nada é gravado. Espaços a mais e outras formas certas, como `--publish` no lugar de `-p`, contam como acerto.
 - "Focus for 25 min" inicia um foco sem criar tarefa. Os minutos entram no resumo da semana como "Review".
 - A sessão aberta por Today traz só os vencidos de todos os assuntos, com o último formato e a última quantidade. Se só restam perguntas abertas, ela usa "Flashcards".
 - Depois de responder, a pessoa pode trocar o nível do cartão. Na tela do assunto, pode escondê-lo, e o catálogo permite mostrá-lo de novo.
