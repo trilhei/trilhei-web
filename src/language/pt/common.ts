@@ -23,4 +23,8 @@ export const common: Texts['common'] = {
   stepDone: (name) => `Etapa feita: ${name}`,
   deleteStep: (name) => `Apagar etapa: ${name}`,
   fileTooLarge: 'O arquivo tem mais de 5 MB.',
+  levels: { beginner: 'Iniciante', intermediate: 'Intermediário', advanced: 'Avançado' },
+  statuses: { learning: 'Aprendendo', solid: 'Firme' },
+  cards: (n) => `${n} ${n === 1 ? 'cartão' : 'cartões'}`,
+  blanks: (n) => `${n} ${n === 1 ? 'lacuna' : 'lacunas'}`,
 }

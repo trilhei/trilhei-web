@@ -24,4 +24,10 @@ export const common = {
   stepDone: (name: string) => `Step done: ${name}`,
   deleteStep: (name: string) => `Delete step: ${name}`,
   fileTooLarge: 'The file is larger than 5 MB.',
+  levels: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
+  // Um conceito novo não tem palavra na tela
+  statuses: { learning: 'Learning', solid: 'Solid' },
+  cards: (n: number) => `${n} ${n === 1 ? 'card' : 'cards'}`,
+  // Os exercícios de "Fill in the blank"
+  blanks: (n: number) => `${n} ${n === 1 ? 'blank' : 'blanks'}`,
 }
