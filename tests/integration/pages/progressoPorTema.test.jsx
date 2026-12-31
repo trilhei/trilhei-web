@@ -2,15 +2,14 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const HOJE = '2026-12-29'
-const record = (extra) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 4, erros: 1, ...extra })
+const TODAY = '2026-12-29'
+const record = (extra) => ({ passo: 1, proxima: TODAY, ultima: '2026-12-26', vezes: 4, erros: 1, ...extra })
 const pessoal = (id, tema, assunto = 'Culinaria') => ({ id, assunto, tema, pergunta: `Pergunta ${id}`, resposta: 'R' })
-const salvar = (data) =>
-  Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
+const save = (data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
 const linhas = () => within(screen.getByRole('list', { name: 'Your progress' })).getAllByRole('listitem')
 
-async function abrir(caminho) {
-  const app = renderApp(caminho)
+async function abrir(path) {
+  const app = renderApp(path)
   await screen.findByRole('button', { name: 'Start' })
   return app
 }
@@ -19,7 +18,7 @@ beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   vi.setSystemTime(new Date(2026, 11, 29, 9, 0))
   localStorage.clear()
-  salvar({
+  save({
     cartoes: [pessoal('a', 'Massas'), pessoal('b', 'Molhos'), pessoal('c', 'Molhos'), pessoal('d', 'Doces')],
     revisoes: { a: record(), b: record({ erros: 2 }), c: record({ passo: 4, proxima: '2027-01-28', erros: 2 }) },
   })

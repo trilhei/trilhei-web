@@ -16,10 +16,10 @@ import {
   savePreferences,
 } from '@/cards/storage'
 
-const HOJE = '2026-12-29'
-const record = (extra) => ({ passo: 1, proxima: '2027-01-01', ultima: HOJE, vezes: 1, erros: 0, ...extra })
+const TODAY = '2026-12-29'
+const record = (extra) => ({ passo: 1, proxima: '2027-01-01', ultima: TODAY, vezes: 1, erros: 0, ...extra })
 const AGORA = Date.parse('2026-12-29T15:00:00.000Z')
-const certo = { certo: true, formato: 'flashcards', today: HOJE, now: AGORA, ms: 4000 }
+const certo = { certo: true, formato: 'flashcards', today: TODAY, now: AGORA, ms: 4000 }
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const cheio = () => ({
   getItem: () => null,
@@ -72,25 +72,25 @@ describe('revisões', () => {
   })
 
   it('o tempo esgotado adia o vencido para amanhã, sem somar erro, e mantém os outros', () => {
-    const vencido = record({ passo: 4, proxima: HOJE, ultima: '2026-11-29' })
+    const vencido = record({ passo: 4, proxima: TODAY, ultima: '2026-11-29' })
     localStorage.setItem('revisoes', JSON.stringify({ a: vencido, b: record() }))
-    expect(recordTimeOut(localStorage, 'a', HOJE)).toBe(true)
-    expect(read('revisoes')).toEqual({ a: { ...vencido, proxima: '2026-12-30', ultima: HOJE }, b: record() })
+    expect(recordTimeOut(localStorage, 'a', TODAY)).toBe(true)
+    expect(read('revisoes')).toEqual({ a: { ...vencido, proxima: '2026-12-30', ultima: TODAY }, b: record() })
   })
 
   it('o tempo esgotado em cartão novo ou de treino não grava nada', () => {
     localStorage.setItem('revisoes', JSON.stringify({ practice: record() }))
     const write = vi.spyOn(Storage.prototype, 'setItem')
-    expect(recordTimeOut(localStorage, 'new', HOJE)).toBe(true)
-    expect(recordTimeOut(localStorage, 'practice', HOJE)).toBe(true)
+    expect(recordTimeOut(localStorage, 'new', TODAY)).toBe(true)
+    expect(recordTimeOut(localStorage, 'practice', TODAY)).toBe(true)
     expect(write).not.toHaveBeenCalled()
     vi.restoreAllMocks()
   })
 
   it('sem espaço, o tempo esgotado devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const texto = JSON.stringify({ a: record({ proxima: HOJE, ultima: '2026-12-26' }) })
-    expect(recordTimeOut({ ...cheio(), getItem: () => texto }, 'a', HOJE)).toBe(false)
+    const texto = JSON.stringify({ a: record({ proxima: TODAY, ultima: '2026-12-26' }) })
+    expect(recordTimeOut({ ...cheio(), getItem: () => texto }, 'a', TODAY)).toBe(false)
     vi.restoreAllMocks()
   })
 
@@ -121,17 +121,17 @@ describe('histórico de respostas', () => {
   })
 
   it('cada resposta que muda a data entra no histórico, com os dias desde a anterior', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ b: record({ proxima: HOJE, ultima: '2026-12-22' }) }))
+    localStorage.setItem('revisoes', JSON.stringify({ b: record({ proxima: TODAY, ultima: '2026-12-22' }) }))
     recordAnswer(localStorage, 'a', certo)
     recordAnswer(localStorage, 'b', { ...certo, certo: false })
     expect(read('respostas')).toEqual([resposta(), resposta({ cartao: 'b', certo: false, dias: 7 })])
   })
 
   it('treino e tempo esgotado ficam de fora', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ practice: record(), vencido: record({ proxima: HOJE }) }))
+    localStorage.setItem('revisoes', JSON.stringify({ practice: record(), vencido: record({ proxima: TODAY }) }))
     recordAnswer(localStorage, 'practice', certo)
-    recordTimeOut(localStorage, 'due', HOJE)
-    recordTimeOut(localStorage, 'new', HOJE)
+    recordTimeOut(localStorage, 'due', TODAY)
+    recordTimeOut(localStorage, 'new', TODAY)
     expect(read('respostas')).toBeNull()
   })
 

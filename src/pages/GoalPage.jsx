@@ -3,11 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { PencilIcon, TrashIcon } from 'lucide-react'
 import Button from '../components/Button'
 import PageHeader from '../components/PageHeader'
-import { FOLHA } from '../components/folha'
-import EdicaoDasEtapas from '../components/goals/EdicaoDasEtapas'
-import FormularioDaMeta from '../components/goals/FormularioDaMeta'
-import ModulosDaMeta from '../components/goals/ModulosDaMeta'
-import { count, dataCurta, previsao, progress } from '../components/goals/rotulos'
+import { SHEET } from '../components/sheet'
+import StepsEditor from '../components/goals/StepsEditor'
+import GoalForm from '../components/goals/GoalForm'
+import GoalModules from '../components/goals/GoalModules'
+import { count, shortDate, endText, progress } from '../components/goals/labels'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useGoals } from '../goals/goalsContext'
@@ -21,12 +21,12 @@ function Resumo({ goal, today }) {
   const { pause, complete, reopen, bringOneMore } = useGoals()
   const etapas = stepsOf(goal)
   const doneItems = countDone(etapas)
-  const resumo = paceSummary(goal, today)
-  const concluida = goal.concluidaEm !== null
+  const summary = paceSummary(goal, today)
+  const completed = goal.concluidaEm !== null
   const tudoFeito = doneItems === etapas.length
 
   return (
-    <div className={`${FOLHA} space-y-4 p-4 sm:p-5`}>
+    <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       {etapas.length > 0 && (
         <div className="space-y-2">
           <p className="font-semibold">{progress(etapas)}</p>
@@ -46,23 +46,23 @@ function Resumo({ goal, today }) {
         </div>
       )}
       <div className="text-sm text-tinta-fraca">
-        {etapas.length > 0 && !concluida && <p>{paceText(goal.ritmo)}</p>}
-        <p>{previsao(goal, today) + (resumo ? `, ${count(resumo.inWeek, 'step')} this week` : '')}</p>
-        {!concluida && goal.fimDoPeriodo < today && (
+        {etapas.length > 0 && !completed && <p>{paceText(goal.ritmo)}</p>}
+        <p>{endText(goal, today) + (summary ? `, ${count(summary.inWeek, 'step')} this week` : '')}</p>
+        {!completed && goal.fimDoPeriodo < today && (
           <p className="mt-2 text-tinta">
-            This goal ended on {dataCurta(goal.fimDoPeriodo, today)}. Edit it to choose a new period, complete it, or
+            This goal ended on {shortDate(goal.fimDoPeriodo, today)}. Edit it to choose a new period, complete it, or
             delete it.
           </p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {concluida && <Button onClick={() => reopen(goal.id)}>Reopen goal</Button>}
-        {!concluida && tudoFeito && (
-          <Button variante="principal" onClick={() => complete(goal.id)}>
+        {completed && <Button onClick={() => reopen(goal.id)}>Reopen goal</Button>}
+        {!completed && tudoFeito && (
+          <Button variant="primary" onClick={() => complete(goal.id)}>
             Complete goal
           </Button>
         )}
-        {!concluida && !tudoFeito && (
+        {!completed && !tudoFeito && (
           <>
             <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => bringOneMore(goal)}>
               One more step
@@ -96,11 +96,11 @@ function Detalhes({ goal }) {
   return (
     <>
       <PageHeader
-        voltarPara="/goals"
+        backTo="/goals"
         action={
           !editando && (
             <Button
-              variante="discreto"
+              variant="subtle"
               className="-mr-2 px-0 hover:bg-apagado"
               aria-label="Edit goal"
               title="Edit goal"
@@ -115,26 +115,26 @@ function Detalhes({ goal }) {
       </PageHeader>
 
       {editando ? (
-        <FormularioDaMeta
+        <GoalForm
           goal={goal}
           today={today}
-          onSalvar={(data) => {
+          onSave={(data) => {
             edit(goal.id, data)
             setEditando(false)
           }}
-          onCancelar={() => setEditando(false)}
+          onCancel={() => setEditando(false)}
         />
       ) : (
         <Resumo goal={goal} today={today} />
       )}
 
-      {editandoEtapas ? <EdicaoDasEtapas goal={goal} /> : <ModulosDaMeta goal={goal} today={today} />}
+      {editandoEtapas ? <StepsEditor goal={goal} /> : <GoalModules goal={goal} today={today} />}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button variante="discreto" className="-ml-3" onClick={() => setEditandoEtapas(!editandoEtapas)}>
+        <Button variant="subtle" className="-ml-3" onClick={() => setEditandoEtapas(!editandoEtapas)}>
           {editandoEtapas ? 'Finish editing' : semEtapas ? 'Break into steps' : 'Edit steps'}
         </Button>
-        <Button variante="perigo" className="-mr-3" onClick={apagar}>
+        <Button variant="danger" className="-mr-3" onClick={apagar}>
           <TrashIcon className="h-5 w-5" aria-hidden="true" />
           Delete goal
         </Button>
@@ -156,8 +156,8 @@ export default function GoalPage() {
           <Detalhes key={goal.id} goal={goal} />
         ) : (
           <>
-            <PageHeader voltarPara="/goals">Goal not found</PageHeader>
-            <Button variante="principal" className="w-full" onClick={() => navigate('/goals')}>
+            <PageHeader backTo="/goals">Goal not found</PageHeader>
+            <Button variant="primary" className="w-full" onClick={() => navigate('/goals')}>
               Back to goals
             </Button>
           </>

@@ -7,8 +7,8 @@ const MIN = 60_000
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 const tempo = () => screen.getByRole('timer').textContent
-const tarefas = () => JSON.parse(localStorage.getItem('tasks'))
-const irPara = (router, caminho) => act(() => router.navigate(caminho))
+const tasks = () => JSON.parse(localStorage.getItem('tasks'))
+const irPara = (router, path) => act(() => router.navigate(path))
 
 describe('timer persistente', () => {
   let alerts
@@ -69,7 +69,7 @@ describe('timer persistente', () => {
     clicar('Start')
     await irPara(router, '/')
     passar(25 * MIN + 1_000)
-    expect(tarefas().map((t) => t.pomodorosDone)).toEqual([1, 0])
+    expect(tasks().map((t) => t.pomodorosDone)).toEqual([1, 0])
     expect(alerts.notify).toHaveBeenCalledTimes(1)
   })
 
@@ -79,7 +79,7 @@ describe('timer persistente', () => {
     unmount()
     vi.setSystemTime(Date.now() + 8 * 60 * MIN)
     renderApp('/task/a', { alerts })
-    expect(tarefas()[0].pomodorosDone).toBe(1)
+    expect(tasks()[0].pomodorosDone).toBe(1)
     expect(screen.getByText('Ready for a short break')).toBeInTheDocument()
     expect(tempo()).toBe('05:00')
     expect(alerts.notify).not.toHaveBeenCalled()
@@ -109,7 +109,7 @@ describe('timer persistente', () => {
     await act(async () => clicar(nome))
     passar(26 * MIN)
     expect(JSON.parse(localStorage.getItem('pomodoro'))).toEqual({ ativa: null, porTarefa: {} })
-    expect(tarefas().every((t) => t.pomodorosDone === 0)).toBe(true)
+    expect(tasks().every((t) => t.pomodorosDone === 0)).toBe(true)
     expect(alerts.notify).not.toHaveBeenCalled()
   })
 
@@ -117,6 +117,6 @@ describe('timer persistente', () => {
     localStorage.setItem('pomodoro', '{"ativa":"a","porTarefa":{"a":5}}')
     renderApp('/task/a', { alerts })
     expect(tempo()).toBe('25:00')
-    expect(tarefas()).toHaveLength(2)
+    expect(tasks()).toHaveLength(2)
   })
 })

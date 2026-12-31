@@ -8,7 +8,7 @@ const DIA = 24 * 60 * 60 * 1000
 const alerts = alertasFalsos()
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const write = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
-const abrir = (caminho = '/') => renderApp(caminho, { alerts })
+const abrir = (path = '/') => renderApp(path, { alerts })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 const section = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>

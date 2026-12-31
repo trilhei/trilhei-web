@@ -25,8 +25,8 @@ describe('andamento da sessão', () => {
   })
 
   it('uma segunda resposta antes de avançar não muda nada', () => {
-    const respondido = answerItem(start([item('a')]), true)
-    expect(answerItem(respondido, false)).toBe(respondido)
+    const answered = answerItem(start([item('a')]), true)
+    expect(answerItem(answered, false)).toBe(answered)
   })
 
   it('avançar sem ter respondido não muda nada', () => {

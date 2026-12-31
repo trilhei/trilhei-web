@@ -4,9 +4,9 @@ import { vi } from 'vitest'
 const ALTURA = 40
 
 function posicaoNaLista(elemento) {
-  const emArraste = document.querySelector('li button[aria-pressed="true"][aria-label^="Drag"]')
+  const dragging = document.querySelector('li button[aria-pressed="true"][aria-label^="Drag"]')
   const copy = elemento.closest('[inert]') ?? elemento.querySelector(':scope > [inert]')
-  const row = (copy ? emArraste : elemento)?.closest('li, section')
+  const row = (copy ? dragging : elemento)?.closest('li, section')
   return row ? Array.from(document.querySelectorAll('li, section')).indexOf(row) : 0
 }
 
@@ -27,9 +27,9 @@ export async function teclar(elemento, code) {
 export async function moverPeloTeclado(alca, passos) {
   alca.focus()
   await teclar(alca, 'Space')
-  const seta = passos > 0 ? 'ArrowDown' : 'ArrowUp'
+  const arrow = passos > 0 ? 'ArrowDown' : 'ArrowUp'
   for (let i = 0; i < Math.abs(passos); i += 1) {
-    await teclar(alca, seta)
+    await teclar(alca, arrow)
   }
   await teclar(alca, 'Space')
 }

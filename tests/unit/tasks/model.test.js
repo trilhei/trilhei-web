@@ -57,7 +57,7 @@ describe('normalizeTask', () => {
   })
 
   it('mantém campos desconhecidos que a tarefa já tiver', () => {
-    expect(normalizeTask({ ...tarefaAntiga, cor: 'azul' }, NOW).cor).toBe('azul')
+    expect(normalizeTask({ ...tarefaAntiga, color: 'azul' }, NOW).color).toBe('azul')
   })
 
   it('não altera o objeto recebido', () => {

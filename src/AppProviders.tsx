@@ -1,5 +1,5 @@
-import NotSavedNotice from './components/AvisoNaoSalvo'
-import NewVersionNotice from './components/AvisoNovaVersao'
+import NotSavedNotice from './components/NotSavedNotice'
+import NewVersionNotice from './components/NewVersionNotice'
 import TestSiteNotice from './components/TestSiteNotice'
 import { GoalsProvider } from './goals/GoalsProvider'
 import { PomodoroProvider } from './pomodoro/PomodoroProvider'

@@ -65,8 +65,8 @@ describe('tasksReducer', () => {
   })
 
   it('toggle de uma tarefa concluída desmarca e volta completedAt para null', () => {
-    const concluida = { ...a, iscompleted: true, completedAt: NOW }
-    const [task] = tasksReducer(congelar([concluida]), { type: 'toggle', id: 'a', now: DEPOIS })
+    const completed = { ...a, iscompleted: true, completedAt: NOW }
+    const [task] = tasksReducer(congelar([completed]), { type: 'toggle', id: 'a', now: DEPOIS })
     expect(task.iscompleted).toBe(false)
     expect(task.completedAt).toBeNull()
   })
@@ -85,7 +85,7 @@ describe('tasksReducer', () => {
     const state = tasksReducer(congelar([a, b, c]), {
       type: 'plan',
       id: 'c',
-      section: 'depois',
+      section: 'later',
       beforeId: 'a',
       today: '2026-12-23',
     })
@@ -208,9 +208,9 @@ describe('tasksReducer', () => {
       { type: 'setDescription', id: 'b', description: 'd' },
     ])('$type só altera a tarefa do id informado', (action) => {
       const before = congelar([a, b])
-      const depois = tasksReducer(before, action)
-      expect(depois[0]).toBe(before[0])
-      expect(depois[1]).not.toBe(before[1])
+      const later = tasksReducer(before, action)
+      expect(later[0]).toBe(before[0])
+      expect(later[1]).not.toBe(before[1])
     })
   })
 })

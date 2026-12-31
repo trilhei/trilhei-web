@@ -12,9 +12,9 @@ const textos = (page) =>
     const atributos = ['aria-label', 'title', 'placeholder', 'alt'].flatMap((nome) =>
       [...document.querySelectorAll(`[${nome}]:not([lang="pt-BR"])`)].map((el) => el.getAttribute(nome)),
     )
-    const visiveis = document.body.innerText.split('\n')
+    const visible = document.body.innerText.split('\n')
     cartoes.forEach((el) => (el.hidden = false))
-    return [document.title, ...visiveis, ...atributos].filter((texto) => texto.trim() !== '')
+    return [document.title, ...visible, ...atributos].filter((texto) => texto.trim() !== '')
   })
 
 async function soEmIngles(page) {

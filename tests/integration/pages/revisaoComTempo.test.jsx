@@ -40,7 +40,7 @@ async function abrir(preferencias) {
   })
 }
 
-async function comecar(preferencias) {
+async function begin(preferencias) {
   await abrir({ tempo: true, ...preferencias })
   clicar('Start')
 }
@@ -71,7 +71,7 @@ describe('tempo por questão', () => {
   ])(
     'em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo',
     async (formato, seconds) => {
-      await comecar({ formato })
+      await begin({ formato })
       expect(screen.getByText(`${seconds} s`)).toBeInTheDocument()
       passar(seconds - 1)
       expect(read('revisoes')).toBeNull()
@@ -94,7 +94,7 @@ describe('tempo por questão', () => {
     cartoes = cartoes.slice(0, 1)
     const { id, alternativas } = cartoes[0]
     localStorage.setItem('revisoes', JSON.stringify({ [id]: vencido }))
-    await comecar({ formato })
+    await begin({ formato })
     passar(seconds)
     const adiado = { [id]: { ...vencido, proxima: '2027-03-11', ultima: '2027-03-10' } }
     expect(read('revisoes')).toEqual(adiado)
@@ -116,7 +116,7 @@ describe('tempo por questão', () => {
   })
 
   it('um toque que chega junto com o fim do tempo não vale como resposta', async () => {
-    await comecar({ formato: 'verdadeiro-falso' })
+    await begin({ formato: 'verdadeiro-falso' })
     const verdadeiro = screen.getByRole('button', { name: 'True' })
     // Sem esperar a tela mudar entre o fim do tempo e o toque
     act(() => {
@@ -128,7 +128,7 @@ describe('tempo por questão', () => {
   })
 
   it('em flashcards, o fim do tempo vira o cartão e espera a pessoa', async () => {
-    await comecar({ formato: 'flashcards' })
+    await begin({ formato: 'flashcards' })
     passar(30)
     expect(screen.getByText('Time is up')).toBeInTheDocument()
     expect(read('revisoes')).toBeNull()
@@ -138,7 +138,7 @@ describe('tempo por questão', () => {
   })
 
   it('responder para o tempo, e o próximo cartão começa do zero', async () => {
-    await comecar({ formato: 'verdadeiro-falso' })
+    await begin({ formato: 'verdadeiro-falso' })
     passar(5)
     clicar('True')
     const before = resultado().textContent
@@ -150,7 +150,7 @@ describe('tempo por questão', () => {
   })
 
   it('avisa o leitor de tela uma vez, aos 5 segundos', async () => {
-    await comecar({ formato: 'verdadeiro-falso' })
+    await begin({ formato: 'verdadeiro-falso' })
     const notice = screen.getByRole('status', { name: 'Time left' })
     passar(9)
     expect(notice).toBeEmptyDOMElement()

@@ -1,7 +1,7 @@
 import Tasks from '../components/Tasks'
 import AddTask from '../components/AddTask'
-import EmAndamento from '../components/EmAndamento'
-import BarraDoApp from '../components/BarraDoApp'
+import InProgress from '../components/InProgress'
+import AppBar from '../components/AppBar'
 import Title from '../components/Title'
 import { useDailyCards } from '../cards/useDailyCards'
 import { REVIEW } from '../focuses/reviewFocus'
@@ -21,9 +21,9 @@ function HomePage() {
   const { metas } = useGoals()
   const today = localDay(useNow())
   const emAndamento = timers.ativa === REVIEW.id ? REVIEW : getTask(timers.ativa)
-  const paraRevisar = useDailyCards(today)
+  const dueCount = useDailyCards(today)
 
-  function andamentoDe(id) {
+  function progressOf(id) {
     if (id !== emAndamento?.id) return null
     return timerOf(timers, id).rodando ? 'rodando' : 'pausada'
   }
@@ -35,19 +35,19 @@ function HomePage() {
       }`}
     >
       <div className="space-y-5 lg:col-start-2">
-        <BarraDoApp />
+        <AppBar />
         <Title>{weekdayAndDate(today)}</Title>
         <AddTask today={today} onTaskSubmit={addTask} />
         <Tasks
           tasks={tasks}
-          paraRevisar={paraRevisar}
-          andamentoDe={andamentoDe}
-          metaDe={({ stepId }) => goalOfStep(metas, stepId)?.nome}
+          dueCount={dueCount}
+          progressOf={progressOf}
+          goalOf={({ stepId }) => goalOfStep(metas, stepId)?.nome}
           onTaskClick={toggleTask}
           onPlan={plan}
         />
       </div>
-      {emAndamento && <EmAndamento task={emAndamento} />}
+      {emAndamento && <InProgress task={emAndamento} />}
     </div>
   )
 }

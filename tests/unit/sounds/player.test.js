@@ -49,7 +49,7 @@ function janelaFalsa({ locks, state = 'running' } = {}) {
       return { length: size, copyToChannel: vi.fn() }
     }
     createBufferSource() {
-      const fonte = { connect: vi.fn((destino) => destino), start: vi.fn(), stop: vi.fn(), loop: false }
+      const fonte = { connect: vi.fn((destination) => destination), start: vi.fn(), stop: vi.fn(), loop: false }
       this.fontes.push(fonte)
       return fonte
     }
@@ -61,7 +61,7 @@ function janelaFalsa({ locks, state = 'running' } = {}) {
         cancelScheduledValues: vi.fn(),
         setTargetAtTime: vi.fn(),
       }
-      const no = { gain, connect: vi.fn((destino) => destino) }
+      const no = { gain, connect: vi.fn((destination) => destination) }
       this.ganhos.push(no)
       return no
     }

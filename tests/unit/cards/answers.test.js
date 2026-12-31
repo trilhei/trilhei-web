@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createAnswer, mergeAnswers, normalizeAnswers } from '@/cards/answers'
 
-const HOJE = '2027-03-10'
+const TODAY = '2027-03-10'
 const AGORA = Date.parse('2027-03-10T12:30:00.000Z')
-const record = (ultima) => ({ passo: 4, proxima: HOJE, ultima, vezes: 5, erros: 1 })
+const record = (ultima) => ({ passo: 4, proxima: TODAY, ultima, vezes: 5, erros: 1 })
 const resposta = (extra) => ({
   cartao: 'a',
   em: '2027-03-10T12:30:00.000Z',
@@ -14,7 +14,7 @@ const resposta = (extra) => ({
   ...extra,
 })
 const create = (previous) =>
-  createAnswer('a', previous, { certo: true, formato: 'alternativas', today: HOJE, now: AGORA, ms: 11240.4 })
+  createAnswer('a', previous, { certo: true, formato: 'alternativas', today: TODAY, now: AGORA, ms: 11240.4 })
 
 describe('respostas', () => {
   it('guarda o que aconteceu e há quantos dias o cartão foi visto', () => {
@@ -30,8 +30,8 @@ describe('respostas', () => {
     const list = [resposta()]
     expect(mergeAnswers(list, [resposta()])).toBe(list)
     const other = resposta({ cartao: 'b' })
-    const depois = resposta({ em: '2027-03-11T12:30:00.000Z' })
-    expect(mergeAnswers(list, [other, depois, other])).toEqual([resposta(), other, depois])
+    const later = resposta({ em: '2027-03-11T12:30:00.000Z' })
+    expect(mergeAnswers(list, [other, later, other])).toEqual([resposta(), other, later])
   })
 
   it('normalizar descarta só os registros inválidos e os campos a mais', () => {

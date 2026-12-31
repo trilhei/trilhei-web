@@ -44,7 +44,7 @@ describe('TaskCard', () => {
   })
 
   it('junta as informações em uma linha, com minúscula depois da vírgula e o mês intacto', () => {
-    renderCard(task({ dueDate: '2026-02-08', repeat: 'mensal' }), CRIADA, { andamento: 'rodando' })
+    renderCard(task({ dueDate: '2026-02-08', repeat: 'mensal' }), CRIADA, { progress: 'rodando' })
     expect(screen.getByRole('link')).toHaveTextContent('In progress, due Feb 8, every month')
   })
 

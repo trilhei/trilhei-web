@@ -6,14 +6,14 @@ import { alertasFalsos } from '../../helpers/alertas'
 
 const alerts = alertasFalsos()
 const read = (key) => JSON.parse(localStorage.getItem(key))
-const abrir = (caminho, metas = [metaDeTeste()]) => {
+const abrir = (path, metas = [metaDeTeste()]) => {
   localStorage.setItem('metas', JSON.stringify(metas))
-  return renderApp(caminho, { alerts })
+  return renderApp(path, { alerts })
 }
 const botao = (name) => screen.getByRole('button', { name })
 const clicar = (name) => fireEvent.click(botao(name))
 const escrever = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
-const escolher = (name) => fireEvent.click(screen.getByRole('radio', { name }))
+const choose = (name) => fireEvent.click(screen.getByRole('radio', { name }))
 const progress = () => screen.getByRole('progressbar', { name: 'Goal progress' })
 const etapas = () => read('metas')[0].modulos.flatMap((module) => module.etapas)
 
@@ -70,9 +70,9 @@ describe('nova meta', () => {
     abrir('/goals', [])
     clicar('New goal')
     escrever('Name', 'React course')
-    escolher('Year')
+    choose('Year')
     expect(screen.getByRole('radio', { name: 'This year, until Dec 31' })).toBeChecked()
-    escolher('Next year, until Dec 31, 2027')
+    choose('Next year, until Dec 31, 2027')
     expect(screen.queryByRole('group', { name: 'Steps per day' })).toBeNull()
     escrever('Steps', '# Basics\nJSX\nProps\nState\n# Hooks\nuseState\nuseEffect\nuseMemo')
     expect(screen.getByText('2 modules, 6 steps')).toBeInTheDocument()
@@ -222,8 +222,8 @@ describe('detalhe da meta', () => {
     clicar('Save')
     expect(read('metas')[0]).toMatchObject({ nome: 'React', fimDoPeriodo: '2026-11-30', ultimoDia: '2026-12-29' })
     clicar('Edit goal')
-    escolher('Next month, until Jan 31, 2027')
-    escolher('2 steps')
+    choose('Next month, until Jan 31, 2027')
+    choose('2 steps')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sun' }))
     clicar('Save')
     expect(read('metas')[0]).toMatchObject({

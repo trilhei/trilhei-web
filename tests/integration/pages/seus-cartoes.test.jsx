@@ -26,13 +26,13 @@ const ARQUIVO = {
   revisoes: { a: { passo: 2, proxima: '2099-01-05', ultima: '2026-12-29', vezes: 2, erros: 0 } },
 }
 
-async function escolher(content, nome = 'cards.json') {
+async function choose(content, nome = 'cards.json') {
   const texto = typeof content === 'string' ? content : JSON.stringify(content)
   await userEvent.upload(screen.getByLabelText('Choose file'), new File([texto], nome, { type: 'application/json' }))
 }
 
-async function importar(content) {
-  await escolher(content)
+async function importBackup(content) {
+  await choose(content)
   await userEvent.click(await screen.findByRole('button', { name: 'Import' }))
 }
 
@@ -41,7 +41,7 @@ beforeEach(() => localStorage.clear())
 describe('seus cartões', () => {
   it('mostra o que vai mudar antes de gravar, e Cancel não grava nada', async () => {
     renderApp('/cards')
-    await escolher(ARQUIVO)
+    await choose(ARQUIVO)
     expect(await screen.findByText('3 new, 0 changed, 0 repeated.')).toBeInTheDocument()
     expect(screen.getByText('1 already comes with the app and stays as it is.')).toBeInTheDocument()
     expect(screen.getByText('1 was left out, with no question or no answer.')).toBeInTheDocument()
@@ -54,11 +54,11 @@ describe('seus cartões', () => {
 
   it('importar grava só os da pessoa, com o progresso, e repetir o arquivo não duplica', async () => {
     renderApp('/cards')
-    await importar(ARQUIVO)
+    await importBackup(ARQUIVO)
     expect(await screen.findByText('Cards imported.')).toBeInTheDocument()
     expect(read('cartoes').map(({ id }) => id)).toEqual(['a', 'b', 'c'])
     expect(read('revisoes').a.passo).toBe(2)
-    await escolher(ARQUIVO)
+    await choose(ARQUIVO)
     expect(await screen.findByText('0 new, 0 changed, 3 repeated.')).toBeInTheDocument()
     await userEvent.click(botao('Import'))
     expect(read('cartoes')).toHaveLength(3)
@@ -68,16 +68,16 @@ describe('seus cartões', () => {
     const current = { passo: 5, proxima: '2099-02-01', ultima: '2026-12-30', vezes: 9, erros: 0 }
     localStorage.setItem('revisoes', JSON.stringify({ a: current }))
     renderApp('/cards')
-    await importar(ARQUIVO)
+    await importBackup(ARQUIVO)
     await screen.findByText('Cards imported.')
     expect(read('revisoes').a).toEqual(current)
   })
 
   it('recusa um arquivo que não é de cartões ou grande demais', async () => {
     renderApp('/cards')
-    await escolher('{"tasks":[]}')
+    await choose('{"tasks":[]}')
     expect(await screen.findByText('This file has no cards the app can read.')).toBeInTheDocument()
-    await escolher('x'.repeat(5 * 1024 * 1024 + 1))
+    await choose('x'.repeat(5 * 1024 * 1024 + 1))
     expect(await screen.findByText('The file is larger than 5 MB.')).toBeInTheDocument()
     expect(localStorage.getItem('cartoes')).toBeNull()
   })
@@ -90,7 +90,7 @@ describe('seus cartões', () => {
       write.call(this, key, value)
     })
     renderApp('/cards')
-    await importar(ARQUIVO)
+    await importBackup(ARQUIVO)
     expect(
       await screen.findByText('There is not enough space in this browser. Nothing was changed.'),
     ).toBeInTheDocument()
@@ -149,8 +149,8 @@ describe('seus cartões', () => {
   })
 
   it('o arquivo de exemplo é lido inteiro', () => {
-    const lido = readCardsFile(readFileSync('public/example-cards.json', 'utf8'))
-    expect(lido).toMatchObject({ incomplete: 0, withoutReason: 0 })
-    expect(new Set(lido.cartoes.map(({ tipo }) => tipo))).toEqual(new Set(['alternativas', 'aberta']))
+    const cardsFile = readCardsFile(readFileSync('public/example-cards.json', 'utf8'))
+    expect(cardsFile).toMatchObject({ incomplete: 0, withoutReason: 0 })
+    expect(new Set(cardsFile.cartoes.map(({ tipo }) => tipo))).toEqual(new Set(['alternativas', 'aberta']))
   })
 })

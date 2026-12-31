@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Trash2Icon } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
-import { BOTAO_DE_ICONE, FOLHA } from '../components/folha'
-import ImportarCartoes from '../components/review/ImportarCartoes'
-import TextoComCodigo from '../components/review/TextoComCodigo'
-import { contarCartoes } from '../components/review/rotulos'
+import { ICON_BUTTON, SHEET } from '../components/sheet'
+import ImportCards from '../components/review/ImportCards'
+import TextWithCode from '../components/review/TextWithCode'
+import { countCards } from '../components/review/labels'
 import { loadReadyCards, topicName } from '../cards/catalog'
 import { mergeCards } from '../cards/model'
 import { loadCards, saveCards } from '../cards/storage'
@@ -12,7 +12,7 @@ import { useActionsWithUndo } from '../tasks/undoContext'
 
 function BotaoExcluir({ nome, onClick }) {
   return (
-    <button type="button" aria-label={nome} className={BOTAO_DE_ICONE} onClick={onClick}>
+    <button type="button" aria-label={nome} className={ICON_BUTTON} onClick={onClick}>
       <Trash2Icon className="h-5 w-5" aria-hidden="true" />
     </button>
   )
@@ -45,16 +45,16 @@ export default function CardsPage({ storage = window.localStorage }) {
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        <PageHeader voltarPara="/review">Your cards</PageHeader>
-        <ImportarCartoes storage={storage} loadReadyCards={loadReadyCards} onImportar={update} />
+        <PageHeader backTo="/review">Your cards</PageHeader>
+        <ImportCards storage={storage} loadReadyCards={loadReadyCards} onImport={update} />
         {topics.map((assunto) => {
-          const doAssunto = cartoes.filter((cartao) => cartao.assunto === assunto)
+          const ofTopic = cartoes.filter((cartao) => cartao.assunto === assunto)
           return (
-            <section key={assunto} aria-label={topicName(assunto)} className={`${FOLHA} p-4 sm:p-5`}>
+            <section key={assunto} aria-label={topicName(assunto)} className={`${SHEET} p-4 sm:p-5`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 py-1">
                   <h2 className="break-words font-semibold">{topicName(assunto)}</h2>
-                  <p className="text-sm text-tinta-fraca">{contarCartoes(doAssunto.length)}</p>
+                  <p className="text-sm text-tinta-fraca">{countCards(ofTopic.length)}</p>
                 </div>
                 <BotaoExcluir
                   nome={`Delete topic: ${topicName(assunto)}`}
@@ -66,10 +66,10 @@ export default function CardsPage({ storage = window.localStorage }) {
                   Show cards
                 </summary>
                 <ul className="divide-y divide-apagado">
-                  {doAssunto.map(({ id, pergunta }) => (
+                  {ofTopic.map(({ id, pergunta }) => (
                     <li key={id} className="flex items-start justify-between gap-2 py-1">
                       <span lang="pt-BR" className="min-w-0 break-words py-2">
-                        <TextoComCodigo texto={pergunta} />
+                        <TextWithCode texto={pergunta} />
                       </span>
                       <BotaoExcluir
                         nome={`Delete card: ${pergunta}`}

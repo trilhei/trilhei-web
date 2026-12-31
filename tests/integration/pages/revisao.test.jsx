@@ -18,7 +18,7 @@ afterEach(() => vi.restoreAllMocks())
 
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
-const opcao = (name) => screen.getByRole('radio', { name })
+const option = (name) => screen.getByRole('radio', { name })
 const preferir = (extra) =>
   localStorage.setItem('revisao_preferencias', JSON.stringify({ ...DEFAULT_PREFERENCES, ...extra }))
 const pergunta = () => screen.getByRole('heading', { level: 2 })
@@ -32,10 +32,10 @@ function cartaoDaTela() {
 }
 const certaDe = (cartao) => cartao.alternativas.find(({ certa }) => certa)
 
-const renderPagina = (load, caminho = '/review/all') =>
+const renderPagina = (load, path = '/review/all') =>
   render(
     <AppProviders>
-      <MemoryRouter initialEntries={[caminho]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/review/:assunto?" element={<ReviewPage load={load} />} />
         </Routes>
@@ -55,7 +55,7 @@ async function abrir(assunto = 'all') {
   return app
 }
 
-async function comecar({ assunto, ...preferencias }) {
+async function begin({ assunto, ...preferencias }) {
   preferir(preferencias)
   const app = await abrir(assunto)
   await userEvent.click(botao('Start'))
@@ -67,11 +67,11 @@ describe('início da revisão', () => {
     const record = { passo: 1, proxima: localDay(Date.now()), ultima: '2020-01-01', vezes: 1, erros: 0 }
     localStorage.setItem('revisoes', JSON.stringify({ 'redes-roteador-olha': record }))
     await abrirCatalogo()
-    const blocos = within(screen.getByRole('list', { name: 'Topics' })).getAllByRole('link')
-    expect(blocos).toHaveLength(19)
-    expect(blocos[0]).toHaveTextContent('Networks30 cards1 to review')
-    expect(blocos[1]).toHaveTextContent('Web, HTML and CSS24 cards')
-    expect(blocos[1]).not.toHaveTextContent('to review')
+    const blocks = within(screen.getByRole('list', { name: 'Topics' })).getAllByRole('link')
+    expect(blocks).toHaveLength(19)
+    expect(blocks[0]).toHaveTextContent('Networks30 cards1 to review')
+    expect(blocks[1]).toHaveTextContent('Web, HTML and CSS24 cards')
+    expect(blocks[1]).not.toHaveTextContent('to review')
     expect(screen.getByRole('link', { name: /^All topics/ })).toHaveTextContent('665 cards1 to review')
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull()
   })
@@ -81,7 +81,7 @@ describe('início da revisão', () => {
     await userEvent.click(screen.getByRole('link', { name: /^Networks/ }))
     expect(router.state.location.pathname).toBe('/review/redes')
     expect(screen.getByRole('heading', { level: 1, name: 'Networks' })).toBeInTheDocument()
-    for (const nome of ['For you', 'Flashcards', '10 cards', 'Off']) expect(opcao(nome)).toBeChecked()
+    for (const nome of ['For you', 'Flashcards', '10 cards', 'Off']) expect(option(nome)).toBeChecked()
     expect(screen.getByText('30 cards')).toBeInTheDocument()
     await userEvent.click(botao('Back'))
     expect(router.state.location.pathname).toBe('/review')
@@ -105,7 +105,7 @@ describe('início da revisão', () => {
   })
 
   it('voltar no meio da sessão e abrir outro assunto não traz a sessão antiga', async () => {
-    const { router } = await comecar({ assunto: 'redes' })
+    const { router } = await begin({ assunto: 'redes' })
     await userEvent.click(botao('Back'))
     await userEvent.click(screen.getByRole('link', { name: /^Git/ }))
     expect(router.state.location.pathname).toBe('/review/git')
@@ -123,25 +123,25 @@ describe('início da revisão', () => {
       'DNS5',
       'HTTP e HTTPS8',
     ])
-    expect(opcao('All themes')).toBeChecked()
+    expect(option('All themes')).toBeChecked()
   })
 
   it('explica em poucas palavras o assunto e o tema escolhido', async () => {
     await abrir('docker')
     expect(screen.getByText(/^Empacota a aplicação/)).toHaveAttribute('lang', 'pt-BR')
     expect(screen.queryByText(/^Descreve vários containers/)).toBeNull()
-    await userEvent.click(opcao('Compose'))
+    await userEvent.click(option('Compose'))
     expect(screen.getByText(/^Descreve vários containers/)).toHaveAttribute('lang', 'pt-BR')
-    await userEvent.click(opcao('All themes'))
+    await userEvent.click(option('All themes'))
     expect(screen.queryByText(/^Descreve vários containers/)).toBeNull()
   })
 
   it('trocar tema e nível atualiza a contagem', async () => {
     await abrir('redes')
-    await userEvent.click(opcao('Advanced'))
+    await userEvent.click(option('Advanced'))
     expect(screen.getByText('10 cards')).toBeInTheDocument()
-    await userEvent.click(opcao('For you'))
-    await userEvent.click(opcao('DNS'))
+    await userEvent.click(option('For you'))
+    await userEvent.click(option('DNS'))
     const total = cartoes.filter((c) => c.assunto === 'redes' && c.tema === 'DNS').length
     expect(screen.getByText(`${total} cards`)).toBeInTheDocument()
   })
@@ -165,7 +165,7 @@ describe('início da revisão', () => {
   it('explica "For you" em todos os assuntos, e some com a frase em um nível fixo', async () => {
     await abrir()
     expect(screen.getByText('Follows your past answers in each topic.')).toBeInTheDocument()
-    await userEvent.click(opcao('Beginner'))
+    await userEvent.click(option('Beginner'))
     expect(screen.queryByText('Follows your past answers in each topic.')).toBeNull()
   })
 
@@ -175,35 +175,35 @@ describe('início da revisão', () => {
     localStorage.setItem('revisoes', JSON.stringify({ 'fs01-07': record }))
     preferir({ nivel: 'avancado' })
     await abrir('web')
-    await userEvent.click(opcao('JavaScript assíncrono'))
+    await userEvent.click(option('JavaScript assíncrono'))
     expect(screen.getByText('1 card, 1 to review today')).toBeInTheDocument()
   })
 
   it('diz quantas perguntas abertas ficam fora do formato', async () => {
     await abrir('git')
-    await userEvent.click(opcao('Multiple choice'))
+    await userEvent.click(option('Multiple choice'))
     expect(screen.getByText('22 cards')).toBeInTheDocument()
     expect(screen.getByText('2 open questions only work as flashcards.')).toBeInTheDocument()
   })
 
   it('um cartão sem afirmações fica fora só de True or false, e o app diz quantos', async () => {
     const [um, other] = cartoes.filter(({ assunto }) => assunto === 'redes')
-    const semAfirmacoes = { ...other, alternativas: other.alternativas.map((a) => ({ ...a, afirmacao: '' })) }
-    const { unmount } = renderPagina(async () => [um, semAfirmacoes])
+    const withoutStatements = { ...other, alternativas: other.alternativas.map((a) => ({ ...a, afirmacao: '' })) }
+    const { unmount } = renderPagina(async () => [um, withoutStatements])
     await userEvent.click(await screen.findByRole('radio', { name: 'True or false' }))
     expect(screen.getByText('1 card')).toBeInTheDocument()
     expect(screen.getByText('1 card has no true or false version.')).toBeInTheDocument()
-    await userEvent.click(opcao('Multiple choice'))
+    await userEvent.click(option('Multiple choice'))
     expect(screen.getByText('2 cards')).toBeInTheDocument()
     expect(screen.queryByText(/no true or false version/)).toBeNull()
     unmount()
 
     preferir({ formato: 'verdadeiro-falso' })
-    renderPagina(async () => [semAfirmacoes])
+    renderPagina(async () => [withoutStatements])
     await screen.findByRole('button', { name: 'Start' })
-    expect(opcao('True or false')).toBeDisabled()
-    expect(opcao('Multiple choice')).toBeEnabled()
-    expect(opcao('Flashcards')).toBeChecked()
+    expect(option('True or false')).toBeDisabled()
+    expect(option('Multiple choice')).toBeEnabled()
+    expect(option('Flashcards')).toBeChecked()
   })
 
   it('quando só há perguntas abertas, oferece só Flashcards', async () => {
@@ -211,28 +211,28 @@ describe('início da revisão', () => {
     preferir({ formato: 'alternativas' })
     renderPagina(async () => openItems)
     await screen.findByRole('button', { name: 'Start' })
-    expect(opcao('Flashcards')).toBeChecked()
-    expect(opcao('Multiple choice')).toBeDisabled()
-    expect(opcao('True or false')).toBeDisabled()
+    expect(option('Flashcards')).toBeChecked()
+    expect(option('Multiple choice')).toBeDisabled()
+    expect(option('True or false')).toBeDisabled()
     expect(botao('Start')).toBeEnabled()
   })
 
   it('sem cartões na escolha, diz isso e desliga o Start', async () => {
     await abrir('ia')
-    await userEvent.click(opcao('Advanced'))
+    await userEvent.click(option('Advanced'))
     expect(screen.getByText('No cards here yet')).toBeInTheDocument()
     expect(botao('Start')).toBeDisabled()
   })
 
   it('lembra das escolhas em qualquer assunto', async () => {
     const { unmount } = await abrir('git')
-    await userEvent.click(opcao('Beginner'))
-    await userEvent.click(opcao('True or false'))
-    await userEvent.click(opcao('All cards'))
-    await userEvent.click(opcao('On'))
+    await userEvent.click(option('Beginner'))
+    await userEvent.click(option('True or false'))
+    await userEvent.click(option('All cards'))
+    await userEvent.click(option('On'))
     unmount()
     await abrir('redes')
-    for (const nome of ['Beginner', 'True or false', 'All cards', 'On']) expect(opcao(nome)).toBeChecked()
+    for (const nome of ['Beginner', 'True or false', 'All cards', 'On']) expect(option(nome)).toBeChecked()
   })
 
   it('esconde um assunto do catálogo e o mostra de novo', async () => {
@@ -262,7 +262,7 @@ describe('tema pelo endereço', () => {
 
   it('abre com o tema do conceito marcado, e a sessão traz só os cartões dele', async () => {
     await abrir('banco?concept=bd-transacoes')
-    expect(opcao('Transações')).toBeChecked()
+    expect(option('Transações')).toBeChecked()
     expect(screen.getByText('6 cards')).toBeInTheDocument()
     await userEvent.click(botao('Start'))
     expect(screen.getByText('0 of 6 done')).toBeInTheDocument()
@@ -273,10 +273,10 @@ describe('tema pelo endereço', () => {
     ['da trilha', PELA_TRILHA, '/review/path/concorrencia'],
     ['de Review', 'banco?concept=bd-transacoes', '/review'],
     ['de uma trilha que não existe', 'banco?concept=bd-transacoes&path=outra', '/review'],
-  ])('quem veio %s volta para lá', async (_, endereco, destino) => {
+  ])('quem veio %s volta para lá', async (_, endereco, destination) => {
     const { router } = await abrir(endereco)
     await userEvent.click(botao('Back'))
-    expect(router.state.location.pathname).toBe(destino)
+    expect(router.state.location.pathname).toBe(destination)
   })
 
   it.each([
@@ -293,7 +293,7 @@ describe('tema pelo endereço', () => {
     preferir({ escondidos: ['banco'] })
     await abrir(PELA_TRILHA)
     expect(screen.queryByRole('button', { name: 'Hide this topic' })).toBeNull()
-    await userEvent.click(opcao('Multiple choice'))
+    await userEvent.click(option('Multiple choice'))
     await userEvent.click(botao('Start'))
     expect(cartaoDaTela().tema).toBe('Transações')
     expect(read('revisao_preferencias')).toMatchObject({ escondidos: ['banco'], formato: 'alternativas' })
@@ -318,7 +318,7 @@ describe('base que ajuda', () => {
       JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, record]))),
     )
   }
-  async function terminar(rightOnes) {
+  async function finish(rightOnes) {
     await userEvent.click(botao('Start'))
     for (let i = 0; screen.queryByText('Session complete') === null; i += 1) {
       expect(row()).toBeNull()
@@ -331,11 +331,11 @@ describe('base que ajuda', () => {
   it('mostra a base não firme do tema escolhido, sem desligar o Start', async () => {
     await abrir('sistemas')
     expect(row()).toBeNull()
-    await userEvent.click(opcao('Concorrência'))
+    await userEvent.click(option('Concorrência'))
     expect(row()).toHaveTextContent('Builds on: Processos e threads')
     expect(within(row()).getByText('Processos e threads')).toHaveAttribute('lang', 'pt-BR')
     expect(botao('Start')).toBeEnabled()
-    await userEvent.click(opcao('Processos e threads'))
+    await userEvent.click(option('Processos e threads'))
     expect(row()).toBeNull()
   })
 
@@ -345,7 +345,7 @@ describe('base que ajuda', () => {
     expect(row()).toBeNull()
     unmount()
     await abrir('redes')
-    await userEvent.click(opcao('DNS'))
+    await userEvent.click(option('DNS'))
     expect(row()).toBeNull()
   })
 
@@ -353,8 +353,8 @@ describe('base que ajuda', () => {
     const { router } = await abrir(CONCORRENCIA)
     for (let turn = 0; turn < 2; turn += 1) {
       await userEvent.click(base('Processos e threads'))
-      expect(opcao('Processos e threads')).toBeChecked()
-      await userEvent.click(opcao('Concorrência'))
+      expect(option('Processos e threads')).toBeChecked()
+      await userEvent.click(option('Concorrência'))
     }
     await userEvent.click(botao('Back'))
     expect(router.state.location.pathname).toBe('/review')
@@ -364,7 +364,7 @@ describe('base que ajuda', () => {
     const { router } = await abrir('banco?concept=bd-transacoes&path=concorrencia')
     await userEvent.click(base('Concorrência'))
     expect(router.state.location.pathname).toBe('/review/sistemas')
-    expect(opcao('Concorrência')).toBeChecked()
+    expect(option('Concorrência')).toBeChecked()
     await userEvent.click(botao('Back'))
     expect(router.state.location.pathname).toBe('/review/path/concorrencia')
   })
@@ -373,32 +373,32 @@ describe('base que ajuda', () => {
     preferir({ escondidos: ['sistemas'] })
     await abrir('banco?concept=bd-transacoes')
     await userEvent.click(base('Concorrência'))
-    expect(opcao('Concorrência')).toBeChecked()
+    expect(option('Concorrência')).toBeChecked()
     expect(read('revisao_preferencias').escondidos).toEqual(['sistemas'])
   })
 
   it('no fim, com menos da metade certa de primeira, a linha aparece e abre a base', async () => {
     await abrir(CONCORRENCIA)
-    await terminar(2)
+    await finish(2)
     expect(row()).toHaveTextContent('Builds on: Processos e threads')
     await userEvent.click(base('Processos e threads'))
-    expect(opcao('Processos e threads')).toBeChecked()
+    expect(option('Processos e threads')).toBeChecked()
     expect(botao('Start')).toBeEnabled()
   })
 
   it('no fim, com metade certa ou com a base firme, a linha não aparece', async () => {
     const { unmount } = await abrir(CONCORRENCIA)
-    await terminar(3)
+    await finish(3)
     expect(row()).toBeNull()
     unmount()
     firmar('Processos e threads')
     await abrir(CONCORRENCIA)
-    await terminar(0)
+    await finish(0)
     expect(row()).toBeNull()
   })
 
   it('em "All themes", nem uma sessão toda errada mostra a linha no fim', async () => {
-    await comecar({ assunto: 'sistemas', quantidade: 10 })
+    await begin({ assunto: 'sistemas', quantidade: 10 })
     for (let i = 0; screen.queryByText('Session complete') === null; i += 1) {
       expect(row()).toBeNull()
       await userEvent.click(botao('Show answer'))
@@ -421,11 +421,11 @@ describe('responder', () => {
   }
 
   it.each([[true], [false]])('múltipla escolha mostra o motivo de todas (acerto: %s)', async (acertar) => {
-    await comecar({ assunto: 'redes', formato: 'alternativas' })
+    await begin({ assunto: 'redes', formato: 'alternativas' })
     const cartao = cartaoDaTela()
-    const alvo = cartao.alternativas.find(({ certa }) => certa === acertar)
+    const target = cartao.alternativas.find(({ certa }) => certa === acertar)
     expect(screen.queryByRole('list', { name: 'Why' })).toBeNull()
-    await userEvent.click(botao(sem(alvo.texto)))
+    await userEvent.click(botao(sem(target.texto)))
     expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(acertar ? 'Correct' : 'Not quite')
     conferirExplicacoes(cartao)
     expect(screen.getByText('Your answer')).toBeInTheDocument()
@@ -434,7 +434,7 @@ describe('responder', () => {
   })
 
   it.each([[true], [false]])('verdadeiro ou falso mostra o motivo de todas (acerto: %s)', async (acertar) => {
-    await comecar({ assunto: 'redes', formato: 'verdadeiro-falso' })
+    await begin({ assunto: 'redes', formato: 'verdadeiro-falso' })
     const cartao = cartaoDaTela()
     const trueOne = onScreen(certaDe(cartao).afirmacao)
     // Antes da resposta aparece só a frase para julgar, sem a pergunta e sem alternativa solta
@@ -448,7 +448,7 @@ describe('responder', () => {
   })
 
   it('flashcard esconde a resposta até a pessoa pedir, e segue depois de "I knew it"', async () => {
-    await comecar({ assunto: 'redes' })
+    await begin({ assunto: 'redes' })
     const cartao = cartaoDaTela()
     expect(screen.queryByText(sem(certaDe(cartao).motivo))).toBeNull()
     expect(screen.queryByRole('button', { name: 'I knew it' })).toBeNull()
@@ -508,7 +508,7 @@ describe('responder', () => {
   })
 
   it('o nível pode ser trocado depois da resposta', async () => {
-    await comecar({ assunto: 'redes', nivel: 'iniciante' })
+    await begin({ assunto: 'redes', nivel: 'iniciante' })
     const { id } = cartaoDaTela()
     expect(screen.queryByLabelText('Card level')).toBeNull()
     await userEvent.click(botao('Show answer'))
@@ -518,7 +518,7 @@ describe('responder', () => {
   })
 
   it('encerrar no meio mantém as respostas dadas', async () => {
-    await comecar({ assunto: 'redes' })
+    await begin({ assunto: 'redes' })
     const { id } = cartaoDaTela()
     await userEvent.click(botao('Show answer'))
     await userEvent.click(botao('I knew it'))
@@ -531,7 +531,7 @@ describe('responder', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       vi.setSystemTime(new Date(2026, 11, 29, 23, 59))
-      await comecar({ assunto: 'redes' })
+      await begin({ assunto: 'redes' })
       const first = cartaoDaTela().id
       await userEvent.click(botao('Show answer'))
       await userEvent.click(botao('I knew it'))
@@ -546,7 +546,7 @@ describe('responder', () => {
   })
 
   it('se a resposta não couber no navegador, avisa', async () => {
-    await comecar({ assunto: 'redes' })
+    await begin({ assunto: 'redes' })
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceeded')
@@ -558,7 +558,7 @@ describe('responder', () => {
 
   it('começa sem mudar nenhuma tarefa', async () => {
     localStorage.setItem('tasks', JSON.stringify([{ id: 't', title: 'Minha' }]))
-    await comecar({ assunto: 'redes' })
+    await begin({ assunto: 'redes' })
     await userEvent.click(botao('Show answer'))
     await userEvent.click(botao('I knew it'))
     expect(read('tasks').map(({ title }) => title)).toEqual(['Minha'])

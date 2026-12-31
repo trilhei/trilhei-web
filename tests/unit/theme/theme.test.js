@@ -10,8 +10,8 @@ const cores = (id) => {
     [...bloco.matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map(([, nome, value]) => [nome, value.split(' ').map(Number)]),
   )
 }
-const luz = (cor) => {
-  const [r, g, b] = cor.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+const luz = (color) => {
+  const [r, g, b] = color.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 const contraste = (a, b) => {

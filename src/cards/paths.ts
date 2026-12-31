@@ -9,7 +9,7 @@ export type Concept = { id: string; assunto: string; tema: string; ajudam: strin
 
 export type Path = Omit<(typeof data.trilhas)[number], 'conceitos'> & { conceitos: Concept[] }
 
-export type ConceptStatus = 'new' | 'learning' | 'firme'
+export type ConceptStatus = 'new' | 'learning' | 'solid'
 
 // The step of a path, and the theme of a card, are looked up by these two fields
 type Theme = Pick<Concept, 'assunto' | 'tema'>
@@ -25,7 +25,7 @@ export const pathById = (id: string | null | undefined) => PATHS.find((path) => 
 export function conceptStatus({ assunto, tema }: Theme, cartoes: Card[], revisoes: CardReviews): ConceptStatus {
   const ofTheme = cartoes.filter((cartao) => cartao.assunto === assunto && cartao.tema === tema)
   if (!ofTheme.some(({ id }) => revisoes[id] !== undefined)) return 'new'
-  return isSolid(ofTheme, revisoes) ? 'firme' : 'learning'
+  return isSolid(ofTheme, revisoes) ? 'solid' : 'learning'
 }
 
 // Whoever follows the path gets the order of their own goal, the same as in Today
@@ -33,7 +33,7 @@ type Study = { cartoes: Card[]; revisoes: CardReviews; goal?: Goal | undefined }
 
 export function suggestedConcept({ conceitos }: Path, { cartoes, revisoes, goal }: Study) {
   if (goal === undefined) {
-    return conceitos.find((concept) => conceptStatus(concept, cartoes, revisoes) !== 'firme')
+    return conceitos.find((concept) => conceptStatus(concept, cartoes, revisoes) !== 'solid')
   }
   return pendingOf(goal)
     .map(({ conceitoId }) => conceitos.find(({ id }) => id === conceitoId))
@@ -43,7 +43,7 @@ export function suggestedConcept({ conceitos }: Path, { cartoes, revisoes, goal 
 export function missingBasics({ assunto, tema }: Theme, cartoes: Card[], revisoes: CardReviews) {
   const concept = data.conceitos.find((other) => other.assunto === assunto && other.tema === tema)
   if (concept === undefined) return []
-  return conceitosDe(concept.ajudam).filter((base) => conceptStatus(base, cartoes, revisoes) !== 'firme')
+  return conceitosDe(concept.ajudam).filter((base) => conceptStatus(base, cartoes, revisoes) !== 'solid')
 }
 
 export const pathOfConcept = ({ id }: Pick<Concept, 'id'>) =>

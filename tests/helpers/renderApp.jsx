@@ -4,8 +4,8 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { AppProviders } from '@/AppProviders'
 import { routes } from '@/router'
 
-export function renderApp(caminho = '/', { storage = window.localStorage, alerts, player } = {}) {
-  const router = createMemoryRouter(routes, { initialEntries: [caminho] })
+export function renderApp(path = '/', { storage = window.localStorage, alerts, player } = {}) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
   const resultado = render(
     <StrictMode>
       <AppProviders storage={storage} alerts={alerts} player={player}>

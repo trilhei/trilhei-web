@@ -45,9 +45,9 @@ describe('loadTasks', () => {
 describe('saveTasks', () => {
   it('grava a lista como JSON na chave tasks e devolve true', () => {
     const storage = criarStorageFalso()
-    const tarefas = [{ id: 'a', title: 'Ler' }]
-    expect(saveTasks(storage, tarefas)).toBe(true)
-    expect(JSON.parse(storage.data.get('tasks'))).toEqual(tarefas)
+    const tasks = [{ id: 'a', title: 'Ler' }]
+    expect(saveTasks(storage, tasks)).toBe(true)
+    expect(JSON.parse(storage.data.get('tasks'))).toEqual(tasks)
   })
 
   it('devolve false e registra no console quando o storage está cheio, sem lançar erro', () => {

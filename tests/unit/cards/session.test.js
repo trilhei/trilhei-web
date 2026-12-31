@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dailyCards, filterCards, buildSession } from '@/cards/session'
 
-const HOJE = '2026-12-29'
+const TODAY = '2026-12-29'
 const aberta = (id, extra) => ({
   id,
   assunto: 'git',
@@ -21,15 +21,15 @@ const fechada = (id, extra) => ({
     afirmacao: n < 2 ? `Afirmo ${n}.` : '',
   })),
 })
-const semAfirmacoes = (id) => {
+const withoutStatements = (id) => {
   const cartao = fechada(id)
   return { ...cartao, alternativas: cartao.alternativas.map((option) => ({ ...option, afirmacao: '' })) }
 }
 const list = (n, create = fechada) => Array.from({ length: n }, (_, i) => create(`c${i}`))
 const TUDO = { assunto: null, tema: null, nivel: null, escondidos: [], niveis: {} }
 const ids = (cartoes) => cartoes.map(({ id }) => id)
-const montar = (extra) =>
-  buildSession({ revisoes: {}, formato: 'flashcards', quantidade: 0, today: HOJE, draw: Math.random, ...extra })
+const build = (extra) =>
+  buildSession({ revisoes: {}, formato: 'flashcards', quantidade: 0, today: TODAY, draw: Math.random, ...extra })
 const record = (proxima) => ({ passo: 1, proxima, ultima: '2026-12-01', vezes: 1, erros: 0 })
 
 describe('filterCards', () => {
@@ -61,20 +61,20 @@ describe('dailyCards', () => {
   it('traz só os vencidos de assuntos à vista, e ignora o progresso de cartão que não existe mais', () => {
     const cartoes = [aberta('a'), aberta('b'), aberta('c'), aberta('d', { assunto: 'redes' }), aberta('e')]
     const revisoes = {
-      a: record(HOJE),
+      a: record(TODAY),
       b: record('2026-12-01'),
       c: record('2026-12-30'),
-      d: record(HOJE),
-      excluido: record(HOJE),
+      d: record(TODAY),
+      excluido: record(TODAY),
     }
-    expect(ids(dailyCards(cartoes, { revisoes, escondidos: ['redes'], today: HOJE }))).toEqual(['a', 'b'])
+    expect(ids(dailyCards(cartoes, { revisoes, escondidos: ['redes'], today: TODAY }))).toEqual(['a', 'b'])
   })
 })
 
 describe('buildSession', () => {
   it('traz os vencidos, depois os novos e depois os de treino', () => {
-    const revisoes = { c0: record('2027-02-01'), c1: record(HOJE), c2: record('2026-12-02') }
-    const { items } = montar({ cartoes: list(5), revisoes })
+    const revisoes = { c0: record('2027-02-01'), c1: record(TODAY), c2: record('2026-12-02') }
+    const { items } = build({ cartoes: list(5), revisoes })
     const order = items.map(({ cartao }) => cartao.id)
     expect(order.slice(0, 2).sort()).toEqual(['c1', 'c2'])
     expect(order.slice(2, 4).sort()).toEqual(['c3', 'c4'])
@@ -83,22 +83,22 @@ describe('buildSession', () => {
   })
 
   it('respeita a quantidade, e 9 cartões com quantidade 10 dão 9', () => {
-    expect(montar({ cartoes: list(30), quantidade: 10 }).items).toHaveLength(10)
-    expect(montar({ cartoes: list(9), quantidade: 10 }).items).toHaveLength(9)
-    expect(montar({ cartoes: list(30), quantidade: 0 }).items).toHaveLength(30)
+    expect(build({ cartoes: list(30), quantidade: 10 }).items).toHaveLength(10)
+    expect(build({ cartoes: list(9), quantidade: 10 }).items).toHaveLength(9)
+    expect(build({ cartoes: list(30), quantidade: 0 }).items).toHaveLength(30)
   })
 
   it('sorteia a ordem dentro do grupo sem mudar a lista recebida', () => {
     const cartoes = list(20)
     const copy = [...cartoes]
-    const ordens = new Set(Array.from({ length: 20 }, () => ids(montar({ cartoes }).items.map((i) => i.cartao)).join()))
+    const ordens = new Set(Array.from({ length: 20 }, () => ids(build({ cartoes }).items.map((i) => i.cartao)).join()))
     expect(ordens.size).toBeGreaterThan(1)
     expect(cartoes).toEqual(copy)
   })
 
   it.each([10, 11, 13, 20, 30])('verdadeiro ou falso com %i cartões tem de 40%% a 60%% de verdadeiras', (n) => {
     const partes = Array.from({ length: 200 }, () => {
-      const { items } = montar({ cartoes: list(n), formato: 'verdadeiro-falso' })
+      const { items } = build({ cartoes: list(n), formato: 'verdadeiro-falso' })
       return items.filter(({ cartao, shown }) => cartao.alternativas[shown].certa).length / n
     })
     expect(Math.min(...partes)).toBeGreaterThanOrEqual(0.4)
@@ -108,7 +108,7 @@ describe('buildSession', () => {
   it('com menos de 10 cartões, a parte de verdadeiras varia livremente', () => {
     const contagens = new Set(
       Array.from({ length: 300 }, () => {
-        const { items } = montar({ cartoes: list(3), formato: 'verdadeiro-falso' })
+        const { items } = build({ cartoes: list(3), formato: 'verdadeiro-falso' })
         return items.filter(({ cartao, shown }) => cartao.alternativas[shown].certa).length
       }),
     )
@@ -118,7 +118,7 @@ describe('buildSession', () => {
   it('verdadeiro ou falso só mostra as alternativas que têm uma afirmação escrita', () => {
     const seen = new Set(
       Array.from({ length: 200 }, () =>
-        montar({ cartoes: list(10), formato: 'verdadeiro-falso' }).items.map((i) => i.shown),
+        build({ cartoes: list(10), formato: 'verdadeiro-falso' }).items.map((i) => i.shown),
       ).flat(),
     )
     expect([...seen].sort()).toEqual([0, 1])
@@ -126,9 +126,7 @@ describe('buildSession', () => {
 
   it('em múltipla escolha, a certa aparece nas quatro posições', () => {
     const posicoes = new Set(
-      Array.from({ length: 200 }, () =>
-        montar({ cartoes: list(1), formato: 'alternativas' }).items[0].order.indexOf(0),
-      ),
+      Array.from({ length: 200 }, () => build({ cartoes: list(1), formato: 'alternativas' }).items[0].order.indexOf(0)),
     )
     expect([...posicoes].sort()).toEqual([0, 1, 2, 3])
   })
@@ -137,30 +135,30 @@ describe('buildSession', () => {
     'perguntas abertas ficam fora de %s, e a sessão diz quantas',
     (formato) => {
       const cartoes = [fechada('x'), aberta('y'), aberta('z')]
-      const { items, leftOut } = montar({ cartoes, formato })
+      const { items, leftOut } = build({ cartoes, formato })
       expect(items.map(({ cartao }) => cartao.id)).toEqual(['x'])
       expect(leftOut).toBe(2)
-      expect(montar({ cartoes }).leftOut).toBe(0)
+      expect(build({ cartoes }).leftOut).toBe(0)
     },
   )
 
   it('sem uma afirmação verdadeira e uma falsa, o cartão fica fora só de verdadeiro ou falso', () => {
     const soVerdadeira = fechada('z')
     soVerdadeira.alternativas[1].afirmacao = ''
-    const cartoes = [fechada('x'), semAfirmacoes('y'), soVerdadeira]
-    const { items, leftOut } = montar({ cartoes, formato: 'verdadeiro-falso' })
+    const cartoes = [fechada('x'), withoutStatements('y'), soVerdadeira]
+    const { items, leftOut } = build({ cartoes, formato: 'verdadeiro-falso' })
     expect(items.map(({ cartao }) => cartao.id)).toEqual(['x'])
     expect(leftOut).toBe(2)
-    expect(montar({ cartoes, formato: 'alternativas' }).items).toHaveLength(3)
+    expect(build({ cartoes, formato: 'alternativas' }).items).toHaveLength(3)
   })
 })
 
 describe('prioridade na sessão', () => {
   it('os vencidos vêm antes, e os novos e os de treino seguem a prioridade', () => {
     const cartoes = list(6)
-    const revisoes = { c0: record('2027-02-01'), c1: record('2027-02-01'), c5: record(HOJE) }
+    const revisoes = { c0: record('2027-02-01'), c1: record('2027-02-01'), c5: record(TODAY) }
     const priority = ({ id }) => ({ c0: 2, c1: 0, c2: 1, c3: 0, c4: 2, c5: 3 })[id]
-    const { items } = montar({ cartoes, revisoes, priority })
+    const { items } = build({ cartoes, revisoes, priority })
     expect(items.map(({ cartao }) => cartao.id)).toEqual(['c5', 'c3', 'c2', 'c4', 'c1', 'c0'])
   })
 })

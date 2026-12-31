@@ -50,8 +50,8 @@ describe('Tasks com dnd-kit', () => {
     renderApp('/')
     const before = lerSalvas()
     await moverPeloTeclado(screen.getByRole('button', { name: 'Drag: A' }), 1)
-    const depois = lerSalvas()
-    expect(depois).toEqual([before[1], before[0], before[2]])
+    const later = lerSalvas()
+    expect(later).toEqual([before[1], before[0], before[2]])
   })
 
   it('concluir pelo círculo não muda a ordem', async () => {

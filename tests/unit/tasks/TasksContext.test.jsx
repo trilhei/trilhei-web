@@ -36,8 +36,8 @@ describe('useTasks', () => {
     const { result } = renderUseTasks(storage)
     act(() => result.current.addTask('Nova', { description: 'desc' }))
     expect(result.current.tasks[0].title).toBe('Nova')
-    const salvas = JSON.parse(storage.data.get('tasks'))
-    expect(salvas[0]).toMatchObject({ title: 'Nova', description: 'desc', iscompleted: false })
+    const saved = JSON.parse(storage.data.get('tasks'))
+    expect(saved[0]).toMatchObject({ title: 'Nova', description: 'desc', iscompleted: false })
   })
 
   it('toggleTask e removeTask atualizam a lista gravada', () => {
@@ -57,7 +57,7 @@ describe('useTasks', () => {
       ]),
     })
     const { result } = renderUseTasks(storage)
-    act(() => result.current.planTask('b', 'depois', { beforeId: 'a' }))
+    act(() => result.current.planTask('b', 'later', { beforeId: 'a' }))
     expect(JSON.parse(storage.data.get('tasks')).map((t) => t.id)).toEqual(['b', 'a'])
   })
 

@@ -10,7 +10,7 @@ const CURSO = '# Basics\nJSX\nProps\nState\n# Hooks\nuseState\nuseEffect\nuseMem
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
 const section = (page, name) => page.getByRole('region', { name })
 const inToday = (page) => section(page, 'Today').getByRole('link')
-const caixa = (page, step) => page.getByRole('checkbox', { name: `Step done: ${step}` })
+const box = (page, step) => page.getByRole('checkbox', { name: `Step done: ${step}` })
 
 async function createGoal(page, { nome = 'React course', etapas = CURSO, porDia, dias = [], periodo = 'Year' } = {}) {
   await page.goto('/goals')
@@ -71,10 +71,10 @@ test.describe('META-01: metas, módulos e etapas', () => {
 
   test('6: marcar e desmarcar uma etapa atualiza o módulo e a meta', async ({ page }) => {
     await createGoal(page)
-    await caixa(page, 'Props').check()
+    await box(page, 'Props').check()
     await expect(page.getByText('1 of 6 steps')).toBeVisible()
     await expect(page.getByText('1 of 3', { exact: true })).toBeVisible()
-    await caixa(page, 'Props').uncheck()
+    await box(page, 'Props').uncheck()
     await expect(page.getByText('0 of 6 steps')).toBeVisible()
   })
 
@@ -134,9 +134,9 @@ test.describe('META-02: ritmo diário', () => {
     await page.goto('/')
     await expect(inToday(page)).toHaveText([/^JSX/, /^Props/])
     await expect(cartao(page, 'JSX')).toContainText('React course')
-    const tarefas = await tarefasSalvas(page)
-    expect(tarefas.find(({ id }) => id === 'a')).toEqual(before)
-    expect(tarefas.filter(({ stepId }) => stepId)).toMatchObject([
+    const tasks = await tarefasSalvas(page)
+    expect(tasks.find(({ id }) => id === 'a')).toEqual(before)
+    expect(tasks.filter(({ stepId }) => stepId)).toMatchObject([
       { dueDate: null, repeat: null },
       { dueDate: null, repeat: null },
     ])
@@ -149,8 +149,8 @@ test.describe('META-02: ritmo diário', () => {
     await page.goto('/')
     await botao(page, 'Done: JSX').click()
     await page.goto(url)
-    await expect(caixa(page, 'JSX')).toBeChecked()
-    await caixa(page, 'JSX').uncheck()
+    await expect(box(page, 'JSX')).toBeChecked()
+    await box(page, 'JSX').uncheck()
     await page.goto('/')
     await expect(inToday(page)).toHaveText([/^JSX/])
     expect(await tarefasSalvas(page)).toMatchObject([{ title: 'JSX', iscompleted: false }])
@@ -197,7 +197,7 @@ test.describe('META-02: ritmo diário', () => {
 
   test('9: em pausa, a previsão some e nenhuma etapa chega; Resume volta a trazê-las', async ({ page }) => {
     const url = await createGoal(page)
-    await caixa(page, 'JSX').check()
+    await box(page, 'JSX').check()
     await botao(page, 'Pause').click()
     await expect(page.getByText('Paused')).toBeVisible()
     await expect(page.getByText(/Ends around/)).toHaveCount(0)
@@ -236,7 +236,7 @@ test.describe('META-03: calendário', () => {
 
   test('4 e 5: mudar o ritmo recalcula o que vem e mantém o dia do que foi feito', async ({ page }) => {
     const url = await createGoal(page)
-    await caixa(page, 'JSX').check()
+    await box(page, 'JSX').check()
     await botao(page, 'Edit goal').click()
     await page.getByRole('group', { name: 'Days' }).getByText('Wed', { exact: true }).click()
     await botao(page, 'Save').click()

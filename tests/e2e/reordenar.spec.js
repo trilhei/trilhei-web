@@ -67,8 +67,8 @@ test.describe('reordenar a lista', () => {
       page.getByRole('button', { name: 'Drag: Terceira' }),
     )
     await expect.poll(() => ordemSalva(page)).toEqual(['Segunda', 'Terceira', 'Primeira'])
-    const depois = await tarefasSalvas(page)
-    expect(depois.find((t) => t.id === 'a')).toEqual(before.find((t) => t.id === 'a'))
+    const later = await tarefasSalvas(page)
+    expect(later.find((t) => t.id === 'a')).toEqual(before.find((t) => t.id === 'a'))
   })
 
   test('clicar no card (fora da alça) conclui a tarefa sem mexer na ordem', async ({ page }) => {

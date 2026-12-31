@@ -129,9 +129,9 @@ describe('previsão', () => {
 describe('ligação entre etapa e tarefa', () => {
   it('concluir a tarefa marca a etapa no dia, e reabrir limpa', () => {
     const done = task('e1', { iscompleted: true, completedAt: new Date(2026, 11, 28, 23, 30).toISOString() })
-    const [depois] = followTasks([goal(2)], [done])
-    expect(depois.modulos[0].etapas[0].feitaEm).toBe('2026-12-28')
-    expect(followTasks([depois], [task('e1')])[0].modulos[0].etapas[0].feitaEm).toBeNull()
+    const [later] = followTasks([goal(2)], [done])
+    expect(later.modulos[0].etapas[0].feitaEm).toBe('2026-12-28')
+    expect(followTasks([later], [task('e1')])[0].modulos[0].etapas[0].feitaEm).toBeNull()
   })
 
   it('excluir a tarefa concluída mantém a etapa, e sem mudança a referência é a mesma', () => {

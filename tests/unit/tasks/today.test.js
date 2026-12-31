@@ -40,7 +40,7 @@ describe('campo todaySince', () => {
     const list = [task(), task({ id: 'b' })]
     const posta = tasksReducer(list, { type: 'plan', id: 'b', section: 'today', today: '2026-12-23' })
     expect(posta.map((t) => t.todaySince)).toEqual([null, '2026-12-23'])
-    expect(tasksReducer(posta, { type: 'plan', id: 'b', section: 'depois', today: '2026-12-23' })).toEqual(list)
+    expect(tasksReducer(posta, { type: 'plan', id: 'b', section: 'later', today: '2026-12-23' })).toEqual(list)
   })
 })
 
@@ -66,8 +66,8 @@ describe('todayBadge', () => {
     ['2026-12-23', null],
     ['2026-12-22', 'From yesterday'],
     ['2026-12-20', 'From 3 days ago'],
-  ])('posta em %s, vista em 23/12: %s', (todaySince, selo) => {
-    expect(todayBadge(task({ todaySince }), '2026-12-23')).toBe(selo)
+  ])('posta em %s, vista em 23/12: %s', (todaySince, badge) => {
+    expect(todayBadge(task({ todaySince }), '2026-12-23')).toBe(badge)
   })
 
   it('concluída não tem selo', () => {

@@ -91,7 +91,7 @@ test('CU-04: a última etapa oferece concluir a meta, e as tarefas antigas não 
   const [before] = await tarefasSalvas(page)
   await cadastrarCurso(page)
   await page.getByText('Hooks').click()
-  for (const caixa of await page.getByRole('checkbox').all()) await caixa.check()
+  for (const box of await page.getByRole('checkbox').all()) await box.check()
   await page.getByRole('button', { name: 'Complete goal' }).click()
   await expect(page.getByText('Completed', { exact: true })).toBeVisible()
   expect((await tarefasSalvas(page))[0]).toEqual(before)

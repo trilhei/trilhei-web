@@ -2,12 +2,12 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
-const salvar = (list) => localStorage.setItem('tasks', JSON.stringify(list))
-const salvas = () => JSON.parse(localStorage.getItem('tasks'))
+const save = (list) => localStorage.setItem('tasks', JSON.stringify(list))
+const saved = () => JSON.parse(localStorage.getItem('tasks'))
 const section = (name) => within(screen.getByRole('region', { name }))
 const card = (titulo) => within(screen.getByText(titulo).closest('li'))
 
-describe('prazo', () => {
+describe('due', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
@@ -16,19 +16,19 @@ describe('prazo', () => {
   afterEach(() => vi.useRealTimers())
 
   it('definir e tirar o prazo nos detalhes; a repetição só aparece com prazo', () => {
-    salvar([{ id: 'a', title: 'A' }])
+    save([{ id: 'a', title: 'A' }])
     renderApp('/task/a')
     expect(screen.queryByLabelText('Repeat')).toBeNull()
     fireEvent.change(screen.getByLabelText('Due date'), { target: { value: '2026-12-30' } })
     fireEvent.change(screen.getByLabelText('Repeat'), { target: { value: 'semanal' } })
-    expect(salvas()[0]).toMatchObject({ dueDate: '2026-12-30', repeat: 'semanal' })
+    expect(saved()[0]).toMatchObject({ dueDate: '2026-12-30', repeat: 'semanal' })
     fireEvent.click(screen.getByRole('button', { name: 'Remove due date' }))
-    expect(salvas()[0]).toMatchObject({ dueDate: null, repeat: null })
+    expect(saved()[0]).toMatchObject({ dueDate: null, repeat: null })
   })
 
   it('o que vence hoje ou venceu entra em Hoje sozinho, pode ser adiado e não tem o selo "Pending"', () => {
     const createdAt = new Date(2026, 11, 1).toISOString()
-    salvar([
+    save([
       { id: 'a', title: 'A', dueDate: '2026-12-20', createdAt },
       { id: 'b', title: 'B', dueDate: '2026-12-23', createdAt },
       { id: 'c', title: 'C', dueDate: '2026-12-24', createdAt },
@@ -45,7 +45,7 @@ describe('prazo', () => {
 
   it('com o app aberto na virada do dia, a tarefa entra em Hoje', () => {
     vi.setSystemTime(new Date(2026, 11, 23, 23, 58))
-    salvar([{ id: 'c', title: 'C', dueDate: '2026-12-24' }])
+    save([{ id: 'c', title: 'C', dueDate: '2026-12-24' }])
     renderApp('/')
     expect(section('Later').getByText('C')).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(3 * 60_000))
@@ -53,7 +53,7 @@ describe('prazo', () => {
   })
 
   it('concluir uma semanal cria a próxima em Depois, e reabrir a remove', () => {
-    salvar([{ id: 'a', title: 'Regar', dueDate: '2026-12-23', repeat: 'semanal' }])
+    save([{ id: 'a', title: 'Regar', dueDate: '2026-12-23', repeat: 'semanal' }])
     renderApp('/')
     fireEvent.click(screen.getByRole('button', { name: 'Done: Regar' }))
     expect(section('Later').getByText('Due Dec 30')).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('prazo', () => {
   })
 
   it('concluídas de dias anteriores só montam os cards ao abrir, em grupos por dia', async () => {
-    salvar([
+    save([
       { id: 'v', title: 'Velha', iscompleted: true, completedAt: new Date(2026, 11, 20, 9).toISOString() },
       { id: 'o', title: 'De ontem', iscompleted: true, completedAt: new Date(2026, 11, 22, 9).toISOString() },
       { id: 'l', title: 'Sem data', iscompleted: true },
@@ -81,6 +81,6 @@ describe('prazo', () => {
     expect(section('Sun, Dec 20').getByText('Velha')).toBeInTheDocument()
     expect(section('Earlier').getByText('Sem data')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Done: De ontem' }))
-    expect(salvas()[1].iscompleted).toBe(false)
+    expect(saved()[1].iscompleted).toBe(false)
   })
 })

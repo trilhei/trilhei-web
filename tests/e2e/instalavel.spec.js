@@ -16,16 +16,16 @@ const TIPOS = {
 async function servirBuild() {
   let sufixo = ''
   const servidor = createServer(async (request, resposta) => {
-    const caminho = new URL(request.url, 'http://x').pathname
-    const arquivo = extname(caminho) ? caminho : '/index.html'
-    const content = await readFile(join('dist', arquivo)).catch(() => null)
+    const path = new URL(request.url, 'http://x').pathname
+    const file = extname(path) ? path : '/index.html'
+    const content = await readFile(join('dist', file)).catch(() => null)
     resposta.writeHead(content ? 200 : 404, {
-      'Content-Type': TIPOS[extname(arquivo)] ?? 'text/plain',
+      'Content-Type': TIPOS[extname(file)] ?? 'text/plain',
       'Cache-Control': 'no-cache',
     })
-    if (arquivo === '/sw.js')
+    if (file === '/sw.js')
       resposta.end(content.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
-    else if (arquivo === '/index.html') resposta.end(content.toString().replace('</title>', `${sufixo}</title>`))
+    else if (file === '/index.html') resposta.end(content.toString().replace('</title>', `${sufixo}</title>`))
     else resposta.end(content ?? '')
   })
   await new Promise((pronto) => servidor.listen(0, 'localhost', pronto))

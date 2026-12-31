@@ -4,8 +4,8 @@ import { createBackup } from '@/backup/backup'
 import { alertasFalsos } from '../../helpers/alertas'
 import { renderApp } from '../../helpers/renderApp'
 
-const HOJE = '2026-12-29'
-const record = (proxima = HOJE) => ({ passo: 1, proxima, ultima: '2026-12-26', vezes: 1, erros: 0 })
+const TODAY = '2026-12-29'
+const record = (proxima = TODAY) => ({ passo: 1, proxima, ultima: '2026-12-26', vezes: 1, erros: 0 })
 const pessoal = (id, extra) => ({
   id,
   assunto: 'Culinaria',
@@ -14,15 +14,14 @@ const pessoal = (id, extra) => ({
   resposta: `Resposta ${id}`,
   ...extra,
 })
-const salvar = (data) =>
-  Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
+const save = (data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const row = (name) => screen.findByRole('link', { name })
 const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
-const abrir = (caminho = '/') => renderApp(caminho, { alerts: alertasFalsos() })
+const abrir = (path = '/') => renderApp(path, { alerts: alertasFalsos() })
 
-async function importar(data) {
+async function importBackup(data) {
   const copy = createBackup({ tasks: [], focos: [], ...data, nowIso: new Date().toISOString() })
   fireEvent.click(botao('Settings'))
   fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copy], 'copia.json')] } })
@@ -46,8 +45,8 @@ afterEach(() => vi.useRealTimers())
 
 describe('linha da revisão em Today', () => {
   it('com 3 vencidos mostra "Review 3 cards", abre a sessão com eles e some ao terminar', async () => {
-    salvar({
-      tasks: [{ id: 'a', title: 'Ler', todaySince: HOJE }],
+    save({
+      tasks: [{ id: 'a', title: 'Ler', todaySince: TODAY }],
       cartoes: ['a', 'b', 'c', 'd'].map((id) => pessoal(id)),
       revisoes: { a: record(), b: record(), c: record('2026-12-01'), d: record('2026-12-30') },
     })
@@ -64,8 +63,8 @@ describe('linha da revisão em Today', () => {
   })
 
   it('fica fora da contagem de tarefas, e um cartão só vem no singular', async () => {
-    salvar({
-      tasks: [{ id: 'a', title: 'Ler', todaySince: HOJE }],
+    save({
+      tasks: [{ id: 'a', title: 'Ler', todaySince: TODAY }],
       cartoes: [pessoal('a')],
       revisoes: { a: record() },
     })
@@ -81,7 +80,7 @@ describe('linha da revisão em Today', () => {
       [{ id: 'a', title: 'Ler', iscompleted: true, completedAt: '2026-12-20T12:00:00.000Z' }],
     ],
   ])('aparece em Today %s', async (_caso, tasks) => {
-    salvar({ tasks, cartoes: [pessoal('a')], revisoes: { a: record() } })
+    save({ tasks, cartoes: [pessoal('a')], revisoes: { a: record() } })
     abrir()
     await row('Review 1 card')
     expect(
@@ -91,7 +90,7 @@ describe('linha da revisão em Today', () => {
   })
 
   it('não conta assunto escondido nem cartão que não existe mais', async () => {
-    salvar({
+    save({
       cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })],
       revisoes: { a: record(), b: record(), sumiu: record() },
       revisao_preferencias: { escondidos: ['Outro'] },
@@ -101,7 +100,7 @@ describe('linha da revisão em Today', () => {
   })
 
   it('uma revisão feita em outra aba atualiza a linha', async () => {
-    salvar({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
+    save({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
     abrir()
     await row('Review 2 cards')
     const newValue = JSON.stringify({ a: record(), b: record('2027-01-05') })
@@ -113,15 +112,15 @@ describe('linha da revisão em Today', () => {
 
   it('aparece logo depois de importar uma cópia, mesmo sem nenhuma tarefa nova', async () => {
     abrir()
-    await importar({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
+    await importBackup({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
     expect(await row('Review 2 cards')).toBeInTheDocument()
   })
 
   it('ao importar, soma os cartões novos da cópia e tira os do assunto que ela esconde', async () => {
-    salvar({ cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })], revisoes: { a: record(), b: record() } })
+    save({ cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })], revisoes: { a: record(), b: record() } })
     abrir()
     await row('Review 2 cards')
-    await importar({
+    await importBackup({
       cartoes: [pessoal('c'), pessoal('d')],
       revisoes: { c: record(), d: record() },
       preferencias: { escondidos: ['Outro'], niveis: {} },
@@ -133,7 +132,7 @@ describe('linha da revisão em Today', () => {
 describe('sessão do dia', () => {
   it('respeita a quantidade escolhida, e "New session" segue com os que faltam', async () => {
     const ids = Array.from({ length: 12 }, (_, i) => `c${i}`)
-    salvar({ cartoes: ids.map((id) => pessoal(id)), revisoes: Object.fromEntries(ids.map((id) => [id, record()])) })
+    save({ cartoes: ids.map((id) => pessoal(id)), revisoes: Object.fromEntries(ids.map((id) => [id, record()])) })
     const { router } = abrir('/review/today')
     expect(await screen.findByText('0 of 10 done')).toBeInTheDocument()
     await lembrar(10)
@@ -145,14 +144,14 @@ describe('sessão do dia', () => {
   })
 
   it('com só perguntas abertas, usa Flashcards mesmo com outro formato escolhido', async () => {
-    salvar({
+    save({
       cartoes: [pessoal('a')],
       revisoes: { a: record() },
       revisao_preferencias: { formato: 'alternativas', nivel: 'avancado' },
     })
     abrir('/review/today')
     await lembrar(1)
-    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
+    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: TODAY })
   })
 
   it('um cartão importado sem frases de True or false é revisado como flashcard', async () => {
@@ -160,22 +159,22 @@ describe('sessão do dia', () => {
       { texto: 'Sim', certa: true },
       { texto: 'Não', certa: false },
     ]
-    salvar({
+    save({
       cartoes: [{ ...pessoal('a'), alternativas }],
       revisoes: { a: record() },
       revisao_preferencias: { formato: 'verdadeiro-falso' },
     })
     abrir('/review/today')
     await lembrar(1)
-    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
+    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: TODAY })
   })
 
   it('sem vencidos, vai para o catálogo, e "End session" volta para as tarefas', async () => {
-    salvar({ cartoes: [pessoal('a')], revisoes: { a: record('2027-01-05') } })
-    const vazia = abrir('/review/today')
-    await waitFor(() => expect(vazia.router.state.location.pathname).toBe('/review'))
-    vazia.unmount()
-    salvar({ revisoes: { a: record() } })
+    save({ cartoes: [pessoal('a')], revisoes: { a: record('2027-01-05') } })
+    const empty = abrir('/review/today')
+    await waitFor(() => expect(empty.router.state.location.pathname).toBe('/review'))
+    empty.unmount()
+    save({ revisoes: { a: record() } })
     const { router } = abrir('/review/today')
     fireEvent.click(await screen.findByRole('button', { name: 'End session' }))
     expect(router.state.location.pathname).toBe('/')
