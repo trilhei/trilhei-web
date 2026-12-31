@@ -38,8 +38,11 @@ flowchart LR
   L03 & L04 & L05 & L06 & L07 & L08 --> L09["L-09 Escolha do idioma"]
   L09 --> L10["L-10 Testes em português"]
   P01 --> N01["N-01 Plano do endereço"]
-  L10 & N01 --> N["N-02 a N-04 Nome e passagem"]
-  N --> P07(["P-07 Passar os dados"])
+  L10 & N01 --> N02["N-02 Atualização"] & N04["N-04 Trazer os dados"]
+  L10 --> P05(["P-05 Ler os textos"])
+  N02 & N04 --> P04(["P-04 Android"])
+  N02 & N04 & P05 --> N03["N-03 Nome"]
+  N03 & P04 --> P07(["P-07 Dia da troca"])
   P01 & P03(["P-03 Contas"]) --> S01["S-01 Plano da publicação"]
   S01 --> S02["S-02 Publicar"] --> S03["S-03 Plano do contrato"]
   P02(["P-02 Endereço de teste"]) --> A01["A-01 Conferir"] --> S03
@@ -57,12 +60,12 @@ Os nós arredondados dependem da pessoa.
 | Tarefa | O que é | Pré-requisitos | O que libera | Situação |
 | ------ | ------- | -------------- | ------------ | -------- |
 | P-01 | Aprovar esta divisão, a decisão 80 e o [plano dos dois idiomas](plans/two-languages.md) | Nenhum | L-01, N-01 e S-01 | Feita, PR 24 |
-| P-02 | Criar na Vercel o projeto de teste do app, com `VITE_TEST_SITE=true` | Nenhum | A-01 | A fazer |
+| P-02 | Criar na Vercel o projeto de teste do app, com `VITE_TEST_SITE=true`, e [reservar `trilhei.vercel.app`](plans/name-and-address.md#o-que-depende-da-pessoa) | Nenhum | A-01 | A fazer |
 | P-03 | Criar a conta no Neon e um projeto vazio para o servidor na Vercel, nos planos gratuitos | Nenhum | S-01 | A fazer |
-| P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes | A-01 | P-07 | A fazer |
+| P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes, e ver uma versão nova entrar | A-01, N-02 e N-04 | P-07 | A fazer |
 | P-05 | Ler os textos em português no endereço de teste | L-10 e A-01 | N-03 | A fazer |
 | P-06 | Pedir a conferência jurídica e escolher o contato de privacidade | Nenhum | C-09 | A fazer |
-| P-07 | Criar o endereço `trilhei.vercel.app` e passar os dados | N-02, N-03, N-04 e P-04 | N-05 e C-02 | A fazer |
+| P-07 | Pôr o app em `trilhei.vercel.app` e passar os dados, com o [passo a passo](plans/name-and-address.md#p-07-o-dia-da-troca) | N-03 e P-04 | N-05 e C-02 | A fazer |
 
 ## App: endereço de teste
 
@@ -93,13 +96,13 @@ Com três agentes: L-02, L-03 e L-04 primeiro, depois L-05, L-06 e L-07, e a L-0
 
 ## App: nome, endereço e passagem dos dados
 
-Repositório `trilhei-web`, [especificação 12, partes 4 e 5](specs/12-trilhei-web.md#entregas). A N-01 confirma ou refaz a divisão das seguintes.
+Repositório `trilhei-web`, [especificação 12, partes 4 e 5](specs/12-trilhei-web.md#entregas). A ficha de cada tarefa, com arquivos e testes, está no [plano](plans/name-and-address.md#tarefas).
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | A fazer |
+| N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | Feita, PR 26 |
 | N-02 | A versão nova entra na abertura seguinte, sem aviso | N-01 e L-10 | WEB-07 | A fazer |
-| N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o aviso de teste nem o cabeçalho `noindex` no endereço novo | N-01 e P-05 | WEB-03, critério 1 | A fazer |
+| N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o cabeçalho `noindex` no endereço novo | N-02, N-04 e P-05 | WEB-03, critério 1 | A fazer |
 | N-04 | O app vazio mostra como trazer os dados do anterior, e a importação diz o que entrou | N-01 e L-10 | WEB-03, critérios 2 a 4 e 6 a 9 | A fazer |
 | N-05 | No app anterior, o caminho para o novo. Depois, o repositório dele arquivado. A pessoa autoriza a mudança lá | P-07 e 30 dias de uso sem problema | WEB-04 | A fazer |
 
