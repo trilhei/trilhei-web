@@ -6,9 +6,21 @@ const ENGLISH = 'en-US'
 
 type DateFormat = Intl.DateTimeFormatOptions
 
+// Criar um formatador custa caro, e o calendário mostra 42 dias de uma vez
+const formatters = new Map<string, Intl.DateTimeFormat>()
+function formatterOf(locale: string, options: DateFormat) {
+  const key = locale + JSON.stringify(options)
+  const known = formatters.get(key)
+  if (known) return known
+  const created = new Intl.DateTimeFormat(locale, options)
+  // O fuso do aparelho pode mudar com o app aberto, então a hora local não é guardada
+  if (options.timeZone) formatters.set(key, created)
+  return created
+}
+
 // O navegador põe um ponto depois de "qua" e "dez", e um espaço estreito antes de AM e PM. Nenhum dos dois entra na tela
 const format = (ms: number, locale: string, options: DateFormat) =>
-  new Intl.DateTimeFormat(locale, options).format(ms).replaceAll('.', '').replaceAll('\u202f', ' ')
+  formatterOf(locale, options).format(ms).replaceAll('.', '').replaceAll('\u202f', ' ')
 
 const formatDay = (day: string, locale: string, options: DateFormat) =>
   format(msOfDay(day), locale, { ...options, timeZone: 'UTC' })

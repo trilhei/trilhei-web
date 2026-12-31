@@ -12,6 +12,8 @@
     "Thu",
     "Tue",
     "Wed",
+    "done",
+    "planned",
     "{} done",
     "{} planned"
   ],
@@ -89,6 +91,8 @@
     "Tue",
     "Wed",
     "every day",
+    "step",
+    "steps",
     "{} {} a day, {}"
   ],
   "src/goals/stepList.ts": [

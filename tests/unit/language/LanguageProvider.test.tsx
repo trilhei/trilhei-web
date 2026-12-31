@@ -5,19 +5,21 @@ import { LanguageProvider } from '@/language/LanguageProvider'
 import { en } from '@/language/en'
 import { useLanguage } from '@/language/languageContext'
 import { pt } from '@/language/pt'
+import { weekdayAndDate } from '@/lib/dates'
 import type { Language } from '@/language/languages'
 import type { loadTexts } from '@/language/storage'
 
 const TEXTS = { en, pt }
 
 function Screen() {
-  const { language, t, failed, changeLanguage } = useLanguage()
+  const { language, t, locale, failed, changeLanguage } = useLanguage()
   return (
     <>
       <p>
         {language}: {t.common.save}
         {failed && ' (failed)'}
       </p>
+      <p>{weekdayAndDate('2026-12-23', locale)}</p>
       <button onClick={() => changeLanguage('pt')}>pt</button>
       <button onClick={() => changeLanguage('en')}>en</button>
     </>
@@ -40,6 +42,7 @@ describe('LanguageProvider', () => {
     expect(document.documentElement.lang).toBe('en')
     await click('pt')
     expect(await screen.findByText('pt: Salvar')).toBeInTheDocument()
+    expect(screen.getByText('qua, 23 de dez')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('pt-BR')
     expect(localStorage.getItem('language')).toBe('"pt"')
   })

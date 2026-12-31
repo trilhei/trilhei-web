@@ -61,6 +61,7 @@ Os textos em português são curtos, dizem o que a pessoa pode fazer e servem pa
 - O conteúdo de estudo não muda e continua marcado com `lang="pt-BR"`.
 - Mensagem de `console` e erro de uso de um hook ficam em inglês, porque são para quem desenvolve.
 - Um erro antigo achado no caminho vira um PR próprio.
+- O teste dos textos soltos não acusa uma palavra minúscula passada a uma função, como em `count(n, 'step')`. Antes de apagar a lista, procure também por esses casos nos arquivos da tarefa.
 - Da L-02 à L-08, nenhuma tarefa edita `docs/`, fora a própria linha em `tasks.md`, nem `tests/helpers/`, `tests/integration/`, `tests/e2e/` ou o arquivo de textos de outra área. Se um texto comum faltar em `common.ts`, a tarefa o escreve no próprio arquivo.
 - Até a L-09, o app abre sempre em inglês. Assim, a `main` nunca mostra uma tela pela metade.
 
@@ -72,7 +73,9 @@ Os textos em português são curtos, dizem o que a pessoa pode fazer e servem pa
 | `src/language/pt/` | Os mesmos arquivos, com `pt: Texts` |
 | `src/language/languages.ts` | `LANGUAGES`, com `id`, `name`, `lang` e `locale`; o tipo `Language = 'en' \| 'pt'`; `normalizeLanguage(value: unknown, device: string): Language` |
 | `src/language/storage.ts` | `loadLanguage`, `saveLanguage` e `loadTexts(language): Promise<Texts>`, que baixa só um arquivo. Camada de armazenamento |
-| `src/language/LanguageProvider.tsx` e `languageContext.ts` | `useLanguage()`, com `language`, `t`, `failed` e `changeLanguage` |
+| `src/language/LanguageProvider.tsx` e `languageContext.ts` | `useLanguage()`, com `language`, `t`, `locale` (para as funções de `lib/dates.ts`), `failed` e `changeLanguage` |
+| `src/lib/dates.ts` | As datas, que recebem o `locale`. `capitalized(text)` põe a maiúscula em um título, porque dias e meses são minúsculos em português |
+| `src/components/StartFailure.tsx` | A tela de quando os textos não chegam na primeira visita, com um botão para tentar de novo |
 | `src/components/LanguagePicker.tsx` | As duas opções no menu |
 
 A chave nova é `language`, com `"en"` ou `"pt"`. Ela fica fora da cópia exportada, como o tema de cores.
@@ -105,8 +108,8 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - [x] `dateAndTime(iso, locale)` devolve só a data e a hora: "Jan 5, 9:07 AM" em inglês e "5 de jan, 09:07" em português. `formatCreatedAt` continua até a L-09
 - [x] `src/lib/fileError.ts` tem `class FileError extends Error`, com `code: string`, para a L-07 e a L-08
 - [x] `tests/unit/config/language.test.ts` deixa de conferir os valores em `src/language/pt/`. Ele procura palavras do formato antigo, como "foco" e "metas", que ali são texto da tela. Os nomes de campo continuam conferidos
-- [x] `common.ts` recebe os textos usados em mais de uma área: Today, Review, Goals, Step, Steps, Your cards, Completed, In progress, Start, Pause, Paused, Resume, Off, Save, Cancel, Undo, Import, minutos, etapa feita, apagar etapa e arquivo acima de 5 MB
-- [x] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu. A mensagem de um `FileError` não conta, porque a tela escolhe a frase pelo `code`
+- [x] `common.ts` recebe os textos usados em mais de uma área: Today, Review, Goals, Step, Steps, Your cards, Completed (uma tarefa ou meta, e o título de uma lista), In progress, Start, Pause, Paused, Resume, Off, Save, Cancel, Undo, Import, minutos, etapa feita, apagar etapa e arquivo acima de 5 MB
+- [x] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu. A mensagem de um `FileError` não conta, porque a tela escolhe a frase pelo `code`. Ela é escrita dentro do `new FileError(...)`
 - [x] `tests/helpers/` ganha um `render` com o idioma, usado pelos testes que montam um componente sem o app inteiro
 - [x] A porta do Playwright vem de `E2E_PORT`, com 4181 como padrão. Hoje, com dois agentes na mesma máquina, os testes de um usariam o app do outro
 - [x] WEB-06.3. Prova em uma cópia descartável: sem um texto em português, `npm run types` falha com o nome dele
@@ -160,6 +163,7 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-review`
 - **Arquivos:** `src/cards/`, menos `catalog.ts` e `import.ts`; `ReviewPage`, `PathPage` e, em `src/components/review/`, `CardsLoading`, `Catalog`, `DailyBlanks`, `DailyReview`, `DueRows`, `FollowPath`, `MissingBasics`, `PathConcepts`, `Progress`, `ReviewRow`, `ReviewStart`, `Themes` e `TopicStudy`; `review.ts` nos dois idiomas; `tests/unit/cards/`, menos `import.test.ts` e `catalog.test.ts`
 
+- [ ] `CardsLoading` continua recebendo `what="cards"` ou `what="exercises"` como código, porque a L-07 também o usa, e escolhe a frase inteira em `review.ts`
 - [ ] As trilhas guardam o nome nos dois idiomas, em `paths.json`. Os ids não mudam
 - [ ] *Dado* o app em português, *quando* a pessoa segue uma trilha, *então* a meta recebe o nome em português
 

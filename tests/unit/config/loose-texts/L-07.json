@@ -56,6 +56,8 @@
     "It also has the review dates of {}.",
     "The file is larger than 5 MB.",
     "There is not enough space in this browser. Nothing was changed.",
+    "was",
+    "were",
     "{} already come with the app and stay as they are.",
     "{} new, {} changed, {} repeated.",
     "{} with an answer that has no explanation.",
@@ -100,9 +102,6 @@
   "src/components/review/TimeBar.tsx": [
     "Time left",
     "{} seconds left"
-  ],
-  "src/exercises/useExercises.ts": [
-    "Could not load the exercises."
   ],
   "src/pages/CardsPage.tsx": [
     "Card deleted",

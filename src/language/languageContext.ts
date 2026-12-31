@@ -5,6 +5,8 @@ import type { Language } from './languages'
 export type LanguageValue = {
   language: Language
   t: Texts
+  // Para as funções de `lib/dates.ts`
+  locale: string
   // O outro idioma não pôde ser baixado, e a tela continua no de antes
   failed: boolean
   changeLanguage: (language: Language) => void

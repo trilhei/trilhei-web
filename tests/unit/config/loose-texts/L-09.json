@@ -4,7 +4,11 @@
     "Beginner",
     "Intermediate",
     "Learning",
-    "Solid"
+    "Solid",
+    "blank",
+    "blanks",
+    "card",
+    "cards"
   ],
   "src/lib/dates.ts": [
     "Created {}"

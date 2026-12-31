@@ -6,7 +6,7 @@ const CODE = /\.(js|jsx|ts|tsx)$/
 
 const ALLOWED = {
   // Só o main.tsx, que liga o app: ele lê o idioma gravado antes de existir uma tela
-  entry: ['page', 'state', 'storage', 'rule', 'base'],
+  entry: ['page', 'component', 'state', 'storage', 'rule', 'base'],
   page: ['page', 'component', 'state', 'rule', 'base'],
   component: ['component', 'state', 'rule', 'base'],
   state: ['state', 'storage', 'rule', 'base'],

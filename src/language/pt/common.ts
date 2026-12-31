@@ -8,6 +8,7 @@ export const common: Texts['common'] = {
   steps: 'Etapas',
   yourCards: 'Seus cartões',
   completed: 'Concluída',
+  completedCount: (n) => `Concluídas (${n})`,
   inProgress: 'Em andamento',
   start: 'Começar',
   pause: 'Pausar',

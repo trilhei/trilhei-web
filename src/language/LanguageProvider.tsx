@@ -48,6 +48,9 @@ export function LanguageProvider({ initial, storage = window.localStorage, load 
     document.documentElement.lang = optionOf(shown.language).lang
   }, [shown.language])
 
-  const value = useMemo(() => ({ ...shown, failed, changeLanguage }), [shown, failed, changeLanguage])
+  const value = useMemo(
+    () => ({ ...shown, locale: optionOf(shown.language).locale, failed, changeLanguage }),
+    [shown, failed, changeLanguage],
+  )
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

@@ -1,10 +1,4 @@
 {
-  "src/cards/model.ts": [
-    "Geral"
-  ],
-  "src/cards/useCards.ts": [
-    "Could not load the cards."
-  ],
   "src/components/review/CardsLoading.tsx": [
     "Could not load the",
     "Loading",
@@ -78,6 +72,8 @@
     "Time limit",
     "True or false",
     "Your level in {}: {}",
+    "has",
+    "have",
     "no true or false version.",
     "{} cards",
     "{} open questions only work as flashcards.",
