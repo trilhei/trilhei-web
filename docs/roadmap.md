@@ -40,7 +40,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 22 | Aviso das metas com o app fechado | [9, parte 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) | Aguarda aprovação e uma mudança na constituição |
 | 40 | Ler a agenda ao planejar o dia | Sem especificação | Ideia. Precisa de permissão no Google ou no Outlook |
 | 41 | Conteúdo de estudo também em inglês | Sem especificação | Ideia. Por enquanto, as questões ficam só em português (decisão 69) |
-| 42 | Completar o que falta em um comando, com peças e digitando | [15](specs/15-fill-in-the-blank.md) | Aguarda aprovação. Depois da 31 (decisão 64) |
+| 42 | Completar o que falta em um comando, com peças e digitando | [15](specs/15-fill-in-the-blank.md) | Aprovada em 30/12/2026. Parte 1, Git e Docker, em construção (decisão 78) |
 
 **Falta testar do que está no ar:** o ruído do foco com a tela do celular apagada.
 

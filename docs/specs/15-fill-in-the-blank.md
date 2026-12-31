@@ -1,7 +1,6 @@
 # Completar o que falta
 
-**Situação:** aguardando aprovação
-**Depende de:** o app no endereço novo (decisão 64) e os dois idiomas na tela (decisão 69)
+**Situação:** aprovada em 30/12/2026 (decisão 78). [Plano da parte 1](../plans/fill-in-the-blank.md)
 
 ## Problema
 
