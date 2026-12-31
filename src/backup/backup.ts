@@ -1,6 +1,7 @@
 import { normalizeAnswers } from '../cards/answers'
 import { normalizeCards, normalizePreferences } from '../cards/model'
 import { normalizeReviews } from '../cards/schedule'
+import { FileError } from '../lib/fileError'
 import { normalizeFocuses } from '../focuses/focuses'
 import { normalizeGoals } from '../goals/model'
 import { normalizeTasks } from '../tasks/model'
@@ -32,7 +33,7 @@ const VERSION = 2
 
 export const MAX_BYTES = 5 * 1024 * 1024
 
-const NOT_A_BACKUP = 'This file is not a Task Manager backup.'
+const notABackup = () => new FileError('not-a-backup', 'This file is not a Task Manager backup.')
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
@@ -85,9 +86,10 @@ function withoutDuplicates(tasks: Task[]) {
 
 export function readBackup(text: string, nowIso: string): ReadBackup {
   const raw = convertLegacyBackup(parseJson(text))
-  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.version)) throw new Error(NOT_A_BACKUP)
-  if (Number(raw.version) > VERSION) throw new Error('This file is from a newer version of the app.')
-  if (!Array.isArray(raw.tasks)) throw new Error(NOT_A_BACKUP)
+  if (!isObject(raw) || raw.app !== APP || !Number.isInteger(raw.version)) throw notABackup()
+  if (Number(raw.version) > VERSION)
+    throw new FileError('newer-version', 'This file is from a newer version of the app.')
+  if (!Array.isArray(raw.tasks)) throw notABackup()
   return {
     tasks: withoutDuplicates(normalizeTasks(raw.tasks, nowIso)),
     focusSessions: normalizeFocuses(raw.focusSessions),

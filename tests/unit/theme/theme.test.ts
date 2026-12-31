@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { en } from '@/language/en'
 import { COLOR_THEMES, DEFAULT_COLOR_THEME, normalizeTheme } from '@/theme/colorThemes'
 import { loadTheme, saveTheme } from '@/theme/theme'
 
@@ -43,8 +44,8 @@ describe('temas de cores', () => {
   beforeEach(() => localStorage.clear())
 
   it('são quatro, e o cinza é o padrão', () => {
-    expect(COLOR_THEMES.map(({ name }) => name)).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
-    expect(DEFAULT_COLOR_THEME).toBe(COLOR_THEMES[0].id)
+    expect(COLOR_THEMES.map((id) => en.settings.themes[id])).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
+    expect(DEFAULT_COLOR_THEME).toBe(COLOR_THEMES[0])
     expect(loadTheme(localStorage)).toBe(DEFAULT_COLOR_THEME)
   })
 
@@ -70,7 +71,7 @@ describe('temas de cores', () => {
     vi.restoreAllMocks()
   })
 
-  it.each(COLOR_THEMES)('$name define todas as cores, com textos em 4,5 para 1 e formas em 3 para 1', ({ id }) => {
+  it.each(COLOR_THEMES)('%s define todas as cores, com textos em 4,5 para 1 e formas em 3 para 1', (id) => {
     const palette = colorsOf(id)
     expect(Object.keys(palette).sort()).toEqual(Object.keys(colorsOf(DEFAULT_COLOR_THEME)).sort())
     const weakPairs = (pairs: [string, string[]][], minimum: number) =>

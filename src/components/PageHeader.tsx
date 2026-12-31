@@ -1,18 +1,20 @@
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeftIcon } from 'lucide-react'
 import Title from './Title'
+import { useLanguage } from '../language/languageContext'
 import type { ReactNode } from 'react'
 
 type Props = { children: ReactNode; action?: ReactNode; backTo?: string }
 
 export default function PageHeader({ children, action = null, backTo = '/' }: Props) {
   const navigate = useNavigate()
+  const { t } = useLanguage()
 
   return (
     <header className="flex items-start gap-1">
       <button
         type="button"
-        aria-label="Back"
+        aria-label={t.settings.back}
         className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-tinta transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
         onClick={() => navigate(backTo)}
       >
