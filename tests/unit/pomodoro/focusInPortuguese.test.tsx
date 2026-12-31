@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { REVIEW } from '@/focuses/reviewFocus'
 import { fakeAlerts } from '../../helpers/fakeAlerts'
 import { readSaved } from '../../helpers/readSaved'
 import { renderApp } from '../../helpers/renderApp'
@@ -14,6 +15,7 @@ const panel = () => within(screen.getByRole('complementary', { name: 'Em andamen
 describe('foco em português', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
+    alerts.notify.mockClear()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 0))
     localStorage.clear()
     localStorage.setItem(
@@ -100,16 +102,30 @@ describe('foco em português', () => {
     expect(timer().getByText('Tarefa concluída. Reabra na lista para usar o timer.')).toBeInTheDocument()
   })
 
-  it('o foco da revisão se chama "Revisão" no painel e continua gravado como "Review"', async () => {
+  it('o foco da revisão nunca mostra o título gravado: painel, aba, aviso e resumo saem em português', async () => {
     const { router } = open('/review/redes')
     fireEvent.click(await screen.findByRole('button', { name: 'Focar por 25 min' }))
     expect(timer().getByText('Em foco')).toBeInTheDocument()
     await act(() => router.navigate('/'))
-    expect(panel().getByRole('link', { name: 'Revisão' })).toBeInTheDocument()
+    expect(panel().getByRole('heading', { name: 'Revisão' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary')).not.toHaveTextContent(REVIEW.title)
+    expect(document.title).toBe('25:00 · Foco')
     expect(panel().getByRole('button', { name: 'Encerrar foco' })).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
     expect(panel().getByText('Pausa curta')).toBeInTheDocument()
     expect(panel().getByRole('button', { name: 'Encerrar pausa' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary')).not.toHaveTextContent(REVIEW.title)
+    expect(alerts.notify).toHaveBeenCalledExactlyOnceWith(
+      {
+        title: 'Foco concluído!',
+        body: 'Hora da pausa curta: 5 minutos. Alongue-se ou caminhe um pouco. Deixe as redes para depois.',
+      },
+      expect.any(Number),
+    )
     expect(readSaved('focusSessions')).toMatchObject([{ taskId: 'review', title: 'Review' }])
+    await act(() => router.navigate('/summary'))
+    const done = screen.getByRole('list', { name: 'O que você fez' })
+    expect(done).toHaveTextContent('Revisão1 foco feito25 min')
+    expect(done).not.toHaveTextContent(REVIEW.title)
   })
 })
