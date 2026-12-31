@@ -122,9 +122,9 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Arquivos:** `src/cards/catalog.ts`, `common.ts` nos dois idiomas e `tests/unit/cards/catalog.test.ts`, que é novo
 - **Entrega para as outras:** `topicName(id: string, language: Language = 'en')` e, em `common.ts`, `levels`, `statuses`, `cards(n)` e `blanks(n)`
 
-- [ ] *Dado* o assunto `banco`, *quando* o nome dele é pedido, *então* é "Databases" em inglês e "Bancos de dados" em português
-- [ ] `TOPICS` mantém `id` e `name`, em inglês, e ganha `namePt`. Quem já usa a lista não muda
-- [ ] `labels.ts` fica como está. A L-06 e a L-07 passam a usar os textos de `common.ts`, e a L-09 apaga de `labels.ts` o que sobrou
+- [x] *Dado* o assunto `banco`, *quando* o nome dele é pedido, *então* é "Databases" em inglês e "Bancos de dados" em português
+- [x] `TOPICS` mantém `id` e `name`, em inglês, e ganha `namePt`. Quem já usa a lista não muda
+- [x] `labels.ts` fica como está. A L-06 e a L-07 passam a usar os textos de `common.ts`, e a L-09 apaga de `labels.ts` o que sobrou
 
 ### L-03: tarefas
 
