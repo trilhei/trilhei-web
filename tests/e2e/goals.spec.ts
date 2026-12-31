@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { card, withSavedTasks, savedTasks } from './helpers'
+import { card, saveForNextVisit, withSavedTasks, savedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 
 const TUESDAY = new Date(2026, 11, 29, 9, 0)
@@ -118,18 +118,16 @@ test('CU-05: o calendário mostra o que foi feito e recalcula o que vem', async 
 
 test('a meta não passa de 500 etapas, somando as que já existem', async ({ page }) => {
   await page.goto('/goals')
-  await page.evaluate(() => {
-    const steps = Array.from({ length: 499 }, (_, i) => ({ id: `e${i}`, title: `Step ${i}`, doneDate: null }))
-    const goal = {
-      id: 'm',
-      name: 'Big',
-      period: 'year',
-      endDate: '2099-12-31',
-      pace: null,
-      modules: [{ id: 'x', name: '', steps }],
-    }
-    localStorage.setItem('goals', JSON.stringify([goal]))
-  })
+  const steps = Array.from({ length: 499 }, (_, i) => ({ id: `e${i}`, title: `Step ${i}`, doneDate: null }))
+  const goal = {
+    id: 'm',
+    name: 'Big',
+    period: 'year',
+    endDate: '2099-12-31',
+    pace: null,
+    modules: [{ id: 'x', name: '', steps }],
+  }
+  await saveForNextVisit(page, { goals: [goal] })
   const total = () => page.evaluate(() => JSON.parse(localStorage.getItem('goals')!)[0].modules[0].steps.length)
   await page.goto('/goals/m')
   await page.getByRole('button', { name: 'Edit steps' }).click()
