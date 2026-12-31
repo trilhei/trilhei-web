@@ -6,9 +6,9 @@ export default function BasesQueFaltam({ bases, enderecoDaBase }) {
   return (
     <p className="break-words text-sm text-tinta-fraca">
       Builds on:{' '}
-      {bases.map((base, indice) => (
+      {bases.map((base, index) => (
         <Fragment key={base.id}>
-          {indice > 0 && ', '}
+          {index > 0 && ', '}
           <Link
             to={enderecoDaBase(base)}
             lang="pt-BR"

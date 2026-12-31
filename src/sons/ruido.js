@@ -9,10 +9,10 @@ function branco(sortear) {
 
 // Filtro de Paul Kellet: soma de filtros simples que derruba 3 dB por oitava
 function rosa(sortear) {
-  const proximo = branco(sortear)
+  const next = branco(sortear)
   let [a, b, c, d, e, f, g] = [0, 0, 0, 0, 0, 0, 0]
   return () => {
-    const x = proximo()
+    const x = next()
     a = 0.99886 * a + x * 0.0555179
     b = 0.99332 * b + x * 0.0750759
     c = 0.969 * c + x * 0.153852
@@ -27,10 +27,10 @@ function rosa(sortear) {
 
 // Cada valor parte do anterior, o que derruba 6 dB por oitava
 function marrom(sortear) {
-  const proximo = branco(sortear)
+  const next = branco(sortear)
   let value = 0
   return () => {
-    value = (value + 0.02 * proximo()) / 1.02
+    value = (value + 0.02 * next()) / 1.02
     return value
   }
 }
@@ -46,21 +46,21 @@ function nivelar(amostras) {
     soma += value * value
     pico = Math.max(pico, Math.abs(value))
   }
-  const ganho = Math.min(VOLUME_MEDIO / Math.sqrt(soma / amostras.length), PICO_MAXIMO / pico)
-  return amostras.map((value) => value * ganho)
+  const gain = Math.min(VOLUME_MEDIO / Math.sqrt(soma / amostras.length), PICO_MAXIMO / pico)
+  return amostras.map((value) => value * gain)
 }
 
-export function gerarRuido(tipo, { taxa, segundos = 10, sortear = Math.random }) {
-  const proximo = FONTES[tipo](sortear)
-  for (let i = 0; i < taxa * AQUECIMENTO; i += 1) proximo()
+export function gerarRuido(tipo, { taxa, seconds = 10, sortear = Math.random }) {
+  const next = FONTES[tipo](sortear)
+  for (let i = 0; i < taxa * AQUECIMENTO; i += 1) next()
 
-  const tamanho = Math.round(taxa * segundos)
+  const tamanho = Math.round(taxa * seconds)
   const emenda = Math.round(taxa * EMENDA)
-  const amostras = Float32Array.from({ length: tamanho }, proximo)
+  const amostras = Float32Array.from({ length: tamanho }, next)
   // O trecho que viria depois do fim entra misturado no começo, e a repetição não estala
   for (let i = 0; i < emenda; i += 1) {
-    const parte = i / emenda
-    amostras[i] = amostras[i] * Math.sqrt(parte) + proximo() * Math.sqrt(1 - parte)
+    const part = i / emenda
+    amostras[i] = amostras[i] * Math.sqrt(part) + next() * Math.sqrt(1 - part)
   }
   return nivelar(amostras)
 }

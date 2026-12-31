@@ -3,7 +3,7 @@ import { criarResposta, juntarRespostas, normalizarRespostas } from '@/cards/res
 
 const HOJE = '2027-03-10'
 const AGORA = Date.parse('2027-03-10T12:30:00.000Z')
-const registro = (ultima) => ({ passo: 4, proxima: HOJE, ultima, vezes: 5, erros: 1 })
+const record = (ultima) => ({ passo: 4, proxima: HOJE, ultima, vezes: 5, erros: 1 })
 const resposta = (extra) => ({
   cartao: 'a',
   em: '2027-03-10T12:30:00.000Z',
@@ -13,25 +13,25 @@ const resposta = (extra) => ({
   ms: 11240,
   ...extra,
 })
-const criar = (anterior) =>
-  criarResposta('a', anterior, { certo: true, formato: 'alternativas', today: HOJE, now: AGORA, ms: 11240.4 })
+const criar = (previous) =>
+  criarResposta('a', previous, { certo: true, formato: 'alternativas', today: HOJE, now: AGORA, ms: 11240.4 })
 
 describe('respostas', () => {
   it('guarda o que aconteceu e há quantos dias o cartão foi visto', () => {
-    expect(criar(registro('2027-02-08'))).toEqual(resposta())
+    expect(criar(record('2027-02-08'))).toEqual(resposta())
   })
 
   it('no cartão novo não há dias, e com o relógio atrasado eles não ficam negativos', () => {
     expect(criar(undefined).dias).toBeNull()
-    expect(criar(registro('2027-03-20')).dias).toBe(0)
+    expect(criar(record('2027-03-20')).dias).toBe(0)
   })
 
   it('juntar não repete o mesmo cartão no mesmo instante, e devolve a mesma lista se nada mudou', () => {
     const list = [resposta()]
     expect(juntarRespostas(list, [resposta()])).toBe(list)
-    const outra = resposta({ cartao: 'b' })
+    const other = resposta({ cartao: 'b' })
     const depois = resposta({ em: '2027-03-11T12:30:00.000Z' })
-    expect(juntarRespostas(list, [outra, depois, outra])).toEqual([resposta(), outra, depois])
+    expect(juntarRespostas(list, [other, depois, other])).toEqual([resposta(), other, depois])
   })
 
   it('normalizar descarta só os registros inválidos e os campos a mais', () => {

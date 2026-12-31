@@ -9,7 +9,7 @@ export function montarServiceWorker(modelo, arquivos) {
     .filter(({ caminho }) => caminho !== 'sw.js')
     .toSorted((a, b) => (a.caminho < b.caminho ? -1 : 1))
   const hash = createHash('sha256').update(modelo)
-  for (const { caminho, conteudo } of ordenados) hash.update(caminho).update(conteudo)
+  for (const { caminho, content } of ordenados) hash.update(caminho).update(content)
   const urls = ordenados.map(({ caminho }) => (caminho === 'index.html' ? '/' : `/${caminho}`))
   return modelo
     .replace('__VERSAO__', () => hash.digest('hex').slice(0, 12))
@@ -21,7 +21,7 @@ function lerPasta(pasta) {
     .filter((item) => item.isFile())
     .map((item) => {
       const completo = join(item.parentPath, item.name)
-      return { caminho: relative(pasta, completo).split(sep).join('/'), conteudo: readFileSync(completo) }
+      return { caminho: relative(pasta, completo).split(sep).join('/'), content: readFileSync(completo) }
     })
 }
 

@@ -4,7 +4,7 @@ import { cartao, comTarefas, tarefasSalvas } from './helpers'
 const TERCA = new Date(2026, 11, 29, 9, 0)
 const DIA = 24 * 60 * 60_000
 const CURSO = '# Basics\nJSX\nProps\nState\n# Hooks\nuseState\nuseEffect\nuseMemo'
-const secao = (page, name) => page.getByRole('region', { name })
+const section = (page, name) => page.getByRole('region', { name })
 
 async function cadastrarCurso(page) {
   await page.goto('/goals')
@@ -27,7 +27,7 @@ test('CU-01 e CU-02: colar um curso, focar na etapa do dia e receber a próxima 
   await expect(page.getByText('Ends around Jan 5, 2027, 4 steps this week')).toBeVisible()
 
   await page.goto('/')
-  await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(1)
+  await expect(section(page, 'Today').getByRole('listitem')).toHaveCount(1)
   await expect(cartao(page, 'JSX')).toContainText('React course')
   await cartao(page, 'JSX').getByRole('link').click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
@@ -36,7 +36,7 @@ test('CU-01 e CU-02: colar um curso, focar na etapa do dia e receber a próxima 
   await page.getByRole('complementary', { name: 'In progress' }).getByRole('button', { name: 'Complete task' }).click()
 
   await page.clock.fastForward(DIA)
-  await expect(secao(page, 'Today').getByRole('link')).toHaveText([/^Props/])
+  await expect(section(page, 'Today').getByRole('link')).toHaveText([/^Props/])
   await page.goto('/goals')
   await expect(page.getByRole('link', { name: /React course/ })).toContainText('1 of 6 steps')
   expect(violacoes).toEqual([])
@@ -48,7 +48,7 @@ test('CU-02: ficar dias sem concluir deixa uma etapa só', async ({ page }) => {
   for (let day = 0; day < 3; day += 1) {
     await page.clock.fastForward(DIA)
     await page.goto('/')
-    await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(1)
+    await expect(section(page, 'Today').getByRole('listitem')).toHaveCount(1)
   }
   expect((await tarefasSalvas(page)).map(({ title }) => title)).toEqual(['JSX'])
 })
@@ -57,11 +57,11 @@ test('duas abas abertas na virada do dia mantêm uma tarefa por etapa', async ({
   await context.clock.install({ time: TERCA })
   await cadastrarCurso(page)
   await page.goto('/')
-  const outra = await context.newPage()
-  await outra.goto('/')
-  await cartao(outra, 'JSX').getByRole('button', { name: 'Done: JSX' }).click()
+  const other = await context.newPage()
+  await other.goto('/')
+  await cartao(other, 'JSX').getByRole('button', { name: 'Done: JSX' }).click()
   await context.clock.fastForward(DIA)
-  for (const aba of [page, outra]) await expect(secao(aba, 'Today').getByRole('link')).toHaveText([/^Props/])
+  for (const aba of [page, other]) await expect(section(aba, 'Today').getByRole('link')).toHaveText([/^Props/])
   expect((await tarefasSalvas(page)).map(({ id }) => id).length).toBe(2)
 })
 
@@ -88,13 +88,13 @@ test('CU-03: pelo teclado, reordenar as etapas muda a previsão', async ({ page 
 test('CU-04: a última etapa oferece concluir a meta, e as tarefas antigas não mudam', async ({ page }) => {
   await page.clock.install({ time: TERCA })
   await comTarefas(page, [{ id: 'a', title: 'Read' }])
-  const [antes] = await tarefasSalvas(page)
+  const [before] = await tarefasSalvas(page)
   await cadastrarCurso(page)
   await page.getByText('Hooks').click()
   for (const caixa of await page.getByRole('checkbox').all()) await caixa.check()
   await page.getByRole('button', { name: 'Complete goal' }).click()
   await expect(page.getByText('Completed', { exact: true })).toBeVisible()
-  expect((await tarefasSalvas(page))[0]).toEqual(antes)
+  expect((await tarefasSalvas(page))[0]).toEqual(before)
 })
 
 test('CU-05: o calendário mostra o que foi feito e recalcula o que vem', async ({ page }) => {
@@ -119,7 +119,7 @@ test('a meta não passa de 500 etapas, somando as que já existem', async ({ pag
   await page.goto('/goals')
   await page.evaluate(() => {
     const etapas = Array.from({ length: 499 }, (_, i) => ({ id: `e${i}`, titulo: `Step ${i}`, feitaEm: null }))
-    const meta = {
+    const goal = {
       id: 'm',
       nome: 'Big',
       periodo: 'ano',
@@ -127,7 +127,7 @@ test('a meta não passa de 500 etapas, somando as que já existem', async ({ pag
       ritmo: null,
       modulos: [{ id: 'x', nome: '', etapas }],
     }
-    localStorage.setItem('metas', JSON.stringify([meta]))
+    localStorage.setItem('metas', JSON.stringify([goal]))
   })
   const total = () => page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.length)
   await page.goto('/goals/m')

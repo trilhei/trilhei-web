@@ -3,15 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
 import { renderApp } from '../../helpers/renderApp'
 
-const secao = (name) => screen.queryByRole('region', { name })
+const section = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>
-  secao(nome)
-    ? within(secao(nome))
+  section(nome)
+    ? within(section(nome))
         .queryAllByRole('listitem')
         .map((li) => li.querySelector('.font-medium').textContent)
     : []
 const card = (titulo) => screen.getByText(titulo).closest('li')
-const acao = (titulo, name) => fireEvent.click(within(card(titulo)).getByRole('button', { name }))
+const action = (titulo, name) => fireEvent.click(within(card(titulo)).getByRole('button', { name }))
 const salvar = (list) => localStorage.setItem('tasks', JSON.stringify(list))
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 const t = (title, extra) => ({ id: title, title, ...extra })
@@ -27,34 +27,34 @@ describe('seção Hoje', () => {
 
   it('sem escolha, convida a escolher e mostra tudo em Depois', () => {
     renderApp('/')
-    expect(secao('Today')).toHaveTextContent('Drag a task here, or tap its sun, to do it today.')
+    expect(section('Today')).toHaveTextContent('Drag a task here, or tap its sun, to do it today.')
     expect(titulos('Later')).toEqual(['A', 'B', 'C'])
   })
 
   it('"Do today" move para Hoje e grava o dia; "Move to Later" desfaz', () => {
     renderApp('/')
-    acao('B', 'Do today')
+    action('B', 'Do today')
     expect(titulos('Today')).toEqual(['B'])
     expect(titulos('Later')).toEqual(['A', 'C'])
     expect(salvas()[1].todaySince).toBe('2026-12-23')
-    acao('B', 'Move to Later')
+    action('B', 'Move to Later')
     expect(titulos('Today')).toEqual([])
     expect(titulos('Later')).toEqual(['A', 'B', 'C'])
   })
 
   it('Hoje vem antes de Depois', () => {
     renderApp('/')
-    expect(secao('Today').compareDocumentPosition(secao('Later'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(section('Today').compareDocumentPosition(section('Later'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it('mostra o progresso só das tarefas de Hoje, sem limite nem contagem geral', () => {
     salvar(['A', 'B', 'C', 'D', 'E'].map((x) => t(x, { todaySince: x === 'E' ? null : '2026-12-23' })))
     renderApp('/')
-    expect(secao('Today')).toHaveTextContent('0 of 4 done')
+    expect(section('Today')).toHaveTextContent('0 of 4 done')
     fireEvent.click(screen.getByRole('button', { name: 'Done: A' }))
-    expect(secao('Today')).toHaveTextContent('1 of 4 done')
-    acao('E', 'Do today')
-    expect(secao('Today')).toHaveTextContent('1 of 5 done')
+    expect(section('Today')).toHaveTextContent('1 of 4 done')
+    action('E', 'Do today')
+    expect(section('Today')).toHaveTextContent('1 of 5 done')
     expect(screen.queryByText(/Busy day|completed$/)).toBeNull()
   })
 
@@ -62,13 +62,13 @@ describe('seção Hoje', () => {
     salvar([t('A', { todaySince: '2026-12-23' }), t('B')])
     renderApp('/')
     fireEvent.click(screen.getByRole('button', { name: 'Done: A' }))
-    expect(secao('Today')).toHaveTextContent('All done for today')
+    expect(section('Today')).toHaveTextContent('All done for today')
   })
 
   it('quando o dia vira com o app aberto, a tarefa continua em Hoje com "From yesterday"', () => {
     vi.setSystemTime(new Date(2026, 11, 23, 23, 58))
     renderApp('/')
-    acao('A', 'Do today')
+    action('A', 'Do today')
     expect(within(card('A')).queryByText('From yesterday')).toBeNull()
     act(() => vi.advanceTimersByTime(3 * 60_000))
     expect(titulos('Today')).toEqual(['A'])
@@ -85,7 +85,7 @@ describe('seção Hoje', () => {
   it('com tudo concluído, não convida a escolher', () => {
     salvar([t('A', { iscompleted: true })])
     renderApp('/')
-    expect(secao('Today')).toBeNull()
+    expect(section('Today')).toBeNull()
   })
 
   it('tarefa concluída não oferece "Do today"', () => {

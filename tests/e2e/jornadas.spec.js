@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { cartao, comTarefas, tarefasSalvas } from './helpers'
 
-const secao = (page, name) => page.getByRole('region', { name })
+const section = (page, name) => page.getByRole('region', { name })
 const painel = (page) => page.getByRole('complementary', { name: 'In progress' })
 const botao = (dentro, name) => dentro.getByRole('button', { name, exact: true })
 const MANHA = new Date(2026, 11, 23, 9, 0)
@@ -20,7 +20,7 @@ test('UC-01: do app aberto ao timer rodando em até 5 cliques, com as vencidas j
     { id: 'b', title: 'Pagar conta', dueDate: '2026-12-22' },
     { id: 'c', title: 'Enviar proposta', dueDate: '2026-12-23' },
   ])
-  await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(2)
+  await expect(section(page, 'Today').getByRole('listitem')).toHaveCount(2)
   await expect(cartao(page, 'Pagar conta')).toContainText('Overdue')
 
   await page.evaluate(() => {
@@ -64,11 +64,11 @@ test('concluir pelo painel uma tarefa atrasada que se repete cria uma só, sem h
   await botao(painel(page), 'Complete step').click()
   await botao(painel(page), 'Complete task').click()
   await expect(painel(page)).toHaveCount(0)
-  await expect(secao(page, 'Later').getByText('Due Dec 29')).toBeVisible()
+  await expect(section(page, 'Later').getByText('Due Dec 29')).toBeVisible()
 
-  const [feita, proxima, ...outras] = await tarefasSalvas(page)
-  expect(outras).toEqual([])
-  expect(feita).toMatchObject({ id: 'a', iscompleted: true, subtasks: [{ done: true }] })
+  const [done, proxima, ...others] = await tarefasSalvas(page)
+  expect(others).toEqual([])
+  expect(done).toMatchObject({ id: 'a', iscompleted: true, subtasks: [{ done: true }] })
   expect(proxima).toMatchObject({
     iscompleted: false,
     dueDate: '2026-12-29',
@@ -92,8 +92,8 @@ test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, p
   await expect(painel(page).getByText('Short break')).toBeVisible()
   const dados = () => page.evaluate(() => ['tasks', 'focos'].map((key) => JSON.parse(localStorage.getItem(key))))
   await expect.poll(async () => (await dados())[0].map((t) => t.pomodorosDone)).toEqual([0, 1])
-  const antes = await dados()
-  expect(antes[1]).toHaveLength(1)
+  const before = await dados()
+  expect(before[1]).toHaveLength(1)
 
   await botao(page, 'Settings').click()
   const baixando = page.waitForEvent('download')
@@ -108,7 +108,7 @@ test('exportar, limpar o navegador e importar devolve a mesma lista, com Hoje, p
   await page.getByLabel('Import').setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer })
   await botao(page, 'Merge').click()
   await expect(page.getByText('Backup imported.')).toBeVisible()
-  await expect.poll(dados).toEqual(antes)
+  await expect.poll(dados).toEqual(before)
   await expect(cartao(page, 'Ler')).toContainText('From yesterday')
   await expect(cartao(page, 'Aluguel')).toContainText('Due Jan 31, 2027')
 })
@@ -119,7 +119,7 @@ test('tirar o prazo tira o selo e devolve a tarefa para Depois', async ({ page }
   await cartao(page, 'Pagar conta').getByRole('link').click()
   await botao(page, 'Remove due date').click()
   await botao(page, 'Back').click()
-  await expect(secao(page, 'Later').getByText('Pagar conta')).toBeVisible()
+  await expect(section(page, 'Later').getByText('Pagar conta')).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveCount(1)
   await expect(page.getByRole('listitem').getByText(/overdue|due |every month/i)).toHaveCount(0)
 })

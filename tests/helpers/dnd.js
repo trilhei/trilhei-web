@@ -6,8 +6,8 @@ const ALTURA = 40
 function posicaoNaLista(elemento) {
   const emArraste = document.querySelector('li button[aria-pressed="true"][aria-label^="Drag"]')
   const copy = elemento.closest('[inert]') ?? elemento.querySelector(':scope > [inert]')
-  const linha = (copy ? emArraste : elemento)?.closest('li, section')
-  return linha ? Array.from(document.querySelectorAll('li, section')).indexOf(linha) : 0
+  const row = (copy ? emArraste : elemento)?.closest('li, section')
+  return row ? Array.from(document.querySelectorAll('li, section')).indexOf(row) : 0
 }
 
 export function simularLayoutDeLista() {

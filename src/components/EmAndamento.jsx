@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { CheckIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import Tracos from './Tracos'
-import { REVISAO } from '../focos/revisao'
-import { ROTULOS, duracaoDe, formatarMmSs, passoAtual, rotuloIniciar } from '../pomodoro/pomodoro'
+import { REVIEW } from '../focuses/reviewFocus'
+import { LABELS, durationOf, formatMmSs, currentStep, startLabel } from '../pomodoro/pomodoro'
 import { usePomodoro } from '../pomodoro/usePomodoro'
 import { useTasks } from '../tasks/TasksContext'
 
@@ -10,18 +10,18 @@ const foco =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto'
 const botao = `flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition-colors ${foco}`
 
-function situacao(estado) {
-  if (estado.periodo !== 'foco') return ROTULOS[estado.periodo]
-  return estado.rodando ? 'Focus now' : 'Focus paused'
+function situacao(state) {
+  if (state.periodo !== 'foco') return LABELS[state.periodo]
+  return state.rodando ? 'Focus now' : 'Focus paused'
 }
 
 export default function EmAndamento({ task }) {
-  const { estado, restanteMs, iniciar, pausar, encerrar } = usePomodoro(task)
+  const { state, restanteMs, start, pause, encerrar } = usePomodoro(task)
   const { toggleTask, toggleSubtask } = useTasks()
-  const daRevisao = task.id === REVISAO.id
-  const etapa = task.subtasks.findIndex((sub) => !sub.done)
-  const emFoco = estado.periodo === 'foco'
-  const Icone = estado.rodando ? PauseIcon : PlayIcon
+  const daRevisao = task.id === REVIEW.id
+  const step = task.subtasks.findIndex((sub) => !sub.done)
+  const emFoco = state.periodo === 'foco'
+  const Icone = state.rodando ? PauseIcon : PlayIcon
   const linkDaTarefa = (
     <Link
       to={daRevisao ? '/review' : `/task/${encodeURIComponent(task.id)}`}
@@ -39,27 +39,27 @@ export default function EmAndamento({ task }) {
       }`}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm text-painel-fraco">{situacao(estado)}</p>
+        <p className="text-sm text-painel-fraco">{situacao(state)}</p>
         <p role="timer" className="text-2xl font-semibold leading-none tabular-nums">
-          {formatarMmSs(restanteMs)}
+          {formatMmSs(restanteMs)}
         </p>
       </div>
 
       <h2 className="mt-1 line-clamp-2 break-words text-lg font-semibold leading-snug lg:mt-3 lg:line-clamp-4 lg:text-2xl">
-        {etapa === -1 ? linkDaTarefa : passoAtual(task)}
+        {step === -1 ? linkDaTarefa : currentStep(task)}
       </h2>
-      {etapa !== -1 && (
+      {step !== -1 && (
         <div className="flex items-baseline justify-between gap-3 text-sm text-painel-fraco lg:mt-1">
           <p className="truncate">{linkDaTarefa}</p>
           <p className="shrink-0">
-            Step {etapa + 1} of {task.subtasks.length}
+            Step {step + 1} of {task.subtasks.length}
           </p>
         </div>
       )}
-      {etapa === -1 && task.subtasks.length > 0 && <p className="text-sm text-painel-fraco">Steps completed</p>}
+      {step === -1 && task.subtasks.length > 0 && <p className="text-sm text-painel-fraco">Steps completed</p>}
 
       <Tracos
-        duracaoMs={duracaoDe(estado)}
+        duracaoMs={durationOf(state)}
         restanteMs={restanteMs}
         tom={emFoco ? 'focoNoEscuro' : 'descansoNoEscuro'}
         className="my-3 h-5 lg:my-5 lg:h-7"
@@ -73,20 +73,20 @@ export default function EmAndamento({ task }) {
         ) : (
           <button
             type="button"
-            onClick={() => (etapa === -1 ? toggleTask(task.id) : toggleSubtask(task.id, task.subtasks[etapa].id))}
+            onClick={() => (step === -1 ? toggleTask(task.id) : toggleSubtask(task.id, task.subtasks[step].id))}
             className={`${botao} bg-painel-texto/10 hover:bg-painel-texto/20`}
           >
             <CheckIcon className="h-4 w-4" aria-hidden="true" />
-            {etapa === -1 ? 'Complete task' : 'Complete step'}
+            {step === -1 ? 'Complete task' : 'Complete step'}
           </button>
         )}
         <button
           type="button"
-          onClick={estado.rodando ? pausar : iniciar}
+          onClick={state.rodando ? pause : start}
           className={`${botao} bg-painel-texto text-painel hover:bg-painel-fraco`}
         >
           <Icone className="h-4 w-4" aria-hidden="true" />
-          {estado.rodando ? 'Pause' : rotuloIniciar(estado)}
+          {state.rodando ? 'Pause' : startLabel(state)}
         </button>
       </div>
     </aside>

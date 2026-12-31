@@ -7,13 +7,13 @@ import { alertasFalsos } from '../../helpers/alertas'
 const DIA = 24 * 60 * 60 * 1000
 const alertas = alertasFalsos()
 const ler = (key) => JSON.parse(localStorage.getItem(key))
-const gravar = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
+const write = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
-const secao = (name) => screen.queryByRole('region', { name })
+const section = (name) => screen.queryByRole('region', { name })
 const titulos = (nome) =>
-  secao(nome)
-    ? within(secao(nome))
+  section(nome)
+    ? within(section(nome))
         .getAllByRole('link')
         .map((link) => link.querySelector('span').textContent)
     : []
@@ -23,7 +23,7 @@ describe('etapa do dia em Today', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 29, 9, 0))
     localStorage.clear()
-    gravar([metaDeTeste()])
+    write([metaDeTeste()])
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -34,7 +34,7 @@ describe('etapa do dia em Today', () => {
     abrir().unmount()
     abrir()
     expect(titulos('Today')).toEqual(['JSX'])
-    expect(within(secao('Today')).getByRole('link')).toHaveTextContent('React course')
+    expect(within(section('Today')).getByRole('link')).toHaveTextContent('React course')
     expect(ler('tasks').map(({ id }) => id)).toEqual(['step-a'])
     expect(ler('metas')[0].ultimoDia).toBe('2026-12-29')
   })

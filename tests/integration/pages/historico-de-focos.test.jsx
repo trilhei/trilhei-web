@@ -64,7 +64,7 @@ describe('histórico de focos', () => {
   })
 
   it('com navigator.locks, a contagem acontece dentro da trava', async () => {
-    const request = vi.fn(async (_, tarefa) => tarefa())
+    const request = vi.fn(async (_, task) => task())
     Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true })
     renderApp('/task/a', { alertas })
     await act(async () => clicar('Skip to break'))

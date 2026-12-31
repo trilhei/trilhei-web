@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import Button from './Button'
 import Input from './Input'
-import { LIMITES } from '../tasks/model'
+import { LIMITS } from '../tasks/model'
 
-export default function TitleEditor({ title: atual, onSave, onCancel }) {
-  const [title, setTitle] = useState(atual)
+export default function TitleEditor({ title: current, onSave, onCancel }) {
+  const [title, setTitle] = useState(current)
   const [error, setError] = useState('')
 
   function handleSubmit(event) {
@@ -27,7 +27,7 @@ export default function TitleEditor({ title: atual, onSave, onCancel }) {
         <Input
           type="text"
           autoFocus
-          maxLength={LIMITES.titulo}
+          maxLength={LIMITS.titulo}
           value={title}
           onChange={(event) => {
             setTitle(event.target.value)

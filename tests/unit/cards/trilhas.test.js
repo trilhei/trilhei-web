@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { carregarProntos } from '@/cards/catalogo'
-import { normalizarMeta } from '@/metas/model'
+import { normalizeGoal } from '@/goals/model'
 import {
   TRILHAS,
   basesQueFaltam,
@@ -67,7 +67,7 @@ describe('conteúdo das trilhas', () => {
 
 describe('situacaoDoConceito', () => {
   it.each([
-    ['nenhuma resposta', [0, 0], 'novo'],
+    ['nenhuma resposta', [0, 0], 'new'],
     ['1 de 6 respondido', [1, 0], 'aprendendo'],
     ['só um erro', [0, 1], 'aprendendo'],
     ['5 respondidos, 3 certos', [3, 2], 'aprendendo'],
@@ -77,14 +77,14 @@ describe('situacaoDoConceito', () => {
   })
 
   it('um conceito sem cartões é novo, e não firme', () => {
-    expect(situacao('so-processos', {}, [])).toBe('novo')
+    expect(situacao('so-processos', {}, [])).toBe('new')
   })
 
   it('conta os cartões da pessoa no mesmo tema, e não os de outros', () => {
     const { assunto, tema } = conceitoPorId('so-processos')
     const dela = { id: 'dela', assunto, tema }
     expect(situacao('so-processos', { dela: { passo: 1 } }, [...cartoes, dela])).toBe('aprendendo')
-    expect(situacao('so-processos', respondidos('so-memoria', 6))).toBe('novo')
+    expect(situacao('so-processos', respondidos('so-memoria', 6))).toBe('new')
   })
 })
 
@@ -99,8 +99,8 @@ describe('conceitoSugerido', () => {
     const HOJE = '2026-12-29'
     const doConceito = (id, feitaEm = null) => ({ id: `e-${id}`, titulo: id, conceitoId: id, feitaEm })
     const seguindo = (...etapas) => {
-      const meta = normalizarMeta({ id: 'm', nome: 'T', trilhaId: trilha.id, modulos: [{ id: 'x', nome: '', etapas }] })
-      return conceitoSugerido(trilha, { cartoes, revisoes: respondidos('so-memoria', 6), meta })?.id
+      const goal = normalizeGoal({ id: 'm', nome: 'T', trilhaId: trilha.id, modulos: [{ id: 'x', nome: '', etapas }] })
+      return conceitoSugerido(trilha, { cartoes, revisoes: respondidos('so-memoria', 6), goal })?.id
     }
 
     it('é a próxima etapa pendente da meta, na ordem dela', () => {
@@ -125,20 +125,20 @@ describe('conceitoSugerido', () => {
 })
 
 describe('basesQueFaltam', () => {
-  const faltam = (id, revisoes) => basesQueFaltam(conceitoPorId(id), cartoes, revisoes).map((base) => base.id)
+  const missingItems = (id, revisoes) => basesQueFaltam(conceitoPorId(id), cartoes, revisoes).map((base) => base.id)
 
   it('traz a base que ainda não está firme, e só ela', () => {
-    expect(faltam('so-concorrencia', {})).toEqual(['so-processos'])
-    expect(faltam('so-concorrencia', respondidos('so-processos', 3, 2))).toEqual(['so-processos'])
-    expect(faltam('so-concorrencia', respondidos('so-processos', 4, 1))).toEqual([])
+    expect(missingItems('so-concorrencia', {})).toEqual(['so-processos'])
+    expect(missingItems('so-concorrencia', respondidos('so-processos', 3, 2))).toEqual(['so-processos'])
+    expect(missingItems('so-concorrencia', respondidos('so-processos', 4, 1))).toEqual([])
   })
 
   it('só olha um passo atrás, sem a base da base', () => {
-    expect(faltam('eng-falhas', {})).toEqual(['bd-transacoes'])
+    expect(missingItems('eng-falhas', {})).toEqual(['bd-transacoes'])
   })
 
   it('não traz nada para um tema sem base, fora das trilhas ou não escolhido', () => {
-    expect(faltam('so-processos', {})).toEqual([])
+    expect(missingItems('so-processos', {})).toEqual([])
     for (const tema of ['DNS', null]) expect(basesQueFaltam({ assunto: 'redes', tema }, cartoes, {})).toEqual([])
   })
 })

@@ -4,13 +4,13 @@ import Button from './Button'
 import Input from './Input'
 import SortableList from './SortableList'
 import { BOTAO_DE_ICONE } from './folha'
-import { LIMITES } from '../tasks/model'
+import { LIMITS } from '../tasks/model'
 
 export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMove }) {
   const [titulo, setTitulo] = useState('')
-  const [erro, setErro] = useState('')
-  const feitas = subtasks.filter((sub) => sub.done).length
-  const atual = subtasks.find((sub) => !sub.done)
+  const [error, setErro] = useState('')
+  const doneItems = subtasks.filter((sub) => sub.done).length
+  const current = subtasks.find((sub) => !sub.done)
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -29,7 +29,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
         <h2 className="text-lg font-semibold">Steps</h2>
         {subtasks.length > 0 && (
           <span className="text-sm text-tinta-fraca">
-            {feitas} of {subtasks.length}
+            {doneItems} of {subtasks.length}
           </span>
         )}
       </div>
@@ -39,13 +39,13 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
           role="progressbar"
           aria-label="Steps completed"
           aria-valuemin={0}
-          aria-valuenow={feitas}
+          aria-valuenow={doneItems}
           aria-valuemax={subtasks.length}
           className="h-1.5 overflow-hidden rounded-full bg-apagado"
         >
           <div
             className="h-full rounded-full bg-folha motion-safe:transition-all"
-            style={{ width: `${(feitas / subtasks.length) * 100}%` }}
+            style={{ width: `${(doneItems / subtasks.length) * 100}%` }}
           />
         </div>
       ) : (
@@ -59,9 +59,9 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
         className="-mx-2"
         renderItem={(sub) => (
           <div
-            aria-current={sub === atual ? 'step' : undefined}
+            aria-current={sub === current ? 'step' : undefined}
             className={`flex flex-1 min-w-0 items-center rounded-xl pl-2 ${
-              sub === atual ? 'bg-fundo font-medium' : ''
+              sub === current ? 'bg-fundo font-medium' : ''
             }`}
           >
             <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
@@ -93,18 +93,18 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
           type="text"
           placeholder="New step"
           aria-label="New step"
-          maxLength={LIMITES.subtarefa}
+          maxLength={LIMITS.subtask}
           value={titulo}
           onChange={(event) => {
             setTitulo(event.target.value)
-            if (erro) setErro('')
+            if (error) setErro('')
           }}
         />
         <Button type="submit" className="shrink-0">
           Add step
         </Button>
       </form>
-      {erro && <p className="text-sm text-tomate-escuro">{erro}</p>}
+      {error && <p className="text-sm text-tomate-escuro">{error}</p>}
     </section>
   )
 }

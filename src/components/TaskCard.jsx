@@ -4,36 +4,36 @@ import CirculoDeConcluir from './CirculoDeConcluir'
 import PontoDePrioridade from './PontoDePrioridade'
 import { BOTAO_DE_ICONE } from './folha'
 import { daysPending } from '../lib/dates'
-import { FOCO_PADRAO } from '../pomodoro/pomodoro'
-import { estaEmHoje } from '../tasks/hoje'
-import { REPETICOES, seloDePrazo } from '../tasks/prazo'
+import { DEFAULT_FOCUS } from '../pomodoro/pomodoro'
+import { isInToday } from '../tasks/today'
+import { REPETITIONS, dueBadge } from '../tasks/dueDate'
 
 const ROTULO_ANDAMENTO = { rodando: 'In progress', pausada: 'Paused' }
 
 const IR_PARA = {
-  today: { secao: 'today', rotulo: 'Do today', Icone: SunIcon },
-  depois: { secao: 'depois', rotulo: 'Move to Later', Icone: ClockIcon },
+  today: { section: 'today', label: 'Do today', Icone: SunIcon },
+  depois: { section: 'depois', label: 'Move to Later', Icone: ClockIcon },
 }
 
 const comMinuscula = (texto) => texto[0].toLowerCase() + texto.slice(1)
 
-function informacoes({ task, now, today, andamento, selo, meta }) {
-  const prazo = seloDePrazo(task, today)
+function informacoes({ task, now, today, andamento, selo, goal }) {
+  const prazo = dueBadge(task, today)
   const dias = task.todaySince || task.dueDate ? null : daysPending(task, now)
   return [
     andamento && { texto: ROTULO_ANDAMENTO[andamento], destaque: true },
     prazo && { texto: prazo.texto, destaque: prazo.texto === 'Overdue' },
     selo && { texto: selo },
     dias !== null && { texto: `Pending for ${dias} ${dias === 1 ? 'day' : 'days'}` },
-    task.repeat && { texto: REPETICOES[task.repeat] },
-    task.focusMinutes !== FOCO_PADRAO && { texto: `${task.focusMinutes} min` },
-    meta && { texto: meta, nome: true },
+    task.repeat && { texto: REPETITIONS[task.repeat] },
+    task.focusMinutes !== DEFAULT_FOCUS && { texto: `${task.focusMinutes} min` },
+    goal && { texto: goal, nome: true },
   ].filter(Boolean)
 }
 
-export default function TaskCard({ task, now, today, andamento = null, selo = null, meta = null, onToggle, onPlan }) {
-  const mudanca = estaEmHoje(task, today) ? IR_PARA.depois : IR_PARA.today
-  const infos = informacoes({ task, now, today, andamento, selo, meta })
+export default function TaskCard({ task, now, today, andamento = null, selo = null, goal = null, onToggle, onPlan }) {
+  const mudanca = isInToday(task, today) ? IR_PARA.depois : IR_PARA.today
+  const infos = informacoes({ task, now, today, andamento, selo, goal })
 
   return (
     <div className="flex min-w-0 flex-1 items-center">
@@ -52,11 +52,11 @@ export default function TaskCard({ task, now, today, andamento = null, selo = nu
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-tinta-fraca">
           <PontoDePrioridade priority={task.priority} />
-          {infos.map(({ texto, destaque, nome }, indice) => (
+          {infos.map(({ texto, destaque, nome }, index) => (
             <span key={texto}>
-              {indice > 0 && ', '}
+              {index > 0 && ', '}
               <span className={destaque ? 'font-semibold text-tomate-escuro' : ''}>
-                {indice > 0 && !nome ? comMinuscula(texto) : texto}
+                {index > 0 && !nome ? comMinuscula(texto) : texto}
               </span>
             </span>
           ))}
@@ -66,10 +66,10 @@ export default function TaskCard({ task, now, today, andamento = null, selo = nu
       {!task.iscompleted && (
         <button
           type="button"
-          aria-label={mudanca.rotulo}
-          title={mudanca.rotulo}
+          aria-label={mudanca.label}
+          title={mudanca.label}
           className={BOTAO_DE_ICONE}
-          onClick={() => onPlan(task.id, mudanca.secao)}
+          onClick={() => onPlan(task.id, mudanca.section)}
         >
           <mudanca.Icone className="h-5 w-5" aria-hidden="true" />
         </button>

@@ -27,9 +27,9 @@ export default function ReviewPage({ storage = window.localStorage, carregar = c
   const { escondidos } = preferencias
 
   function mudarPreferencias(mudanca) {
-    const novas = { ...preferencias, ...mudanca }
-    setPreferencias(novas)
-    salvarPreferencias(storage, novas)
+    const newItems = { ...preferencias, ...mudanca }
+    setPreferencias(newItems)
+    salvarPreferencias(storage, newItems)
   }
 
   function esconder() {
@@ -37,7 +37,7 @@ export default function ReviewPage({ storage = window.localStorage, carregar = c
     navigate(CATALOGO)
   }
 
-  function estudo() {
+  function study() {
     if (assunto === REVISAO_DO_DIA) {
       return (
         <RevisaoDoDia storage={storage} cartoes={cartoes} preferencias={preferencias} onMudar={mudarPreferencias} />
@@ -97,7 +97,7 @@ export default function ReviewPage({ storage = window.localStorage, carregar = c
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        {assunto !== undefined && cartoes !== null ? estudo() : catalogo()}
+        {assunto !== undefined && cartoes !== null ? study() : catalogo()}
       </div>
     </div>
   )

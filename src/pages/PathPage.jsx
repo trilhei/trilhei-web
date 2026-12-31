@@ -11,7 +11,7 @@ import { trilhaPorId } from '../cards/trilhas'
 import { useCartoes } from '../cards/useCartoes'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
-import { metaDaTrilha } from '../metas/ligacao'
+import { goalOfPath } from '../goals/taskLink'
 import { useMetas } from '../metas/metasContexto'
 
 function Conteudo({ trilha, cartoes, revisoes }) {
@@ -19,9 +19,9 @@ function Conteudo({ trilha, cartoes, revisoes }) {
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [escolhendo, setEscolhendo] = useState(false)
-  const meta = metaDaTrilha(metas, trilha.id)
+  const goal = goalOfPath(metas, trilha.id)
 
-  if (escolhendo && meta === undefined) {
+  if (escolhendo && goal === undefined) {
     return (
       <SeguirTrilha
         trilha={trilha}
@@ -37,13 +37,13 @@ function Conteudo({ trilha, cartoes, revisoes }) {
   return (
     <>
       <p className="px-1 text-tinta-fraca">Follow the order, or open any topic.</p>
-      <ConceitosDaTrilha trilha={trilha} cartoes={cartoes} revisoes={revisoes} meta={meta} />
-      {meta === undefined ? (
+      <ConceitosDaTrilha trilha={trilha} cartoes={cartoes} revisoes={revisoes} goal={goal} />
+      {goal === undefined ? (
         <Button variante="principal" className="w-full" onClick={() => setEscolhendo(true)}>
           Follow this path
         </Button>
       ) : (
-        <Button variante="principal" className="w-full" onClick={() => navigate(`/goals/${meta.id}`)}>
+        <Button variante="principal" className="w-full" onClick={() => navigate(`/goals/${goal.id}`)}>
           Open goal
         </Button>
       )}

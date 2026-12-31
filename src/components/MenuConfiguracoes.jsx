@@ -6,12 +6,12 @@ import SeusDados from './SeusDados'
 import { ITEM_DE_MENU } from './itemDeMenu'
 
 export default function MenuConfiguracoes() {
-  const [aberto, setAberto] = useState(false)
+  const [open, setAberto] = useState(false)
   const caixa = useRef(null)
   const engrenagem = useRef(null)
 
   useEffect(() => {
-    if (!aberto) return undefined
+    if (!open) return undefined
     function fecharFora(event) {
       if (!caixa.current.contains(event.target)) setAberto(false)
     }
@@ -26,7 +26,7 @@ export default function MenuConfiguracoes() {
       document.removeEventListener('pointerdown', fecharFora)
       document.removeEventListener('keydown', fecharComEsc)
     }
-  }, [aberto])
+  }, [open])
 
   return (
     <div ref={caixa} className="relative z-20 shrink-0">
@@ -35,14 +35,14 @@ export default function MenuConfiguracoes() {
         ref={engrenagem}
         aria-label="Settings"
         title="Settings"
-        aria-expanded={aberto}
+        aria-expanded={open}
         className="-mr-2 flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
-        onClick={() => setAberto(!aberto)}
+        onClick={() => setAberto(!open)}
       >
         <SettingsIcon aria-hidden="true" />
       </button>
 
-      {aberto && (
+      {open && (
         <div
           role="group"
           aria-label="Settings"

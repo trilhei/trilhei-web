@@ -10,7 +10,7 @@ import {
   tarefasSalvas,
 } from './helpers'
 
-const ehArquivoDeCartoes = (corpo) => corpo.includes('redes-roteador-olha')
+const ehArquivoDeCartoes = (body) => body.includes('redes-roteador-olha')
 const revisoesSalvas = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('revisoes')))
 
 for (const formato of ['flashcards', 'alternativas', 'verdadeiro-falso']) {
@@ -22,8 +22,8 @@ for (const formato of ['flashcards', 'alternativas', 'verdadeiro-falso']) {
 
     await page.getByRole('button', { name: 'Start' }).focus()
     await page.keyboard.press('Enter')
-    for (let feitos = 0; feitos < total; feitos += 1) {
-      await expect(page.getByText(`${feitos} of ${total} done`)).toBeVisible()
+    for (let doneCount = 0; doneCount < total; doneCount += 1) {
+      await expect(page.getByText(`${doneCount} of ${total} done`)).toBeVisible()
       await expect(page.getByRole('heading', { level: 2 })).toBeFocused()
       if (formato === 'flashcards') {
         await page.keyboard.press('Tab')
@@ -99,8 +99,8 @@ test('o histórico de respostas vai na cópia e volta em um navegador limpo, sem
 }) => {
   const total = await prepararRevisao(page, { tema: 'DNS', formato: 'alternativas' })
   await page.getByRole('button', { name: 'Start' }).click()
-  for (let feitos = 0; feitos < total; feitos += 1) {
-    await expect(page.getByText(`${feitos} of ${total} done`)).toBeVisible()
+  for (let doneCount = 0; doneCount < total; doneCount += 1) {
+    await expect(page.getByText(`${doneCount} of ${total} done`)).toBeVisible()
     await (await respostaCerta(page, 'alternativas')).click()
     await page.getByRole('button', { name: 'Next' }).click()
   }

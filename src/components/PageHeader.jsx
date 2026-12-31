@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeftIcon } from 'lucide-react'
 import Title from './Title'
 
-export default function PageHeader({ children, acao = null, voltarPara = '/' }) {
+export default function PageHeader({ children, action = null, voltarPara = '/' }) {
   const navigate = useNavigate()
 
   return (
@@ -18,7 +18,7 @@ export default function PageHeader({ children, acao = null, voltarPara = '/' }) 
       <div className="min-w-0 flex-1 py-1">
         <Title>{children}</Title>
       </div>
-      {acao}
+      {action}
     </header>
   )
 }

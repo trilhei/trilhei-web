@@ -1,27 +1,27 @@
 import { useState } from 'react'
 import { useMetas } from '../../metas/metasContexto'
-import { idDaTarefa } from '../../metas/ligacao'
-import { contarFeitas, etapasDe } from '../../metas/model'
-import { prever } from '../../metas/ritmo'
+import { stepTaskId } from '../../goals/taskLink'
+import { countDone, stepsOf } from '../../goals/model'
+import { forecast } from '../../goals/pace'
 import { weekdayAndDate, monthAndDay } from '../../lib/dates'
-import { estaEmHoje } from '../../tasks/hoje'
+import { isInToday } from '../../tasks/today'
 import { useTasks } from '../../tasks/TasksContext'
 import { FOLHA } from '../folha'
 
-function Etapa({ etapa, quando, onMarcar }) {
-  const feita = etapa.feitaEm !== null
+function Etapa({ step, quando, onMarcar }) {
+  const done = step.feitaEm !== null
   return (
     <li>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1">
         <input
           type="checkbox"
           className="h-5 w-5 shrink-0 accent-folha"
-          aria-label={`Step done: ${etapa.titulo}`}
-          checked={feita}
-          onChange={() => onMarcar(!feita)}
+          aria-label={`Step done: ${step.titulo}`}
+          checked={done}
+          onChange={() => onMarcar(!done)}
         />
-        <span className={`min-w-0 flex-1 break-words ${feita ? 'text-tinta-fraca line-through' : ''}`}>
-          {etapa.titulo}
+        <span className={`min-w-0 flex-1 break-words ${done ? 'text-tinta-fraca line-through' : ''}`}>
+          {step.titulo}
         </span>
         <span className="shrink-0 text-[13px] text-tinta-fraca">{quando}</span>
       </label>
@@ -29,54 +29,54 @@ function Etapa({ etapa, quando, onMarcar }) {
   )
 }
 
-export default function ModulosDaMeta({ meta, today }) {
+export default function ModulosDaMeta({ goal, today }) {
   const { getTask } = useTasks()
   const { marcarEtapa } = useMetas()
-  const datas = prever(meta, today)
+  const datas = forecast(goal, today)
   // Escolhido só ao abrir a tela: fechar o módulo na última etapa faria a lista pular debaixo do dedo
-  const [aberto] = useState(() => meta.modulos.find(({ etapas }) => etapas.some(({ feitaEm }) => feitaEm === null))?.id)
+  const [open] = useState(() => goal.modulos.find(({ etapas }) => etapas.some(({ feitaEm }) => feitaEm === null))?.id)
 
   function quando({ id, feitaEm }) {
     if (feitaEm !== null) return monthAndDay(feitaEm)
-    const task = getTask(idDaTarefa(id))
-    if (task !== undefined && estaEmHoje(task, today)) return 'Today'
+    const task = getTask(stepTaskId(id))
+    if (task !== undefined && isInToday(task, today)) return 'Today'
     const day = datas.get(id)
     if (day === undefined) return ''
     return day === today ? 'Today' : weekdayAndDate(day)
   }
 
-  if (etapasDe(meta).length === 0) return null
+  if (stepsOf(goal).length === 0) return null
 
-  return meta.modulos.map((modulo) => {
+  return goal.modulos.map((module) => {
     const list = (
       <ul>
-        {modulo.etapas.map((etapa) => (
+        {module.etapas.map((step) => (
           <Etapa
-            key={etapa.id}
-            etapa={etapa}
-            quando={quando(etapa)}
-            onMarcar={(feita) => marcarEtapa(meta.id, etapa.id, feita)}
+            key={step.id}
+            step={step}
+            quando={quando(step)}
+            onMarcar={(done) => marcarEtapa(goal.id, step.id, done)}
           />
         ))}
       </ul>
     )
-    if (modulo.nome === '') {
+    if (module.nome === '') {
       return (
-        <div key={modulo.id} className={`${FOLHA} px-4 py-2 sm:px-5`}>
+        <div key={module.id} className={`${FOLHA} px-4 py-2 sm:px-5`}>
           {list}
         </div>
       )
     }
     return (
       <details
-        key={modulo.id}
-        open={modulo.id === aberto || meta.modulos.length === 1}
+        key={module.id}
+        open={module.id === open || goal.modulos.length === 1}
         className={`${FOLHA} px-4 py-2 sm:px-5`}
       >
         <summary className="min-h-10 cursor-pointer rounded-lg py-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta">
-          <span className="break-words">{modulo.nome}</span>{' '}
+          <span className="break-words">{module.nome}</span>{' '}
           <span className="text-sm font-normal text-tinta-fraca">
-            {`${contarFeitas(modulo.etapas)} of ${modulo.etapas.length}`}
+            {`${countDone(module.etapas)} of ${module.etapas.length}`}
           </span>
         </summary>
         {list}

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { cartao, comTarefas, tarefasSalvas } from './helpers'
 
-const secao = (page, name) => page.getByRole('region', { name })
+const section = (page, name) => page.getByRole('region', { name })
 const NOITE = new Date(2026, 11, 23, 23, 58)
 
 test('UC-01: escolher o dia, sem limite de tarefas, e reencontrar tudo no dia seguinte', async ({ page }) => {
@@ -10,18 +10,18 @@ test('UC-01: escolher o dia, sem limite de tarefas, e reencontrar tudo no dia se
     page,
     ['A1', 'B2', 'C3', 'D4', 'E5'].map((title) => ({ id: title, title, priority: 'alta' })),
   )
-  await expect(secao(page, 'Today')).toContainText('Drag a task here, or tap its sun, to do it today.')
+  await expect(section(page, 'Today')).toContainText('Drag a task here, or tap its sun, to do it today.')
 
   for (const titulo of ['A1', 'B2', 'C3']) await cartao(page, titulo).getByRole('button', { name: 'Do today' }).click()
   await cartao(page, 'D4').getByRole('button', { name: 'Do today' }).click()
-  await expect(secao(page, 'Today')).toContainText('0 of 4 done')
+  await expect(section(page, 'Today')).toContainText('0 of 4 done')
   await cartao(page, 'D4').getByRole('button', { name: 'Move to Later' }).click()
-  await expect(secao(page, 'Later').getByRole('listitem')).toHaveCount(2)
+  await expect(section(page, 'Later').getByRole('listitem')).toHaveCount(2)
 
   await page.clock.fastForward(3 * 60_000)
-  await expect(secao(page, 'Today').getByText('From yesterday')).toHaveCount(3)
+  await expect(section(page, 'Today').getByText('From yesterday')).toHaveCount(3)
   await page.reload()
-  await expect(secao(page, 'Today').getByRole('listitem')).toHaveCount(3)
+  await expect(section(page, 'Today').getByRole('listitem')).toHaveCount(3)
   expect((await tarefasSalvas(page)).map((t) => t.todaySince)).toEqual([
     '2026-12-23',
     '2026-12-23',

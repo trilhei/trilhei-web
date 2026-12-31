@@ -4,7 +4,7 @@ import { FOLHA } from '../folha'
 import EscolhaDoPeriodo from '../goals/EscolhaDoPeriodo'
 import EscolhaDoRitmo from '../goals/EscolhaDoRitmo'
 import { situacaoDoConceito } from '../../cards/trilhas'
-import { RITMO_SUGERIDO, fimDoPeriodo, normalizarRitmo } from '../../metas/model'
+import { SUGGESTED_PACE, fimDoPeriodo, normalizePace } from '../../goals/model'
 import { NOMES_DAS_SITUACOES } from './rotulos'
 
 export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalvar, onCancelar }) {
@@ -12,12 +12,12 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
     ...conceito,
     situacao: situacaoDoConceito(conceito, cartoes, revisoes),
   }))
-  const [{ periodo, fim }, setPeriodo] = useState({ periodo: 'mes', fim: fimDoPeriodo('mes', false, today) })
-  const [ritmo, setRitmo] = useState(RITMO_SUGERIDO)
+  const [{ periodo, end }, setPeriodo] = useState({ periodo: 'mes', end: fimDoPeriodo('mes', false, today) })
+  const [ritmo, setRitmo] = useState(SUGGESTED_PACE)
   const [marcados, setMarcados] = useState(() =>
     conceitos.filter(({ situacao }) => situacao !== 'firme').map(({ id }) => id),
   )
-  const [erro, setErro] = useState('')
+  const [error, setErro] = useState('')
   const formulario = useRef(null)
 
   // O botão que abriu o formulário sai da tela, e sem isto o teclado voltaria ao começo da página
@@ -30,8 +30,8 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
 
   function salvar(event) {
     event.preventDefault()
-    const escolhidos = conceitos.filter(({ id }) => marcados.includes(id))
-    if (escolhidos.length === 0) {
+    const chosenItems = conceitos.filter(({ id }) => marcados.includes(id))
+    if (chosenItems.length === 0) {
       setErro('Choose at least one topic.')
       return
     }
@@ -39,9 +39,9 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
       nome: trilha.nome,
       trilhaId: trilha.id,
       periodo,
-      proximo: fim === fimDoPeriodo(periodo, true, today),
-      ritmo: normalizarRitmo(ritmo),
-      modulos: [{ nome: '', etapas: escolhidos.map(({ id, tema }) => ({ titulo: tema, conceitoId: id })) }],
+      next: end === fimDoPeriodo(periodo, true, today),
+      ritmo: normalizePace(ritmo),
+      modulos: [{ nome: '', etapas: chosenItems.map(({ id, tema }) => ({ titulo: tema, conceitoId: id })) }],
     })
   }
 
@@ -53,7 +53,7 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
       onSubmit={salvar}
       className={`${FOLHA} space-y-4 p-4 outline-none sm:p-5`}
     >
-      <EscolhaDoPeriodo periodo={periodo} fim={fim} today={today} onChange={setPeriodo} />
+      <EscolhaDoPeriodo periodo={periodo} end={end} today={today} onChange={setPeriodo} />
 
       <fieldset className="min-w-0">
         <legend className="mb-1 text-sm font-medium text-tinta-fraca">Topics</legend>
@@ -68,14 +68,14 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
             <span lang="pt-BR" className="min-w-0 flex-1 break-words">
               {tema}
             </span>
-            {situacao !== 'novo' && (
+            {situacao !== 'new' && (
               <span className="shrink-0 text-sm text-tinta-fraca">{NOMES_DAS_SITUACOES[situacao]}</span>
             )}
           </label>
         ))}
-        {erro && (
+        {error && (
           <p role="alert" className="mt-1 text-sm text-tomate-escuro">
-            {erro}
+            {error}
           </p>
         )}
       </fieldset>

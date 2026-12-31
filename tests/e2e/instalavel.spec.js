@@ -18,20 +18,20 @@ async function servirBuild() {
   const servidor = createServer(async (pedido, resposta) => {
     const caminho = new URL(pedido.url, 'http://x').pathname
     const arquivo = extname(caminho) ? caminho : '/index.html'
-    const conteudo = await readFile(join('dist', arquivo)).catch(() => null)
-    resposta.writeHead(conteudo ? 200 : 404, {
+    const content = await readFile(join('dist', arquivo)).catch(() => null)
+    resposta.writeHead(content ? 200 : 404, {
       'Content-Type': TIPOS[extname(arquivo)] ?? 'text/plain',
       'Cache-Control': 'no-cache',
     })
     if (arquivo === '/sw.js')
-      resposta.end(conteudo.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
-    else if (arquivo === '/index.html') resposta.end(conteudo.toString().replace('</title>', `${sufixo}</title>`))
-    else resposta.end(conteudo ?? '')
+      resposta.end(content.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
+    else if (arquivo === '/index.html') resposta.end(content.toString().replace('</title>', `${sufixo}</title>`))
+    else resposta.end(content ?? '')
   })
   await new Promise((pronto) => servidor.listen(0, 'localhost', pronto))
   return {
     url: `http://localhost:${servidor.address().port}`,
-    publicar: (novo) => (sufixo = novo),
+    publicar: (newItem) => (sufixo = newItem),
     fechar: () =>
       new Promise((pronto) => {
         servidor.close(pronto)

@@ -38,8 +38,8 @@ export default function Explicacoes({ cartao, ordem, escolhida = null }) {
   const indices = ordem ?? [certa, ...cartao.alternativas.map((_, i) => i).filter((i) => i !== certa)]
   return (
     <ul aria-label="Why" className="divide-y divide-apagado border-y border-apagado">
-      {indices.map((indice) => (
-        <Alternativa key={indice} alternativa={cartao.alternativas[indice]} escolhida={indice === escolhida} />
+      {indices.map((index) => (
+        <Alternativa key={index} alternativa={cartao.alternativas[index]} escolhida={index === escolhida} />
       ))}
     </ul>
   )

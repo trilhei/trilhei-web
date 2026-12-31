@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { avancar, iniciar, responderItem } from '../../cards/andamento'
+import { advance, start, responderItem } from '../../cards/andamento'
 import { nivelDe, segundosPorCartao } from '../../cards/sessao'
 import { carregarRevisoes, registrarResposta, registrarTempoEsgotado } from '../../cards/storage'
 import { localDay } from '../../lib/dates'
@@ -8,7 +8,7 @@ import FimDaSessao from './FimDaSessao'
 
 export default function SessaoDeCartoes({
   storage,
-  itens,
+  items,
   formato,
   preferencias,
   linhaDasBases,
@@ -16,28 +16,28 @@ export default function SessaoDeCartoes({
   onNova,
   onEncerrar,
 }) {
-  const [sessao, setSessao] = useState(() => iniciar(itens))
+  const [sessao, setSessao] = useState(() => start(items))
   const [naoSalvou, setNaoSalvou] = useState(false)
   const vezRespondida = useRef(null)
 
-  function concluir(certo, registrar) {
+  function complete(certo, registrar) {
     // O tempo pode acabar no mesmo instante do toque, antes de a tela mudar, e só o primeiro vale
-    if (vezRespondida.current === sessao.vez) return
-    vezRespondida.current = sessao.vez
+    if (vezRespondida.current === sessao.turn) return
+    vezRespondida.current = sessao.turn
     const { id } = sessao.fila[0].cartao
     if (!Object.hasOwn(sessao.primeiras, id)) setNaoSalvou(!registrar(id, Date.now()))
-    setSessao((atual) => {
-      const respondida = responderItem(atual, certo)
+    setSessao((current) => {
+      const respondida = responderItem(current, certo)
       // No flashcard a explicação já foi lida antes de a pessoa dizer se sabia
-      return formato === 'flashcards' ? avancar(respondida) : respondida
+      return formato === 'flashcards' ? advance(respondida) : respondida
     })
   }
 
   const responder = (certo, ms) =>
-    concluir(certo, (id, now) => registrarResposta(storage, id, { certo, formato, today: localDay(now), now, ms }))
+    complete(certo, (id, now) => registrarResposta(storage, id, { certo, formato, today: localDay(now), now, ms }))
 
   // Para a sessão, o cartão ainda precisa ser acertado. Para a revisão, não é um erro
-  const esgotar = () => concluir(false, (id, now) => registrarTempoEsgotado(storage, id, localDay(now)))
+  const esgotar = () => complete(false, (id, now) => registrarTempoEsgotado(storage, id, localDay(now)))
 
   const cartao = sessao.fila[0]?.cartao
   const travou = cartao === undefined && (sessao.total - sessao.errados.length) * 2 < sessao.total
@@ -53,14 +53,14 @@ export default function SessaoDeCartoes({
         <FimDaSessao sessao={sessao} bases={travou && linhaDasBases?.(carregarRevisoes(storage))} onNova={onNova} />
       ) : (
         <CartaoDaSessao
-          key={sessao.vez}
+          key={sessao.turn}
           sessao={sessao}
           formato={formato}
-          segundos={preferencias.tempo ? segundosPorCartao(formato) : null}
+          seconds={preferencias.tempo ? segundosPorCartao(formato) : null}
           nivel={nivelDe(cartao, preferencias.niveis)}
           onResponder={responder}
           onTempoEsgotado={esgotar}
-          onAvancar={() => setSessao(avancar(sessao))}
+          onAvancar={() => setSessao(advance(sessao))}
           onMudarNivel={(nivel) => onMudar({ niveis: { ...preferencias.niveis, [cartao.id]: nivel } })}
           onEncerrar={onEncerrar}
         />

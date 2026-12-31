@@ -11,19 +11,19 @@ import { contar, dataCurta, previsao, progresso } from '../components/goals/rotu
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { useMetas } from '../metas/metasContexto'
-import { contarFeitas, etapasDe } from '../metas/model'
-import { proximaEtapa, resumoDoRitmo, textoDoRitmo } from '../metas/ritmo'
+import { countDone, stepsOf } from '../goals/model'
+import { nextStep, paceSummary, paceText } from '../goals/pace'
 import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
 import { useTasks } from '../tasks/TasksContext'
 
-function Resumo({ meta, today }) {
+function Resumo({ goal, today }) {
   const { tasks } = useTasks()
-  const { pausar, concluir, reabrir, trazerMaisUma } = useMetas()
-  const etapas = etapasDe(meta)
-  const feitas = contarFeitas(etapas)
-  const resumo = resumoDoRitmo(meta, today)
-  const concluida = meta.concluidaEm !== null
-  const tudoFeito = feitas === etapas.length
+  const { pause, complete, reopen, trazerMaisUma } = useMetas()
+  const etapas = stepsOf(goal)
+  const doneItems = countDone(etapas)
+  const resumo = paceSummary(goal, today)
+  const concluida = goal.concluidaEm !== null
+  const tudoFeito = doneItems === etapas.length
 
   return (
     <div className={`${FOLHA} space-y-4 p-4 sm:p-5`}>
@@ -34,41 +34,41 @@ function Resumo({ meta, today }) {
             role="progressbar"
             aria-label="Goal progress"
             aria-valuemin={0}
-            aria-valuenow={feitas}
+            aria-valuenow={doneItems}
             aria-valuemax={etapas.length}
             className="h-1.5 overflow-hidden rounded-full bg-apagado"
           >
             <div
               className="h-full rounded-full bg-folha motion-safe:transition-all"
-              style={{ width: `${(feitas / etapas.length) * 100}%` }}
+              style={{ width: `${(doneItems / etapas.length) * 100}%` }}
             />
           </div>
         </div>
       )}
       <div className="text-sm text-tinta-fraca">
-        {etapas.length > 0 && !concluida && <p>{textoDoRitmo(meta.ritmo)}</p>}
-        <p>{previsao(meta, today) + (resumo ? `, ${contar(resumo.naSemana, 'step')} this week` : '')}</p>
-        {!concluida && meta.fimDoPeriodo < today && (
+        {etapas.length > 0 && !concluida && <p>{paceText(goal.ritmo)}</p>}
+        <p>{previsao(goal, today) + (resumo ? `, ${contar(resumo.inWeek, 'step')} this week` : '')}</p>
+        {!concluida && goal.fimDoPeriodo < today && (
           <p className="mt-2 text-tinta">
-            This goal ended on {dataCurta(meta.fimDoPeriodo, today)}. Edit it to choose a new period, complete it, or
+            This goal ended on {dataCurta(goal.fimDoPeriodo, today)}. Edit it to choose a new period, complete it, or
             delete it.
           </p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {concluida && <Button onClick={() => reabrir(meta.id)}>Reopen goal</Button>}
+        {concluida && <Button onClick={() => reopen(goal.id)}>Reopen goal</Button>}
         {!concluida && tudoFeito && (
-          <Button variante="principal" onClick={() => concluir(meta.id)}>
+          <Button variante="principal" onClick={() => complete(goal.id)}>
             Complete goal
           </Button>
         )}
         {!concluida && !tudoFeito && (
           <>
-            <Button disabled={proximaEtapa(meta, tasks, today) === undefined} onClick={() => trazerMaisUma(meta)}>
+            <Button disabled={nextStep(goal, tasks, today) === undefined} onClick={() => trazerMaisUma(goal)}>
               One more step
             </Button>
-            {meta.ritmo !== null && (
-              <Button onClick={() => pausar(meta.id, !meta.pausada)}>{meta.pausada ? 'Resume' : 'Pause'}</Button>
+            {goal.ritmo !== null && (
+              <Button onClick={() => pause(goal.id, !goal.pausada)}>{goal.pausada ? 'Resume' : 'Pause'}</Button>
             )}
           </>
         )}
@@ -77,27 +77,27 @@ function Resumo({ meta, today }) {
   )
 }
 
-function Detalhes({ meta }) {
+function Detalhes({ goal }) {
   const { metas, editar, excluir, devolver } = useMetas()
   const { oferecerDesfazer } = useAcoesComDesfazer()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [editando, setEditando] = useState(false)
   const [editandoEtapas, setEditandoEtapas] = useState(false)
-  const semEtapas = etapasDe(meta).length === 0
+  const semEtapas = stepsOf(goal).length === 0
 
   function apagar() {
-    const index = metas.indexOf(meta)
-    oferecerDesfazer('Goal deleted', () => devolver(meta, index))
+    const index = metas.indexOf(goal)
+    oferecerDesfazer('Goal deleted', () => devolver(goal, index))
     navigate('/goals')
-    excluir(meta.id)
+    excluir(goal.id)
   }
 
   return (
     <>
       <PageHeader
         voltarPara="/goals"
-        acao={
+        action={
           !editando && (
             <Button
               variante="discreto"
@@ -111,24 +111,24 @@ function Detalhes({ meta }) {
           )
         }
       >
-        {meta.nome}
+        {goal.nome}
       </PageHeader>
 
       {editando ? (
         <FormularioDaMeta
-          meta={meta}
+          goal={goal}
           today={today}
           onSalvar={(dados) => {
-            editar(meta.id, dados)
+            editar(goal.id, dados)
             setEditando(false)
           }}
           onCancelar={() => setEditando(false)}
         />
       ) : (
-        <Resumo meta={meta} today={today} />
+        <Resumo goal={goal} today={today} />
       )}
 
-      {editandoEtapas ? <EdicaoDasEtapas meta={meta} /> : <ModulosDaMeta meta={meta} today={today} />}
+      {editandoEtapas ? <EdicaoDasEtapas goal={goal} /> : <ModulosDaMeta goal={goal} today={today} />}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variante="discreto" className="-ml-3" onClick={() => setEditandoEtapas(!editandoEtapas)}>
@@ -147,13 +147,13 @@ export default function GoalPage() {
   const { id } = useParams()
   const { metas } = useMetas()
   const navigate = useNavigate()
-  const meta = metas.find((outra) => outra.id === id)
+  const goal = metas.find((other) => other.id === id)
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        {meta ? (
-          <Detalhes key={meta.id} meta={meta} />
+        {goal ? (
+          <Detalhes key={goal.id} goal={goal} />
         ) : (
           <>
             <PageHeader voltarPara="/goals">Goal not found</PageHeader>

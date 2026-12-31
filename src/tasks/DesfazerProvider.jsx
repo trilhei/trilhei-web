@@ -3,8 +3,8 @@ import PerguntaDeRevisao from '../components/PerguntaDeRevisao'
 import { yearIfDifferent, localDay, monthAndDay, addDays } from '../lib/dates'
 import { useTimers } from '../pomodoro/usePomodoro'
 import { DesfazerContext } from './desfazerContexto'
-import { naSecao } from './planejar'
-import { opcoesDeRevisao } from './revisao'
+import { inSection } from './planning'
+import { reviewOptions } from './review'
 import { useTasks } from './TasksContext'
 
 const TEMPO_PARA_DESFAZER_MS = 8_000
@@ -51,17 +51,17 @@ export function DesfazerProvider({ children }) {
     removeTask(id)
   }
 
-  function planejar(id, secao, vizinhos) {
+  function plan(id, section, vizinhos) {
     const index = tasks.findIndex((task) => task.id === id)
     if (index === -1) return
     const task = tasks[index]
-    const adiada = naSecao(task, secao, localDay(Date.now())).dueDate !== task.dueDate
+    const adiada = inSection(task, section, localDay(Date.now())).dueDate !== task.dueDate
     if (adiada) oferecerDesfazer('Moved to tomorrow', () => unplanTask(task, index))
-    planTask(id, secao, vizinhos)
+    planTask(id, section, vizinhos)
   }
 
   const estudada = estudoConcluido === null ? undefined : getTask(estudoConcluido)
-  const revisoes = estudada?.iscompleted ? opcoesDeRevisao(estudada) : []
+  const revisoes = estudada?.iscompleted ? reviewOptions(estudada) : []
 
   function revisar(dias) {
     const id = addReview(estudada.id, dias)
@@ -75,7 +75,7 @@ export function DesfazerProvider({ children }) {
   }
 
   return (
-    <DesfazerContext.Provider value={{ excluir, planejar, oferecerDesfazer }}>
+    <DesfazerContext.Provider value={{ excluir, plan, oferecerDesfazer }}>
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-3 top-3 z-30 flex flex-col items-center gap-2">
         {aviso && (
@@ -93,7 +93,7 @@ export function DesfazerProvider({ children }) {
         {revisoes.length > 0 && (
           <PerguntaDeRevisao
             key={estudada.id}
-            opcoes={revisoes}
+            options={revisoes}
             onEscolher={revisar}
             onFechar={fecharEstudoConcluido}
           />

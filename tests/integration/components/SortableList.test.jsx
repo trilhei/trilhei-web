@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
 import SortableList from '@/components/SortableList'
 
-const itens = [
+const items = [
   { id: 'a', title: 'Primeiro' },
   { id: 'b', title: 'Segundo' },
   { id: 'c', title: 'Terceiro' },
@@ -12,7 +12,7 @@ const itens = [
 function renderLista(onMove = vi.fn()) {
   render(
     <SortableList
-      items={itens}
+      items={items}
       getLabel={(item) => item.title}
       onMove={onMove}
       renderItem={(item) => <span>{item.title}</span>}

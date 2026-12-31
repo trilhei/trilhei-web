@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { etapa, metaDeTeste } from '../../helpers/metas'
+import { step, metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
@@ -10,18 +10,16 @@ const abrir = (metas) => {
   return renderApp('/goals/calendar', { alertas })
 }
 const day = (name) => screen.getByRole('button', { name })
-const doDia = () =>
+const ofDay = () =>
   within(screen.getByRole('region', { name: /, / }))
     .getAllByRole('listitem')
     .map((item) => item.textContent)
 const teclar = (key) => fireEvent.keyDown(document.activeElement, { key })
 const metas = () => [
   metaDeTeste({
-    modulos: [
-      { id: 'x', nome: '', etapas: [etapa('a', 'JSX', '2026-12-28'), etapa('b', 'Props'), etapa('c', 'State')] },
-    ],
+    modulos: [{ id: 'x', nome: '', etapas: [step('a', 'JSX', '2026-12-28'), step('b', 'Props'), step('c', 'State')] }],
   }),
-  metaDeTeste({ id: 'n', nome: 'Docker', modulos: [{ id: 'z', nome: '', etapas: [etapa('d', 'Images')] }] }),
+  metaDeTeste({ id: 'n', nome: 'Docker', modulos: [{ id: 'z', nome: '', etapas: [step('d', 'Images')] }] }),
 ]
 
 describe('calendário das metas', () => {
@@ -37,13 +35,13 @@ describe('calendário das metas', () => {
     expect(screen.getByRole('heading', { name: 'December 2026' })).toBeInTheDocument()
     expect(day('Tue, Dec 29, 2 planned')).toHaveAttribute('aria-current', 'date')
     expect(day('Tue, Dec 29, 2 planned')).toHaveAttribute('aria-pressed', 'true')
-    expect(doDia()).toEqual(['PropsReact course, planned', 'ImagesDocker, planned'])
+    expect(ofDay()).toEqual(['PropsReact course, planned', 'ImagesDocker, planned'])
   })
 
   it('escolher outro dia lista o que foi feito nele, ou diz que não há nada', () => {
     abrir(metas())
     fireEvent.click(day('Mon, Dec 28, 1 done'))
-    expect(doDia()).toEqual(['JSXReact course, done'])
+    expect(ofDay()).toEqual(['JSXReact course, done'])
     fireEvent.click(day('Sun, Dec 27'))
     expect(screen.getByText('No steps on this day.')).toBeInTheDocument()
   })

@@ -12,13 +12,13 @@ import {
 // Os testes seguem as histórias de spec 7 (link em docs/specs/README.md). O número é o do critério de aceite
 const TERCA = new Date(2026, 11, 29, 9, 0)
 const HOJE = '2026-12-29'
-const AMANHA = '2026-12-30'
+const TOMORROW = '2026-12-30'
 const CARTAO = 'redes-roteador-olha'
 
-const registro = (dados) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 1, erros: 0, ...dados })
-const opcao = (page, grupo, nome) => page.getByRole('group', { name: grupo }).getByText(nome, { exact: true })
+const record = (dados) => ({ passo: 1, proxima: HOJE, ultima: '2026-12-26', vezes: 1, erros: 0, ...dados })
+const opcao = (page, group, nome) => page.getByRole('group', { name: group }).getByText(nome, { exact: true })
 const comecar = (page) => page.getByRole('button', { name: 'Start' }).click()
-const proximo = (page) => page.getByRole('button', { name: 'Next' }).click()
+const next = (page) => page.getByRole('button', { name: 'Next' }).click()
 const resultado = (page) => page.getByRole('status', { name: 'Result' })
 
 async function errar(page) {
@@ -28,22 +28,22 @@ async function errar(page) {
 }
 
 async function acertarTudo(page, total, formato) {
-  const vistos = []
+  const seen = []
   for (let i = 0; i < total; i += 1) {
     await expect(page.getByText(`${i} of ${total} done`)).toBeVisible()
-    vistos.push(await cartaoDaTela(page))
+    seen.push(await cartaoDaTela(page))
     await (await respostaCerta(page, formato)).click()
-    await proximo(page)
+    await next(page)
   }
   await expect(page.getByRole('heading', { name: 'Session complete' })).toBeVisible()
-  return vistos
+  return seen
 }
 
-const enviar = (page, conteudo) =>
+const enviar = (page, content) =>
   page.getByLabel('Choose file').setInputFiles({
     name: 'cards.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo)),
+    buffer: Buffer.from(typeof content === 'string' ? content : JSON.stringify(content)),
   })
 
 test.beforeEach(({ page }) => page.clock.install({ time: TERCA }))
@@ -52,7 +52,7 @@ test.describe('CARTAO-01: cartões prontos no app', () => {
   test('4: esconder um assunto o tira do catálogo e de "All topics", e mostrá-lo devolve o progresso', async ({
     page,
   }) => {
-    await salvarNoNavegador(page, { revisoes: { [CARTAO]: registro() } })
+    await salvarNoNavegador(page, { revisoes: { [CARTAO]: record() } })
     await page.goto('/review')
     await expect(page.getByRole('link', { name: /^Networks/ })).toContainText('1 to review')
     await page.getByRole('link', { name: /^Networks/ }).click()
@@ -72,17 +72,17 @@ test.describe('CARTAO-01: cartões prontos no app', () => {
     browser,
     baseURL,
   }) => {
-    const antigo = registro({ ultima: '2026-12-20' })
-    const novo = registro({ passo: 3, proxima: '2027-01-10', ultima: '2026-12-26', vezes: 4 })
-    await salvarNoNavegador(page, { revisoes: { a: novo, b: antigo } })
+    const antigo = record({ ultima: '2026-12-20' })
+    const newItem = record({ passo: 3, proxima: '2027-01-10', ultima: '2026-12-26', vezes: 4 })
+    await salvarNoNavegador(page, { revisoes: { a: newItem, b: antigo } })
     const copy = await exportarCopia(page)
 
     const contexto = await browser.newContext({ baseURL })
-    const outra = await contexto.newPage()
-    await outra.clock.install({ time: TERCA })
-    await salvarNoNavegador(outra, { revisoes: { a: antigo, b: novo } })
-    await importarCopia(outra, copy)
-    await expect.poll(() => lerDoNavegador(outra, 'revisoes')).toEqual({ a: novo, b: novo })
+    const other = await contexto.newPage()
+    await other.clock.install({ time: TERCA })
+    await salvarNoNavegador(other, { revisoes: { a: antigo, b: newItem } })
+    await importarCopia(other, copy)
+    await expect.poll(() => lerDoNavegador(other, 'revisoes')).toEqual({ a: newItem, b: newItem })
     await contexto.close()
   })
 })
@@ -95,9 +95,9 @@ test.describe('CARTAO-02: escolher a dificuldade', () => {
     await expect(page.getByText('10 cards', { exact: true })).toBeVisible()
     await opcao(page, 'Cards', 'All').click()
     await comecar(page)
-    const vistos = await acertarTudo(page, 10, 'alternativas')
-    expect(new Set(vistos.map(({ id }) => id)).size).toBe(10)
-    expect(vistos.map(({ nivel }) => nivel)).toEqual(Array(10).fill('avancado'))
+    const seen = await acertarTudo(page, 10, 'alternativas')
+    expect(new Set(seen.map(({ id }) => id)).size).toBe(10)
+    expect(seen.map(({ nivel }) => nivel)).toEqual(Array(10).fill('avancado'))
   })
 
   test('5: trocar o nível depois de responder muda a contagem e continua salvo', async ({ page }) => {
@@ -163,28 +163,28 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     await expect(motivos.getByText('Your answer')).toHaveCount(1)
     for (const { motivo } of errado.alternativas) await expect(motivos).toContainText(motivo.replaceAll('`', ''))
     expect(await lerDoNavegador(page, 'revisoes')).toEqual({
-      [errado.id]: { passo: 0, proxima: AMANHA, ultima: HOJE, vezes: 1, erros: 1 },
+      [errado.id]: { passo: 0, proxima: TOMORROW, ultima: HOJE, vezes: 1, erros: 1 },
     })
-    await proximo(page)
+    await next(page)
 
     for (let i = 1; i < total; i += 1) {
       expect((await cartaoDaTela(page)).id).not.toBe(errado.id)
       await (await respostaCerta(page, 'alternativas')).click()
-      await proximo(page)
+      await next(page)
     }
     expect((await cartaoDaTela(page)).id).toBe(errado.id)
     await (await respostaCerta(page, 'alternativas')).click()
-    await proximo(page)
+    await next(page)
 
     await expect(page.getByText(`${total - 1} of ${total} right the first time`)).toBeVisible()
     await expect(page.getByRole('list', { name: 'Worth reading again' })).toContainText(
       errado.pergunta.replaceAll('`', ''),
     )
-    expect((await lerDoNavegador(page, 'revisoes'))[errado.id]).toMatchObject({ proxima: AMANHA, vezes: 1 })
+    expect((await lerDoNavegador(page, 'revisoes'))[errado.id]).toMatchObject({ proxima: TOMORROW, vezes: 1 })
   })
 
   test('3: o cartão vencido vem antes dos novos', async ({ page }) => {
-    await salvarNoNavegador(page, { revisoes: { [CARTAO]: registro() } })
+    await salvarNoNavegador(page, { revisoes: { [CARTAO]: record() } })
     await prepararRevisao(page, { formato: 'alternativas' })
     await expect(page.getByText('30 cards, 1 to review today')).toBeVisible()
     await comecar(page)
@@ -199,7 +199,7 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     ['verdadeiro-falso', 4, 4, '2027-01-28'],
   ]) {
     test(`6 e 13: acertar em ${formato} no passo ${passo} marca a volta para ${proxima}`, async ({ page }) => {
-      await salvarNoNavegador(page, { revisoes: { [CARTAO]: registro({ passo }) } })
+      await salvarNoNavegador(page, { revisoes: { [CARTAO]: record({ passo }) } })
       await prepararRevisao(page, { formato })
       await comecar(page)
       expect((await cartaoDaTela(page)).id).toBe(CARTAO)
@@ -212,12 +212,12 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     const total = await prepararRevisao(page, { tema: 'DNS', formato: 'alternativas' })
     await comecar(page)
     await acertarTudo(page, total, 'alternativas')
-    const antes = await lerDoNavegador(page, 'revisoes')
+    const before = await lerDoNavegador(page, 'revisoes')
     await page.getByRole('button', { name: 'New session' }).click()
     await comecar(page)
     await expect(page.getByText('Practice: the review date stays the same.')).toBeVisible()
     await errar(page)
-    expect(await lerDoNavegador(page, 'revisoes')).toEqual(antes)
+    expect(await lerDoNavegador(page, 'revisoes')).toEqual(before)
   })
 
   test('12: em "True or false", de 40% a 60% das afirmações são verdadeiras', async ({ page }) => {
@@ -225,13 +225,13 @@ test.describe('CARTAO-03: sessão de revisão', () => {
     await opcao(page, 'Cards', '20').click()
     await comecar(page)
     let verdadeiras = 0
-    const vistos = new Set()
-    while (vistos.size < 20) {
-      vistos.add((await cartaoDaTela(page)).id)
+    const seen = new Set()
+    while (seen.size < 20) {
+      seen.add((await cartaoDaTela(page)).id)
       const certa = await respostaCerta(page, 'verdadeiro-falso')
       if ((await certa.textContent()) === 'True') verdadeiras += 1
       await certa.click()
-      await proximo(page)
+      await next(page)
     }
     expect(verdadeiras).toBeGreaterThanOrEqual(8)
     expect(verdadeiras).toBeLessThanOrEqual(12)
@@ -305,7 +305,7 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     page,
   }) => {
     const cartao = { id: 'meu', assunto: 'Docker', pergunta: 'Old question?', resposta: 'Yes' }
-    await salvarNoNavegador(page, { revisoes: { meu: registro({ passo: 3, proxima: '2027-01-20', ultima: HOJE }) } })
+    await salvarNoNavegador(page, { revisoes: { meu: record({ passo: 3, proxima: '2027-01-20', ultima: HOJE }) } })
     await page.goto('/cards')
     await enviar(page, { cartoes: [cartao] })
     await page.getByRole('button', { name: 'Import' }).click()
@@ -314,7 +314,7 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     const pronto = { ...cartao, id: CARTAO, pergunta: 'Replaced?' }
     await enviar(page, {
       cartoes: [{ ...cartao, pergunta: 'New question?' }, pronto],
-      revisoes: { meu: registro({ ultima: '2026-12-01' }) },
+      revisoes: { meu: record({ ultima: '2026-12-01' }) },
     })
     await expect(page.getByText('0 new, 1 changed, 0 repeated.')).toBeVisible()
     await expect(page.getByText('1 already comes with the app and stays as it is.')).toBeVisible()
@@ -343,8 +343,8 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
 
   test('6: um arquivo que não é de cartões, ou grande demais, não muda nada', async ({ page }) => {
     await page.goto('/cards')
-    for (const conteudo of ['not json', { tasks: [] }, ' '.repeat(5 * 1024 * 1024 + 1)]) {
-      await enviar(page, conteudo)
+    for (const content of ['not json', { tasks: [] }, ' '.repeat(5 * 1024 * 1024 + 1)]) {
+      await enviar(page, content)
       await expect(page.getByText(/This file has no cards|larger than 5 MB/)).toBeVisible()
       await expect(page.getByRole('button', { name: 'Import' })).toHaveCount(0)
     }
@@ -356,11 +356,11 @@ test.describe('CARTAO-05: trazer os próprios cartões', () => {
     await enviar(page, { cartoes: [{ id: 'x', assunto: 'English', pergunta: 'Build?', resposta: 'Construir' }] })
     await page.getByRole('button', { name: 'Import' }).click()
     await expect(page.getByText('Cards imported.')).toBeVisible()
-    const antes = await lerDoNavegador(page, 'cartoes')
+    const before = await lerDoNavegador(page, 'cartoes')
     const copy = await exportarCopia(page)
     await page.evaluate(() => localStorage.clear())
     await importarCopia(page, copy)
-    await expect.poll(() => lerDoNavegador(page, 'cartoes')).toEqual(antes)
+    await expect.poll(() => lerDoNavegador(page, 'cartoes')).toEqual(before)
   })
 
   test('código dentro de um cartão aparece como texto e não executa', async ({ page }) => {

@@ -12,21 +12,21 @@ import { NOMES_DOS_NIVEIS, contarCartoes } from './rotulos'
 
 const TODOS = ''
 const NIVEIS = [
-  { value: TODOS, rotulo: 'For you' },
-  ...Object.entries(NOMES_DOS_NIVEIS).map(([value, rotulo]) => ({ value, rotulo })),
+  { value: TODOS, label: 'For you' },
+  ...Object.entries(NOMES_DOS_NIVEIS).map(([value, label]) => ({ value, label })),
 ]
 const FORMATOS = [
-  { value: 'flashcards', rotulo: 'Flashcards' },
-  { value: 'alternativas', rotulo: 'Multiple choice' },
-  { value: 'verdadeiro-falso', rotulo: 'True or false' },
+  { value: 'flashcards', label: 'Flashcards' },
+  { value: 'alternativas', label: 'Multiple choice' },
+  { value: 'verdadeiro-falso', label: 'True or false' },
 ]
 const QUANTIDADES = [
-  ...[10, 20, 30].map((value) => ({ value, rotulo: value, descricao: `${value} cards` })),
-  { value: 0, rotulo: 'All', descricao: 'All cards' },
+  ...[10, 20, 30].map((value) => ({ value, label: value, description: `${value} cards` })),
+  { value: 0, label: 'All', description: 'All cards' },
 ]
 const TEMPO = [
-  { value: 'off', rotulo: 'Off' },
-  { value: 'on', rotulo: 'On' },
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: 'On' },
 ]
 
 function Temas({ cartoes, value, onChange }) {
@@ -101,11 +101,11 @@ export default function InicioDaRevisao({
   const { nivel, quantidade, tempo, niveis } = preferencias
   const doAssunto = cartoes.filter((cartao) => cartao.assunto === assunto)
 
-  const escolhidos = filtrar(cartoes, { ...preferencias, assunto, tema })
-  const semUso = (value) => escolhidos.length > 0 && !escolhidos.some((cartao) => serveEm(value, cartao))
+  const chosenItems = filtrar(cartoes, { ...preferencias, assunto, tema })
+  const semUso = (value) => chosenItems.length > 0 && !chosenItems.some((cartao) => serveEm(value, cartao))
   const formato = semUso(preferencias.formato) ? 'flashcards' : preferencias.formato
-  const daSessao = escolhidos.filter((cartao) => serveEm(formato, cartao))
-  const deFora = escolhidos.filter((cartao) => !serveEm(formato, cartao))
+  const daSessao = chosenItems.filter((cartao) => serveEm(formato, cartao))
+  const deFora = chosenItems.filter((cartao) => !serveEm(formato, cartao))
   const abertasFora = deFora.filter(({ tipo }) => tipo === 'aberta').length
   const semAfirmacoes = deFora.length - abertasFora
   const paraHoje = daSessao.filter(({ id }) => situacao(revisoes[id], today) === 'vencido').length
@@ -141,32 +141,32 @@ export default function InicioDaRevisao({
         ajuda={nivel === null && ajudaDoNivel()}
         nome="nivel"
         disposicao="grid grid-cols-2 sm:grid-cols-4"
-        opcoes={NIVEIS}
+        options={NIVEIS}
         value={nivel ?? TODOS}
-        onChange={(novo) => onMudar({ nivel: novo || null })}
+        onChange={(newItem) => onMudar({ nivel: newItem || null })}
       />
       <Opcoes
         titulo="Format"
         nome="formato"
         disposicao="grid grid-cols-3"
-        opcoes={FORMATOS.map((opcao) => ({ ...opcao, desligada: semUso(opcao.value) }))}
+        options={FORMATOS.map((opcao) => ({ ...opcao, desligada: semUso(opcao.value) }))}
         value={formato}
-        onChange={(novo) => onMudar({ formato: novo })}
+        onChange={(newItem) => onMudar({ formato: newItem })}
       />
       <Opcoes
         titulo="Cards"
         nome="quantidade"
-        opcoes={QUANTIDADES}
+        options={QUANTIDADES}
         value={quantidade}
-        onChange={(novo) => onMudar({ quantidade: novo })}
+        onChange={(newItem) => onMudar({ quantidade: newItem })}
       />
       <Opcoes
         titulo="Time limit"
         ajuda={tempo && `${segundosPorCartao(formato)} seconds per card`}
         nome="tempo"
-        opcoes={TEMPO}
+        options={TEMPO}
         value={tempo ? 'on' : 'off'}
-        onChange={(novo) => onMudar({ tempo: novo === 'on' })}
+        onChange={(newItem) => onMudar({ tempo: newItem === 'on' })}
       />
 
       <div aria-live="polite" className="text-sm text-tinta-fraca">
@@ -193,7 +193,7 @@ export default function InicioDaRevisao({
         variante="foco"
         className="w-full"
         disabled={daSessao.length === 0}
-        onClick={() => onComecar({ cartoes: escolhidos, formato })}
+        onClick={() => onComecar({ cartoes: chosenItems, formato })}
       >
         Start
       </Button>

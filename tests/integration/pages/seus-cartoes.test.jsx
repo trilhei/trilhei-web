@@ -26,13 +26,13 @@ const ARQUIVO = {
   revisoes: { a: { passo: 2, proxima: '2099-01-05', ultima: '2026-12-29', vezes: 2, erros: 0 } },
 }
 
-async function escolher(conteudo, nome = 'cards.json') {
-  const texto = typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo)
+async function escolher(content, nome = 'cards.json') {
+  const texto = typeof content === 'string' ? content : JSON.stringify(content)
   await userEvent.upload(screen.getByLabelText('Choose file'), new File([texto], nome, { type: 'application/json' }))
 }
 
-async function importar(conteudo) {
-  await escolher(conteudo)
+async function importar(content) {
+  await escolher(content)
   await userEvent.click(await screen.findByRole('button', { name: 'Import' }))
 }
 
@@ -65,12 +65,12 @@ describe('seus cartões', () => {
   })
 
   it('o progresso mais recente do aparelho não é trocado', async () => {
-    const atual = { passo: 5, proxima: '2099-02-01', ultima: '2026-12-30', vezes: 9, erros: 0 }
-    localStorage.setItem('revisoes', JSON.stringify({ a: atual }))
+    const current = { passo: 5, proxima: '2099-02-01', ultima: '2026-12-30', vezes: 9, erros: 0 }
+    localStorage.setItem('revisoes', JSON.stringify({ a: current }))
     renderApp('/cards')
     await importar(ARQUIVO)
     await screen.findByText('Cards imported.')
-    expect(ler('revisoes').a).toEqual(atual)
+    expect(ler('revisoes').a).toEqual(current)
   })
 
   it('recusa um arquivo que não é de cartões ou grande demais', async () => {
@@ -84,10 +84,10 @@ describe('seus cartões', () => {
 
   it('sem espaço, avisa e não muda nada', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const gravar = Storage.prototype.setItem
+    const write = Storage.prototype.setItem
     const espiao = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
       if (key === 'cartoes') throw new Error('QuotaExceeded')
-      gravar.call(this, key, value)
+      write.call(this, key, value)
     })
     renderApp('/cards')
     await importar(ARQUIVO)

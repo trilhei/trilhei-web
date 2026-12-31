@@ -19,7 +19,7 @@ self.addEventListener('activate', (evento) => {
 })
 
 self.addEventListener('message', (evento) => {
-  if (evento.data === 'atualizar') self.skipWaiting()
+  if (evento.data === 'update') self.skipWaiting()
 })
 
 self.addEventListener('notificationclick', (evento) => {

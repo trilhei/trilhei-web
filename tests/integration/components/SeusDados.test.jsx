@@ -2,14 +2,14 @@ import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { criarCopia } from '@/backup/backup'
-import { criarFoco } from '@/focos/focos'
+import { createFocus } from '@/focuses/focuses'
 import { metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 
 const NOW = '2026-12-23T12:00:00.000Z'
 const ler = (key) => JSON.parse(localStorage.getItem(key))
 const titulos = () => ler('tasks').map((t) => t.title)
-const foco = criarFoco({ minutos: 10, taskId: 'b', title: 'Nova', instante: Date.parse(NOW) })
+const foco = createFocus({ minutos: 10, taskId: 'b', title: 'Nova', instant: Date.parse(NOW) })
 const botao = (name) => screen.getByRole('button', { name })
 const doArquivo = [
   { id: 'a', title: 'Do arquivo' },
@@ -42,9 +42,9 @@ describe('Seus dados', () => {
     fireEvent.click(botao('Export'))
     expect(clique).toHaveBeenCalledTimes(1)
     expect(clique.mock.contexts[0].download).toMatch(/^tasks-\d{4}-\d\d-\d\d\.json$/)
-    const conteudo = JSON.parse(await blob.text())
-    expect(conteudo.tasks.map((t) => t.title)).toEqual(['Minha'])
-    expect(conteudo.focos).toEqual([foco])
+    const content = JSON.parse(await blob.text())
+    expect(content.tasks.map((t) => t.title)).toEqual(['Minha'])
+    expect(content.focos).toEqual([foco])
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x')
   })
 
@@ -130,50 +130,50 @@ describe('Seus dados', () => {
   })
 
   describe('metas', () => {
-    const meta = (id, nome) => metaDeTeste({ id, nome, ritmo: null })
+    const goal = (id, nome) => metaDeTeste({ id, nome, ritmo: null })
     const nomes = () => ler('metas').map(({ nome }) => nome)
     const comMetas = (metas) => arquivo(criarCopia({ tasks: doArquivo, focos: [], metas, nowIso: NOW }))
-    beforeEach(() => localStorage.setItem('metas', JSON.stringify([meta('m', 'Mine')])))
+    beforeEach(() => localStorage.setItem('metas', JSON.stringify([goal('m', 'Mine')])))
 
     it('Merge mantém a que já existe e acrescenta as novas', async () => {
-      await escolher(comMetas([meta('m', 'From file'), meta('n', 'New')]))
+      await escolher(comMetas([goal('m', 'From file'), goal('n', 'New')]))
       expect(await screen.findByText(/It also has 2 goals\./)).toBeInTheDocument()
       await userEvent.click(botao('Merge'))
       expect(nomes()).toEqual(['Mine', 'New'])
     })
 
     it('Replace troca as metas e guarda as anteriores', async () => {
-      await escolher(comMetas([meta('n', 'New')]))
+      await escolher(comMetas([goal('n', 'New')]))
       await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
       await userEvent.click(botao('Yes, replace all'))
       expect(nomes()).toEqual(['New'])
       expect(ler('metas_backup').map(({ nome }) => nome)).toEqual(['Mine'])
     })
 
-    it.each(['Merge', 'Replace'])('a trilha da meta e o conceito da etapa voltam iguais, em %s', async (modo) => {
+    it.each(['Merge', 'Replace'])('a trilha da meta e o conceito da etapa voltam iguais, em %s', async (mode) => {
       const etapas = [{ id: 'e', titulo: 'Memória', feitaEm: null, conceitoId: 'so-memoria' }]
-      const daTrilha = { ...meta('n', 'Path'), trilhaId: 'concorrencia', modulos: [{ id: 'z', nome: '', etapas }] }
+      const daTrilha = { ...goal('n', 'Path'), trilhaId: 'concorrencia', modulos: [{ id: 'z', nome: '', etapas }] }
       await escolher(comMetas([daTrilha]))
-      await userEvent.click(await screen.findByRole('button', { name: modo }))
-      if (modo === 'Replace') await userEvent.click(botao('Yes, replace all'))
+      await userEvent.click(await screen.findByRole('button', { name: mode }))
+      if (mode === 'Replace') await userEvent.click(botao('Yes, replace all'))
       expect(ler('metas').at(-1)).toMatchObject(daTrilha)
     })
 
-    it.each(['Merge', 'Replace'])('uma cópia antiga mantém as metas, em %s', async (modo) => {
+    it.each(['Merge', 'Replace'])('uma cópia antiga mantém as metas, em %s', async (mode) => {
       await escolher(arquivo())
-      await userEvent.click(await screen.findByRole('button', { name: modo }))
-      if (modo === 'Replace') await userEvent.click(botao('Yes, replace all'))
+      await userEvent.click(await screen.findByRole('button', { name: mode }))
+      if (mode === 'Replace') await userEvent.click(botao('Yes, replace all'))
       expect(nomes()).toEqual(['Mine'])
     })
   })
 
   describe('revisão de cartões', () => {
-    const registro = (ultima, passo) => ({ passo, proxima: '2027-01-10', ultima, vezes: 1, erros: 0 })
+    const record = (ultima, passo) => ({ passo, proxima: '2027-01-10', ultima, vezes: 1, erros: 0 })
     const comRevisoes = (extra) => arquivo(criarCopia({ tasks: doArquivo, focos: [], nowIso: NOW, ...extra }))
 
     it('Exportar leva o progresso, sem o texto dos cartões', async () => {
       const resposta = { cartao: 'd01', em: NOW, certo: true, formato: 'flashcards', dias: null, ms: 4000 }
-      localStorage.setItem('revisoes', JSON.stringify({ d01: registro('2026-12-23', 1) }))
+      localStorage.setItem('revisoes', JSON.stringify({ d01: record('2026-12-23', 1) }))
       localStorage.setItem('respostas', JSON.stringify([resposta]))
       let blob
       URL.createObjectURL = vi.fn((b) => ((blob = b), 'blob:x'))
@@ -182,17 +182,17 @@ describe('Seus dados', () => {
       renderApp('/')
       fireEvent.click(botao('Settings'))
       fireEvent.click(botao('Export'))
-      const conteudo = JSON.parse(await blob.text())
-      expect(conteudo.revisoes).toEqual({ d01: registro('2026-12-23', 1) })
-      expect(conteudo.respostas).toEqual([resposta])
-      expect(JSON.stringify(conteudo)).not.toContain('alternativas')
+      const content = JSON.parse(await blob.text())
+      expect(content.revisoes).toEqual({ d01: record('2026-12-23', 1) })
+      expect(content.respostas).toEqual([resposta])
+      expect(JSON.stringify(content)).not.toContain('alternativas')
     })
 
-    it.each(['juntar', 'substituir'])('ao %s, fica a revisão mais recente de cada cartão', async (modo) => {
-      localStorage.setItem('revisoes', JSON.stringify({ a: registro('2026-12-20', 1), b: registro('2026-12-28', 1) }))
-      await escolher(comRevisoes({ revisoes: { a: registro('2026-12-25', 3), b: registro('2026-12-01', 3) } }))
+    it.each(['merge', 'replace'])('ao %s, fica a revisão mais recente de cada cartão', async (mode) => {
+      localStorage.setItem('revisoes', JSON.stringify({ a: record('2026-12-20', 1), b: record('2026-12-28', 1) }))
+      await escolher(comRevisoes({ revisoes: { a: record('2026-12-25', 3), b: record('2026-12-01', 3) } }))
       expect(await screen.findByText(/It also has 2 reviewed cards\./)).toBeInTheDocument()
-      if (modo === 'juntar') await userEvent.click(botao('Merge'))
+      if (mode === 'merge') await userEvent.click(botao('Merge'))
       else {
         await userEvent.click(botao('Replace'))
         await userEvent.click(botao('Yes, replace all'))
@@ -200,28 +200,28 @@ describe('Seus dados', () => {
       expect(ler('revisoes')).toMatchObject({ a: { passo: 3 }, b: { passo: 1 } })
     })
 
-    it.each(['juntar', 'substituir'])('ao %s, o histórico de respostas se soma, sem repetir', async (modo) => {
+    it.each(['merge', 'replace'])('ao %s, o histórico de respostas se soma, sem repetir', async (mode) => {
       const now = new Date().toISOString()
       const resposta = (cartao) => ({ cartao, em: now, certo: true, formato: 'flashcards', dias: null, ms: 4000 })
       localStorage.setItem('respostas', JSON.stringify([resposta('a'), resposta('b')]))
       await escolher(comRevisoes({ respostas: [resposta('b'), resposta('c')] }))
-      await userEvent.click(await screen.findByRole('button', { name: modo === 'juntar' ? 'Merge' : 'Replace' }))
-      if (modo === 'substituir') await userEvent.click(botao('Yes, replace all'))
+      await userEvent.click(await screen.findByRole('button', { name: mode === 'merge' ? 'Merge' : 'Replace' }))
+      if (mode === 'replace') await userEvent.click(botao('Yes, replace all'))
       expect(ler('respostas')).toEqual([resposta('a'), resposta('b'), resposta('c')])
     })
 
     it('uma cópia antiga não apaga o progresso', async () => {
       localStorage.setItem('respostas', '[]')
-      localStorage.setItem('revisoes', JSON.stringify({ a: registro('2026-12-20', 1) }))
+      localStorage.setItem('revisoes', JSON.stringify({ a: record('2026-12-20', 1) }))
       await escolher(arquivo())
       await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
-      expect(ler('revisoes')).toEqual({ a: registro('2026-12-20', 1) })
+      expect(ler('revisoes')).toEqual({ a: record('2026-12-20', 1) })
       expect(ler('revisao_preferencias')).toBeNull()
       expect(ler('respostas')).toEqual([])
     })
 
     it('se o progresso não couber, avisa', async () => {
-      await escolher(comRevisoes({ revisoes: { a: registro('2026-12-25', 3) } }))
+      await escolher(comRevisoes({ revisoes: { a: record('2026-12-25', 3) } }))
       vi.spyOn(console, 'error').mockImplementation(() => {})
       const original = Storage.prototype.setItem
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {

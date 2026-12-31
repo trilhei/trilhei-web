@@ -13,7 +13,7 @@ import TitleEditor from '../components/TitleEditor'
 import { FOLHA } from '../components/folha'
 import { conceitoPorId, enderecoDoConceito } from '../cards/trilhas'
 import { formatCreatedAt } from '../lib/dates'
-import { etapaDaTarefa, metaDaEtapa } from '../metas/ligacao'
+import { stepOfTask, goalOfStep } from '../goals/taskLink'
 import { useMetas } from '../metas/metasContexto'
 import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
 import { useTasks } from '../tasks/TasksContext'
@@ -40,8 +40,8 @@ function Detalhes({ task }) {
   const { metas } = useMetas()
   const [editando, setEditando] = useState(false)
 
-  const conceito = conceitoPorId(etapaDaTarefa(metas, task.stepId)?.conceitoId)
-  const estudar = () => navigate(enderecoDoConceito(conceito, metaDaEtapa(metas, task.stepId).trilhaId))
+  const conceito = conceitoPorId(stepOfTask(metas, task.stepId)?.conceitoId)
+  const estudar = () => navigate(enderecoDoConceito(conceito, goalOfStep(metas, task.stepId).trilhaId))
 
   function excluir() {
     navigate('/')
@@ -51,7 +51,7 @@ function Detalhes({ task }) {
   return (
     <>
       <PageHeader
-        acao={
+        action={
           !editando && (
             <Button
               variante="discreto"

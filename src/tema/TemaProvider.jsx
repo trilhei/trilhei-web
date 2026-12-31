@@ -7,9 +7,9 @@ export function TemaProvider({ storage = window.localStorage, children }) {
   const [tema, setTema] = useState(() => carregarTema(storage))
 
   const mudarTema = useCallback(
-    (novo) => {
-      setTema(novo)
-      salvarTema(storage, novo)
+    (newItem) => {
+      setTema(newItem)
+      salvarTema(storage, newItem)
     },
     [storage],
   )

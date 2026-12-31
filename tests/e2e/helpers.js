@@ -51,39 +51,39 @@ export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } 
   await alca.scrollIntoViewIfNeeded()
   const from = await alca.boundingBox()
   const para = await destino.boundingBox()
-  const inicio = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
-  const fim = { x: para.x + para.width / 2, y: para.y + para.height / 2 }
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
+  const end = { x: para.x + para.width / 2, y: para.y + para.height / 2 }
   const alvo = await alca.elementHandle()
 
-  const tocar = (tipo, ponto) =>
+  const play = (tipo, ponto) =>
     page.evaluate(
       ({ el, tipo, x, y }) => {
         // O Safari do Linux não deixa criar um Touch, então as listas entram prontas no evento
-        const toque = { identifier: 1, target: el, clientX: x, clientY: y }
-        const ativos = tipo === 'touchend' ? [] : [toque]
-        const evento = new TouchEvent(tipo, { bubbles: true, cancelable: true })
-        for (const [lista, value] of Object.entries({
+        const touch = { identifier: 1, target: el, clientX: x, clientY: y }
+        const ativos = tipo === 'touchend' ? [] : [touch]
+        const touchEvent = new TouchEvent(tipo, { bubbles: true, cancelable: true })
+        for (const [list, value] of Object.entries({
           touches: ativos,
           targetTouches: ativos,
-          changedTouches: [toque],
+          changedTouches: [touch],
         })) {
-          Object.defineProperty(evento, lista, { value })
+          Object.defineProperty(touchEvent, list, { value })
         }
-        el.dispatchEvent(evento)
+        el.dispatchEvent(touchEvent)
       },
       { el: alvo, tipo, ...ponto },
     )
 
-  await tocar('touchstart', inicio)
+  await play('touchstart', start)
   await page.waitForTimeout(segurarMs)
   const passos = 12
   for (let i = 1; i <= passos; i += 1) {
-    await tocar('touchmove', {
-      x: inicio.x + ((fim.x - inicio.x) * i) / passos,
-      y: inicio.y + ((fim.y - inicio.y) * i) / passos,
+    await play('touchmove', {
+      x: start.x + ((end.x - start.x) * i) / passos,
+      y: start.y + ((end.y - start.y) * i) / passos,
     })
   }
-  await tocar('touchend', fim)
+  await play('touchend', end)
 }
 
 export async function prepararRevisao(page, { tema = '', formato }) {
@@ -115,8 +115,8 @@ export async function respostaCerta(page, formato) {
 
 export async function salvarNoNavegador(page, dados) {
   await page.goto('/')
-  await page.evaluate((itens) => {
-    for (const [key, value] of Object.entries(itens)) localStorage.setItem(key, JSON.stringify(value))
+  await page.evaluate((items) => {
+    for (const [key, value] of Object.entries(items)) localStorage.setItem(key, JSON.stringify(value))
   }, dados)
 }
 

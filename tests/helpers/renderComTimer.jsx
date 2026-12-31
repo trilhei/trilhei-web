@@ -4,10 +4,10 @@ import { PomodoroProvider } from '@/pomodoro/PomodoroProvider'
 import { SomProvider } from '@/sons/SomProvider'
 import { TasksProvider, useTasks } from '@/tasks/TasksContext'
 
-export function renderComTimer(Componente, tarefa, alertas) {
+export function renderComTimer(Componente, task, alertas) {
   localStorage.clear()
-  localStorage.setItem('tasks', JSON.stringify([tarefa]))
-  const ComTarefa = () => <Componente task={useTasks().getTask(tarefa.id)} />
+  localStorage.setItem('tasks', JSON.stringify([task]))
+  const ComTarefa = () => <Componente task={useTasks().getTask(task.id)} />
   return render(
     <StrictMode>
       <TasksProvider>

@@ -17,10 +17,10 @@ describe('escolha de cores', () => {
     renderApp('/')
     expect(doApp()).toBe('padrao')
     await abrirEngrenagem()
-    const opcoes = cores().getAllByRole('radio')
-    expect(opcoes.map((opcao) => opcao.closest('label').textContent)).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
+    const options = cores().getAllByRole('radio')
+    expect(options.map((opcao) => opcao.closest('label').textContent)).toEqual(['Gray', 'Light', 'Dark', 'Dracula'])
     expect(cores().getByRole('radio', { name: 'Gray' })).toBeChecked()
-    const amostras = opcoes.map((opcao) => opcao.closest('label').querySelector('[data-tema]').dataset.tema)
+    const amostras = options.map((opcao) => opcao.closest('label').querySelector('[data-tema]').dataset.tema)
     expect(amostras).toEqual(['padrao', 'claro', 'escuro', 'dracula'])
   })
 

@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { criarCopia, lerCopia, nomeDoArquivo, LIMITE_BYTES } from '@/backup/backup'
 import { PREFERENCIAS_PADRAO, normalizarCartoes } from '@/cards/storage'
-import { criarFoco } from '@/focos/focos'
-import { normalizarMetas } from '@/metas/model'
-import { criarTarefa } from '@/tasks/model'
+import { createFocus } from '@/focuses/focuses'
+import { normalizeGoals } from '@/goals/model'
+import { createTask } from '@/tasks/model'
 import { metaDeTeste } from '../../helpers/metas'
 
 const NOW = '2026-12-23T12:00:00.000Z'
 const tasks = [
-  { ...criarTarefa('Um', 'desc', NOW, 'a'), priority: 'alta', pomodorosDone: 3 },
-  criarTarefa('Dois', '', NOW, 'b'),
+  { ...createTask('Um', 'desc', NOW, 'a'), priority: 'alta', pomodorosDone: 3 },
+  createTask('Dois', '', NOW, 'b'),
 ]
-const focos = [criarFoco({ minutos: 10, taskId: 'a', title: 'Um', instante: Date.parse(NOW) })]
+const focos = [createFocus({ minutos: 10, taskId: 'a', title: 'Um', instant: Date.parse(NOW) })]
 const copy = () => criarCopia({ tasks, focos, nowIso: NOW })
 
 describe('cópia das tarefas', () => {
@@ -38,8 +38,8 @@ describe('cópia das tarefas', () => {
       JSON.stringify({ app: 'gerenciador-de-tarefas', versao: 2, tasks: [] }),
       'This file is from a newer version of the app.',
     ],
-  ])('recusa %s com uma mensagem clara', (_, texto, mensagem) => {
-    expect(() => lerCopia(texto, NOW)).toThrow(mensagem)
+  ])('recusa %s com uma mensagem clara', (_, texto, message) => {
+    expect(() => lerCopia(texto, NOW)).toThrow(message)
   })
 
   it('o limite é de 5 MB', () => {
@@ -54,7 +54,7 @@ describe('cópia das tarefas', () => {
       focos: 'nada',
     })
     const r = lerCopia(texto, NOW)
-    expect(r.tasks).toEqual([criarTarefa('X', '', NOW, 'x')])
+    expect(r.tasks).toEqual([createTask('X', '', NOW, 'x')])
     expect(r.focos).toEqual([])
   })
 
@@ -69,7 +69,7 @@ describe('cópia das tarefas', () => {
   it('leva as metas, valida o que veio, e uma cópia antiga diz que não as tem', () => {
     const { modulos } = metaDeTeste()
     modulos[0].etapas[0].conceitoId = 'so-memoria'
-    const metas = normalizarMetas([metaDeTeste({ trilhaId: 'concorrencia', modulos })])
+    const metas = normalizeGoals([metaDeTeste({ trilhaId: 'concorrencia', modulos })])
     expect([metas[0].trilhaId, metas[0].modulos[0].etapas[0].conceitoId]).toEqual(['concorrencia', 'so-memoria'])
     expect(lerCopia(criarCopia({ tasks, focos, metas, nowIso: NOW }), NOW).metas).toEqual(metas)
     expect(lerCopia(criarCopia({ tasks, focos, metas: [5], nowIso: NOW }), NOW).metas).toEqual([])

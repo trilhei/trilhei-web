@@ -4,10 +4,10 @@ import EmAndamento from '../components/EmAndamento'
 import BarraDoApp from '../components/BarraDoApp'
 import Title from '../components/Title'
 import { useCartoesDoDia } from '../cards/useCartoesDoDia'
-import { REVISAO } from '../focos/revisao'
+import { REVIEW } from '../focuses/reviewFocus'
 import { useNow } from '../hooks/useNow'
 import { weekdayAndDate, localDay } from '../lib/dates'
-import { metaDaEtapa } from '../metas/ligacao'
+import { goalOfStep } from '../goals/taskLink'
 import { useMetas } from '../metas/metasContexto'
 import { timerDe } from '../pomodoro/timers'
 import { useTimers } from '../pomodoro/usePomodoro'
@@ -16,11 +16,11 @@ import { useTasks } from '../tasks/TasksContext'
 
 function HomePage() {
   const { tasks, getTask, addTask, toggleTask } = useTasks()
-  const { planejar } = useAcoesComDesfazer()
+  const { plan } = useAcoesComDesfazer()
   const { timers } = useTimers()
   const { metas } = useMetas()
   const today = localDay(useNow())
-  const emAndamento = timers.ativa === REVISAO.id ? REVISAO : getTask(timers.ativa)
+  const emAndamento = timers.ativa === REVIEW.id ? REVIEW : getTask(timers.ativa)
   const paraRevisar = useCartoesDoDia(today)
 
   function andamentoDe(id) {
@@ -42,9 +42,9 @@ function HomePage() {
           tasks={tasks}
           paraRevisar={paraRevisar}
           andamentoDe={andamentoDe}
-          metaDe={({ stepId }) => metaDaEtapa(metas, stepId)?.nome}
+          metaDe={({ stepId }) => goalOfStep(metas, stepId)?.nome}
           onTaskClick={toggleTask}
-          onPlan={planejar}
+          onPlan={plan}
         />
       </div>
       {emAndamento && <EmAndamento task={emAndamento} />}

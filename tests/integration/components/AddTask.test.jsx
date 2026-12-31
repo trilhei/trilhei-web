@@ -5,10 +5,10 @@ import { renderApp } from '../../helpers/renderApp'
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
 const prazo = () => screen.getByLabelText('Due date')
 const repeticao = () => screen.queryByLabelText('Repeat')
-const mudar = (campo, value) => fireEvent.change(campo, { target: { value } })
+const change = (campo, value) => fireEvent.change(campo, { target: { value } })
 
 function adicionar(titulo) {
-  mudar(screen.getByLabelText('Task title'), titulo)
+  change(screen.getByLabelText('Task title'), titulo)
   fireEvent.submit(screen.getByLabelText('Task title').closest('form'))
 }
 
@@ -31,9 +31,9 @@ describe('formulário da tarefa nova', () => {
   })
 
   it('usa os valores escolhidos e depois volta aos padrões', () => {
-    mudar(prazo(), '2027-01-08')
+    change(prazo(), '2027-01-08')
     expect(screen.getByText('Due Jan 8, 2027')).toBeInTheDocument()
-    mudar(repeticao(), 'mensal')
+    change(repeticao(), 'mensal')
     adicionar('Split the bills')
     expect(salvas()).toMatchObject([{ dueDate: '2027-01-08', repeat: 'mensal', repeatDay: 8 }])
     expect(prazo()).toHaveValue('2026-12-23')
@@ -41,7 +41,7 @@ describe('formulário da tarefa nova', () => {
   })
 
   it('"Don\'t repeat" cria uma tarefa que não volta', () => {
-    mudar(repeticao(), '')
+    change(repeticao(), '')
     adicionar('Buy a keyboard')
     expect(salvas()).toMatchObject([{ dueDate: '2026-12-23', repeat: null }])
     fireEvent.click(screen.getByRole('button', { name: 'Done: Buy a keyboard' }))
@@ -49,7 +49,7 @@ describe('formulário da tarefa nova', () => {
   })
 
   it('sem prazo, esconde a repetição e a tarefa vai para Later', () => {
-    mudar(prazo(), '')
+    change(prazo(), '')
     expect(screen.getByText('No due date')).toBeInTheDocument()
     expect(repeticao()).toBeNull()
     adicionar('Someday')
@@ -59,7 +59,7 @@ describe('formulário da tarefa nova', () => {
   })
 
   it('um prazo que já passou cria a tarefa em Today, atrasada', () => {
-    mudar(prazo(), '2026-12-20')
+    change(prazo(), '2026-12-20')
     adicionar('Late')
     expect(screen.getByRole('region', { name: 'Today' })).toHaveTextContent('Overdue')
   })
@@ -68,7 +68,7 @@ describe('formulário da tarefa nova', () => {
     vi.setSystemTime(new Date(2026, 11, 23, 23, 59, 30))
     act(() => vi.advanceTimersByTime(60_000))
     expect(prazo()).toHaveValue('2026-12-24')
-    mudar(prazo(), '2026-12-30')
+    change(prazo(), '2026-12-30')
     vi.setSystemTime(new Date(2026, 11, 24, 23, 59, 30))
     act(() => vi.advanceTimersByTime(60_000))
     expect(prazo()).toHaveValue('2026-12-30')

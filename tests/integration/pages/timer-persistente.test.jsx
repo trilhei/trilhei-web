@@ -70,7 +70,7 @@ describe('timer persistente', () => {
     await irPara(router, '/')
     passar(25 * MIN + 1_000)
     expect(tarefas().map((t) => t.pomodorosDone)).toEqual([1, 0])
-    expect(alertas.avisar).toHaveBeenCalledTimes(1)
+    expect(alertas.notify).toHaveBeenCalledTimes(1)
   })
 
   it('reabrir horas depois do fim do foco conta 1 pomodoro só, sem aviso, e a pausa espera', () => {
@@ -82,7 +82,7 @@ describe('timer persistente', () => {
     expect(tarefas()[0].pomodorosDone).toBe(1)
     expect(screen.getByText('Ready for a short break')).toBeInTheDocument()
     expect(tempo()).toBe('05:00')
-    expect(alertas.avisar).not.toHaveBeenCalled()
+    expect(alertas.notify).not.toHaveBeenCalled()
   })
 
   it('iniciar B pausa A onde ela estava', async () => {
@@ -100,7 +100,7 @@ describe('timer persistente', () => {
   })
 
   it.each([
-    ['concluir', '/', 'Done: Tarefa A'],
+    ['complete', '/', 'Done: Tarefa A'],
     ['excluir', '/task/a', 'Delete task'],
   ])('%s a tarefa encerra o timer dela', async (_, tela, nome) => {
     const { router } = renderApp('/task/a', { alertas })
@@ -110,7 +110,7 @@ describe('timer persistente', () => {
     passar(26 * MIN)
     expect(JSON.parse(localStorage.getItem('pomodoro'))).toEqual({ ativa: null, porTarefa: {} })
     expect(tarefas().every((t) => t.pomodorosDone === 0)).toBe(true)
-    expect(alertas.avisar).not.toHaveBeenCalled()
+    expect(alertas.notify).not.toHaveBeenCalled()
   })
 
   it('timer salvo corrompido é ignorado e as tarefas ficam intactas', () => {

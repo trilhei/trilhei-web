@@ -3,8 +3,8 @@ import { CalendarIcon } from 'lucide-react'
 import Button from './Button'
 import { FOLHA } from './folha'
 import { localDay } from '../lib/dates'
-import { LIMITES } from '../tasks/model'
-import { REPETICOES, textoDoPrazo } from '../tasks/prazo'
+import { LIMITS } from '../tasks/model'
+import { REPETITIONS, dueText } from '../tasks/dueDate'
 
 const HOJE = 'today'
 const REPETICAO_PADRAO = 'diaria'
@@ -54,7 +54,7 @@ function AddTask({ today, onTaskSubmit }) {
           type="text"
           placeholder="Add a task"
           aria-label="Task title"
-          maxLength={LIMITES.titulo}
+          maxLength={LIMITS.titulo}
           value={title}
           onChange={(event) => {
             setTitle(event.target.value)
@@ -74,7 +74,7 @@ function AddTask({ today, onTaskSubmit }) {
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className={`${campo} relative`}>
           <CalendarIcon className="h-4 w-4 text-tinta-fraca" aria-hidden="true" />
-          <span aria-hidden="true">{dueDate ? textoDoPrazo(dueDate, today) : 'No due date'}</span>
+          <span aria-hidden="true">{dueDate ? dueText(dueDate, today) : 'No due date'}</span>
           <input
             type="date"
             aria-label="Due date"
@@ -92,9 +92,9 @@ function AddTask({ today, onTaskSubmit }) {
             onChange={(event) => setRepeat(event.target.value)}
             className={`${campo} cursor-pointer border-r-8 border-transparent`}
           >
-            {Object.entries(REPETICOES).map(([value, rotulo]) => (
+            {Object.entries(REPETITIONS).map(([value, label]) => (
               <option key={value} value={value}>
-                {rotulo}
+                {label}
               </option>
             ))}
             <option value="">Don't repeat</option>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { FOLHA } from './folha'
-import { LIMITES } from '../tasks/model'
+import { LIMITS } from '../tasks/model'
 
 const TEXTO = 'col-start-1 row-start-1 whitespace-pre-wrap break-words text-base'
 
@@ -9,13 +9,13 @@ export default function DescricaoDaTarefa({ description, onChange }) {
   const texto = edicao?.texto ?? description
 
   function handleChange(event) {
-    setEdicao({ antes: edicao?.antes ?? description, texto: event.target.value })
+    setEdicao({ before: edicao?.before ?? description, texto: event.target.value })
     onChange(event.target.value)
   }
 
   function handleKeyDown(event) {
     if (event.key !== 'Escape') return
-    if (edicao) onChange(edicao.antes)
+    if (edicao) onChange(edicao.before)
     event.currentTarget.blur()
   }
 
@@ -28,7 +28,7 @@ export default function DescricaoDaTarefa({ description, onChange }) {
         aria-label="Description"
         placeholder="Add a description"
         rows={1}
-        maxLength={LIMITES.descricao}
+        maxLength={LIMITS.description}
         value={texto}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

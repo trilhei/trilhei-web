@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { etapa, metaDeTeste } from '../../helpers/metas'
+import { step, metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
@@ -12,10 +12,10 @@ const abrir = (caminho, metas = [metaDeTeste()]) => {
 }
 const botao = (name) => screen.getByRole('button', { name })
 const clicar = (name) => fireEvent.click(botao(name))
-const escrever = (rotulo, value) => fireEvent.change(screen.getByLabelText(rotulo), { target: { value } })
+const escrever = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const escolher = (name) => fireEvent.click(screen.getByRole('radio', { name }))
 const progresso = () => screen.getByRole('progressbar', { name: 'Goal progress' })
-const etapas = () => ler('metas')[0].modulos.flatMap((modulo) => modulo.etapas)
+const etapas = () => ler('metas')[0].modulos.flatMap((module) => module.etapas)
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -31,14 +31,14 @@ describe('lista de metas', () => {
   })
 
   it('separa por período, e a que passou do prazo vai para "Not finished"', () => {
-    const meta = (id, periodo, fimDoPeriodo) =>
+    const goal = (id, periodo, fimDoPeriodo) =>
       metaDeTeste({ id, nome: id, periodo, fimDoPeriodo, ritmo: null, modulos: [] })
     abrir('/goals', [
-      meta('Y', 'ano', '2026-12-31'),
-      meta('M', 'mes', '2026-12-31'),
-      meta('W', 'semana', '2027-01-03'),
-      meta('Old', 'mes', '2026-11-30'),
-      { ...meta('Done', 'mes', '2026-11-30'), concluidaEm: '2026-11-20T12:00:00.000Z' },
+      goal('Y', 'ano', '2026-12-31'),
+      goal('M', 'mes', '2026-12-31'),
+      goal('W', 'semana', '2027-01-03'),
+      goal('Old', 'mes', '2026-11-30'),
+      { ...goal('Done', 'mes', '2026-11-30'), concluidaEm: '2026-11-20T12:00:00.000Z' },
     ])
     const regioes = screen
       .getAllByRole('region')
@@ -161,13 +161,13 @@ describe('detalhe da meta', () => {
 
   it('o módulo com a próxima etapa abre sozinho e continua aberto quando ela termina', () => {
     const { unmount } = abrir('/goals/m')
-    const modulo = (nome) => screen.getByText(nome, { exact: false, selector: 'summary span' }).closest('details')
-    expect([modulo('Basics').open, modulo('Hooks').open]).toEqual([true, false])
+    const module = (nome) => screen.getByText(nome, { exact: false, selector: 'summary span' }).closest('details')
+    expect([module('Basics').open, module('Hooks').open]).toEqual([true, false])
     for (const nome of ['JSX', 'Props']) fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${nome}` }))
-    expect([modulo('Basics').open, modulo('Hooks').open]).toEqual([true, false])
+    expect([module('Basics').open, module('Hooks').open]).toEqual([true, false])
     unmount()
     renderApp('/goals/m', { alertas })
-    expect([modulo('Basics').open, modulo('Hooks').open]).toEqual([false, true])
+    expect([module('Basics').open, module('Hooks').open]).toEqual([false, true])
   })
 
   it('Pause esconde a previsão, Resume a devolve, e One more step traz a próxima', () => {
@@ -184,7 +184,7 @@ describe('detalhe da meta', () => {
   })
 
   it('a última etapa oferece "Complete goal", e só o toque conclui', () => {
-    abrir('/goals/m', [metaDeTeste({ modulos: [{ id: 'x', nome: '', etapas: [etapa('a', 'JSX')] }] })])
+    abrir('/goals/m', [metaDeTeste({ modulos: [{ id: 'x', nome: '', etapas: [step('a', 'JSX')] }] })])
     expect(screen.queryByRole('button', { name: 'Complete goal' })).toBeNull()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Step done: JSX' }))
     expect(ler('metas')[0].concluidaEm).toBeNull()
@@ -250,12 +250,12 @@ describe('editar etapas', () => {
     const campo = screen.getByLabelText('Step: JSX')
     fireEvent.change(campo, { target: { value: 'JSX and TSX' } })
     fireEvent.blur(campo)
-    const modulo = screen.getByLabelText('Module: Basics')
-    fireEvent.change(modulo, { target: { value: ' ' } })
-    fireEvent.blur(modulo)
+    const module = screen.getByLabelText('Module: Basics')
+    fireEvent.change(module, { target: { value: ' ' } })
+    fireEvent.blur(module)
     expect(etapas()[0].titulo).toBe('JSX and TSX')
     expect(ler('metas')[0].modulos[0].nome).toBe('Basics')
-    expect(modulo).toHaveValue('Basics')
+    expect(module).toHaveValue('Basics')
   })
 
   it('remove etapa e módulo, com Undo', () => {

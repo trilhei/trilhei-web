@@ -1,6 +1,6 @@
 import { TIPOS_DE_RUIDO } from './ruido'
 
-const CHAVE = 'som'
+const KEY = 'som'
 const SEM_SOM = 'nenhum'
 
 export const SOM_PADRAO = { tipo: SEM_SOM, volume: 30 }
@@ -15,7 +15,7 @@ export function normalizarSom(raw) {
 
 export function carregarSom(storage) {
   try {
-    return normalizarSom(JSON.parse(storage.getItem(CHAVE)))
+    return normalizarSom(JSON.parse(storage.getItem(KEY)))
   } catch {
     return SOM_PADRAO
   }
@@ -23,10 +23,10 @@ export function carregarSom(storage) {
 
 export function salvarSom(storage, som) {
   try {
-    storage.setItem(CHAVE, JSON.stringify(som))
+    storage.setItem(KEY, JSON.stringify(som))
     return true
-  } catch (erro) {
-    console.error('Não foi possível salvar a escolha do som.', erro)
+  } catch (error) {
+    console.error('Não foi possível salvar a escolha do som.', error)
     return false
   }
 }

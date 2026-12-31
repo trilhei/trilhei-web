@@ -7,12 +7,12 @@ import { renderApp } from '../../helpers/renderApp'
 
 const salva = () => JSON.parse(localStorage.getItem('tasks'))[0]
 
-const tarefa = { id: 'a1', title: 'Pagar conta de luz', description: 'Vence dia 20' }
+const task = { id: 'a1', title: 'Pagar conta de luz', description: 'Vence dia 20' }
 
 describe('TaskPage', () => {
   beforeEach(() => {
     localStorage.clear()
-    localStorage.setItem('tasks', JSON.stringify([tarefa]))
+    localStorage.setItem('tasks', JSON.stringify([task]))
   })
 
   it('o título na lista leva a /task/<id> sem título nem descrição na URL', async () => {
@@ -38,7 +38,7 @@ describe('TaskPage', () => {
 
   it('mostra quando a tarefa foi criada', () => {
     const createdAt = new Date(2026, 0, 5, 9, 7).toISOString()
-    localStorage.setItem('tasks', JSON.stringify([{ ...tarefa, createdAt }]))
+    localStorage.setItem('tasks', JSON.stringify([{ ...task, createdAt }]))
     renderApp('/task/a1')
     expect(screen.getByText('Created Jan 5, 9:07 AM')).toBeInTheDocument()
   })
@@ -83,11 +83,11 @@ describe('TaskPage', () => {
 
   describe('tarefa de uma etapa da trilha', () => {
     const etapaDaTrilha = { id: 'e1', titulo: 'Transações', conceitoId: 'bd-transacoes' }
-    const meta = (extra = {}, etapa = {}) =>
+    const goal = (extra = {}, step = {}) =>
       metaDeTeste({
         trilhaId: 'concorrencia',
         ritmo: null,
-        modulos: [{ id: 'x', nome: '', etapas: [{ ...etapaDaTrilha, ...etapa }] }],
+        modulos: [{ id: 'x', nome: '', etapas: [{ ...etapaDaTrilha, ...step }] }],
         ...extra,
       })
     const guardar = (metas, extra = {}) => {
@@ -97,8 +97,8 @@ describe('TaskPage', () => {
     const estudar = () => screen.queryByRole('button', { name: 'Study this topic' })
 
     it.each([
-      ['com os nomes originais', [meta()], {}],
-      ['com o título da tarefa e o da etapa mudados', [meta({}, { titulo: 'Outro nome' })], { title: 'Mais um' }],
+      ['com os nomes originais', [goal()], {}],
+      ['com o título da tarefa e o da etapa mudados', [goal({}, { titulo: 'Outro nome' })], { title: 'Mais um' }],
     ])('%s, abre o tema certo e volta para a trilha', async (_, metas, extra) => {
       guardar(metas, extra)
       const { router } = renderApp('/task/step-e1')
@@ -112,9 +112,9 @@ describe('TaskPage', () => {
     })
 
     it.each([
-      ['tarefa comum', [meta()], { id: 'step-e1', stepId: null }],
-      ['etapa sem conceito', [meta({}, { conceitoId: null })], {}],
-      ['conceito que saiu do app', [meta({}, { conceitoId: 'saiu' })], {}],
+      ['tarefa comum', [goal()], { id: 'step-e1', stepId: null }],
+      ['etapa sem conceito', [goal({}, { conceitoId: null })], {}],
+      ['conceito que saiu do app', [goal({}, { conceitoId: 'saiu' })], {}],
       ['meta excluída', [], {}],
     ])('%s não mostra o botão', (_, metas, extra) => {
       guardar(metas, extra)
@@ -124,7 +124,7 @@ describe('TaskPage', () => {
     })
 
     it('acertar todos os cartões não conclui a tarefa nem a etapa', async () => {
-      guardar([meta()])
+      guardar([goal()])
       renderApp('/task/step-e1')
       await userEvent.click(estudar())
       await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
@@ -176,7 +176,7 @@ describe('TaskPage', () => {
         'tasks',
         JSON.stringify([
           {
-            ...tarefa,
+            ...task,
             subtasks: [
               { id: 's1', title: 'Pegar o boleto' },
               { id: 's2', title: 'Abrir o app do banco' },
@@ -272,7 +272,7 @@ describe('TaskPage', () => {
     const campo = () => screen.getByLabelText('Description')
 
     it('uma tarefa sem descrição convida a escrever, e o texto é gravado', async () => {
-      localStorage.setItem('tasks', JSON.stringify([{ ...tarefa, description: '' }]))
+      localStorage.setItem('tasks', JSON.stringify([{ ...task, description: '' }]))
       renderApp('/task/a1')
       expect(campo()).toHaveValue('')
       expect(campo()).toHaveAttribute('placeholder', 'Add a description')
@@ -306,10 +306,10 @@ describe('TaskPage', () => {
 
     it('entrar e sair sem digitar não muda a tarefa', async () => {
       renderApp('/task/a1')
-      const antes = salva()
+      const before = salva()
       await userEvent.click(campo())
       await userEvent.tab()
-      expect(salva()).toEqual(antes)
+      expect(salva()).toEqual(before)
     })
 
     it('respeita o limite de 2.000 caracteres do modelo', () => {

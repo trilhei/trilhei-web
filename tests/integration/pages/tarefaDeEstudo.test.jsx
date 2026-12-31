@@ -1,12 +1,12 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { idDaTarefa } from '@/metas/ligacao'
+import { stepTaskId } from '@/goals/taskLink'
 import { alertasFalsos } from '../../helpers/alertas'
 import { metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 
 const HOJE = '2026-12-30'
-const CONVITE = 'What do you remember? Name three things without looking'
+const INVITATION = 'What do you remember? Name three things without looking'
 const SUGESTAO = 'Stretch or walk a little. Leave the feeds for later.'
 const botao = (name) => screen.getByRole('button', { name })
 const pergunta = () => screen.queryByRole('group', { name: 'Review it again?' })
@@ -43,16 +43,16 @@ describe('Study task e o convite para lembrar', () => {
     fireEvent.click(caixa)
     expect(lerTasks()[0].study).toBe(true)
     fireEvent.click(botao('Skip to break'))
-    expect(screen.getByText(CONVITE)).toBeInTheDocument()
+    expect(screen.getByText(INVITATION)).toBeInTheDocument()
     fireEvent.click(botao('Start'))
-    expect(screen.queryByText(CONVITE)).toBeNull()
+    expect(screen.queryByText(INVITATION)).toBeNull()
     expect(screen.getByText(SUGESTAO)).toBeInTheDocument()
   })
 
   it('desligada, mostra só a sugestão de descanso', () => {
     abrir('/task/a', [{ id: 'a', title: 'Redes' }])
     fireEvent.click(botao('Skip to break'))
-    expect(screen.queryByText(CONVITE)).toBeNull()
+    expect(screen.queryByText(INVITATION)).toBeNull()
     expect(screen.getByText(SUGESTAO)).toBeInTheDocument()
   })
 })
@@ -184,13 +184,13 @@ describe('Review it again?', () => {
   })
 
   it('também pergunta quando a etapa é marcada na tela da meta', () => {
-    const meta = metaDeTeste()
-    const etapa = meta.modulos[0].etapas[0]
-    const tarefa = redes({ id: idDaTarefa(etapa.id), title: etapa.titulo, stepId: etapa.id })
-    abrir(`/goals/${meta.id}`, [tarefa], { metas: [meta] })
-    fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${etapa.titulo}` }))
+    const goal = metaDeTeste()
+    const step = goal.modulos[0].etapas[0]
+    const task = redes({ id: stepTaskId(step.id), title: step.titulo, stepId: step.id })
+    abrir(`/goals/${goal.id}`, [task], { metas: [goal] })
+    fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${step.titulo}` }))
     escolher('Tomorrow')
-    expect(lerTasks().find(({ title }) => title === `Review: ${etapa.titulo}`)).toMatchObject({
+    expect(lerTasks().find(({ title }) => title === `Review: ${step.titulo}`)).toMatchObject({
       stepId: null,
       reviewDays: 1,
     })

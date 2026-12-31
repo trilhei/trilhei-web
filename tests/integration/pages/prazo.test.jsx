@@ -4,7 +4,7 @@ import { renderApp } from '../../helpers/renderApp'
 
 const salvar = (list) => localStorage.setItem('tasks', JSON.stringify(list))
 const salvas = () => JSON.parse(localStorage.getItem('tasks'))
-const secao = (name) => within(screen.getByRole('region', { name }))
+const section = (name) => within(screen.getByRole('region', { name }))
 const card = (titulo) => within(screen.getByText(titulo).closest('li'))
 
 describe('prazo', () => {
@@ -34,9 +34,9 @@ describe('prazo', () => {
       { id: 'c', title: 'C', dueDate: '2026-12-24', createdAt },
     ])
     renderApp('/')
-    expect(secao('Today').getByText('Overdue')).toBeInTheDocument()
-    expect(secao('Today').getByText('Due today')).toBeInTheDocument()
-    expect(secao('Later').getByText('Due Dec 24')).toBeInTheDocument()
+    expect(section('Today').getByText('Overdue')).toBeInTheDocument()
+    expect(section('Today').getByText('Due today')).toBeInTheDocument()
+    expect(section('Later').getByText('Due Dec 24')).toBeInTheDocument()
     expect(screen.queryByText(/Pending/)).toBeNull()
     expect(card('A').getByRole('button', { name: 'Move to Later' })).toBeInTheDocument()
     expect(card('A').queryByRole('button', { name: 'Do today' })).toBeNull()
@@ -47,18 +47,18 @@ describe('prazo', () => {
     vi.setSystemTime(new Date(2026, 11, 23, 23, 58))
     salvar([{ id: 'c', title: 'C', dueDate: '2026-12-24' }])
     renderApp('/')
-    expect(secao('Later').getByText('C')).toBeInTheDocument()
+    expect(section('Later').getByText('C')).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(3 * 60_000))
-    expect(secao('Today').getByText('Due today')).toBeInTheDocument()
+    expect(section('Today').getByText('Due today')).toBeInTheDocument()
   })
 
   it('concluir uma semanal cria a próxima em Depois, e reabrir a remove', () => {
     salvar([{ id: 'a', title: 'Regar', dueDate: '2026-12-23', repeat: 'semanal' }])
     renderApp('/')
     fireEvent.click(screen.getByRole('button', { name: 'Done: Regar' }))
-    expect(secao('Later').getByText('Due Dec 30')).toBeInTheDocument()
-    expect(secao('Later').getByText('every week')).toBeInTheDocument()
-    fireEvent.click(secao('Today').getByRole('button', { name: 'Done: Regar' }))
+    expect(section('Later').getByText('Due Dec 30')).toBeInTheDocument()
+    expect(section('Later').getByText('every week')).toBeInTheDocument()
+    fireEvent.click(section('Today').getByRole('button', { name: 'Done: Regar' }))
     expect(screen.getAllByText('Regar')).toHaveLength(1)
   })
 
@@ -77,9 +77,9 @@ describe('prazo', () => {
       recolhidas.open = true
       await vi.advanceTimersByTimeAsync(10)
     })
-    expect(secao('Yesterday').getByText('De ontem')).toBeInTheDocument()
-    expect(secao('Sun, Dec 20').getByText('Velha')).toBeInTheDocument()
-    expect(secao('Earlier').getByText('Sem data')).toBeInTheDocument()
+    expect(section('Yesterday').getByText('De ontem')).toBeInTheDocument()
+    expect(section('Sun, Dec 20').getByText('Velha')).toBeInTheDocument()
+    expect(section('Earlier').getByText('Sem data')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Done: De ontem' }))
     expect(salvas()[1].iscompleted).toBe(false)
   })

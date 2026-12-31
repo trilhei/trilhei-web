@@ -14,15 +14,15 @@ const tocadorPadrao = () => (tocadorDoNavegador ??= criarTocador(window))
 export function SomProvider({ storage = window.localStorage, tocador = tocadorPadrao(), children }) {
   const { timers, ouvirAvisos } = useTimers()
   const [som, setSom] = useState(() => carregarSom(storage))
-  const estado = timers.ativa === null ? null : timerDe(timers, timers.ativa)
-  const emFoco = estado !== null && estado.rodando && estado.periodo === 'foco'
+  const state = timers.ativa === null ? null : timerDe(timers, timers.ativa)
+  const emFoco = state !== null && state.rodando && state.periodo === 'foco'
   const tocando = emFoco && temSom(som)
 
   const mudarSom = useCallback(
-    (parte) => {
-      const novo = normalizarSom({ ...som, ...parte })
-      setSom(novo)
-      salvarSom(storage, novo)
+    (part) => {
+      const newItem = normalizarSom({ ...som, ...part })
+      setSom(newItem)
+      salvarSom(storage, newItem)
     },
     [som, storage],
   )
@@ -34,7 +34,7 @@ export function SomProvider({ storage = window.localStorage, tocador = tocadorPa
   useEffect(() => ouvirAvisos(() => tocador.abaixar()), [tocador, ouvirAvisos])
 
   useEffect(() => {
-    if (tocando) tocador.tocar(som.tipo)
+    if (tocando) tocador.play(som.tipo)
     else tocador.parar()
   }, [tocador, tocando, som.tipo])
 
@@ -43,12 +43,12 @@ export function SomProvider({ storage = window.localStorage, tocador = tocadorPa
   // O navegador bloqueia som antes do primeiro toque, e o celular pode interrompê-lo
   useEffect(() => {
     if (!tocando) return undefined
-    const acordar = () => tocador.acordar()
-    const aoVoltar = () => document.visibilityState === 'visible' && tocador.acordar()
-    GESTOS.forEach((gesto) => window.addEventListener(gesto, acordar))
+    const wake = () => tocador.wake()
+    const aoVoltar = () => document.visibilityState === 'visible' && tocador.wake()
+    GESTOS.forEach((gesto) => window.addEventListener(gesto, wake))
     document.addEventListener('visibilitychange', aoVoltar)
     return () => {
-      GESTOS.forEach((gesto) => window.removeEventListener(gesto, acordar))
+      GESTOS.forEach((gesto) => window.removeEventListener(gesto, wake))
       document.removeEventListener('visibilitychange', aoVoltar)
     }
   }, [tocador, tocando])

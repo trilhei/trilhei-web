@@ -45,8 +45,8 @@ export function normalizarCartao(raw) {
 }
 
 // O cartão de mesmo id troca de texto no lugar em que estava. O progresso fica à parte, pelo id
-export function juntarCartoes(atuais, novos) {
-  const porId = new Map(atuais.map((cartao) => [cartao.id, cartao]))
-  for (const cartao of novos) porId.set(cartao.id, cartao)
-  return [...porId.values()]
+export function juntarCartoes(currentItems, newItems) {
+  const byId = new Map(currentItems.map((cartao) => [cartao.id, cartao]))
+  for (const cartao of newItems) byId.set(cartao.id, cartao)
+  return [...byId.values()]
 }

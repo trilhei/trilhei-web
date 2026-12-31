@@ -4,17 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
 const tocadorFalso = () => ({
-  tocar: vi.fn(),
+  play: vi.fn(),
   parar: vi.fn(),
   mudarVolume: vi.fn(),
-  acordar: vi.fn(),
+  wake: vi.fn(),
   abaixar: vi.fn(),
 })
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
-const ultimo = ({ tocar, parar }) => {
-  const [a, b] = [tocar, parar].map((f) => f.mock.invocationCallOrder.at(-1) ?? 0)
-  return a > b ? tocar.mock.calls.at(-1)[0] : 'silêncio'
+const last = ({ play, parar }) => {
+  const [a, b] = [play, parar].map((f) => f.mock.invocationCallOrder.at(-1) ?? 0)
+  return a > b ? play.mock.calls.at(-1)[0] : 'silêncio'
 }
 
 function abrir(som) {
@@ -45,27 +45,27 @@ describe('ruído durante o foco', () => {
     const { tocador } = abrir()
     const p = pessoa()
     await p.click(opcao('Pink'))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
     await p.click(botao('Start'))
-    expect(ultimo(tocador)).toBe('rosa')
+    expect(last(tocador)).toBe('rosa')
     await p.click(botao('Pause'))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
     await p.click(botao('Resume'))
-    expect(ultimo(tocador)).toBe('rosa')
+    expect(last(tocador)).toBe('rosa')
     await p.click(botao('Restart'))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
   })
 
   it('para no fim do foco e continua parado com o descanso rodando', async () => {
     const { tocador } = abrir({ tipo: 'marrom', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    expect(ultimo(tocador)).toBe('marrom')
+    expect(last(tocador)).toBe('marrom')
     act(() => vi.advanceTimersByTime(5 * 60_000 + 500))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
     await p.click(botao('Start'))
     expect(screen.getByText('Short break')).toBeInTheDocument()
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
     expect(screen.queryByRole('radio', { name: 'Pink' })).not.toBeInTheDocument()
   })
 
@@ -74,19 +74,19 @@ describe('ruído durante o foco', () => {
     const p = pessoa()
     await p.click(botao('Start'))
     await p.click(botao('Skip to break'))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
   })
 
   it('trocar o ruído com o foco rodando não mexe no tempo', async () => {
     const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    const antes = JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm
+    const before = JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm
     await p.click(opcao('White'))
-    expect(ultimo(tocador)).toBe('branco')
-    expect(JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm).toBe(antes)
+    expect(last(tocador)).toBe('branco')
+    expect(JSON.parse(localStorage.getItem('pomodoro')).porTarefa.a.fimEm).toBe(before)
     await p.click(opcao('Off'))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
     expect(botao('Pause')).toBeInTheDocument()
   })
 
@@ -108,7 +108,7 @@ describe('ruído durante o foco', () => {
     await p.click(botao('Back'))
     expect(tocador.parar).not.toHaveBeenCalled()
     await p.click(botao('Complete task'))
-    expect(ultimo(tocador)).toBe('silêncio')
+    expect(last(tocador)).toBe('silêncio')
   })
 
   it('reaberto com o foco rodando, o primeiro toque acorda o som', async () => {
@@ -130,10 +130,10 @@ describe('ruído durante o foco', () => {
       }),
     )
     const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
-    expect(ultimo(tocador)).toBe('rosa')
-    expect(tocador.acordar).not.toHaveBeenCalled()
+    expect(last(tocador)).toBe('rosa')
+    expect(tocador.wake).not.toHaveBeenCalled()
     fireEvent.pointerUp(document.body)
-    expect(tocador.acordar).toHaveBeenCalled()
+    expect(tocador.wake).toHaveBeenCalled()
   })
 
   it('a escolha feita em outra aba aparece nesta', () => {

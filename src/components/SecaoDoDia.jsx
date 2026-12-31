@@ -5,18 +5,18 @@ import { idDaSecao } from './arraste'
 import { FOLHA } from './folha'
 
 function marcaDe(id, alvo) {
-  if (alvo?.antesDe === id) return 'antes'
-  return alvo?.antesDe === null && alvo.depoisDe === id ? 'depois' : null
+  if (alvo?.beforeId === id) return 'before'
+  return alvo?.beforeId === null && alvo.afterId === id ? 'depois' : null
 }
 
-export default function SecaoDoDia({ secao, titulo, resumo = null, convite, tasks, alvo, renderTask, children }) {
+export default function SecaoDoDia({ section, titulo, resumo = null, convite, tasks, alvo, renderTask, children }) {
   const vazia = tasks.length === 0
-  const { setNodeRef } = useDroppable({ id: idDaSecao(secao), data: { secao, vazia } })
+  const { setNodeRef } = useDroppable({ id: idDaSecao(section), data: { section, vazia } })
 
   return (
-    <section ref={setNodeRef} aria-labelledby={secao} className="space-y-2">
+    <section ref={setNodeRef} aria-labelledby={section} className="space-y-2">
       <div className="flex items-baseline justify-between gap-3 px-1">
-        <h2 id={secao} className="text-lg font-semibold">
+        <h2 id={section} className="text-lg font-semibold">
           {titulo}
         </h2>
         {resumo && <p className="text-sm text-tinta-fraca">{resumo}</p>}
@@ -32,7 +32,7 @@ export default function SecaoDoDia({ secao, titulo, resumo = null, convite, task
           </p>
         )
       ) : (
-        <SortableContext id={secao} items={tasks.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
+        <SortableContext id={section} items={tasks.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
           <ul className={`${FOLHA} px-1 py-1 ${alvo ? 'outline outline-2 outline-tinta' : ''}`}>
             {tasks.map((task) => (
               <SortableItem

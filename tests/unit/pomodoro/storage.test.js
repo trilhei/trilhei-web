@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { carregarTimers, salvarTimers } from '@/pomodoro/storage'
-import { iniciarTimer, timersVazios } from '@/pomodoro/timers'
+import { loadTimers, saveTimers } from '@/pomodoro/storage'
+import { startTimer, emptyTimers } from '@/pomodoro/timers'
 
 const AGORA = 1_000_000_000
 
@@ -10,16 +10,16 @@ describe('armazenamento dos timers', () => {
 
   it('salva e carrega o mesmo timer, sem tocar na chave das tarefas', () => {
     localStorage.setItem('tasks', '[]')
-    const timers = iniciarTimer(timersVazios(), 'a', AGORA)
-    expect(salvarTimers(localStorage, timers)).toBe(true)
-    expect(carregarTimers(localStorage, AGORA)).toEqual(timers)
+    const timers = startTimer(emptyTimers(), 'a', AGORA)
+    expect(saveTimers(localStorage, timers)).toBe(true)
+    expect(loadTimers(localStorage, AGORA)).toEqual(timers)
     expect(localStorage.getItem('tasks')).toBe('[]')
   })
 
   it('sem nada salvo ou com texto ilegível começa vazio', () => {
-    expect(carregarTimers(localStorage, AGORA)).toEqual(timersVazios())
+    expect(loadTimers(localStorage, AGORA)).toEqual(emptyTimers())
     localStorage.setItem('pomodoro', '{quebrado')
-    expect(carregarTimers(localStorage, AGORA)).toEqual(timersVazios())
+    expect(loadTimers(localStorage, AGORA)).toEqual(emptyTimers())
   })
 
   it('falha ao gravar não derruba o app', () => {
@@ -29,6 +29,6 @@ describe('armazenamento dos timers', () => {
         throw new Error('QuotaExceeded')
       },
     }
-    expect(salvarTimers(cheio, timersVazios())).toBe(false)
+    expect(saveTimers(cheio, emptyTimers())).toBe(false)
   })
 })

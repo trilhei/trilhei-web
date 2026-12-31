@@ -42,15 +42,15 @@ describe('preferência de som', () => {
   })
 
   it('armazenamento cheio não derruba o app', () => {
-    const erro = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const cheio = {
       setItem: () => {
         throw new Error('cheio')
       },
     }
     expect(salvarSom(cheio, SOM_PADRAO)).toBe(false)
-    expect(erro).toHaveBeenCalled()
-    erro.mockRestore()
+    expect(error).toHaveBeenCalled()
+    error.mockRestore()
   })
 
   it('o volume vai do silêncio ao máximo, sempre crescendo', () => {

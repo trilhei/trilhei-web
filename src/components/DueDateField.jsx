@@ -1,4 +1,4 @@
-import { REPETICOES } from '../tasks/prazo'
+import { REPETITIONS } from '../tasks/dueDate'
 
 const campo =
   'min-h-10 w-full rounded-xl border border-borda bg-cartao px-3 text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta'
@@ -43,9 +43,9 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
             className={campo}
           >
             <option value="">Don't repeat</option>
-            {Object.entries(REPETICOES).map(([value, rotulo]) => (
+            {Object.entries(REPETITIONS).map(([value, label]) => (
               <option key={value} value={value}>
-                {rotulo}
+                {label}
               </option>
             ))}
           </select>

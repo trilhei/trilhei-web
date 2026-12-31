@@ -11,7 +11,7 @@ import { contarCartoes } from './rotulos'
 function Previa({ previa: { total, revisoes, incompletos, semMotivo } }) {
   const datas = Object.keys(revisoes).length
   const frases = [
-    `${total.novos} new, ${total.alterados} changed, ${total.iguais} repeated.`,
+    `${total.newItems} new, ${total.alterados} changed, ${total.iguais} repeated.`,
     total.noApp > 0 &&
       (total.noApp === 1
         ? '1 already comes with the app and stays as it is.'
@@ -33,7 +33,7 @@ function Previa({ previa: { total, revisoes, incompletos, semMotivo } }) {
 
 export default function ImportarCartoes({ storage, carregarProntos, onImportar }) {
   const [previa, setPrevia] = useState(null)
-  const [mensagem, setMensagem] = useState('')
+  const [message, setMensagem] = useState('')
 
   function limpar(texto = '') {
     setPrevia(null)
@@ -49,7 +49,7 @@ export default function ImportarCartoes({ storage, carregarProntos, onImportar }
     const idsProntos = new Set(prontos.map(({ id }) => id))
     return {
       ...lido,
-      total: comparar({ atuais: carregarCartoes(storage), novos: lido.cartoes, prontos }),
+      total: comparar({ currentItems: carregarCartoes(storage), newItems: lido.cartoes, prontos }),
       cartoes: lido.cartoes.filter(({ id }) => !idsProntos.has(id)),
     }
   }
@@ -61,8 +61,8 @@ export default function ImportarCartoes({ storage, carregarProntos, onImportar }
     limpar()
     try {
       setPrevia(await lerArquivo(arquivo))
-    } catch (erro) {
-      setMensagem(erro.message)
+    } catch (error) {
+      setMensagem(error.message)
     }
     // Sem isto, escolher o mesmo arquivo de novo não avisa a tela
     campo.value = ''
@@ -97,7 +97,7 @@ export default function ImportarCartoes({ storage, carregarProntos, onImportar }
       </div>
       <div aria-live="polite" className="empty:hidden">
         {previa && <Previa previa={previa} />}
-        {mensagem && <p>{mensagem}</p>}
+        {message && <p>{message}</p>}
       </div>
       {previa && (
         <div className="flex gap-2">

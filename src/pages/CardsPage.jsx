@@ -21,22 +21,22 @@ function BotaoExcluir({ nome, onClick }) {
 export default function CardsPage({ storage = window.localStorage }) {
   const [cartoes, setCartoes] = useState(() => carregarCartoes(storage))
   const { oferecerDesfazer } = useAcoesComDesfazer()
-  const atualizar = () => setCartoes(carregarCartoes(storage))
+  const update = () => setCartoes(carregarCartoes(storage))
 
   function excluir(texto, sai) {
-    const antes = carregarCartoes(storage)
+    const before = carregarCartoes(storage)
     if (
       !salvarCartoes(
         storage,
-        antes.filter((cartao) => !sai(cartao)),
+        before.filter((cartao) => !sai(cartao)),
       )
     )
       return
-    atualizar()
+    update()
     oferecerDesfazer(texto, () => {
       // Junta com o que entrou depois da exclusão, em vez de trocar a lista toda
-      salvarCartoes(storage, juntarCartoes(antes, carregarCartoes(storage)))
-      atualizar()
+      salvarCartoes(storage, juntarCartoes(before, carregarCartoes(storage)))
+      update()
     })
   }
 
@@ -46,7 +46,7 @@ export default function CardsPage({ storage = window.localStorage }) {
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
         <PageHeader voltarPara="/review">Your cards</PageHeader>
-        <ImportarCartoes storage={storage} carregarProntos={carregarProntos} onImportar={atualizar} />
+        <ImportarCartoes storage={storage} carregarProntos={carregarProntos} onImportar={update} />
         {assuntos.map((assunto) => {
           const doAssunto = cartoes.filter((cartao) => cartao.assunto === assunto)
           return (

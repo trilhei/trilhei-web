@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { cartao, comTarefas, tarefasSalvas } from './helpers'
 
-const iniciar = (page) => page.getByRole('button', { name: 'Start', exact: true }).click()
+const start = (page) => page.getByRole('button', { name: 'Start', exact: true }).click()
 const voltar = (page) => page.getByRole('button', { name: 'Back', exact: true }).click()
 const painel = (page) => page.getByRole('complementary', { name: 'In progress' })
 
@@ -24,7 +24,7 @@ test.describe('timer persistente', () => {
   })
 
   test('ir à lista mostra o painel correndo, e voltar não zera o tempo nem as etapas', async ({ page }) => {
-    await iniciar(page)
+    await start(page)
     await page.clock.runFor(60_000)
     await voltar(page)
     await expect(painel(page)).toContainText('Revisão')
@@ -40,7 +40,7 @@ test.describe('timer persistente', () => {
   })
 
   test('recarregar mantém o timer rodando', async ({ page }) => {
-    await iniciar(page)
+    await start(page)
     await page.clock.runFor(60_000)
     await page.reload()
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
@@ -48,11 +48,11 @@ test.describe('timer persistente', () => {
   })
 
   test('iniciar B pausa A, e o painel passa a mostrar B', async ({ page }) => {
-    await iniciar(page)
+    await start(page)
     await page.clock.runFor(60_000)
     await voltar(page)
     await cartao(page, 'Tarefa B').getByRole('link').click()
-    await iniciar(page)
+    await start(page)
     await voltar(page)
     await expect(painel(page).getByRole('link', { name: 'Tarefa B' })).toBeVisible()
     await cartao(page, 'Tarefa A').getByRole('link').click()
@@ -61,7 +61,7 @@ test.describe('timer persistente', () => {
   })
 
   test('o foco que termina na lista conta uma vez, e concluir a tarefa tira o painel', async ({ page }) => {
-    await iniciar(page)
+    await start(page)
     await voltar(page)
     await page.clock.fastForward(25 * 60_000 + 1_000)
     await expect(painel(page)).toContainText('Short break')

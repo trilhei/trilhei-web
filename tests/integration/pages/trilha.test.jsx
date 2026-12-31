@@ -19,14 +19,14 @@ afterEach(() => vi.restoreAllMocks())
 
 const acertar = (...temas) => {
   const doTema = cartoes.filter(({ tema }) => temas.includes(tema))
-  const registro = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
-  localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(doTema.map(({ id }) => [id, registro]))))
+  const record = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
+  localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(doTema.map(({ id }) => [id, record]))))
 }
 
 async function abrir() {
   const app = renderApp(ENDERECO)
-  const itens = within(await screen.findByRole('list', { name: 'Topics in this path' })).getAllByRole('listitem')
-  return { ...app, itens }
+  const items = within(await screen.findByRole('list', { name: 'Topics in this path' })).getAllByRole('listitem')
+  return { ...app, items }
 }
 
 describe('trilha', () => {
@@ -40,8 +40,8 @@ describe('trilha', () => {
   })
 
   it('lista os conceitos na ordem, com o assunto, e sugere o primeiro', async () => {
-    const { itens } = await abrir()
-    expect(itens.map((item) => item.textContent)).toEqual([
+    const { items } = await abrir()
+    expect(items.map((item) => item.textContent)).toEqual([
       '1Processos e threadsOperating systemsSuggested next',
       '2MemóriaOperating systems',
       '3ConcorrênciaOperating systems',
@@ -72,8 +72,8 @@ describe('trilha', () => {
       'revisoes',
       JSON.stringify({ ...revisoes, [umDeMemoria]: { ...Object.values(revisoes)[0], passo: 0, erros: 1 } }),
     )
-    const { itens } = await abrir()
-    expect(itens.map((item) => item.textContent.match(/Solid|Learning/)?.[0])).toEqual([
+    const { items } = await abrir()
+    expect(items.map((item) => item.textContent.match(/Solid|Learning/)?.[0])).toEqual([
       'Solid',
       'Learning',
       undefined,
@@ -81,13 +81,13 @@ describe('trilha', () => {
       'Solid',
       undefined,
     ])
-    expect(itens.filter((item) => item.textContent.includes('Suggested next'))).toEqual([itens[1]])
+    expect(items.filter((item) => item.textContent.includes('Suggested next'))).toEqual([items[1]])
   })
 
   it('com tudo firme, não sugere nem comemora', async () => {
     acertar(...conceitos.map(({ tema }) => tema))
-    const { itens } = await abrir()
-    expect(itens.every((item) => item.textContent.includes('Solid'))).toBe(true)
+    const { items } = await abrir()
+    expect(items.every((item) => item.textContent.includes('Solid'))).toBe(true)
     expect(screen.queryByText('Suggested next')).toBeNull()
   })
 
@@ -159,23 +159,23 @@ describe('seguir a trilha', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Next month, until Jan 31, 2027' }))
     fireEvent.click(topico('Fri'))
     clicar('Save')
-    const [meta, ...outras] = ler('metas')
-    expect(outras).toEqual([])
-    expect(meta).toMatchObject({
+    const [goal, ...others] = ler('metas')
+    expect(others).toEqual([])
+    expect(goal).toMatchObject({
       nome: 'Concurrency in practice',
       trilhaId: 'concorrencia',
       periodo: 'mes',
       fimDoPeriodo: '2027-01-31',
       ritmo: { porDia: 1, dias: [1, 2, 3, 4] },
     })
-    expect(meta.modulos.map(({ nome }) => nome)).toEqual([''])
-    expect(meta.modulos[0].etapas.map(({ titulo, conceitoId }) => [titulo, conceitoId])).toEqual([
+    expect(goal.modulos.map(({ nome }) => nome)).toEqual([''])
+    expect(goal.modulos[0].etapas.map(({ titulo, conceitoId }) => [titulo, conceitoId])).toEqual([
       ['Memória', 'so-memoria'],
       ['Concorrência', 'so-concorrencia'],
       ['Tarefas ao mesmo tempo', 'py-tarefas'],
       ['Falhas entre serviços', 'eng-falhas'],
     ])
-    expect(router.state.location.pathname).toBe(`/goals/${meta.id}`)
+    expect(router.state.location.pathname).toBe(`/goals/${goal.id}`)
     expect(ler('tasks').map(({ title }) => title)).toEqual(['Memória'])
   })
 

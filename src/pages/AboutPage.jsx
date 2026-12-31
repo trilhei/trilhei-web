@@ -1,6 +1,6 @@
 import PageHeader from '../components/PageHeader'
 
-const PASSOS = [
+const STAGES = [
   ['Write the task', 'A short title is enough. You can add a description later, in the task details.'],
   [
     'Plan your day',
@@ -34,13 +34,13 @@ export default function AboutPage() {
         <div className="space-y-4 rounded-2xl bg-cartao p-5">
           <p>This app helps you decide where to put your attention now and work on one thing at a time, with breaks.</p>
           <ol className="space-y-3">
-            {PASSOS.map(([titulo, texto], indice) => (
+            {STAGES.map(([titulo, texto], index) => (
               <li key={titulo} className="flex gap-3">
                 <span
                   aria-hidden="true"
                   className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-destaque text-xs font-semibold text-sobre"
                 >
-                  {indice + 1}
+                  {index + 1}
                 </span>
                 <p className="text-sm text-tinta-fraca">
                   <strong className="block text-tinta">{titulo}</strong>

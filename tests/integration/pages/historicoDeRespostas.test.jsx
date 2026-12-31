@@ -24,7 +24,7 @@ afterEach(() => vi.useRealTimers())
 const sem = (texto) => texto.replaceAll('`', '')
 const respostas = () => JSON.parse(localStorage.getItem('respostas')) ?? []
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
-const passar = (segundos) => act(() => vi.advanceTimersByTime(segundos * 1000))
+const passar = (seconds) => act(() => vi.advanceTimersByTime(seconds * 1000))
 const cartaoDaTela = () =>
   cartoes.find(({ pergunta }) => sem(pergunta) === screen.getByRole('heading', { level: 2 }).textContent)
 const responder = (acertar) => clicar(sem(cartaoDaTela().alternativas.find(({ certa }) => certa === acertar).texto))

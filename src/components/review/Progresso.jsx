@@ -14,9 +14,9 @@ function numeros({ paraHoje, proxima, acerto }, today) {
   ].filter(Boolean)
 }
 
-function etapas({ novos, aprendendo, firmando, dominados }) {
+function etapas({ newItems, aprendendo, firmando, dominados }) {
   return [
-    novos > 0 && `${novos} new`,
+    newItems > 0 && `${newItems} new`,
     aprendendo > 0 && `${aprendendo} learning`,
     firmando > 0 && `${firmando} getting solid`,
     dominados > 0 && `${dominados} mastered`,
@@ -24,8 +24,8 @@ function etapas({ novos, aprendendo, firmando, dominados }) {
 }
 
 export default function Progresso({ cartoes, revisoes, porAssunto, today, onEscolherTema }) {
-  const itens = progressoPor(porAssunto ? 'assunto' : 'tema', cartoes, revisoes, today)
-  const comecados = itens.filter(({ acerto }) => acerto !== null)
+  const items = progressoPor(porAssunto ? 'assunto' : 'tema', cartoes, revisoes, today)
+  const comecados = items.filter(({ acerto }) => acerto !== null)
   if (comecados.length === 0) return null
 
   return (
@@ -34,7 +34,7 @@ export default function Progresso({ cartoes, revisoes, porAssunto, today, onEsco
         Your progress
       </summary>
       <ul aria-label="Your progress" className="divide-y divide-apagado">
-        {(porAssunto ? comecados : itens).map((item, indice) => (
+        {(porAssunto ? comecados : items).map((item, index) => (
           <li key={item.nome} className="py-2">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               {porAssunto ? (
@@ -46,9 +46,7 @@ export default function Progresso({ cartoes, revisoes, porAssunto, today, onEsco
                   {item.nome}
                 </button>
               )}
-              {indice === 0 && item.paraHoje > 0 && (
-                <span className="font-medium text-tomate-escuro">Review first</span>
-              )}
+              {index === 0 && item.paraHoje > 0 && <span className="font-medium text-tomate-escuro">Review first</span>}
             </div>
             {item.acerto !== null && <p>{numeros(item, today).join(', ')}</p>}
             <p className="text-tinta-fraca">{etapas(item).join(', ')}</p>

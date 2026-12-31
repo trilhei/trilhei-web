@@ -17,7 +17,7 @@ import {
 } from '@/cards/storage'
 
 const HOJE = '2026-12-29'
-const registro = (extra) => ({ passo: 1, proxima: '2027-01-01', ultima: HOJE, vezes: 1, erros: 0, ...extra })
+const record = (extra) => ({ passo: 1, proxima: '2027-01-01', ultima: HOJE, vezes: 1, erros: 0, ...extra })
 const AGORA = Date.parse('2026-12-29T15:00:00.000Z')
 const certo = { certo: true, formato: 'flashcards', today: HOJE, now: AGORA, ms: 4000 }
 const ler = (key) => JSON.parse(localStorage.getItem(key))
@@ -37,10 +37,10 @@ describe('revisões', () => {
 
   it('registrar grava a resposta e mantém as outras, inclusive as de outra aba', () => {
     expect(registrarResposta(localStorage, 'a', certo)).toBe(true)
-    localStorage.setItem('revisoes', JSON.stringify({ ...ler('revisoes'), outra: registro() }))
+    localStorage.setItem('revisoes', JSON.stringify({ ...ler('revisoes'), other: record() }))
     registrarResposta(localStorage, 'b', certo)
-    expect(Object.keys(ler('revisoes')).sort()).toEqual(['a', 'b', 'outra'])
-    expect(ler('revisoes').a).toEqual(registro())
+    expect(Object.keys(ler('revisoes')).sort()).toEqual(['a', 'b', 'other'])
+    expect(ler('revisoes').a).toEqual(record())
   })
 
   it('texto corrompido abre vazio, guarda o original e não toca nas tarefas', () => {
@@ -52,14 +52,14 @@ describe('revisões', () => {
   })
 
   it('descarta só os registros inválidos', () => {
-    const bom = registro()
+    const bom = record()
     expect(
       normalizarRevisoes({
         bom,
-        passo: registro({ passo: 9 }),
-        day: registro({ proxima: 'ontem' }),
+        passo: record({ passo: 9 }),
+        day: record({ proxima: 'ontem' }),
         nulo: null,
-        vezes: registro({ vezes: -1 }),
+        vezes: record({ vezes: -1 }),
       }),
     ).toEqual({ bom })
     expect(normalizarRevisoes([1])).toEqual({})
@@ -72,24 +72,24 @@ describe('revisões', () => {
   })
 
   it('o tempo esgotado adia o vencido para amanhã, sem somar erro, e mantém os outros', () => {
-    const vencido = registro({ passo: 4, proxima: HOJE, ultima: '2026-11-29' })
-    localStorage.setItem('revisoes', JSON.stringify({ a: vencido, b: registro() }))
+    const vencido = record({ passo: 4, proxima: HOJE, ultima: '2026-11-29' })
+    localStorage.setItem('revisoes', JSON.stringify({ a: vencido, b: record() }))
     expect(registrarTempoEsgotado(localStorage, 'a', HOJE)).toBe(true)
-    expect(ler('revisoes')).toEqual({ a: { ...vencido, proxima: '2026-12-30', ultima: HOJE }, b: registro() })
+    expect(ler('revisoes')).toEqual({ a: { ...vencido, proxima: '2026-12-30', ultima: HOJE }, b: record() })
   })
 
   it('o tempo esgotado em cartão novo ou de treino não grava nada', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ treino: registro() }))
-    const gravar = vi.spyOn(Storage.prototype, 'setItem')
-    expect(registrarTempoEsgotado(localStorage, 'novo', HOJE)).toBe(true)
+    localStorage.setItem('revisoes', JSON.stringify({ treino: record() }))
+    const write = vi.spyOn(Storage.prototype, 'setItem')
+    expect(registrarTempoEsgotado(localStorage, 'new', HOJE)).toBe(true)
     expect(registrarTempoEsgotado(localStorage, 'treino', HOJE)).toBe(true)
-    expect(gravar).not.toHaveBeenCalled()
+    expect(write).not.toHaveBeenCalled()
     vi.restoreAllMocks()
   })
 
   it('sem espaço, o tempo esgotado devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const texto = JSON.stringify({ a: registro({ proxima: HOJE, ultima: '2026-12-26' }) })
+    const texto = JSON.stringify({ a: record({ proxima: HOJE, ultima: '2026-12-26' }) })
     expect(registrarTempoEsgotado({ ...cheio(), getItem: () => texto }, 'a', HOJE)).toBe(false)
     vi.restoreAllMocks()
   })
@@ -97,14 +97,14 @@ describe('revisões', () => {
   it('ao juntar, vale a revisão mais recente de cada cartão', () => {
     localStorage.setItem(
       'revisoes',
-      JSON.stringify({ a: registro({ ultima: '2026-12-20' }), b: registro({ ultima: '2026-12-28' }) }),
+      JSON.stringify({ a: record({ ultima: '2026-12-20' }), b: record({ ultima: '2026-12-28' }) }),
     )
-    const novas = {
-      a: registro({ ultima: '2026-12-25', passo: 3 }),
-      b: registro({ ultima: '2026-12-01', passo: 3 }),
-      c: registro(),
+    const newItems = {
+      a: record({ ultima: '2026-12-25', passo: 3 }),
+      b: record({ ultima: '2026-12-01', passo: 3 }),
+      c: record(),
     }
-    expect(acrescentarRevisoes(localStorage, novas)).toBe(true)
+    expect(acrescentarRevisoes(localStorage, newItems)).toBe(true)
     expect(ler('revisoes')).toMatchObject({ a: { passo: 3 }, b: { passo: 1 }, c: { passo: 1 } })
   })
 })
@@ -121,17 +121,17 @@ describe('histórico de respostas', () => {
   })
 
   it('cada resposta que muda a data entra no histórico, com os dias desde a anterior', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ b: registro({ proxima: HOJE, ultima: '2026-12-22' }) }))
+    localStorage.setItem('revisoes', JSON.stringify({ b: record({ proxima: HOJE, ultima: '2026-12-22' }) }))
     registrarResposta(localStorage, 'a', certo)
     registrarResposta(localStorage, 'b', { ...certo, certo: false })
     expect(ler('respostas')).toEqual([resposta(), resposta({ cartao: 'b', certo: false, dias: 7 })])
   })
 
   it('treino e tempo esgotado ficam de fora', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ treino: registro(), vencido: registro({ proxima: HOJE }) }))
+    localStorage.setItem('revisoes', JSON.stringify({ treino: record(), vencido: record({ proxima: HOJE }) }))
     registrarResposta(localStorage, 'treino', certo)
     registrarTempoEsgotado(localStorage, 'vencido', HOJE)
-    registrarTempoEsgotado(localStorage, 'novo', HOJE)
+    registrarTempoEsgotado(localStorage, 'new', HOJE)
     expect(ler('respostas')).toBeNull()
   })
 
@@ -145,7 +145,7 @@ describe('histórico de respostas', () => {
 
   it('texto corrompido abre vazio, e as tarefas e as datas continuam', () => {
     localStorage.setItem('tasks', '[{"id":"t"}]')
-    localStorage.setItem('revisoes', JSON.stringify({ b: registro() }))
+    localStorage.setItem('revisoes', JSON.stringify({ b: record() }))
     localStorage.setItem('respostas', '{quebrado')
     expect(carregarRespostas(localStorage)).toEqual([])
     registrarResposta(localStorage, 'a', certo)
@@ -217,15 +217,15 @@ describe('preferências', () => {
   })
 
   it('ao juntar uma cópia, soma níveis e assuntos escondidos e mantém as escolhas atuais', () => {
-    const atual = { ...PREFERENCIAS_PADRAO, formato: 'alternativas', escondidos: ['git'], niveis: { a: 'avancado' } }
+    const current = { ...PREFERENCIAS_PADRAO, formato: 'alternativas', escondidos: ['git'], niveis: { a: 'avancado' } }
     const copy = {
       ...PREFERENCIAS_PADRAO,
       quantidade: 30,
       escondidos: ['git', 'docker'],
       niveis: { a: 'iniciante', b: 'iniciante' },
     }
-    expect(juntarPreferencias(atual, copy)).toEqual({
-      ...atual,
+    expect(juntarPreferencias(current, copy)).toEqual({
+      ...current,
       escondidos: ['git', 'docker'],
       niveis: { a: 'avancado', b: 'iniciante' },
     })

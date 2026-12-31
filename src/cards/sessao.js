@@ -63,24 +63,24 @@ function afirmacaoMostrada({ alternativas }, verdadeira, sorteio) {
 
 export function montarSessao({ cartoes, revisoes, formato, quantidade, today, sorteio, prioridade = () => 0 }) {
   const usaveis = cartoes.filter((cartao) => serveEm(formato, cartao))
-  const grupo = (nome) =>
+  const group = (nome) =>
     embaralhar(
       usaveis.filter(({ id }) => situacao(revisoes[id], today) === nome),
       sorteio,
     )
   // A ordenação mantém o sorteio entre cartões de mesma prioridade. Os vencidos não esperam por nível
   const porPrioridade = (list) => list.toSorted((a, b) => prioridade(a) - prioridade(b))
-  const ordenados = [...grupo('vencido'), ...porPrioridade(grupo('novo')), ...porPrioridade(grupo('treino'))]
-  const escolhidos = quantidade === 0 ? ordenados : ordenados.slice(0, quantidade)
-  const verdadeiras = formato === 'verdadeiro-falso' ? sortearVerdadeiras(escolhidos.length, sorteio) : []
+  const ordenados = [...group('vencido'), ...porPrioridade(group('new')), ...porPrioridade(group('treino'))]
+  const chosenItems = quantidade === 0 ? ordenados : ordenados.slice(0, quantidade)
+  const verdadeiras = formato === 'verdadeiro-falso' ? sortearVerdadeiras(chosenItems.length, sorteio) : []
 
   return {
     deFora: cartoes.length - usaveis.length,
-    itens: escolhidos.map((cartao, i) => ({
+    items: chosenItems.map((cartao, i) => ({
       cartao,
       treino: situacao(revisoes[cartao.id], today) === 'treino',
       ordem: embaralhar(
-        cartao.alternativas.map((_, indice) => indice),
+        cartao.alternativas.map((_, index) => index),
         sorteio,
       ),
       mostrada: formato === 'verdadeiro-falso' ? afirmacaoMostrada(cartao, verdadeiras[i], sorteio) : null,
