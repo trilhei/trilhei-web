@@ -1,0 +1,225 @@
+import { like } from '../../helpers/like'
+import { act, fireEvent, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import PomodoroTimer from '@/components/PomodoroTimer'
+import { renderWithTimer } from '../../helpers/renderWithTimer'
+import { fakeAlerts } from '../../helpers/fakeAlerts'
+import { readSaved } from '../../helpers/readSaved'
+
+const MIN = 60_000
+
+const task = {
+  id: 't1',
+  title: 'Escrever relatório',
+  subtasks: [
+    { id: 's1', title: 'Abrir planilha', done: true },
+    { id: 's2', title: 'Montar gráfico', done: false },
+  ],
+  pomodorosEstimated: 4,
+  pomodorosDone: 1,
+}
+
+const savedPomodoros = () => readSaved('tasks')[0].pomodorosDone
+
+describe('PomodoroTimer', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 18, 9, 0))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('mostra "Ready to focus", "25:00" e "Now: <primeiro passo não feito>"', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    expect(screen.getByText('Ready to focus')).toBeInTheDocument()
+    expect(screen.getByRole('timer')).toHaveTextContent('25:00')
+    expect(screen.getByText('Now: Montar gráfico')).toBeInTheDocument()
+  })
+
+  it('mostra os pomodoros feitos e estimados da tarefa', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    expect(screen.getByText('1 of 4 pomodoros')).toBeInTheDocument()
+  })
+
+  it('Iniciar e avançar 1 minuto mostra 24:00', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(MIN))
+    expect(screen.getByRole('timer')).toHaveTextContent('24:00')
+  })
+
+  it('os botões acompanham a situação: Start, Pause e Restart, Resume e Restart', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    const buttons = () =>
+      screen
+        .getAllByRole('button')
+        .map((buttonOf) => buttonOf.textContent)
+        .filter((name) => name !== 'Skip to break')
+    expect(buttons()).toEqual(['Start'])
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    expect(buttons()).toEqual(['Pause', 'Restart'])
+    expect(screen.getByText('Focusing')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(MIN))
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(buttons()).toEqual(['Resume', 'Restart'])
+    expect(screen.getByText('Focus paused')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(buttons()).toEqual(['Start'])
+    expect(savedPomodoros()).toBe(1)
+  })
+
+  it('mostra um traço por minuto, e cada minuto que passa apaga um', () => {
+    const { container } = renderWithTimer(PomodoroTimer, like(task))
+    const ticks = (status: string) => container.querySelectorAll(`[data-tick="${status}"]`).length
+    expect([ticks('past'), ticks('remaining')]).toEqual([0, 25])
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(MIN - 1_000))
+    expect([ticks('past'), ticks('remaining')]).toEqual([0, 25])
+    act(() => vi.advanceTimersByTime(1_000))
+    expect([ticks('past'), ticks('remaining')]).toEqual([1, 24])
+    act(() => vi.advanceTimersByTime(6 * MIN))
+    expect([ticks('past'), ticks('remaining')]).toEqual([7, 18])
+  })
+
+  it('Pausar congela o tempo', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(MIN))
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    act(() => vi.advanceTimersByTime(5 * MIN))
+    expect(screen.getByRole('timer')).toHaveTextContent('24:00')
+  })
+
+  it('Reiniciar volta para 25:00', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(2 * MIN))
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(screen.getByRole('timer')).toHaveTextContent('25:00')
+  })
+
+  it('ao fim do foco mostra a pausa curta em 05:00, parada, e avisa o foco concluído', () => {
+    renderWithTimer(PomodoroTimer, like(task))
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
+    expect(screen.getByText('Ready for a short break')).toBeInTheDocument()
+    expect(screen.getByRole('timer')).toHaveTextContent('05:00')
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(savedPomodoros()).toBe(2)
+  })
+
+  describe('notices', () => {
+    afterEach(() => {
+      document.title = 'Task Manager'
+    })
+
+    it('clicar em Iniciar prepara os avisos (permissão e áudio) dentro do clique', () => {
+      const alerts = fakeAlerts()
+      renderWithTimer(PomodoroTimer, like(task), alerts)
+      expect(alerts.prepareOnGesture).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      expect(alerts.prepareOnGesture).toHaveBeenCalledTimes(1)
+    })
+
+    it('no fim do foco avisa uma vez com a mensagem da pausa curta', () => {
+      const alerts = fakeAlerts()
+      renderWithTimer(PomodoroTimer, like(task), alerts)
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
+      expect(alerts.notify).toHaveBeenCalledTimes(1)
+      expect(alerts.notify).toHaveBeenCalledWith(
+        {
+          title: 'Focus complete!',
+          body: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
+        },
+        expect.any(Number),
+      )
+    })
+
+    it('no fim da pausa avisa para voltar ao foco', () => {
+      const alerts = fakeAlerts()
+      renderWithTimer(PomodoroTimer, like(task), alerts)
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(25 * MIN + 1_000))
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
+      expect(alerts.notify).toHaveBeenLastCalledWith(
+        { title: 'Break is over!', body: 'Time to focus again for 25 minutes.' },
+        expect.any(Number),
+      )
+    })
+
+    it('com o timer rodando, o título da aba mostra o tempo e o período', () => {
+      document.title = 'Task Manager'
+      renderWithTimer(PomodoroTimer, like(task), fakeAlerts())
+      expect(document.title).toBe('Task Manager')
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(1_000))
+      expect(document.title).toBe('24:59 · Focus')
+    })
+
+    it('ao pausar ou fechar o app, o título da aba volta ao normal', () => {
+      document.title = 'Task Manager'
+      const { unmount } = renderWithTimer(PomodoroTimer, like(task), fakeAlerts())
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(1_000))
+      fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+      expect(document.title).toBe('Task Manager')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+      act(() => vi.advanceTimersByTime(1_000))
+      unmount()
+      expect(document.title).toBe('Task Manager')
+    })
+  })
+
+  describe('pular e voltar ao foco', () => {
+    const alerts = fakeAlerts
+
+    it('na pausa troca "Skip to break" por "Back to focus"', () => {
+      renderWithTimer(PomodoroTimer, like(task), alerts())
+      fireEvent.click(screen.getByRole('button', { name: 'Skip to break' }))
+      expect(screen.getByRole('button', { name: 'Back to focus' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Skip to break' })).not.toBeInTheDocument()
+    })
+
+    it('no foco mostra "Skip to break" e não mostra "Back to focus"', () => {
+      renderWithTimer(PomodoroTimer, like(task), alerts())
+      expect(screen.getByRole('button', { name: 'Skip to break' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Back to focus' })).not.toBeInTheDocument()
+    })
+
+    it('pular no meio do foco conta o pomodoro e mostra a pausa curta em 05:00, sem aviso', () => {
+      const a = alerts()
+      renderWithTimer(PomodoroTimer, like(task), a)
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(12 * MIN))
+      fireEvent.click(screen.getByRole('button', { name: 'Skip to break' }))
+      expect(savedPomodoros()).toBe(2)
+      expect(screen.getByText('Ready for a short break')).toBeInTheDocument()
+      expect(screen.getByRole('timer')).toHaveTextContent('05:00')
+      expect(a.notify).not.toHaveBeenCalled()
+    })
+
+    it('na pausa, "Back to focus" recomeça 25:00 sem contar outro pomodoro', () => {
+      renderWithTimer(PomodoroTimer, like(task), alerts())
+      fireEvent.click(screen.getByRole('button', { name: 'Skip to break' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(3 * MIN))
+      fireEvent.click(screen.getByRole('button', { name: 'Back to focus' }))
+      expect(screen.getByText('Ready to focus')).toBeInTheDocument()
+      expect(screen.getByRole('timer')).toHaveTextContent('25:00')
+      expect(savedPomodoros()).toBe(2)
+    })
+  })
+
+  it('tarefa concluída tem os botões desativados e explica o motivo', () => {
+    renderWithTimer(PomodoroTimer, like({ ...task, completed: true }))
+    for (const name of ['Start', 'Skip to break']) {
+      expect(screen.getByRole('button', { name: name })).toBeDisabled()
+    }
+    expect(screen.getByText('Task completed. Reopen it in the list to use the timer.')).toBeInTheDocument()
+  })
+})

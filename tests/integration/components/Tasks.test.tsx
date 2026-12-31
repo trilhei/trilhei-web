@@ -1,0 +1,92 @@
+import { act, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { moveWithKeyboard, fakeListLayout } from '../../helpers/dnd'
+import { renderApp } from '../../helpers/renderApp'
+import { readSaved } from '../../helpers/readSaved'
+
+const savedTasks = () => readSaved('tasks')
+const savedOrder = () => savedTasks().map((t) => t.title)
+
+describe('Tasks com dnd-kit', () => {
+  beforeEach(() => {
+    fakeListLayout()
+    localStorage.clear()
+    localStorage.setItem(
+      'tasks',
+      JSON.stringify([
+        { id: 'a', title: 'A', description: 'desc A' },
+        { id: 'b', title: 'B' },
+        { id: 'c', title: 'C' },
+      ]),
+    )
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('cada tarefa tem uma alça de arrastar', () => {
+    renderApp('/')
+    expect(screen.getByRole('button', { name: 'Drag: A' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Drag: C' })).toBeInTheDocument()
+  })
+
+  it('mover C para o topo pelo teclado resulta em C, A, B e grava a ordem', async () => {
+    renderApp('/')
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: C' }), -2)
+    expect(savedOrder()).toEqual(['C', 'A', 'B'])
+  })
+
+  it('a ordem continua igual depois de recarregar', async () => {
+    const { unmount } = renderApp('/')
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: C' }), -2)
+    unmount()
+    renderApp('/')
+    const titles = screen.getAllByRole('listitem').map((li) => li.querySelector('.font-medium')!.textContent)
+    expect(titles).toEqual(['C', 'A', 'B'])
+  })
+
+  it('mover muda só a posição e mantém os outros campos', async () => {
+    renderApp('/')
+    const before = savedTasks()
+    await moveWithKeyboard(screen.getByRole('button', { name: 'Drag: A' }), 1)
+    const later = savedTasks()
+    expect(later).toEqual([before[1], before[0], before[2]])
+  })
+
+  it('concluir pelo círculo não muda a ordem', async () => {
+    renderApp('/')
+    await userEvent.click(screen.getByRole('button', { name: 'Done: B' }))
+    expect(savedOrder()).toEqual(['A', 'B', 'C'])
+    expect(savedTasks()[1].completed).toBe(true)
+  })
+
+  it('a versão manual (↑ ↓) foi substituída', () => {
+    renderApp('/')
+    expect(screen.queryByRole('button', { name: /Move up/ })).toBeNull()
+  })
+})
+
+describe('Tasks com o relógio andando', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 18, 9, 0))
+    localStorage.clear()
+    localStorage.setItem(
+      'tasks',
+      JSON.stringify([{ id: 'a', title: 'A', createdAt: new Date(2026, 11, 17, 9, 0, 30).toISOString() }]),
+    )
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('o selo "Pending" aparece sozinho quando a tarefa completa 24h com a lista aberta', () => {
+    renderApp('/')
+    expect(screen.queryByText(/Pending for/)).not.toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(60_000))
+    expect(screen.getByText('Pending for 1 day')).toBeInTheDocument()
+  })
+})

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "types": "tsc --noEmit",
+    "types": "tsc && tsc -p tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",

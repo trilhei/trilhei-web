@@ -7,7 +7,7 @@ How to write code in this project. The limits of what an AI assistant can do are
 | What it is | Where it goes |
 | ---------- | ------------- |
 | Business rule (math, dates, validation) | A pure function in the folder of its subject: `src/tasks/`, `src/pomodoro/`, `src/focuses/`, `src/backup/` |
-| Change to the task list | An action in `src/tasks/tasksReducer.js`, exposed by `useTasks` |
+| Change to the task list | An action in `src/tasks/tasksReducer.ts`, exposed by `useTasks` |
 | Reading and writing in the browser | The `storage.ts` of the folder |
 | Clock, events and effects | Provider or hook |
 | Looks and clicks | Component in `src/components/`, with no business rule inside |
@@ -33,8 +33,8 @@ How to write code in this project. The limits of what an AI assistant can do are
 - It works from 320 px wide to a desktop, with no sideways scrolling.
 - Every icon-only button has an `aria-label`, and the icon has `aria-hidden="true"`.
 - Everything done with the mouse can also be done with the keyboard, with visible focus.
-- Colors come from the names in `tailwind.config.js`, with the values of each theme in `src/index.css`: `tinta` for text, `cartao` for blocks, `destaque` for what is selected, `sobre` for text over a color, `tomate` for focus and overdue, `folha` for completed, `ambar` and `ceu` for medium and low priority, and `painel` for the running focus. `white` and fixed colors are forbidden, because they break in dark themes. Text has a contrast of 4.5 to 1, and buttons have at least 40 px. The test `visual.spec.js` checks both.
-- People who ask for less motion on their device see no animation or transition. A single rule in `src/index.css` takes care of it, and `visual.spec.js` checks it.
+- Colors come from the names in `tailwind.config.ts`, with the values of each theme in `src/index.css`: `tinta` for text, `cartao` for blocks, `destaque` for what is selected, `sobre` for text over a color, `tomate` for focus and overdue, `folha` for completed, `ambar` and `ceu` for medium and low priority, and `painel` for the running focus. `white` and fixed colors are forbidden, because they break in dark themes. Text has a contrast of 4.5 to 1, and buttons have at least 40 px. The test `visual.spec.ts` checks both.
+- People who ask for less motion on their device see no animation or transition. A single rule in `src/index.css` takes care of it, and `visual.spec.ts` checks it.
 - Color is never the only information: the priority dot also has text.
 - A new element, on any screen, follows ["Simple on screen"](constitution.md#simple-on-screen). On the main screen, it also has to help choose or keep the focus. A new part of the app goes in `BarraDoApp.jsx`, and a setting goes in the gear menu.
 
