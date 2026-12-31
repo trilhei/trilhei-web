@@ -61,7 +61,10 @@ export function fitsFormat(format: CardFormat, { type, options }: Pick<Card, 'ty
 
 type DueFilter = { cardReviews: CardReviews; hidden: string[]; today: string }
 
-export function dailyCards<T extends Pick<Card, 'id' | 'topic'>>(cards: T[], { cardReviews, hidden, today }: DueFilter) {
+export function dailyCards<T extends Pick<Card, 'id' | 'topic'>>(
+  cards: T[],
+  { cardReviews, hidden, today }: DueFilter,
+) {
   return cards.filter(({ id, topic }) => !hidden.includes(topic) && status(cardReviews[id], today) === 'due')
 }
 

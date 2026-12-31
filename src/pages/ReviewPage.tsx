@@ -5,7 +5,8 @@ import CardsLoading from '../components/review/CardsLoading'
 import Catalog from '../components/review/Catalog'
 import TopicStudy from '../components/review/TopicStudy'
 import DailyReview from '../components/review/DailyReview'
-import { DAILY_REVIEW, ALL_TOPICS } from '../components/review/labels'
+import DailyBlanks from '../components/review/DailyBlanks'
+import { DAILY_BLANKS, DAILY_REVIEW, ALL_TOPICS } from '../components/review/labels'
 import { loadReadyCards } from '../cards/catalog'
 import { conceptById, pathAddress, conceptAddress, pathOfConcept, pathById } from '../cards/paths'
 import { useCards } from '../cards/useCards'
@@ -95,11 +96,14 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
     )
   }
 
+  function content() {
+    if (topic === DAILY_BLANKS) return <DailyBlanks storage={storage} hidden={hidden} />
+    return topic !== undefined && cards !== null ? study(topic, cards) : catalog()
+  }
+
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
-      <div className="mx-auto w-full max-w-[500px] space-y-4">
-        {topic !== undefined && cards !== null ? study(topic, cards) : catalog()}
-      </div>
+      <div className="mx-auto w-full max-w-[500px] space-y-4">{content()}</div>
     </div>
   )
 }

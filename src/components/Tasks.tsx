@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { GripVerticalIcon } from 'lucide-react'
 import TaskSection from './TaskSection'
-import ReviewRow from './review/ReviewRow'
+import DueRows from './review/DueRows'
 import TaskCard from './TaskCard'
 import { collisionBetweenSections, coordinatesBetweenSections, dropTarget, useDragSensors } from './drag'
 import { ICON_BUTTON, SHEET } from './sheet'
@@ -24,20 +24,21 @@ const sameTarget = (a: Target | null, b: Target | null) =>
 type TasksProps = {
   tasks: Task[]
   dueCount?: number
+  dueBlanks?: number
   progressOf: (id: string) => TimerStatus | null
   goalOf: (task: Task) => string | null
   onTaskClick: (id: string) => void
   onPlan: (id: string, section: DaySection, neighbors?: Neighbors) => void
 }
 
-function Tasks({ tasks, dueCount = 0, progressOf, goalOf, onTaskClick, onPlan }: TasksProps) {
+function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskClick, onPlan }: TasksProps) {
   const now = useNow()
   const sensors = useDragSensors(coordinatesBetweenSections)
   const [showCompleted, setShowCompleted] = useState(false)
   const [dragged, setDragged] = useState<UniqueIdentifier | null>(null)
   const [target, setTarget] = useState<Target | null>(null)
 
-  const review = dueCount > 0 && <ReviewRow total={dueCount} />
+  const review = dueCount + dueBlanks > 0 && <DueRows cards={dueCount} blanks={dueBlanks} />
 
   if (tasks.length === 0) {
     return (

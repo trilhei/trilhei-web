@@ -3,12 +3,20 @@ import { advance, start, answerItem } from '../../cards/sessionProgress'
 import { levelOf, secondsPerCard } from '../../cards/session'
 import { useReviews } from '../../cards/useReviews'
 import { localDay } from '../../lib/dates'
+import NotSaved from './NotSaved'
 import SessionCard from './SessionCard'
 import SessionEnd from './SessionEnd'
-import type { CardFormat, ReviewPreferences } from '../../cards/model'
+import type { Card, CardFormat, ReviewPreferences } from '../../cards/model'
+import type { ReadAgain } from './SessionEnd'
 import type { ReactNode } from 'react'
 import type { SessionItem } from '../../cards/session'
 import type { CardReviews } from '../../cards/schedule'
+
+function readAgain({ id, question, type, options, answer }: Card): ReadAgain {
+  if (type === 'open') return { id, question, answer, reason: '' }
+  const right = options.find(({ correct }) => correct)
+  return { id, question, answer: right?.text ?? '', reason: right?.reason ?? '' }
+}
 
 type Props = {
   storage: Storage
@@ -60,13 +68,14 @@ export default function CardSession({
 
   return (
     <>
-      {didNotSave && (
-        <p role="alert" className="rounded-xl bg-tomate-fundo p-3 text-sm text-tomate-escuro">
-          Your last answer was not saved. Free up space in this browser before you go on.
-        </p>
-      )}
+      {didNotSave && <NotSaved />}
       {item === undefined ? (
-        <SessionEnd session={session} basics={struggled && renderBasics?.(readReviews())} onNew={onNew} />
+        <SessionEnd
+          total={session.total}
+          missed={session.missed.map(readAgain)}
+          basics={struggled && renderBasics?.(readReviews())}
+          onNew={onNew}
+        />
       ) : (
         <SessionCard
           key={session.turn}

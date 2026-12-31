@@ -19,4 +19,9 @@ export const ALL_TOPICS = 'all'
 // E /review/today, com os cartões vencidos de todos os assuntos
 export const DAILY_REVIEW = 'today'
 
+// E /review/blanks, com os exercícios vencidos de todos os assuntos
+export const DAILY_BLANKS = 'blanks'
+
+export const countBlanks = (total: number) => `${total} ${total === 1 ? 'blank' : 'blanks'}`
+
 export const countCards = (total: number) => `${total} ${total === 1 ? 'card' : 'cards'}`

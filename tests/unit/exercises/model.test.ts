@@ -18,7 +18,13 @@ const raw = {
 }
 const exercise = normalizeExercise(raw)!
 const answering = (pieces: string[], extra?: object) => normalizeExercise({ ...raw, pieces, accepted: [], ...extra })!
-const review = (stage: number, dueDate = '2026-12-30') => ({ stage, dueDate, lastDate: '2026-12-20', reviews: 1, misses: 0 })
+const review = (stage: number, dueDate = '2026-12-30') => ({
+  stage,
+  dueDate,
+  lastDate: '2026-12-20',
+  reviews: 1,
+  misses: 0,
+})
 
 describe('exercício', () => {
   it('mantém os espaços em volta da parte que falta', () => {

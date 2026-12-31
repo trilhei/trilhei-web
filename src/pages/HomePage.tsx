@@ -4,6 +4,7 @@ import InProgress from '../components/InProgress'
 import AppBar from '../components/AppBar'
 import Title from '../components/Title'
 import { useDailyCards } from '../cards/useDailyCards'
+import { useDailyExercises } from '../exercises/useDailyExercises'
 import { REVIEW } from '../focuses/reviewFocus'
 import { useNow } from '../hooks/useNow'
 import { weekdayAndDate, localDay } from '../lib/dates'
@@ -22,6 +23,7 @@ function HomePage() {
   const today = localDay(useNow())
   const inProgress = timers.active === REVIEW.id ? REVIEW : getTask(timers.active ?? '')
   const dueCount = useDailyCards(today)
+  const dueBlanks = useDailyExercises(today)
 
   function progressOf(id: string) {
     if (id !== inProgress?.id) return null
@@ -41,6 +43,7 @@ function HomePage() {
         <Tasks
           tasks={tasks}
           dueCount={dueCount}
+          dueBlanks={dueBlanks}
           progressOf={progressOf}
           goalOf={({ stepId }) => goalOfStep(goals, stepId)?.name ?? null}
           onTaskClick={toggleTask}

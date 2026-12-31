@@ -21,7 +21,11 @@ describe('exercícios prontos', () => {
   })
 
   it('só o assunto que tem exercícios oferece o formato', () => {
-    expect(TOPICS.map(({ id }) => id).filter(hasExercises).sort()).toEqual(Object.keys(FILES).sort())
+    expect(
+      TOPICS.map(({ id }) => id)
+        .filter(hasExercises)
+        .sort(),
+    ).toEqual(Object.keys(FILES).sort())
   })
 
   it('carrega um assunto só', async () => {

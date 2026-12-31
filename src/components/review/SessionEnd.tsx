@@ -3,18 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../Button'
 import { SHEET } from '../sheet'
 import TextWithCode from './TextWithCode'
-import type { Card } from '../../cards/model'
 import type { ReactNode } from 'react'
-import type { SessionProgress } from '../../cards/sessionProgress'
 
-function answerOf({ type, options, answer }: Card) {
-  if (type === 'open') return { text: answer, reason: '' }
-  return options.find(({ correct }) => correct) ?? { text: '', reason: '' }
-}
+export type ReadAgain = { id: string; question: string; answer: string; reason: string }
 
-type SessionEndProps = { session: SessionProgress; basics: ReactNode; onNew: () => void }
+type SessionEndProps = { total: number; missed: ReadAgain[]; basics?: ReactNode; onNew: () => void }
 
-export default function SessionEnd({ session: { total, missed }, basics, onNew }: SessionEndProps) {
+export default function SessionEnd({ total, missed, basics, onNew }: SessionEndProps) {
   const navigate = useNavigate()
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -40,24 +35,21 @@ export default function SessionEnd({ session: { total, missed }, basics, onNew }
             Worth reading again
           </h3>
           <ul aria-labelledby="read-again" lang="pt-BR" className="divide-y divide-apagado text-sm">
-            {missed.map((card) => {
-              const { text, reason } = answerOf(card)
-              return (
-                <li key={card.id} className="space-y-1 break-words py-3">
-                  <p className="font-medium">
-                    <TextWithCode text={card.question} />
+            {missed.map(({ id, question, answer, reason }) => (
+              <li key={id} className="space-y-1 break-words py-3">
+                <p className="font-medium">
+                  <TextWithCode text={question} />
+                </p>
+                <p>
+                  <TextWithCode text={answer} />
+                </p>
+                {reason !== '' && (
+                  <p className="text-tinta-fraca">
+                    <TextWithCode text={reason} />
                   </p>
-                  <p>
-                    <TextWithCode text={text} />
-                  </p>
-                  {reason !== '' && (
-                    <p className="text-tinta-fraca">
-                      <TextWithCode text={reason} />
-                    </p>
-                  )}
-                </li>
-              )
-            })}
+                )}
+              </li>
+            ))}
           </ul>
         </div>
       )}
