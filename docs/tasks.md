@@ -4,7 +4,7 @@ O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página r
 
 ## O projeto
 
-**O Trilhei organiza tarefas e estudos em quatro partes: tarefas, metas divididas pelos dias, foco e revisão com exercícios.** As quatro já funcionam. O que falta é o app nos dois idiomas, o endereço novo, o login e a sincronização.
+**O Trilhei organiza tarefas e estudos em quatro partes: tarefas, metas divididas pelos dias, foco e revisão com exercícios.** As quatro já funcionam. O que falta é o endereço novo, o login e a sincronização.
 
 **Nenhum agente propõe ou constrói algo além disso.** O que ficou de fora, com o motivo, está nos [limites do app](product.md#limites-do-app), e só a pessoa muda um limite. Fora a correção de um erro, o que não está nesta página não é feito.
 

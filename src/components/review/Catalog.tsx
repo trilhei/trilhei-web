@@ -76,7 +76,9 @@ export default function Catalog({ cards, cardReviews, hidden, today, onShow }: C
             >
               <Icon className="h-6 w-6" aria-hidden="true" />
               <span className="min-w-0">
-                <span className="block break-words font-semibold leading-tight">{name}</span>
+                <span className="block break-words text-sm font-semibold leading-tight min-[360px]:text-base">
+                  {name}
+                </span>
                 <CardCount cards={ofTopic} cardReviews={cardReviews} today={today} />
               </span>
             </Link>

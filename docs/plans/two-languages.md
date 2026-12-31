@@ -241,7 +241,7 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 | Peso | Pacote principal de até 180 KB comprimidos, com os textos fora dele |
 | Não testado aqui | Um leitor de tela de verdade e um Android de verdade |
 
-A leitura dos textos em português, no endereço de teste, é a tarefa P-05 de [`docs/tasks.md`](../tasks.md). Ela vem depois da L-10 e fecha a parte 3.
+A leitura dos textos em português, no endereço de teste, é a tarefa P-05 de [`docs/tasks.md`](../tasks.md). Ela vem depois da L-10. O que a pessoa pedir para mudar entra em um PR próprio.
 
 ## O que fica para depois
 
