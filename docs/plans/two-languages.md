@@ -215,10 +215,10 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `test/language-browser`
 - **Arquivos:** `tests/e2e/`, `docs/roadmap.md`, `docs/tasks.md`, este plano e `CLAUDE.md`. Um erro de tela achado aqui é corrigido no mesmo PR
 
-- [ ] As telas do teste `language.spec.ts`, em português, sem nenhum texto em inglês, e os caminhos de `journeys.spec.ts`
-- [ ] Testes de largura e contraste em português, em 320 px. Eles também falham quando uma palavra quebra no meio
-- [ ] A [conferência no fim](#conferência-no-fim), item por item
-- [ ] A situação da entrega nos documentos
+- [x] As telas do teste `language.spec.ts`, em português, sem nenhum texto em inglês, e os caminhos de `journeys.spec.ts`
+- [x] Testes de largura e contraste em português, em 320 px. Eles também falham quando uma palavra quebra no meio
+- [x] A [conferência no fim](#conferência-no-fim), item por item
+- [x] A situação da entrega nos documentos
 
 ## Casos fáceis de esquecer
 
