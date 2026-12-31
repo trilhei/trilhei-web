@@ -58,17 +58,14 @@ export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } 
   const tocar = (tipo, ponto) =>
     page.evaluate(
       ({ el, tipo, x, y }) => {
-        const toque = new Touch({ identifier: 1, target: el, clientX: x, clientY: y })
+        // O Safari do Linux não deixa criar um Touch, então as listas entram prontas no evento
+        const toque = { identifier: 1, target: el, clientX: x, clientY: y }
         const ativos = tipo === 'touchend' ? [] : [toque]
-        el.dispatchEvent(
-          new TouchEvent(tipo, {
-            bubbles: true,
-            cancelable: true,
-            touches: ativos,
-            targetTouches: ativos,
-            changedTouches: [toque],
-          }),
-        )
+        const evento = new TouchEvent(tipo, { bubbles: true, cancelable: true })
+        for (const [lista, value] of Object.entries({ touches: ativos, targetTouches: ativos, changedTouches: [toque] })) {
+          Object.defineProperty(evento, lista, { value })
+        }
+        el.dispatchEvent(evento)
       },
       { el: alvo, tipo, ...ponto },
     )
