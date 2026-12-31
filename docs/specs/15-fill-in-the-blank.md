@@ -212,7 +212,7 @@ Que nenhuma peça errada forme outra resposta certa não dá para testar por má
 
 ## Primeiros exercícios
 
-A parte que falta está entre colchetes. O sinal `$` aparece só nos comandos de terminal.
+A parte que falta está entre colchetes. O sinal `$` aparece só nos comandos de terminal. Ao escrever os arquivos, entraram outras formas certas, como `HEAD~1 --soft`. A lista completa fica em `src/exercises/ready/`.
 
 ### Git
 

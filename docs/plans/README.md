@@ -6,7 +6,7 @@ A [especificação](../specs/README.md) diz o que o app deve fazer. O plano diz 
 | ----- | ------------- | -------- |
 | [Trilhei Web, parte 1](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/plans/trilhei-web-setup.md) | [12](../specs/12-trilhei-web.md) | Em andamento |
 | [TypeScript e nomes em inglês](typescript-and-english-names.md) | [12, parte 2](../specs/12-trilhei-web.md#ordem-do-typescript) | Aprovado em 30/12/2026. Código pronto, falta publicar |
-| [Completar o que falta, parte 1](fill-in-the-blank.md) | [15](../specs/15-fill-in-the-blank.md) | Aprovado em 30/12/2026. Em construção |
+| [Completar o que falta, parte 1](fill-in-the-blank.md) | [15](../specs/15-fill-in-the-blank.md) | Aprovado em 30/12/2026. Código pronto, falta publicar |
 
 Os planos já entregues estão na [pasta original](https://github.com/trilhei/trilhei-web/tree/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/plans).
 
