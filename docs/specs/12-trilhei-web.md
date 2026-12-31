@@ -1,6 +1,6 @@
 # Trilhei Web: o app no repositório novo
 
-**Situação:** partes 1 e 2 em andamento
+**Situação:** parte 2 concluída. Na parte 1, falta o endereço de teste
 **Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos o nome (decisão 57), os repositórios (58), o TypeScript (62), a verificação automática (63) e a convivência com o app anterior (64). As respostas de 30/12/2026 estão nas decisões 65 a 75. As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
 
 ## Problema

@@ -5,9 +5,9 @@ O que foi aprovado antes de cada entrega. Para saber como o app funciona hoje, l
 | Nº | Especificação | Requisitos | Situação |
 | -- | ------------- | ---------- | -------- |
 | 8 | [Conta e sincronização](08-account-and-sync.md) | 6 | Aprovada |
-| 12 | [Trilhei Web: o app no repositório novo](12-trilhei-web.md) | 7 | Partes 1 e 2 em andamento |
+| 12 | [Trilhei Web: o app no repositório novo](12-trilhei-web.md) | 7 | Parte 2 concluída. Na parte 1, falta o endereço de teste |
 | 14 | [Regras comuns aos dois repositórios](14-engineering-rules.md) | 3 | Aprovada, em uso |
-| 15 | [Completar o que falta](15-fill-in-the-blank.md) | 4 | Aprovada em 30/12/2026. Parte 1 em construção |
+| 15 | [Completar o que falta](15-fill-in-the-blank.md) | 4 | Aprovada em 30/12/2026. Parte 1 na `main` |
 
 A [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md), sobre o servidor, fica no `trilhei-api`.
 
@@ -19,7 +19,7 @@ A [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/spe
 | 2 | [Timer persistente e detalhes da tarefa](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/02-persistent-timer.md) |
 | 3 | [Direcionar o foco](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/03-daily-focus.md) |
 | 4 | [Rotina diária em inglês](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/04-daily-routine.md) |
-| 5 | [Sons de foco e avisos da sessão](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md). Partes 1 e 2 |
+| 5 | [Sons de foco e avisos da sessão](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md). Partes 1 e 2. As partes 3 e 4 saíram do plano (decisão 79) |
 | 6 | [Apoio ao estudo](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/06-study-support.md) |
 | 7 | [Cartões de revisão](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/07-review-cards.md) |
 | 9 | [Metas com ritmo diário](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md). Partes 1 a 3. A parte 4 espera o servidor |
@@ -56,6 +56,7 @@ O plano transforma cada critério em pelo menos um teste. **Dado** é o estado d
 Uma função nova começa por perguntas a quem pediu. A especificação só é escrita quando não sobra dúvida que mude o que vai ser feito (decisão 56).
 
 - **Uma pergunta por vez**, objetiva, com a resposta recomendada e o motivo. A resposta decide qual é a próxima.
+- **Antes de tudo, os limites:** a ideia cabe nos [limites do app](../product.md#limites-do-app)? Se não couber, avise e pare, até uma decisão nova da pessoa.
 - **O que o código ou os documentos respondem não é perguntado.** Leia antes.
 - **A própria ideia é questionada:** ela resolve o problema? Algo que já existe resolve? Qual é a menor versão?
 - **O que aparece na tela é mostrado com conteúdo real**, antes e depois de cada ação. Uma descrição como "mostra uma das alternativas" aceita duas leituras, e um exemplo aceita uma só.
@@ -76,6 +77,8 @@ No fim, resuma o que foi entendido e peça a confirmação. As respostas vão pa
 Uma correção dispensa as perguntas quando a regra é clara. Se a regra aceita duas leituras, pergunte e corrija também a especificação.
 
 ## Especificação nova
+
+Uma ideia só chega aqui se couber nos [limites do app](../product.md#limites-do-app).
 
 1. Escreva em uma frase o problema que ela resolve e qual é a menor versão que o resolve na tela ([constituição](../constitution.md#simples-na-tela)). Se a frase não sair, a especificação não começa.
 2. Crie `NN-short-name.md`, com o próximo número, nome em inglês e texto em português.

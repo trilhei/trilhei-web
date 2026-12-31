@@ -37,7 +37,7 @@ O nome na tela ainda é "Task Manager". Ele muda junto com o endereço definitiv
 
 Pode ser instalado na tela de início e abre sem internet depois da primeira visita.
 
-As regras completas de cada função estão em [`docs/product.md`](docs/product.md), e o que vem a seguir, em [`docs/roadmap.md`](docs/roadmap.md).
+Até onde o app vai está em [Limites do app](docs/product.md#limites-do-app). As regras completas de cada função estão em [`docs/product.md`](docs/product.md), e o que vem a seguir, em [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Rodando localmente
 
@@ -106,7 +106,7 @@ Abra uma [issue](https://github.com/trilhei/trilhei-web/issues/new/choose) e esc
 | Arquivo | O que tem |
 | ------- | --------- |
 | [`docs/constitution.md`](docs/constitution.md) | Princípios do projeto e qual documento vale quando dois discordam |
-| [`docs/product.md`](docs/product.md) | Problema que o app resolve, regras de cada função e o que ficou de fora |
+| [`docs/product.md`](docs/product.md) | Problema que o app resolve, limites do app e regras de cada função |
 | [`docs/architecture.md`](docs/architecture.md) | Mapa do código, formato dos dados e armadilhas conhecidas |
 | [`docs/guidelines.md`](docs/guidelines.md) | Padrões de código, interface, segurança e testes |
 | [`docs/decisions.md`](docs/decisions.md) | Decisões e seus motivos |

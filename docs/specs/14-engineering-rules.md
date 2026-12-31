@@ -4,6 +4,12 @@
 **Aprovação:** em 30/12/2026 (decisão 76).
 **Vale para:** [`trilhei-web`](12-trilhei-web.md) e [`trilhei-api`](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md). Este texto é a base de `CLAUDE.md`, `docs/constitution.md` e `docs/guidelines.md` de cada um
 
+## O que mudou depois
+
+| Data | Mudança | Decisão |
+| ---- | ------- | ------- |
+| 31/12/2026 | A primeira pergunta passa a ser se a ideia cabe nos [limites do app](../product.md#limites-do-app). Mudam a etapa 1 de "Do pedido ao código" e o critério 7 de COM-01, que é novo | 79 |
+
 ## Problema
 
 Uma parte do código é escrita por agentes de IA, em sessões que não se lembram umas das outras. Uma regra que aceita duas leituras é lida de um jeito em cada sessão, e o resultado precisa ser refeito.
@@ -49,7 +55,7 @@ Cada etapa produz um texto e para em um aceite. A etapa seguinte não começa se
 
 | Etapa | O que sai dela | Onde fica | Quem aprova |
 | ----- | -------------- | --------- | ----------- |
-| 1. Perguntas | Respostas para o que muda o resultado | "Premissas e dúvidas" da especificação | A pessoa responde |
+| 1. Limites e perguntas | A ideia cabe nos [limites do app](../product.md#limites-do-app), e há resposta para o que muda o resultado | "Premissas e dúvidas" da especificação | A pessoa responde |
 | 2. Especificação | Problema, histórias, casos de uso, critérios e o que fica de fora | `docs/specs/` | A pessoa |
 | 3. Plano | Arquivos, assinaturas, testes e ordem das tarefas | `docs/plans/` | A pessoa |
 | 4. Teste | Um teste por critério, falhando pelo motivo certo | `tests/` | A verificação |
@@ -59,7 +65,7 @@ Cada etapa produz um texto e para em um aceite. A etapa seguinte não começa se
 
 **Aceite com resumo.** Antes de cada aceite, o agente resume o que muda na tela, nos dados e no custo, e lista as escolhas que fez. Se o resumo e o arquivo discordarem, vale o resumo que a pessoa aprovou, e o arquivo é corrigido.
 
-**Ajuste pequeno** dispensa as etapas 1 a 3. Ele cabe em um PR, não muda formato de dado, contrato nem regra escrita, e não acrescenta biblioteca.
+**Ajuste pequeno** dispensa as perguntas e as etapas 2 e 3. A conferência dos limites vale sempre. Ele cabe em um PR, não muda formato de dado, contrato nem regra escrita, e não acrescenta biblioteca.
 
 **Se o plano não couber na realidade,** o agente para na tarefa, explica a diferença e propõe a mudança no texto. O código não se afasta do plano em silêncio.
 
@@ -175,7 +181,7 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 | `README.md` | Como rodar, testar e publicar |
 | `CLAUDE.md` | Como o agente trabalha, em até 150 linhas, apontando para os outros |
 | `docs/constitution.md` | O que nunca pode ser quebrado |
-| `docs/product.md` | Como funciona hoje |
+| `docs/product.md` | Como funciona hoje e até onde o app vai |
 | `docs/architecture.md` | Mapa, camadas, formatos e armadilhas |
 | `docs/guidelines.md` | Como escrever código, tela e teste |
 | `docs/decisions.md` | O que foi decidido, por quê e o que custa |
@@ -201,6 +207,7 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 4. SE um critério não pode ter teste automático, ENTÃO o PR DEVE dizer como ele foi conferido e por quem
 5. QUANDO um PR é aberto, um segundo agente DEVE revisá-lo antes de a pessoa ser chamada
 6. O agente DEVE esperar o pedido da pessoa para cada merge
+7. SE uma ideia passa dos limites do app, ENTÃO o agente DEVE avisar e deixar a especificação sem começar até uma decisão nova da pessoa mudar o limite
 
 **Teste independente**: pegar qualquer critério entregue e achar o teste dele com uma busca pelo número.
 

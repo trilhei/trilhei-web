@@ -8,7 +8,7 @@ Leia o que a tarefa pedir, antes de mudar o código:
 | Arquivo | Leia quando for |
 | ------- | --------------- |
 | `docs/constitution.md` | Começar qualquer tarefa: princípios e qual documento vale quando dois discordam |
-| `docs/product.md` | Criar ou mudar uma funcionalidade: problema, regras de cada tela e o que ficou de fora |
+| `docs/product.md` | Criar ou mudar uma funcionalidade: problema, limites do app e regras de cada tela |
 | `docs/roadmap.md` | Escolher a próxima entrega: direção, ordem e o que decide se uma ideia entra |
 | `docs/architecture.md` | Mexer no código: mapa das pastas, formato dos dados e armadilhas conhecidas |
 | `docs/guidelines.md` | Escrever código, tela ou teste: padrões obrigatórios e a lista "Pronto quando" |
@@ -68,6 +68,7 @@ Pedido ambíguo que mude o resultado: pergunte. Se o código e os documentos dis
 - O app anterior e o site dele continuam no ar até o fim da convivência (decisão 64). Eles não são alterados daqui.
 
 ## Produto e visual
+- **Até onde o app vai está em "Limites do app", em `docs/product.md` (decisão 79).** Uma ideia que passa dali não é proposta nem construída. Se a pessoa pedir uma, avise que ela passa do limite e pergunte se quer mudá-lo com uma decisão nova.
 - **A regra é a seção "Simples na tela" de `docs/constitution.md` (decisão 44).** Antes de propor ou escrever qualquer coisa:
   1. Diga em uma frase qual problema ela resolve. Sem problema claro, não faça.
   2. Veja se o que já existe resolve, ou se dá para tirar algo em vez de acrescentar.
