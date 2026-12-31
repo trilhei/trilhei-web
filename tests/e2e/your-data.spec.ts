@@ -113,6 +113,22 @@ test.describe('trazer os dados pelo app vazio', () => {
     })
   }
 
+  test('WEB-03.7: em português e 320 px, traz a cópia completa sem rolagem lateral', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, locale: 'pt-BR', viewport: { width: 320, height: 700 } })
+    const page = await context.newPage()
+    await page.goto('/')
+    await expect(page.getByText('Já usa o app em outro endereço ou aparelho?')).toBeVisible()
+    expect(await fits(page)).toBe(true)
+    await page.getByLabel('Escolher arquivo').setInputFiles('tests/fixtures/backup-v2-full.json')
+    await expect(page.getByText('13 tarefas')).toBeVisible()
+    expect(await fits(page)).toBe(true)
+    await page.getByRole('button', { name: 'Importar' }).click()
+    await expect(page.getByText('Cópia importada.')).toBeInViewport()
+    expect(await fits(page)).toBe(true)
+    expect(await savedTasks(page)).toHaveLength(13)
+    await context.close()
+  })
+
   test('traz a cópia só com o teclado', async ({ page }) => {
     await page.goto('/')
     await appReady(page)

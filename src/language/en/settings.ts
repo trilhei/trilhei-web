@@ -31,8 +31,8 @@ export const settings = {
     imported: 'Backup imported.',
     'nothing-changed': 'Not enough space on this device. Nothing was changed.',
   },
-  leftOut: (parts: string[]) =>
-    `There was no space for: ${parts.join(', ')}. The rest was imported. Free some space, then import the same file again in the settings, with Merge.`,
+  leftOut: (parts: string[], button: string) =>
+    `There was no space for: ${parts.join(', ')}. The rest was imported. Free some space, then import the same file again in the settings, with ${button}.`,
   parts: {
     focusSessions: 'focus history',
     goals: 'goals',

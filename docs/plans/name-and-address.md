@@ -56,6 +56,8 @@ A prévia mostra um item por linha, sem os que estão em zero. O resultado apare
 | Nada entrou | Not enough space on this device. Nothing was changed. | Falta espaço neste aparelho. Nada foi alterado. |
 | Arquivo de outro app | This file is not a Trilhei backup. | Este arquivo não é uma cópia do Trilhei. |
 
+Depois de um Replace, a frase da parte que faltou pede "Replace" ("Substituir"), porque um Merge manteria as metas e os cartões antigos.
+
 Se a L-08 já tiver escolhido outra palavra em português para "Merge" ou outra frase para "Backup imported.", vale a dela.
 
 ## Tarefas

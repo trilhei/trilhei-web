@@ -33,8 +33,8 @@ export const settings: Texts['settings'] = {
     imported: 'Cópia importada.',
     'nothing-changed': 'Falta espaço neste aparelho. Nada foi alterado.',
   },
-  leftOut: (parts) =>
-    `Não houve espaço para: ${parts.join(', ')}. O resto foi importado. Libere espaço e importe o mesmo arquivo de novo nas configurações, com "Juntar".`,
+  leftOut: (parts, button) =>
+    `Não houve espaço para: ${parts.join(', ')}. O resto foi importado. Libere espaço e importe o mesmo arquivo de novo nas configurações, com "${button}".`,
   parts: {
     focusSessions: 'histórico de focos',
     goals: 'metas',

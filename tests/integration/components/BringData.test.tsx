@@ -206,7 +206,7 @@ describe('quando algo não dá certo', () => {
     const spy = noSpaceFor(part)
     const old = localStorage.getItem(part)
     await bring()
-    expect(screen.getByText(en.settings.leftOut([en.settings.parts[part]]))).toBeInTheDocument()
+    expect(screen.getByText(en.settings.leftOut([en.settings.parts[part]], 'Merge'))).toBeInTheDocument()
     for (const other of PARTS) {
       if (other !== part) expect(readSaved(other), other).toEqual(converted[other])
     }
@@ -217,6 +217,8 @@ describe('quando algo não dá certo', () => {
     spy.mockRestore()
     await mergeInTheMenu()
     expect(screen.getAllByText('Backup imported.')).toHaveLength(1)
+    // O aviso do bloco sai da tela, porque a parte que faltava já entrou
+    expect(screen.queryByText(/^There was no space for/)).toBeNull()
     expectAllFromTheFile()
   })
 
@@ -269,7 +271,7 @@ describe('em português', () => {
 
   it('diz o que não coube', () => {
     const { leftOut, parts } = pt.settings
-    expect(leftOut([parts.cardReviews, parts.reviewAnswers])).toBe(
+    expect(leftOut([parts.cardReviews, parts.reviewAnswers], pt.settings.merge)).toBe(
       'Não houve espaço para: revisões, histórico de respostas. O resto foi importado. Libere espaço e importe o mesmo arquivo de novo nas configurações, com "Juntar".',
     )
   })
