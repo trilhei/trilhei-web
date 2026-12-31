@@ -100,7 +100,7 @@ Repositório `trilhei-web`, [especificação 12, partes 4 e 5](specs/12-trilhei-
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | A fazer |
+| N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | Feita, PR 26 |
 | N-02 | A versão nova entra na abertura seguinte, sem aviso | N-01 e L-10 | WEB-07 | A fazer |
 | N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o cabeçalho `noindex` no endereço novo | N-02, N-04 e P-05 | WEB-03, critério 1 | A fazer |
 | N-04 | O app vazio mostra como trazer os dados do anterior, e a importação diz o que entrou | N-01 e L-10 | WEB-03, critérios 2 a 4 e 6 a 9 | A fazer |

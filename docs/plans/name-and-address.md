@@ -4,7 +4,7 @@
 
 **Especificação:** [12, partes 4 e 5](../specs/12-trilhei-web.md#entregas) (UC-02, UC-03, WEB-03, WEB-04 e WEB-07) e decisões 57, 64, 71 e 72
 
-**Situação:** aguardando a aprovação da pessoa
+**Situação:** aprovado em 31/12/2026. As tarefas esperam a L-10
 
 **Divisão:** quatro tarefas de agente e o dia da troca, que é da pessoa. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
 
@@ -25,7 +25,7 @@ O que era incerto foi montado e testado em uma cópia descartável, em 31/12/202
 | Sem espaço, o app diz o que ficou de fora? | **Não.** Se os focos não cabem, ele diz "Backup imported." e nada mais. Se as tarefas ou as metas não cabem, diz o mesmo ao lado da faixa "Your last change was not saved" |
 | Quando o arquivo passa de 5 MB? | Só com respostas de cartões, perto de 90 por dia durante um ano inteiro |
 
-## Pontos a aprovar
+## Pontos aprovados
 
 1. **O app vazio mostra um bloco para trazer os dados**, embaixo do convite para a primeira tarefa. O texto diz "outro endereço ou aparelho", e não "app anterior". Assim ele também serve para quem troca de celular, e não precisa sair depois da mudança.
 2. **No app vazio há um botão só, "Import".** O UC-02 pede "Replace" seguido de uma confirmação. Sem nada para substituir, os dois botões fazem o mesmo, e a pergunta "Are you sure?" assusta à toa. Pelo menu, "Merge" e "Replace" continuam.
@@ -194,7 +194,6 @@ Quem faz é a pessoa, com um agente guiando e conferindo. O [UC-02](../specs/12-
 
 ## O que depende da pessoa
 
-- Aprovar os oito pontos e os textos
 - Reservar `trilhei.vercel.app` já na P-02, com um redirecionamento temporário (307) para o endereço de teste, como no plano da parte 1. O nome só é garantido depois de criado. Se a Vercel só oferecer o permanente (308), deixar o nome em um projeto vazio: o navegador guarda o permanente, e quem o abrisse antes continuaria indo para o endereço de teste. A documentação lida não diz quais códigos existem
 - P-04, P-05, P-07 e as autorizações da N-05
 
