@@ -3,6 +3,7 @@ import Button from '../Button'
 import { advance, answerItem, start } from '../../cards/sessionProgress'
 import { useReviews } from '../../cards/useReviews'
 import { fullLine } from '../../exercises/model'
+import { useLanguage } from '../../language/languageContext'
 import { localDay } from '../../lib/dates'
 import ExerciseQuestion from './ExerciseQuestion'
 import NotSaved from './NotSaved'
@@ -16,6 +17,7 @@ type Given = Parameters<ComponentProps<typeof ExerciseQuestion>['onAnswer']>[0]
 type Props = { storage: Storage; items: ExerciseItem[]; onNew: () => void; onEnd: () => void }
 
 export default function ExerciseSession({ storage, items, onNew, onEnd }: Props) {
+  const { t } = useLanguage()
   const { answerCard } = useReviews(storage)
   const [session, setSession] = useState(() => start(items))
   const [didNotSave, setDidNotSave] = useState(false)
@@ -66,7 +68,7 @@ export default function ExerciseSession({ storage, items, onNew, onEnd }: Props)
         onAdvance={() => setSession(advance(session))}
       />
       <Button variant="subtle" className="w-full text-sm" onClick={onEnd}>
-        End session
+        {t.sessions.endSession}
       </Button>
     </>
   )

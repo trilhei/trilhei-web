@@ -174,10 +174,10 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-sessions`
 - **Arquivos:** `src/exercises/`, `src/cards/import.ts`, `CardsPage` e, em `src/components/review/`, `AnswerComparison`, `CardSession`, `ExerciseLine`, `ExerciseQuestion`, `ExerciseSession`, `ExerciseSpaces`, `ExerciseStudy`, `Explanations`, `ImportCards`, `NotSaved`, `Result`, `SessionCard`, `SessionEnd`, `SessionProgressBar`, `SourceLink` e `TimeBar`; `sessions.ts` nos dois idiomas; `tests/unit/exercises/` e `tests/unit/cards/import.test.ts`
 
-- [ ] `readCardsFile` continua lançando o erro com a mensagem de hoje, agora como `FileError` com `code`, e `ImportCards` escreve a frase pelo `code`. O aviso de que os cartões do app não carregaram segue a mesma regra
-- [ ] *Dado* um arquivo com o assunto "Databases" ou "Bancos de dados", *quando* ele é importado, *então* os cartões entram no mesmo assunto do app
-- [ ] *Dado* um cartão sem id, já importado com um assunto em português, *quando* o mesmo arquivo é importado de novo, *então* nada se repete
-- [ ] WEB-06.5. *Dado* o app em inglês, *quando* uma sessão de cartões ou de exercícios abre, *então* o conteúdo de estudo está em português e marcado com `lang="pt-BR"`
+- [x] `readCardsFile` continua lançando o erro com a mensagem de hoje, agora como `FileError` com `code`, e `ImportCards` escreve a frase pelo `code`. O aviso de que os cartões do app não carregaram segue a mesma regra
+- [x] *Dado* um arquivo com o assunto "Databases" ou "Bancos de dados", *quando* ele é importado, *então* os cartões entram no mesmo assunto do app
+- [x] *Dado* um cartão sem id, já importado com um assunto em português, *quando* o mesmo arquivo é importado de novo, *então* nada se repete
+- [x] WEB-06.5. *Dado* o app em inglês, *quando* uma sessão de cartões ou de exercícios abre, *então* o conteúdo de estudo está em português e marcado com `lang="pt-BR"`
 
 ### L-08: menu, cópia, avisos e "About"
 
