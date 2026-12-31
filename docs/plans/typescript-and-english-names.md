@@ -4,7 +4,7 @@
 
 **Especificação:** [12, parte 2](../specs/12-trilhei-web.md#ordem-do-typescript) (WEB-02 e WEB-05) e [14](../specs/14-engineering-rules.md) (COM-02)
 
-**Situação:** aprovado em 30/12/2026. Tarefas feitas na máquina, à espera da verificação no GitHub
+**Situação:** aprovado em 30/12/2026. Concluído no mesmo dia
 
 **Arquitetura:** a conversão vai da base para a tela, uma camada por vez. O formato gravado muda em uma tarefa só, depois de todas as telas terem tipos, para o compilador achar cada lugar que lê um campo.
 
@@ -131,7 +131,7 @@ Cada linha é um PR, em uma branch criada a partir da anterior. Os merges seguem
 - [x] Teste das camadas. *Dado* os imports de `src/`, *quando* um arquivo importa uma camada proibida, *então* ele falha com os nomes dos dois arquivos. Um segundo caso falha quando a lista tem uma exceção que não existe mais, para ela só diminuir
 - [x] Converter `lib` e `hooks`. `arrayMove<T>(list: readonly T[], from: number, to: number): T[]` continua devolvendo uma cópia quando o índice não existe
 - [x] Provar a verificação: um tipo errado e um import de armazenamento em um componente, os dois em uma cópia descartável, precisam falhar
-- [ ] Depois do merge, `Types` e `Format` passam a ser obrigatórios na proteção da `main`
+- [x] Depois do merge, `Types` e `Format` passam a ser obrigatórios na proteção da `main`
 
 ### Tarefa 2: arquivos de exemplo do app anterior
 

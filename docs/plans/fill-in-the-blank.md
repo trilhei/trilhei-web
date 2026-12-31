@@ -4,7 +4,7 @@
 
 **Especificação:** [15](../specs/15-fill-in-the-blank.md) (LACUNA-01 a LACUNA-04)
 
-**Situação:** aprovado em 30/12/2026. Código pronto, falta publicar
+**Situação:** aprovado em 30/12/2026. Parte 1 na `main` no mesmo dia
 
 **Arquitetura:** os exercícios ficam em arquivos próprios, fora do catálogo de cartões, e assim nenhuma conta de cartão os vê. As datas e as respostas usam as mesmas funções dos cartões, por id. Nenhuma biblioteca nova.
 

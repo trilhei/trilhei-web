@@ -62,8 +62,8 @@ Pedido ambíguo que mude o resultado: pergunte. Se o código e os documentos dis
 - Sem servidor: os dados ficam no localStorage, nas chaves listadas em `docs/architecture.md`.
 
 ## Estado do plano
-- Especificação 12, parte 1 (o mesmo app neste repositório): falta a verificação no GitHub e o endereço de teste.
-- Especificação 12, parte 2 (TypeScript e nomes em inglês): código pronto, à espera da publicação ([plano](docs/plans/typescript-and-english-names.md)).
+- Especificação 12, parte 1 (o mesmo app neste repositório): na `main`, falta o endereço de teste.
+- Especificação 12, parte 2 (TypeScript e nomes em inglês): concluída em 30/12/2026 ([plano](docs/plans/typescript-and-english-names.md)).
 - A ordem completa está em `docs/roadmap.md`. Uma entrega por vez. Atualize esta seção depois de cada uma.
 - O app anterior e o site dele continuam no ar até o fim da convivência (decisão 64). Eles não são alterados daqui.
 
