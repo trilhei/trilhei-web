@@ -1,11 +1,13 @@
 import { StrictMode } from 'react'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useLanguage } from '@/language/languageContext'
 import { PomodoroProvider } from '@/pomodoro/PomodoroProvider'
 import { usePomodoro, useTimers } from '@/pomodoro/usePomodoro'
 import { TasksProvider } from '@/tasks/TasksContext'
 import { fakeAlerts } from '../../helpers/fakeAlerts'
 import { readSaved } from '../../helpers/readSaved'
+import { WithLanguage } from '../../helpers/WithLanguage'
 import type { ReactNode } from 'react'
 
 const MIN = 60_000
@@ -18,12 +20,17 @@ function renderPomodoro() {
   const alerts = fakeAlerts()
   const wrapper = ({ children }: { children: ReactNode }) => (
     <StrictMode>
-      <TasksProvider>
-        <PomodoroProvider alerts={alerts}>{children}</PomodoroProvider>
-      </TasksProvider>
+      <WithLanguage>
+        <TasksProvider>
+          <PomodoroProvider alerts={alerts}>{children}</PomodoroProvider>
+        </TasksProvider>
+      </WithLanguage>
     </StrictMode>
   )
-  return { ...renderHook(() => usePomodoro({ id: 'a', focusMinutes: 25 }), { wrapper }), alerts }
+  return {
+    ...renderHook(() => ({ ...usePomodoro({ id: 'a', focusMinutes: 25 }), ...useLanguage() }), { wrapper }),
+    alerts,
+  }
 }
 
 describe('usePomodoro', () => {
@@ -108,6 +115,27 @@ describe('usePomodoro', () => {
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
     expect(alerts.notify).toHaveBeenCalledTimes(2)
+  })
+
+  it('se o idioma muda com o foco rodando, a aba e o aviso do fim saem no idioma novo, sem mexer no tempo', async () => {
+    const original = document.title
+    const { result, alerts, unmount } = renderPomodoro()
+    act(() => result.current.start())
+    act(() => vi.advanceTimersByTime(MIN))
+    expect(document.title).toBe('24:00 · Focus')
+    const { endsAt } = result.current.state
+    await act(async () => {
+      result.current.changeLanguage('pt')
+      await vi.dynamicImportSettled()
+    })
+    expect(result.current.language).toBe('pt')
+    expect(document.title).toBe('24:00 · Foco')
+    expect(result.current.state).toMatchObject({ running: true, endsAt })
+    act(() => vi.advanceTimersByTime(24 * MIN))
+    expect(alerts.notify).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Foco concluído!' }), endsAt)
+    expect(doneCount()).toBe(1)
+    unmount()
+    expect(document.title).toBe(original)
   })
 
   it('fora do provider explica o que falta', () => {

@@ -83,8 +83,8 @@ Repositório `trilhei-web`, [especificação 12, parte 3](specs/12-trilhei-web.m
 | ------ | ------------- | -------------- | ------ | -------- |
 | L-01 | A base dos dois idiomas, as datas e o que evita conflito entre as tarefas seguintes | P-01 | `feat/language-base` | Feita, PR 25 |
 | L-02 | Nomes de assuntos, níveis e situações da revisão nos dois idiomas | L-01 | `feat/language-review-names` | A fazer |
-| L-03 | Textos das tarefas | L-01 | `feat/language-tasks` | A fazer |
-| L-04 | Textos do foco e do resumo | L-01 | `feat/language-focus` | A fazer |
+| L-03 | Textos das tarefas | L-01 | `feat/language-tasks` | Feita, PR 30 |
+| L-04 | Textos do foco e do resumo | L-01 | `feat/language-focus` | Feita, PR 28 |
 | L-05 | Textos das metas e do calendário | L-01 | `feat/language-goals` | A fazer |
 | L-06 | Textos da revisão e das trilhas | L-02 | `feat/language-review` | A fazer |
 | L-07 | Textos das sessões, dos exercícios e da importação de cartões | L-02 | `feat/language-sessions` | A fazer |

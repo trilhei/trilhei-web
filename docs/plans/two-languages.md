@@ -133,9 +133,9 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-tasks`
 - **Arquivos:** `src/tasks/`, `TaskPage`, `HomePage` e, em `src/components/`, `AddTask`, `CompleteCircle`, `DueDateField`, `PriorityDot`, `PrioritySelect`, `ReviewDialog`, `SortableItem`, `SortableList`, `SubtaskList`, `TaskCard`, `TaskDescription`, `TaskSection`, `Tasks` e `TitleEditor`; `tasks.ts` nos dois idiomas; `tests/unit/tasks/`
 
-- [ ] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
-- [ ] `TaskPage` usa `dateAndTime`, e "Created" vai para `tasks.ts`
-- [ ] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
+- [x] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
+- [x] `TaskPage` usa `dateAndTime`, e "Created" vai para `tasks.ts`
+- [x] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
 
 ### L-04: foco e resumo
 
@@ -144,8 +144,8 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-focus`
 - **Arquivos:** `src/pomodoro/`, `src/focuses/`, `src/sounds/`, `SummaryPage`, `components/review/ReviewFocus` e, em `src/components/`, `BackgroundNoise`, `EstimateStepper`, `FocusLength`, `InProgress` e `PomodoroTimer`; `focus.ts` nos dois idiomas; `tests/unit/pomodoro/`, `tests/unit/focuses/` e `tests/unit/sounds/`
 
-- [ ] *Dado* um foco feito na revisão, gravado com o título "Review", *quando* o resumo o mostra em português, *então* aparece "Revisão". A tela decide pelo `taskId`
-- [ ] *Dado* um foco rodando, *quando* o idioma muda e ele termina, *então* o aviso e o título da aba saem no idioma novo
+- [x] *Dado* um foco feito na revisão, gravado com o título "Review", *quando* o resumo o mostra em português, *então* aparece "Revisão". A tela decide pelo `taskId`
+- [x] *Dado* um foco rodando, *quando* o idioma muda e ele termina, *então* o aviso e o título da aba saem no idioma novo
 
 ### L-05: metas e calendário
 
@@ -239,8 +239,9 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 | Tela em inglês | As mesmas telas, em celular e computador, iguais às de antes, fora o menu |
 | Tela em português | As mesmas telas, conferidas uma a uma em 320 e 390 px |
 | Peso | Pacote principal de até 180 KB comprimidos, com os textos fora dele |
-| Leitura do português | A pessoa lê os textos no endereço de teste antes de a parte 3 ser dada como concluída |
 | Não testado aqui | Um leitor de tela de verdade e um Android de verdade |
+
+A leitura dos textos em português, no endereço de teste, é a tarefa P-05 de [`docs/tasks.md`](../tasks.md). Ela vem depois da L-10 e fecha a parte 3.
 
 ## O que fica para depois
 

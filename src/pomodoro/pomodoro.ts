@@ -1,4 +1,5 @@
 import { isOneOf } from '../lib/isOneOf'
+import type { Texts } from '../language/en'
 import type { Task } from '../tasks/model'
 
 const MINUTE = 60_000
@@ -30,12 +31,6 @@ export const focusMinutesOf = (value: unknown): FocusMinutes => (isOneOf(FOCUS_M
 
 export function durationOf({ period, minutes }: Pick<TimerState, 'period' | 'minutes'>) {
   return period === 'focus' ? minutes * MINUTE : BREAKS[period]
-}
-
-export const LABELS = {
-  focus: 'Focus',
-  shortBreak: 'Short break',
-  longBreak: 'Long break',
 }
 
 const FOCUSES_PER_CYCLE = 4
@@ -125,8 +120,8 @@ export function inLastStretch(state: TimerState, now: number) {
   return missing <= LAST_STRETCH && missing >= LAST_STRETCH - ACCEPTED_DELAY
 }
 
-export function startLabel(state: TimerState) {
-  return notStarted(state) ? 'Start' : 'Resume'
+export function startLabel(state: TimerState, t: Texts) {
+  return notStarted(state) ? t.common.start : t.common.resume
 }
 
 export function formatMmSs(ms: number) {

@@ -13,8 +13,12 @@ const pending: Record<string, string[]> = Object.assign(
   ...readdirSync(LISTS).map((list) => JSON.parse(readFileSync(join(LISTS, list), 'utf8'))),
 )
 
-// O tema gravado em um cartão sem tema. É um valor dos dados, e mudá-lo separaria os cartões antigos
-const SAVED: Record<string, string[]> = { 'src/cards/model.ts': ['Geral'] }
+// Valores gravados nos dados, que não mudam com o idioma. "Geral" é o tema de um cartão sem tema, e mudá-lo separaria os
+// cartões antigos. "Review" é o título dos focos feitos na revisão, e a tela mostra o nome da área no lugar dele
+const SAVED: Record<string, string[]> = {
+  'src/cards/model.ts': ['Geral'],
+  'src/focuses/reviewFocus.ts': ['Review'],
+}
 
 const files = readdirSync('src', { recursive: true })
   .map((file) => join('src', String(file)))

@@ -53,8 +53,7 @@ const isNonEmptyText = (value: unknown): value is string => typeof value === 'st
 
 const isValidDate = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-export const isRepetition = (value: unknown): value is Repetition =>
-  typeof value === 'string' && Object.hasOwn(REPETITIONS, value)
+export const isRepetition = (value: unknown): value is Repetition => isOneOf(REPETITIONS, value)
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 

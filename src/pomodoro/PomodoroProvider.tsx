@@ -3,6 +3,7 @@ import { createFocus } from '../focuses/focuses'
 import { REVIEW } from '../focuses/reviewFocus'
 import { clearOldFocuses, recordFocus } from '../focuses/storage'
 import { useOtherTab } from '../hooks/useOtherTab'
+import { useLanguage } from '../language/languageContext'
 import { useTasks } from '../tasks/TasksContext'
 import { createAlerts } from './alerts'
 import { noticeMessage, tabTitle } from './notices'
@@ -40,6 +41,7 @@ function withLock(task: () => void) {
 type Props = ProviderProps & { alerts?: Alerts | undefined }
 
 export function PomodoroProvider({ storage = window.localStorage, alerts, children }: Props) {
+  const { t } = useLanguage()
   const notices = alerts ?? defaultAlerts()
   const { tasks, getTask, incrementPomodoro } = useTasks()
   const [timers, setTimers] = useState(() => loadTimers(storage, Date.now()))
@@ -103,9 +105,10 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
       if (!notify) return
       announce()
       const { completedFocuses } = timerOf(newItem, event.id)
-      notices.notify(noticeMessage(event.ended, event.next, minutesOf(event.id), completedFocuses), event.endsAt)
+      const message = noticeMessage(event.ended, event.next, minutesOf(event.id), completedFocuses, t)
+      notices.notify(message, event.endsAt)
     },
-    [notices, announce, checkLastStretch, applyTimers, countFocus, minutesOf],
+    [notices, announce, checkLastStretch, applyTimers, countFocus, minutesOf, t],
   )
 
   const checkRef = useRef(check)
@@ -146,7 +149,7 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
     applyTimers(normalizeTimers(value, instant))
   })
 
-  const title = activeState?.running ? tabTitle(remaining(activeState, now), activeState.period) : null
+  const title = activeState?.running ? tabTitle(remaining(activeState, now), activeState.period, t) : null
 
   useEffect(() => {
     if (title !== null) {

@@ -4,31 +4,36 @@ import AppBar from '../components/AppBar'
 import Title from '../components/Title'
 import { ICON_BUTTON, SHEET } from '../components/sheet'
 import { weekDays, formatMinutes, weekRows, minutesPerDay } from '../focuses/summary'
+import type { Texts } from '../language/en'
 import type { WeekRow } from '../focuses/summary'
 import { useFocuses } from '../focuses/useFocuses'
 import { useNow } from '../hooks/useNow'
-import { localDay, monthAndDay } from '../lib/dates'
+import { useLanguage } from '../language/languageContext'
+import { capitalized, localDay, monthAndDay, weekdays } from '../lib/dates'
 import { useTasks } from '../tasks/TasksContext'
 
-const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const CARD = `${SHEET} space-y-4 p-4 sm:p-5`
 const arrow = `${ICON_BUTTON} disabled:opacity-30 disabled:hover:bg-transparent`
 
 const passed = ({ deleted, review, estimated, doneCount }: WeekRow) => !deleted && !review && doneCount > estimated
 
-function status({ deleted, times }: WeekRow) {
-  if (deleted) return 'Deleted'
-  if (times === 0) return 'Not completed'
-  return times === 1 ? 'Completed' : `${times} times`
+function status({ deleted, times }: WeekRow, t: Texts) {
+  if (deleted) return t.focus.deleted
+  if (times === 0) return t.focus.notCompleted
+  return times === 1 ? t.common.completed : t.focus.times(times)
 }
 
 export default function SummaryPage({ storage = window.localStorage }: { storage?: Storage }) {
+  const { t, locale } = useLanguage()
   const { tasks } = useTasks()
   const { readFocuses } = useFocuses(storage)
   const today = localDay(useNow())
   const [offset, setOffset] = useState(0)
 
   const days = weekDays(today, offset)
+  // `weekdays` começa no domingo, e a semana daqui, na segunda
+  const [sunday = '', ...workdays] = weekdays(locale)
+  const names = [...workdays, sunday].map(capitalized)
   const focusSessions = readFocuses()
   const minutes = minutesPerDay(focusSessions, days)
   const total = minutes.reduce((sum, n) => sum + n, 0)
@@ -40,19 +45,24 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
         <AppBar />
-        <Title>Weekly summary</Title>
+        <Title>{t.focus.weeklySummary}</Title>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <button type="button" aria-label="Previous week" className={arrow} onClick={() => setOffset(offset - 1)}>
+            <button
+              type="button"
+              aria-label={t.focus.previousWeek}
+              className={arrow}
+              onClick={() => setOffset(offset - 1)}
+            >
               <ChevronLeftIcon aria-hidden="true" />
             </button>
             <h2 aria-live="polite" className="font-semibold">
-              {monthAndDay(days[0] ?? today)} to {monthAndDay(days[6] ?? today)}
+              {t.focus.weekRange(monthAndDay(days[0] ?? today, locale), monthAndDay(days[6] ?? today, locale))}
             </h2>
             <button
               type="button"
-              aria-label="Next week"
+              aria-label={t.focus.nextWeek}
               disabled={offset === 0}
               className={arrow}
               onClick={() => setOffset(offset + 1)}
@@ -62,24 +72,22 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
           </div>
 
           {rows.length === 0 ? (
-            <p className="text-tinta-fraca">Nothing recorded this week.</p>
+            <p className="text-tinta-fraca">{t.focus.nothingRecorded}</p>
           ) : (
             <>
               <dl className="flex gap-8">
                 <div className="flex flex-col-reverse">
-                  <dt className="text-sm text-tinta-fraca">Focus time</dt>
-                  <dd className="text-2xl font-semibold">{formatMinutes(total)}</dd>
+                  <dt className="text-sm text-tinta-fraca">{t.focus.focusTime}</dt>
+                  <dd className="text-2xl font-semibold">{formatMinutes(total, t)}</dd>
                 </div>
                 <div className="flex flex-col-reverse">
-                  <dt className="text-sm text-tinta-fraca">
-                    {completedItems === 1 ? 'Task completed' : 'Tasks completed'}
-                  </dt>
+                  <dt className="text-sm text-tinta-fraca">{t.focus.tasksCompleted(completedItems)}</dt>
                   <dd className="text-2xl font-semibold">{completedItems}</dd>
                 </div>
               </dl>
-              <ul aria-label="Focus time per day" className="space-y-2">
+              <ul aria-label={t.focus.focusTimePerDay} className="space-y-2">
                 {days
-                  .map((day, index) => ({ day, name: NAMES[index], minutes: minutes[index] ?? 0 }))
+                  .map((day, index) => ({ day, name: names[index], minutes: minutes[index] ?? 0 }))
                   .map(({ day, name, minutes }) => (
                     <li
                       key={day}
@@ -92,7 +100,7 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
                           style={{ width: `${(minutes / largest) * 100}%` }}
                         />
                       </span>
-                      <span className="w-20 text-right tabular-nums">{formatMinutes(minutes)}</span>
+                      <span className="w-20 text-right tabular-nums">{formatMinutes(minutes, t)}</span>
                     </li>
                   ))}
               </ul>
@@ -102,22 +110,22 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
 
         {rows.length > 0 && (
           <div className={CARD}>
-            <h2 className="font-semibold">What you did</h2>
-            <ul aria-label="What you did" className="space-y-3">
+            <h2 className="font-semibold">{t.focus.whatYouDid}</h2>
+            <ul aria-label={t.focus.whatYouDid} className="space-y-3">
               {rows.map((row) => (
                 <li key={`${row.review}:${row.title}`} className="flex items-baseline justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="break-words font-medium">{row.title}</p>
+                    <p className="break-words font-medium">{row.review ? t.common.review : row.title}</p>
                     <p className="text-sm text-tinta-fraca">
-                      {!row.review && `${status(row)}, `}
-                      {!row.review && !row.deleted && `estimated ${row.estimated}, `}
+                      {!row.review && `${status(row, t)}, `}
+                      {!row.review && !row.deleted && `${t.focus.estimated(row.estimated)}, `}
                       <span className={`whitespace-nowrap ${passed(row) ? 'font-semibold text-tomate-escuro' : ''}`}>
-                        {row.review ? 'Did' : 'did'} {row.doneCount}
+                        {row.review ? t.focus.reviewDone(row.doneCount) : t.focus.done(row.doneCount)}
                       </span>
                     </p>
                   </div>
                   {row.minutes > 0 && (
-                    <span className="shrink-0 font-medium tabular-nums">{formatMinutes(row.minutes)}</span>
+                    <span className="shrink-0 font-medium tabular-nums">{formatMinutes(row.minutes, t)}</span>
                   )}
                 </li>
               ))}

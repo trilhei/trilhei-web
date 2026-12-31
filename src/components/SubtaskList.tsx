@@ -4,6 +4,7 @@ import Button from './Button'
 import Input from './Input'
 import SortableList from './SortableList'
 import { ICON_BUTTON } from './sheet'
+import { useLanguage } from '../language/languageContext'
 import { LIMITS } from '../tasks/model'
 import type { Subtask } from '../tasks/model'
 import type { SyntheticEvent } from 'react'
@@ -17,37 +18,36 @@ type Props = {
 }
 
 export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMove }: Props) {
+  const { t } = useLanguage()
   const [title, setTitle] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(false)
   const doneItems = subtasks.filter((sub) => sub.done).length
   const current = subtasks.find((sub) => !sub.done)
 
   function handleSubmit(event: SyntheticEvent) {
     event.preventDefault()
     if (title.trim() === '') {
-      setError('Enter a step.')
+      setError(true)
       return
     }
     onAdd(title.trim())
     setTitle('')
-    setError('')
+    setError(false)
   }
 
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Steps</h2>
+        <h2 className="text-lg font-semibold">{t.common.steps}</h2>
         {subtasks.length > 0 && (
-          <span className="text-sm text-tinta-fraca">
-            {doneItems} of {subtasks.length}
-          </span>
+          <span className="text-sm text-tinta-fraca">{t.tasks.stepCount(doneItems, subtasks.length)}</span>
         )}
       </div>
 
       {subtasks.length > 0 ? (
         <div
           role="progressbar"
-          aria-label="Steps completed"
+          aria-label={t.tasks.stepsDone}
           aria-valuemin={0}
           aria-valuenow={doneItems}
           aria-valuemax={subtasks.length}
@@ -59,7 +59,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
           />
         </div>
       ) : (
-        <p className="text-sm text-tinta-fraca">Break the task into steps to track your progress.</p>
+        <p className="text-sm text-tinta-fraca">{t.tasks.noSteps}</p>
       )}
 
       <SortableList
@@ -78,7 +78,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
               <input
                 type="checkbox"
                 className="h-5 w-5 shrink-0 accent-folha"
-                aria-label={`Step done: ${sub.title}`}
+                aria-label={t.common.stepDone(sub.title)}
                 checked={sub.done}
                 onChange={() => onToggle(sub.id)}
               />
@@ -88,7 +88,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
             </label>
             <button
               type="button"
-              aria-label={`Delete step: ${sub.title}`}
+              aria-label={t.common.deleteStep(sub.title)}
               className={ICON_BUTTON}
               onClick={() => onRemove(sub.id)}
             >
@@ -101,20 +101,20 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
       <form onSubmit={handleSubmit} className="flex gap-2">
         <Input
           type="text"
-          placeholder="New step"
-          aria-label="New step"
+          placeholder={t.tasks.newStep}
+          aria-label={t.tasks.newStep}
           maxLength={LIMITS.subtask}
           value={title}
           onChange={(event) => {
             setTitle(event.target.value)
-            if (error) setError('')
+            if (error) setError(false)
           }}
         />
         <Button type="submit" className="shrink-0">
-          Add step
+          {t.tasks.addStep}
         </Button>
       </form>
-      {error && <p className="text-sm text-tomate-escuro">{error}</p>}
+      {error && <p className="text-sm text-tomate-escuro">{t.tasks.stepMissing}</p>}
     </section>
   )
 }

@@ -1,12 +1,14 @@
 import { CheckIcon } from 'lucide-react'
+import { useLanguage } from '../language/languageContext'
 
 type Props = { title: string; done: boolean; onClick: () => void }
 
 export default function CompleteCircle({ title, done, onClick }: Props) {
+  const { t } = useLanguage()
   return (
     <button
       type="button"
-      aria-label={`Done: ${title}`}
+      aria-label={t.tasks.complete(title)}
       aria-pressed={done}
       onClick={onClick}
       className="group flex h-12 w-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"

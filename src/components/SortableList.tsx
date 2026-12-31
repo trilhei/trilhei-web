@@ -1,8 +1,9 @@
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import type { DragEndEvent } from '@dnd-kit/core'
+import type { DragEndEvent, UniqueIdentifier } from '@dnd-kit/core'
 import SortableItem from './SortableItem'
 import { useDragSensors } from './drag'
+import { useDragAnnouncements } from '../tasks/useDragAnnouncements'
 import type { ReactNode } from 'react'
 
 type Props<T> = {
@@ -23,16 +24,29 @@ export default function SortableList<T extends { id: string }>({
   itemClassName = '',
 }: Props<T>) {
   const sensors = useDragSensors()
+  const indexOf = (id: UniqueIdentifier) => items.findIndex((item) => item.id === id)
+  const placeOf = (id: UniqueIdentifier) => ({ position: indexOf(id) + 1, total: items.length })
+  const accessibility = useDragAnnouncements({
+    nameOf(id) {
+      const item = items[indexOf(id)]
+      return item && getLabel(item)
+    },
+    placeOf,
+    destinationOf: ({ over }) => over && placeOf(over.id),
+  })
 
   function onDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return
-    const from = items.findIndex((item) => item.id === active.id)
-    const to = items.findIndex((item) => item.id === over.id)
-    onMove(from, to)
+    onMove(indexOf(active.id), indexOf(over.id))
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      accessibility={accessibility}
+      collisionDetection={closestCenter}
+      onDragEnd={onDragEnd}
+    >
       <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
         <ul className={className}>
           {items.map((item, index) => (

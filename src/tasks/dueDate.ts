@@ -1,15 +1,11 @@
 import { yearIfDifferent, dayOf, monthAndDay, msOfDay, addDays } from '../lib/dates'
 
+import type { Texts } from '../language/en'
 import type { Task } from './model'
 
-export const REPETITIONS = {
-  daily: 'Every day',
-  weekdays: 'Weekdays',
-  weekly: 'Every week',
-  monthly: 'Every month',
-}
+export const REPETITIONS = ['daily', 'weekdays', 'weekly', 'monthly'] as const
 
-export type Repetition = keyof typeof REPETITIONS
+export type Repetition = (typeof REPETITIONS)[number]
 
 const dayOfMonth = (day: string) => Number(day.slice(8, 10))
 
@@ -27,14 +23,15 @@ export function isDueByToday(task: Pick<Task, 'dueDate'>, today: string) {
   return task.dueDate !== null && task.dueDate <= today
 }
 
-export function dueText(day: string, today: string) {
-  return day === today ? 'Due today' : `Due ${monthAndDay(day)}${yearIfDifferent(day, today)}`
+export function dueText(day: string, today: string, t: Texts, locale: string) {
+  if (day === today) return t.tasks.dueToday
+  return t.tasks.due(`${monthAndDay(day, locale)}${yearIfDifferent(day, today, locale)}`)
 }
 
-export function dueBadge(task: Pick<Task, 'dueDate' | 'completed'>, today: string) {
+export function dueBadge(task: Pick<Task, 'dueDate' | 'completed'>, today: string, t: Texts, locale: string) {
   if (!task.dueDate || task.completed) return null
-  if (task.dueDate < today) return { text: 'Overdue', urgent: true }
-  return { text: dueText(task.dueDate, today), urgent: task.dueDate === today }
+  const overdue = task.dueDate < today
+  return { text: overdue ? t.tasks.overdue : dueText(task.dueDate, today, t, locale), overdue }
 }
 
 function nextWeekday(day: string): string {
