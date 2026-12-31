@@ -1,6 +1,6 @@
-# Plano: conta
+# Plano: conta no servidor
 
-**Objetivo:** criar a conta por convite, entrar, sair, encerrar sessões, exportar e excluir. O servidor fica pronto e testado no computador, sem esperar a hospedagem.
+**Objetivo:** criar a conta por convite, entrar, sair, encerrar sessões, exportar e excluir. Tudo fica pronto e testado no computador, sem esperar a hospedagem.
 
 **Especificação:** [8, parte 3](../specs/08-account-and-sync.md#entregas) (CONTA-03, CONTA-04 e CONTA-06)
 
@@ -10,185 +10,212 @@
 
 | O quê | Mudança |
 | ----- | ------- |
-| App em uso | Nenhuma até a C-03. Depois dela, a conta aparece só no site de teste, até a sincronização existir |
+| App em uso | Nenhuma |
 | Dados | Nenhum dado real. Os testes usam contas inventadas, no PostgreSQL do Docker |
 | Custo | Zero |
-| Bibliotecas | No servidor: `pwdlib` com Argon2, `pyotp` e `cryptography`, já na especificação 8, e `time-machine`, só nos testes. No app, nenhuma |
+| Bibliotecas no servidor | `pwdlib` com Argon2, `pyotp` e `cryptography`, já na especificação 8, e `time-machine`, só nos testes |
 
 ## Pontos a aprovar
 
 | Nº | Ponto | Recomendação | Por quê |
 | -- | ----- | ------------ | ------- |
-| 1 | Ordem | O servidor da conta é construído agora, com o banco do Docker. Publicar espera a S-02 e a S-05. A P-07 passa a ser exigida na C-06, quando entram dados reais | Nada na regra de conta depende da Vercel nem do Neon. O que depende é o cookie passar pelo app, e a S-03 confere isso |
-| 2 | Onde a conta aparece | Só no site de teste, até a C-06 | Uma conta que ainda não sincroniza pareceria quebrada |
+| 1 | Ordem. Ajusta as decisões 64 e 65, que deixam a conta para depois da troca de endereço | O servidor da conta é construído agora, desligado. Dados reais continuam esperando a P-07 | Nenhuma regra de conta depende da Vercel nem do Neon |
+| 2 | Onde a conta aparece no app | Só no site de teste, até a C-06 | Uma conta que ainda não sincroniza pareceria quebrada |
 | 3 | Tela de entrar que cobre as tarefas, e um espaço para cada conta (critérios 12 a 15 de "Entrar e sair") | Passam da C-03 para a C-06 | Eles protegem as tarefas da conta, que só existem com a sincronização |
 | 4 | Código do autenticador | O campo aparece para todos, como opcional | Se ele só aparecesse depois da senha certa, a tela diria a um invasor que a senha está certa |
-| 5 | Erros seguidos | A espera também vale para um e-mail sem conta. Ela começa em 1 minuto e dobra até 15 | Se só contas de verdade tivessem espera, daria para descobrir quem tem conta |
-| 6 | Trocar a senha | Só pelo link gerado por comando, também para a pessoa responsável | A especificação não pede uma tela para isso, e o link já resolve |
+| 5 | Erros seguidos | A espera começa em 1 minuto, dobra até 15 e vale também para e-mail sem conta | Só as contas de verdade terem espera mostraria quem tem conta. **O preço:** quem sabe o e-mail pode errar de propósito e atrasar a entrada. As sessões abertas continuam |
+| 6 | Trocar a senha | Só pelo link gerado por comando, também para a pessoa responsável | A especificação não pede tela para isso, e o link já resolve |
 | 7 | Conta da pessoa responsável | Um comando a cria sem senha e mostra o link para escolher uma | A senha nunca passa pelo terminal |
-| 8 | Ligar o autenticador | A tela mostra a chave em texto e um link que abre o aplicativo no celular, sem QR code | O QR code pede uma biblioteca a mais. No computador, a pessoa digita 32 caracteres uma vez |
-| 9 | E-mail | Só se confere o formato. Nenhuma mensagem é enviada | O convite já foi entregue pela pessoa responsável, que sabe para quem mandou |
+| 8 | Ligar o autenticador | A chave aparece em texto, com um link que abre o aplicativo no celular, sem QR code | O QR code pede uma biblioteca a mais. No computador, a pessoa digita 32 caracteres uma vez |
+| 9 | Limite de 10 | Conta os convidados e os convites ainda válidos. Um convite perdido libera a vaga em 7 dias | Sem isso, 10 convites abertos passariam do limite |
+| 10 | Senha | De 15 a 128 caracteres. É recusada se for o e-mail ou tiver menos de 5 caracteres diferentes | Com 15 caracteres, uma lista pública de senhas comuns quase não teria o que barrar |
+| 11 | Limite geral de pedidos | Vai para a C-05. Aqui há a espera por e-mail e no máximo 4 conferências de senha ao mesmo tempo | Antes da sincronização não há volume. **O preço:** muitos e-mails inventados ainda deixam o login lento |
+| 12 | E-mail | Só se confere o formato. Nenhuma mensagem é enviada | O convite foi entregue pela pessoa responsável, que sabe para quem mandou |
 
 ## Como funciona
 
 ### Tabelas
 
-| Tabela | O que guarda | Observação |
-| ------ | ------------ | ---------- |
-| `accounts` | E-mail em minúsculas, papel (`owner` ou `guest`), hash da senha, chave cifrada do autenticador, último código usado, datas do aceite e da idade | Um índice permite uma só conta `owner`. A senha vazia existe só até o primeiro link ser usado |
-| `sessions` | Hash do identificador, criação, último uso, nome do navegador e se ainda falta o autenticador | O nome é curto, como "Chrome on Android". O cabeçalho inteiro não é guardado |
-| `links` | Tipo (`invitation` ou `password`), hash, validade, uso e, no de senha, a conta | O link inteiro só aparece no terminal, uma vez |
-| `login_attempts` | Hash do e-mail, erros seguidos e fim da espera | Vale também para e-mail sem conta. A linha sai no login certo ou depois de um dia |
+| Tabela | O que guarda | Regra do banco |
+| ------ | ------------ | -------------- |
+| `accounts` | E-mail em minúsculas, papel (`owner` ou `guest`), hash da senha, chave cifrada do autenticador, último intervalo de código aceito, datas do aceite e da idade | E-mail único, e uma só conta `owner` |
+| `sessions` | Hash do identificador, criação, último uso, nome curto do navegador, como "Chrome on Android", e se só serve para ligar o autenticador | Some com a conta |
+| `links` | Tipo (`invitation` ou `password`), hash, validade, uso, recusas e, no de senha, a conta | O de senha some com a conta |
+| `login_attempts` | Código calculado do e-mail com o segredo do servidor, erros seguidos e fim da espera | Apagada na exclusão da conta, no login certo ou depois de um dia |
 
-As linhas ligadas a uma conta somem com ela, por regra do próprio banco.
+Cada login também apaga o que venceu nas tabelas. A execução diária da C-07 passa a chamar a mesma limpeza, para o prazo valer mesmo sem ninguém entrar.
 
 ### Endereços
 
-Todos em `/api/v1`.
+Todos em `/api/v1`. O servidor cria os ids, porque a conta só nasce com internet.
 
-| Método e endereço | O que faz | Sem sessão? |
-| ----------------- | --------- | ----------- |
-| `POST /links/check` | Diz se um link ainda vale, e o tipo dele | Sim |
-| `POST /accounts` | Cria a conta com o convite, o aceite e a confirmação de idade | Sim |
-| `PUT /password` | Troca a senha com o link e encerra todas as sessões | Sim |
-| `POST /sessions` | Entra | Sim |
-| `GET /sessions` | Lista as sessões abertas e marca a atual | Não |
-| `DELETE /sessions/current`, `/sessions/{session_id}` e `/sessions` | Sai, encerra uma ou encerra todas | Não |
-| `GET /account` | E-mail, papel e se o autenticador está ligado | Não |
-| `POST /account/authenticator` e `PUT /account/authenticator` | Cria a chave, e a liga com um código certo | Não |
-| `GET /account/export` | Tudo o que o servidor guarda da conta | Não |
-| `POST /account/deletion` | Exclui, com a senha e o código de quem ligou o autenticador | Não |
+| Método e endereço | O que faz | Precisa de sessão? |
+| ----------------- | --------- | ------------------ |
+| `POST /link-checks` | Diz se um link ainda vale, e o tipo dele | Não |
+| `POST /accounts` | Cria a conta com o convite, o aceite e a confirmação de idade | Não |
+| `POST /password-changes` | Troca a senha com o link e encerra todas as sessões | Não |
+| `POST /sessions` | Entra | Não |
+| `GET /sessions` | Lista as abertas e marca a atual | Sim |
+| `DELETE /sessions/current`, `/sessions/{session_id}` e `/sessions` | Sai, encerra uma ou encerra todas | Sim |
+| `GET /accounts/me` | E-mail, papel e se o autenticador está ligado | Sim |
+| `POST` e `PUT /accounts/me/authenticator` | Cria a chave, com a senha, e a liga, com um código certo | Sim |
+| `GET /accounts/me/export` | O que o servidor guarda da pessoa, sem senha nem sessão | Sim |
+| `POST /accounts/me/deletion` | Exclui, com a senha e o código de quem ligou o autenticador | Sim |
 
-O link leva o código depois do `#`, como em `/invite#...`. O navegador não envia essa parte ao servidor, então ela não entra nos registros da hospedagem. O app a manda no corpo do pedido.
+O link leva o código depois do `#`, como em `/invite#...`. O navegador não envia essa parte, então ela não entra nos registros da hospedagem. O app a manda no corpo do pedido.
 
 ### Regras que evitam erro
 
-- **O erro de senha precisa ser gravado antes da resposta.** Hoje um erro desfaz tudo o que o pedido gravou, e a contagem voltaria a zero. O serviço grava a contagem e só depois recusa
-- **Um link só vale uma vez, mesmo com dois pedidos juntos.** A marca de uso é uma única instrução no banco, que só acha um link ainda livre. O código do autenticador usa a mesma ideia
-- **E-mail sem conta demora o mesmo que senha errada.** O servidor confere uma senha falsa, para o tempo não dizer qual dos dois falhou
-- **O Argon2id roda fora da fila principal,** com 19 MiB e 2 voltas, [o mínimo da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). No ensaio, cada conferência levou cerca de 70 ms. Na fila principal, ela pararia os outros pedidos
-- **O último uso da sessão é gravado no máximo uma vez por hora,** para uma leitura não virar sempre uma gravação
-- **O limite de 10 conta convidados e convites ainda válidos,** com uma trava, para dois comandos juntos não passarem dele
+- **A tentativa é contada antes de conferir a senha.** Uma única instrução soma e diz se há espera. Assim, vários pedidos juntos não passam de 5 conferências. O acerto apaga a conta de erros. Durante a espera, nada é somado nem conferido
+- **As contagens são gravadas antes da resposta.** Hoje um erro desfaz tudo o que o pedido gravou, e elas voltariam a zero. São duas: os erros de login e as recusas de um convite. São as únicas exceções a "grava tudo ou nada", e ficam escritas em `architecture.md`, no servidor
+- **Um link só vale uma vez, mesmo com dois pedidos juntos.** Uma única instrução marca o uso e só acha um link ainda livre
+- **O código do autenticador só serve para a frente.** Vale o intervalo atual, o anterior ou o seguinte, desde que seja maior que o último aceito
+- **A sessão só nasce se a senha ainda for a mesma.** A conta fica travada nesse instante, para um login em andamento não sobreviver à troca da senha
+- **E-mail sem conta, e conta ainda sem senha, demoram o mesmo que senha errada.** O servidor confere uma senha falsa
+- **O Argon2id roda fora da fila principal,** com 19 MiB e 2 voltas, [o mínimo da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). No ensaio, cada conferência levou cerca de 70 ms
+- **O último uso da sessão é gravado no máximo uma vez por hora**
 - **Um pedido que grava só entra vindo do app.** Vale `Sec-Fetch-Site: same-origin`. Sem ele, o `Origin` precisa ser o endereço do app. Sem os dois, 403
 
-### Configuração nova
+### Configuração
 
 | Nome | Para quê |
 | ---- | -------- |
+| `ACCOUNTS_ENABLED` | Desligada por padrão. Sem ela, os endereços da conta não existem, e a `main` pode ser publicada pela S-02 sem publicar a conta. Sai na C-02f |
 | `APP_URL` | Montar os links e conferir o `Origin` |
-| `AUTHENTICATOR_SECRET` | Cifrar a chave do autenticador. No mínimo 32 caracteres. O valor de exemplo é recusado em produção |
+| `APP_SECRET` | Cifrar a chave do autenticador e calcular o código do e-mail. No mínimo 32 caracteres. O valor de exemplo só é aceito no computador e nos testes |
 
-Sem uma delas, o servidor não inicia e diz qual falta.
+Com a conta ligada e uma das outras faltando, o servidor não inicia e diz qual falta.
+
+### Pastas e comandos
+
+- `src/auth/` tem uma pasta por assunto: `links/`, `accounts/`, `sessions/` e `authenticator/`, cada uma com o próprio `service.py`. O teste de camadas já confere essa divisão, e nenhum arquivo passa de 250 linhas
+- Os comandos ficam em `src/auth/commands.py`, porque `scripts/` não entra na imagem. No computador, há um atalho em `poe`. Eles usam o usuário que só lê e grava
 
 ## Tarefas
 
 ```mermaid
 flowchart LR
-  C01(["C-01 Aprovar"]) --> A["C-02a Convite e conta"] --> B["C-02b Entrar e sair"]
-  B --> C["C-02c Autenticador"] --> D["C-02d Senha nova"] --> E["C-02e Exportar e excluir"]
-  E --> P["Publicar"] --> T["C-03 Telas"]
-  S(["S-02 e S-05"]) --> P
+  C01(["C-01 Aprovar"]) --> A["C-02a Convite"] --> B["C-02b Entrar e sair"]
+  B --> C["C-02c Senha por link"] --> D["C-02d Autenticador"] --> E["C-02e Dados e conferência"]
+  E --> F(["C-02f Publicar"]) --> T["C-03 Telas"]
+  S(["S-05"]) --> F
 ```
 
-Cada tarefa é uma branch e um PR. As cinco primeiras são no `trilhei-api`, uma por vez. Em todas, o teste vem antes do código, e o nome dele leva o número do critério. O `openapi.json` acompanha cada uma.
+As tarefas C-02a a C-02e são no `trilhei-api`, uma por vez, cada uma com uma branch e um PR. Se as contas da P-03 ficarem prontas no meio, a tarefa aberta termina, e a S-01 passa na frente das seguintes.
 
-### C-02a: convite e conta
+**Em todas:** o teste vem antes do código, e o nome leva o número do critério. O `openapi.json`, o `README.md` e os documentos do servidor acompanham. Os testes de contagem, de link e de pedidos juntos usam conexões de verdade, porque a sessão comum dos testes esconde o que seria desfeito. Um teste automático lê os registros de cada teste da conta e falha se achar e-mail, senha, código, link ou cookie.
+
+**Arquivos de todas:** `src/auth/`, `migrations/versions/`, `tests/auth/`, `pyproject.toml`, `uv.lock`, `openapi.json`, `README.md` e `docs/`. Cada ficha diz os outros.
+
+### C-02a: convite e criação da conta
 
 - **Branch:** `feat/invitations`
-- **Arquivos:** `src/auth/` (novo), `src/config.py`, `src/api.py`, `src/main.py`, `migrations/versions/`, `migrations/env.py`, `pyproject.toml`, `uv.lock`, `compose.yaml`, `.env.example`, `tests/auth/`, `openapi.json` e `docs/`
+- **Outros arquivos:** `src/config.py`, `src/api.py`, `src/main.py`, `src/exceptions.py`, `scripts/export_openapi.py`, `compose.yaml`, `.env.example`, `tests/conftest.py` e `tests/test_config.py`
 
-- [ ] *Dado* um banco vazio, *quando* `poe create-owner --email` roda, *então* a conta existe sem senha e o link aparece uma vez. *Quando* roda de novo, *então* ele recusa
-- [ ] CONTA-06.1 e 6. *Quando* `poe create-invitation` roda, *então* o link vale 7 dias, e o banco só tem o hash
+- [ ] CONTA-06.1 e 6. *Quando* `create-invitation` roda, *então* o link vale 7 dias, e o banco só tem o hash
 - [ ] CONTA-06.2. *Dado* um convite vencido, um usado e um inventado, *quando* cada um é aberto, *então* as três respostas são iguais, fora o código do pedido
 - [ ] CONTA-06.3. *Dado* 10 entre convidados e convites válidos, *quando* outro é pedido, *então* o comando recusa. Dois comandos juntos não passam de 10
 - [ ] CONTA-06.4. *Dado* um pedido sem o aceite ou sem a confirmação de idade, *quando* ele chega, *então* a resposta é 422, e o convite continua valendo
 - [ ] *Dado* dois pedidos juntos com o mesmo convite, *quando* chegam, *então* só uma conta nasce
-- [ ] *Dado* um e-mail que já tem conta, *quando* o convite é usado, *então* a resposta é 409, e o convite continua valendo
-- [ ] Senha de 15 a 128 caracteres. Uma senha comum ou igual ao e-mail é recusada com o motivo
+- [ ] *Dado* um e-mail que já tem conta, *quando* um convite é usado, *então* a resposta é 409. Depois de 5 recusas, o convite deixa de valer, para ninguém o usar para descobrir contas
+- [ ] *Dado* dois convites com o mesmo e-mail ao mesmo tempo, *quando* são usados, *então* um cria a conta e o outro recebe 409
+- [ ] *Dado* uma senha fora da regra do ponto 10, *quando* ela chega, *então* a resposta é 422, com o motivo
 - [ ] *Dado* um pedido vindo de outro site, ou sem dizer de onde vem, *quando* ele tenta gravar, *então* a resposta é 403
+- [ ] *Dado* a conta desligada, *quando* um endereço dela é chamado, *então* a resposta é 404. *Dado* ela ligada sem `APP_URL` ou `APP_SECRET`, *então* o servidor não inicia. O segredo de exemplo é recusado na pré-visualização e em produção
 
 ### C-02b: entrar e sair
 
 - **Branch:** `feat/sessions`
-- **Arquivos:** `src/auth/`, `migrations/versions/`, `tests/auth/`, `openapi.json` e `docs/`
+- **Outros arquivos:** `src/exceptions.py`, que passa a levar o tempo de espera, e `tests/conftest.py`, porque o cliente de teste só devolve um cookie `Secure` em `https`
 
-- [ ] CONTA-03.1. *Dado* e-mail e senha certos, *quando* a pessoa entra, *então* a resposta traz o cookie `__Host-session`, com `Secure`, `HttpOnly`, `SameSite=Strict` e `Path=/`
-- [ ] CONTA-03.2. *Dado* e-mail sem conta, senha errada ou código errado, *quando* a pessoa tenta, *então* as três respostas são o mesmo 401
-- [ ] CONTA-03.3. *Dado* 5 erros seguidos, *quando* vem outra tentativa, *então* a resposta é 429, com o tempo de espera, mesmo com a senha certa. A espera dobra a cada erro novo, de 1 até 15 minutos, e o login certo a zera. Vale para e-mail com e sem conta
+- [ ] CONTA-03.1. *Dado* e-mail e senha certos, *quando* a pessoa entra, *então* recebe o cookie `__Host-session`, com `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/` e 30 dias de validade
+- [ ] CONTA-03.2. *Dado* e-mail sem conta, conta sem senha ou senha errada, *quando* a pessoa tenta, *então* as respostas são o mesmo 401, e a conferência da senha acontece nos três casos
+- [ ] CONTA-03.3. *Dado* 5 erros seguidos, *quando* vem outra tentativa, *então* a resposta é 429 com o tempo de espera, mesmo com a senha certa. A espera dobra de 1 até 15 minutos, e o login certo a zera. Vale para e-mail com e sem conta
+- [ ] *Dado* 20 tentativas juntas com a senha errada, *quando* chegam, *então* no máximo 5 conferem a senha
 - [ ] CONTA-03.4. *Dado* uma conta em espera, *quando* uma sessão já aberta faz um pedido, *então* ela funciona
-- [ ] CONTA-03.5. *Dado* uma conta com sessão, *quando* as tabelas são lidas, *então* não há senha nem identificador, só os hashes
+- [ ] CONTA-03.5. *Dado* uma conta com sessão, *quando* as tabelas são lidas, *então* só há hashes
 - [ ] CONTA-03.6. *Dado* um cookie copiado, *quando* a pessoa sai e ele é usado, *então* a resposta é 401
 - [ ] CONTA-03.7. *Quando* ela encerra todas, *então* nenhum cookie anterior funciona
-- [ ] CONTA-03.11. *Dado* 7 dias sem uso, ou 30 dias de vida, *quando* o cookie é usado, *então* a resposta é 401, e a linha sai do banco
+- [ ] CONTA-03.11. *Dado* 7 dias sem uso, ou 30 dias de vida, *quando* o cookie é usado, *então* a resposta é 401. A linha sai no próximo login de qualquer conta
+- [ ] *Dado* dois pedidos na mesma hora, *quando* chegam, *então* o último uso é gravado uma vez
 - [ ] *Dado* a sessão de outra conta, *quando* a pessoa tenta encerrá-la, *então* a resposta é 404
 
-### C-02c: autenticador
-
-- **Branch:** `feat/authenticator`
-- **Arquivos:** os da C-02b, mais `src/config.py`, `.env.example` e `compose.yaml`
-
-- [ ] *Dado* uma chave nova, *quando* a pessoa manda o código certo, *então* o autenticador liga. *Dado* um código errado, *então* ele continua desligado
-- [ ] CONTA-03.9. *Dado* um código já usado, *quando* ele chega de novo, *então* é recusado, também com dois pedidos juntos
-- [ ] CONTA-03.10. *Dado* a pessoa responsável sem autenticador, *quando* ela entra, *então* a sessão só serve para ligá-lo, por 10 minutos, e qualquer outro endereço responde 403
-- [ ] *Dado* a tabela lida direto, *quando* se procura a chave, *então* ela está cifrada
-- [ ] *Quando* `poe disable-authenticator --email` roda, *então* ele desliga e todas as sessões da conta terminam
-
-### C-02d: senha nova
+### C-02c: senha por link
 
 - **Branch:** `feat/password-link`
-- **Arquivos:** os da C-02b
 
-- [ ] CONTA-06.5. *Quando* `poe create-password-link --email` roda, *então* o link vale 1 hora e uma vez, e um link anterior da mesma conta deixa de valer
-- [ ] CONTA-03.8. *Quando* a senha muda, *então* todas as sessões terminam, a espera acaba, e a senha antiga não entra
-- [ ] *Dado* um convite, *quando* ele é usado para trocar senha, *então* a resposta é a de um link inválido, e o contrário também
+- [ ] *Dado* um banco vazio, *quando* `create-owner` roda, *então* a conta existe sem senha, e o link aparece uma vez. *Quando* roda de novo, *então* ele recusa
+- [ ] CONTA-06.5. *Quando* `create-password-link` roda, *então* o link vale 1 hora e uma vez, e um link anterior da mesma conta deixa de valer
+- [ ] CONTA-03.8. *Quando* a senha muda, *então* todas as sessões terminam, a espera acaba, e a senha antiga não entra. Um login que já tinha conferido a senha antiga também não abre sessão
+- [ ] *Dado* um convite, *quando* ele é usado para trocar a senha, *então* a resposta é a de um link inválido, e o contrário também
 
-### C-02e: exportar, excluir e conferência
+### C-02d: autenticador
+
+- **Branch:** `feat/authenticator`
+
+- [ ] *Dado* a senha certa, *quando* a pessoa pede uma chave e manda o código certo, *então* o autenticador liga. *Dado* a senha ou o código errado, *então* ele continua desligado, e o erro conta para a espera
+- [ ] *Dado* um autenticador ligado, *quando* outra chave é pedida, *então* a resposta é 409
+- [ ] CONTA-03.2. *Dado* a senha certa e o código errado ou vazio, *quando* a pessoa entra, *então* a resposta é o mesmo 401
+- [ ] CONTA-03.9. *Dado* um código já usado, *quando* ele chega de novo, *então* é recusado, também com dois pedidos juntos e depois de um código mais novo
+- [ ] CONTA-03.10. *Dado* a pessoa responsável sem autenticador, *quando* ela entra, *então* a sessão só serve para ligá-lo, por 10 minutos, e os outros endereços respondem 403. *Quando* ela o liga, *então* recebe uma sessão nova, e a limitada termina
+- [ ] *Dado* a tabela lida direto, *quando* se procura a chave, *então* ela está cifrada
+- [ ] *Quando* `disable-authenticator` roda, *então* ele desliga e todas as sessões da conta terminam
+
+### C-02e: dados e conferência
 
 - **Branch:** `feat/account-data`
-- **Arquivos:** os da C-02b, mais o `README.md`
 
-- [ ] CONTA-04.1. *Quando* a pessoa exporta, *então* recebe a conta e as sessões, sem hash, senha nem chave
-- [ ] CONTA-04.2 e 3. *Dado* a senha errada, *quando* ela pede para excluir, *então* nada muda. *Dado* a certa, *então* nenhuma tabela tem linha da conta
-- [ ] Um teste lê as tabelas do banco e falha se uma tabela ligada à conta ficar fora da exportação ou da exclusão. As tabelas da C-05 entram nele sozinhas
-- [ ] Duas contas: um teste passa por todos os endereços do `openapi.json`, e a segunda nunca alcança algo da primeira
-- [ ] *Dado* todos os testes da conta, *quando* os registros são lidos, *então* não há e-mail, senha, código, link nem cookie
+- [ ] CONTA-04.1. *Quando* a pessoa exporta, *então* recebe e-mail, papel, criação, aceite, idade confirmada e se o autenticador está ligado
+- [ ] CONTA-04.2 e 3. *Dado* a senha errada, *quando* ela pede para excluir, *então* a conta continua, e o erro conta para a espera. *Dado* a certa, *então* nenhuma tabela tem linha da conta, nem a de erros de login
+- [ ] Um teste lê as tabelas do banco e falha se uma tabela ligada à conta sobrar depois da exclusão. Cada uma também precisa estar na exportação ou em uma lista curta, com o motivo de ficar fora
+- [ ] Um teste lê o `openapi.json`. Todo endereço fora da lista dos públicos responde 401 sem cookie, e todo endereço com um id responde 404 a outra conta. Um endereço novo fora das listas falha
 - [ ] `poe check` inteiro, e o caminho completo com o contêiner de verdade: convite, conta, entrar, exportar e excluir
+
+### C-02f: publicar
+
+- **Quem:** a pessoa, com um agente guiando
+- **Pré-requisitos:** C-02e e S-05
+
+- [ ] Cadastrar `APP_URL` e um `APP_SECRET` novo em cada ambiente, e guardar o de produção fora da hospedagem. Se ele se perder, os autenticadores precisam ser ligados de novo
+- [ ] Rodar a migração, tirar `ACCOUNTS_ENABLED` do código e criar a conta da pessoa responsável no ambiente de teste
+- [ ] Entrar pelo endereço de teste e conferir o cookie, a espera e o tempo da resposta
 
 ### C-03: telas
 
-- **Repositório:** `trilhei-web`, na branch `feat/account-screens`
-- **Pré-requisitos:** C-02e, S-05 e L-10
-- **Antes do código:** as telas são mostradas com conteúdo real, nos dois idiomas, e a pessoa aprova
+A ficha dela é escrita quando a C-02f estiver perto, porque depende do que a S-03 e a S-05 mostrarem. As telas são mostradas antes com conteúdo real, nos dois idiomas, e a pessoa aprova. Já se sabe quais são:
 
 | Tela | O que tem |
 | ---- | --------- |
 | Convite | Aviso de privacidade, e-mail, senha, confirmação de 18 anos e botão de criar |
-| Entrar | E-mail, senha e código opcional. Um erro só: "Email, password or code is wrong." |
+| Entrar | E-mail, senha e código opcional. Um texto só para qualquer erro |
 | Senha nova | Senha e botão. Depois, volta para a de entrar |
-| Conta, no menu da engrenagem | E-mail, autenticador, aparelhos conectados, sair, sair de todos, exportar e excluir |
+| Conta, no menu da engrenagem | E-mail, autenticador, aparelhos conectados, sair, sair de todos, exportar e excluir, com o aviso de que não há volta |
 
-- [ ] CONTA-04.4. *Quando* a conta é excluída, *então* as tarefas do aparelho continuam
-- [ ] As telas em 320 px, pelo teclado, nos dois idiomas, e com o servidor fora do ar: o app segue abrindo, e a tela da conta diz que não deu
-- [ ] Sem `VITE_TEST_SITE`, nenhum caminho leva à conta
+O aviso de privacidade usa o contato da P-06. Enquanto ele não existe, a tela de convite fica só no site de teste, sem convidado nenhum.
 
-## O que não entra
+## Quando for aprovado
 
-- **Limite geral de pedidos por conta:** vai para a C-05, onde há volume. No login, a espera por e-mail já limita
-- **Número da conta excluída, guardado por 30 dias:** vai para a C-07, que cria as cópias onde ele é usado
-- **Data da última sincronização:** vai para a C-05
+- Uma decisão nova registra os doze pontos e ajusta a 64 e a 65
+- O roadmap dos dois repositórios muda a ordem
+- O glossário da especificação 14 recebe os nomes: `account`, `session`, `invitation`, `link`, `authenticator`, `owner` e `guest`
+- A tabela de dados pessoais da especificação 8 recebe o código do e-mail na contagem de erros, guardado por um dia
 
 ## O que espera a hospedagem
 
 | O quê | Tarefa |
 | ----- | ------ |
-| O cookie `__Host-session` atravessar o app nos dois sentidos, e `Sec-Fetch-Site` chegar ao servidor | S-03 |
+| O cookie atravessar o app nos dois sentidos, e `Sec-Fetch-Site` chegar ao servidor | S-03 |
 | Recusar quem chama o servidor sem passar pelo app | S-04 |
-| Tempo do Argon2id e do primeiro pedido na máquina da Vercel | S-02 |
-| Rodar os comandos no banco de produção | Depois da S-02 |
+| Tempo do Argon2id e do primeiro pedido na máquina da Vercel | C-02f |
 
-Se o cookie não atravessar, a regra de conta continua servindo. Muda só como o app e a API ficam no mesmo endereço, e a especificação 13 já prevê a saída.
+Se o cookie não atravessar, as regras da conta continuam servindo. Muda como o app e a API ficam no mesmo endereço, e a especificação 13 já prevê a saída.
 
-## O que não dá para testar aqui
+## O que não entra
+
+- O número da conta excluída, guardado por 30 dias, vai para a C-07, que cria as cópias onde ele é usado
+- A data da última sincronização vai para a C-05
+
+## O que não dá para testar no computador
 
 - O Safari recusa cookie `Secure` em `http://localhost`. No iPhone, a conta só pode ser vista no endereço publicado
-- O tempo igual para e-mail com e sem conta é medido com folga, porque a máquina de teste varia
+- O tempo da resposta para e-mail com e sem conta não é comparado em segundos, porque a máquina de teste varia. O teste confere que a senha é verificada nos dois casos
