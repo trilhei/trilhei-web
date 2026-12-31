@@ -2,8 +2,6 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
-const ENGLISH = 'en-US'
-
 type DateFormat = Intl.DateTimeFormatOptions
 
 // Criar um formatador custa caro, e o calendário mostra 42 dias de uma vez
@@ -25,33 +23,31 @@ const format = (ms: number, locale: string, options: DateFormat) =>
 const formatDay = (day: string, locale: string, options: DateFormat) =>
   format(msOfDay(day), locale, { ...options, timeZone: 'UTC' })
 
-export const monthAndDay = (day: string, locale = ENGLISH) => formatDay(day, locale, { month: 'short', day: 'numeric' })
+export const monthAndDay = (day: string, locale: string) => formatDay(day, locale, { month: 'short', day: 'numeric' })
 
-export const fullMonth = (day: string, locale = ENGLISH) => formatDay(day, locale, { month: 'long', year: 'numeric' })
+export const fullMonth = (day: string, locale: string) => formatDay(day, locale, { month: 'long', year: 'numeric' })
 
-export const weekdayAndDate = (day: string, locale = ENGLISH) =>
+export const weekdayAndDate = (day: string, locale: string) =>
   `${formatDay(day, locale, { weekday: 'short' })}, ${monthAndDay(day, locale)}`
 
 // Os dias curtos, a partir de domingo. 04/01/1970 foi um domingo
-export const weekdays = (locale = ENGLISH) =>
+export const weekdays = (locale: string) =>
   [3, 4, 5, 6, 7, 8, 9].map((days) => format(days * DAY_MS, locale, { weekday: 'short', timeZone: 'UTC' }))
 
 // Em português, dias e meses são minúsculos no meio da frase
 export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-export function yearIfDifferent(day: string, today: string, locale = ENGLISH) {
+export function yearIfDifferent(day: string, today: string, locale: string) {
   const year = day.slice(0, 4)
   if (today.startsWith(year)) return ''
   return (locale.startsWith('pt') ? ' de ' : ', ') + year
 }
 
-export function dateAndTime(iso: string, locale = ENGLISH) {
+export function dateAndTime(iso: string, locale: string) {
   const ms = Date.parse(iso)
-  const time = format(ms, locale, { hour: locale === ENGLISH ? 'numeric' : '2-digit', minute: '2-digit' })
+  const time = format(ms, locale, { hour: locale.startsWith('en') ? 'numeric' : '2-digit', minute: '2-digit' })
   return `${monthAndDay(localDay(ms), locale)}, ${time}`
 }
-
-export const formatCreatedAt = (iso: string) => `Created ${dateAndTime(iso)}`
 
 export function localDay(ms: number) {
   const date = new Date(ms)

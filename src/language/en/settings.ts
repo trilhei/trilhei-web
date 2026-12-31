@@ -10,6 +10,8 @@ export const settings = {
   // Menu
   settings: 'Settings',
   about: 'About',
+  language: 'Language',
+  languageFailed: 'Could not change the language. Check your connection and try again.',
   colors: 'Colors',
   themes: { default: 'Gray', light: 'Light', dark: 'Dark', dracula: 'Dracula' },
 
