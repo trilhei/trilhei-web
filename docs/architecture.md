@@ -102,7 +102,7 @@ Os prontos ficam em um arquivo por assunto em `src/cards/ready/`, com um cartão
 | Campo | Valor |
 | ----- | ----- |
 | `id` | texto único, que nunca muda depois de publicado |
-| `topic`, `theme` | id do assunto em `catalog.ts` e nome do tema |
+| `topic`, `theme` | id do assunto em `catalog.ts` e nome do tema. Um cartão antigo pode guardar o nome do assunto em português: as telas o juntam ao assunto do app, sem mudar o que está gravado |
 | `level` | `beginner`, `intermediate`, `advanced` ou nulo |
 | `type` | `options` ou `open` |
 | `question` | texto. Trechos entre crases aparecem como código |

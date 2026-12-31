@@ -91,14 +91,18 @@ describe('sessão de cartões em português', () => {
     expect(screen.getByRole('list', { name: 'Vale a pena reler' })).toHaveTextContent('O que o índice acelera?')
   })
 
-  it('verdadeiro ou falso: o resultado diz se a afirmação é verdadeira ou falsa', async () => {
+  // O sorteio fica fixo, para cada execução conferir as duas frases
+  it.each([
+    [0.1, card.options[0].statement, 'Certo. A afirmação é verdadeira'],
+    [0.9, card.options[1].statement, 'Não é bem isso. A afirmação é falsa'],
+  ])('verdadeiro ou falso, com o sorteio em %f: "%s" mostra "%s"', async (drawn, statement, expected) => {
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(drawn)
     await openCard('true-false')
-    const statement = screen.getByRole('heading', { level: 2 }).textContent === card.options[0].statement
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(statement)
     expect(buttonOf('Falso')).toBeInTheDocument()
     press('Verdadeiro')
-    expect(result()).toHaveTextContent(
-      statement ? 'Certo. A afirmação é verdadeira' : 'Não é bem isso. A afirmação é falsa',
-    )
+    expect(result()).toHaveTextContent(expected)
+    spy.mockRestore()
   })
 
   it('o tempo avisa quando está acabando e quando acabou', async () => {
@@ -215,14 +219,32 @@ describe('seus cartões em português', () => {
     expect(screen.getByRole('region', { name: 'Bancos de dados' })).toHaveTextContent('2 cartõesMostrar cartões')
   })
 
+  // Antes de o app ler os nomes em português, o assunto escrito assim virava um assunto da pessoa
+  it('um cartão antigo com o nome em português fica no assunto do app, e o que está gravado não muda', async () => {
+    save({ cards: [card, open] })
+    const { unmount } = renderApp('/cards', { language: 'pt' })
+    expect(screen.getAllByRole('region', { name: 'Bancos de dados' })).toHaveLength(1)
+    expect(screen.getByRole('region', { name: 'Bancos de dados' })).toHaveTextContent('2 cartões')
+    unmount()
+    renderApp('/review', { language: 'pt' })
+    expect(await screen.findAllByRole('link', { name: /^Bancos de dados/ })).toHaveLength(1)
+    expect(readSaved('cards').map(({ topic }) => topic)).toEqual(['banco', 'Bancos de dados'])
+  })
+
   it('apaga um cartão ou um assunto e deixa desfazer', () => {
+    const ids = () => readSaved('cards').map(({ id }) => id)
     save({ cards: [card, open] })
     renderApp('/cards', { language: 'pt', alerts: fakeAlerts() })
     fireEvent.click(screen.getByLabelText('Apagar cartão: Pergunta b'))
     expect(screen.getByText('Cartão apagado')).toBeInTheDocument()
+    expect(ids()).toEqual(['a'])
     press('Desfazer')
-    fireEvent.click(screen.getAllByLabelText('Apagar assunto: Bancos de dados')[0])
+    expect(ids()).toEqual(['a', 'b'])
+    fireEvent.click(screen.getByLabelText('Apagar assunto: Bancos de dados'))
     expect(screen.getByText('Assunto apagado')).toBeInTheDocument()
+    expect(ids()).toEqual([])
+    press('Desfazer')
+    expect(ids()).toEqual(['a', 'b'])
   })
 
   function renderImport(language: Language, options: { ready?: () => Promise<never[]>; saved?: ImportResult } = {}) {
