@@ -16,7 +16,7 @@ Até onde o app vai está em [Limites do app](product.md#limites-do-app). Um ite
 
 ## Ordem das entregas
 
-Uma entrega por vez. Função nova espera o Trilhei estar em uso no endereço novo, fora os dois idiomas. Até lá, o app anterior só recebe correção de erro grave (decisão 64).
+As tarefas de cada entrega, com o que uma precisa da outra, estão em [`tasks.md`](tasks.md). O app e o servidor podem ter uma entrega aberta cada um (decisão 80). Função nova espera o Trilhei estar em uso no endereço novo, fora os dois idiomas. Até lá, o app anterior só recebe correção de erro grave (decisão 64).
 
 Os números seguem a lista original, e aqui só fica o que não terminou. O que já está no ar, os itens 1 a 9, 14 a 18 e 23 a 28, está em [`product.md`](product.md). Os itens 19 e 20, chuva, mar e música, saíram do plano (decisão 79). O item 10, verificação automática e `main` protegida, faz parte do 29.
 
@@ -25,7 +25,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 29 | O mesmo app em `trilhei-web` | [12, parte 1](specs/12-trilhei-web.md) | Na `main`. Falta o endereço de teste |
 | 30 | TypeScript e nomes em inglês em todo o código, da base para a tela | [12, parte 2](specs/12-trilhei-web.md#ordem-do-typescript) | Na `main` desde 30/12/2026 |
 | 11 | Base do servidor, em `trilhei-api` | [13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | Parte 1 na `main` desde 30/12/2026. Faltam a publicação e o contrato |
-| 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | Depois da 30 (decisão 69) |
+| 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | [Plano](plans/two-languages.md) aprovado em 31/12/2026, em andamento (decisão 69) |
 | 31 | Nome, endereço gratuito e passagem dos dados | [12, parte 4](specs/12-trilhei-web.md) | Depois da 33 |
 | 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | Depois da 11 e da 31 (decisão 65) |
 | 13 | Sincronizar tarefas e focos, com cópia diária | [8, parte 4](specs/08-account-and-sync.md) | Depois da 12 |
@@ -45,7 +45,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 
 **Falta testar do que está no ar:** o ruído do foco com a tela do celular apagada.
 
-**Ordem do que vem agora:** 29, 30, 11, 33, 31, 12, 13, 34 e 35.
+**Ordem do que vem agora:** 29, 33 e 31, no app, com a 11 ao lado, no servidor. Depois, 12, 13, 34 e 35.
 
 ## O que decide se uma ideia entra
 
