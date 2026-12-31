@@ -74,11 +74,8 @@ test.describe('dados protegidos', () => {
 
   test('o foco que termina com duas abas abertas conta 1 pomodoro e 1 registro', async ({ page, context }) => {
     const endsAt = Date.now() + 6_000
-    await withSavedTasks(page, [{ id: 'a', title: 'A' }])
-    await page.evaluate((end) => {
-      const state = { period: 'focus', running: true, endsAt: end, remainingMs: 25 * 60_000, completedFocuses: 0 }
-      localStorage.setItem('pomodoro', JSON.stringify({ active: 'a', byTask: { a: state } }))
-    }, endsAt)
+    const state = { period: 'focus', running: true, endsAt, remainingMs: 25 * 60_000, completedFocuses: 0 }
+    await withSavedTasks(page, [{ id: 'a', title: 'A' }], { pomodoro: { active: 'a', byTask: { a: state } } })
     const other = await context.newPage()
     await Promise.all([page.goto('/task/a'), other.goto('/task/a')])
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()

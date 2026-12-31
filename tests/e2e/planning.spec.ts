@@ -133,14 +133,14 @@ test('se outra aba muda a lista durante o arraste, a tarefa certa é movida', as
   await pickUp(page, 'Gamma')
   await moveTo(page, card(page, 'Alpha'), 0.2)
   const other = await context.newPage()
-  await other.goto('/')
-  await other.evaluate(() => {
+  await other.addInitScript(() => {
     const [a, b, c, d] = JSON.parse(localStorage.getItem('tasks')!)
     localStorage.setItem(
       'tasks',
       JSON.stringify([{ ...d, id: 'z', title: 'Zeta' }, b, c, d, { ...a, title: 'Alpha 2' }]),
     )
   })
+  await other.goto('/')
   await expect(card(page, 'Zeta')).toBeVisible()
   await page.mouse.up()
   await expect(items(page, 'Today').filter({ hasText: 'Gamma' })).toHaveCount(1)

@@ -30,22 +30,24 @@ test('UC-12: a rotina da semana vira uma linha, e a tarefa excluída continua no
   await page.clock.install({ time: new Date(2026, 11, 25, 18, 0) })
   const days = [21, 22, 23, 24, 25]
   const at = (day: number) => new Date(2026, 11, day, 9).toISOString()
-  await withSavedTasks(page, [
-    ...days.map((day) => ({
-      id: `d${day}`,
-      title: 'Duolingo',
-      completed: true,
-      completedAt: at(day),
-      pomodorosDone: 1,
-    })),
-    { id: 'x', title: 'Old idea' },
-  ])
-  await page.evaluate(
-    (focusSessions) => localStorage.setItem('focusSessions', JSON.stringify(focusSessions)),
+  await withSavedTasks(
+    page,
     [
-      ...days.map((day) => ({ id: `d${day}:1`, taskId: `d${day}`, title: 'Duolingo', at: at(day), minutes: 10 })),
-      { id: 'x:1', taskId: 'x', title: 'Old idea', at: at(22) },
+      ...days.map((day) => ({
+        id: `d${day}`,
+        title: 'Duolingo',
+        completed: true,
+        completedAt: at(day),
+        pomodorosDone: 1,
+      })),
+      { id: 'x', title: 'Old idea' },
     ],
+    {
+      focusSessions: [
+        ...days.map((day) => ({ id: `d${day}:1`, taskId: `d${day}`, title: 'Duolingo', at: at(day), minutes: 10 })),
+        { id: 'x:1', taskId: 'x', title: 'Old idea', at: at(22) },
+      ],
+    },
   )
   await page.goto('/task/x')
   await page.getByRole('button', { name: 'Delete task' }).click()

@@ -90,7 +90,7 @@ test.describe('dados salvos', () => {
 
   test('conteúdo corrompido não é apagado: vai para tasks_backup', async ({ page }) => {
     await page.goto('/')
-    await page.evaluate(() => localStorage.setItem('tasks', '{isso não é json'))
+    await page.addInitScript(() => localStorage.setItem('tasks', '{isso não é json'))
     await page.reload()
     await expect(page.getByText('No tasks yet. Add your first one above!')).toBeVisible()
     expect(await page.evaluate(() => localStorage.getItem('tasks_backup'))).toBe('{isso não é json')

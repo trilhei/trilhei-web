@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { withSavedTasks } from './helpers'
+import { saveForNextVisit, withSavedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -37,7 +37,7 @@ test('pelo teclado, as setas trocam o tema', async ({ page }) => {
 
 test('o tema salvo já vale antes de o app carregar, sem piscar nas cores padrão', async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('theme', '"dark"'))
+  await saveForNextVisit(page, { theme: 'dark' })
   // Sem o pacote principal, só o script do começo da página pode ter aplicado o tema
   await page.context().route('**/assets/index-*.js', (address) => address.abort())
   await page.evaluate(async () => {
