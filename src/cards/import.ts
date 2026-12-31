@@ -1,8 +1,9 @@
 import { convertLegacyCards } from '../backup/legacy'
 import { FileError } from '../lib/fileError'
-import { topicOf } from './catalog'
+import { appTopicId } from './catalog'
 import { mergeCards, normalizeCard } from './model'
 import { normalizeReviews } from './schedule'
+import type { Topic } from './catalog'
 import type { Card } from './model'
 import type { CardReviews } from './schedule'
 
@@ -14,6 +15,10 @@ const noCards = () => new FileError('no-cards', 'This file has no cards the app 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+
+// Um assunto que existe no app recebe o cartão. Um novo usa o próprio nome, com a primeira letra maiúscula
+const topicOf = (written: string, namesOf?: (topic: Topic) => string[]) =>
+  appTopicId(written, namesOf) ?? written.charAt(0).toUpperCase() + written.slice(1)
 
 function withTopicAndId(raw: unknown): RawCard | null {
   if (!isObject(raw)) return null

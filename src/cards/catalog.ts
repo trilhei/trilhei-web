@@ -37,18 +37,16 @@ export function topicName(id: string, language: Language) {
   return language === 'pt' ? topic.namePt : topic.name
 }
 
-// Um assunto que existe no app recebe o cartão. Um novo usa o próprio nome, com a primeira letra maiúscula
-export function topicOf(written: string, namesOf = ({ id, name, namePt }: Topic) => [id, name, namePt]) {
+const ALL_NAMES = ({ id, name, namePt }: Topic) => [id, name, namePt]
+
+// O id do assunto do app que tem este nome
+export function appTopicId(written: string, namesOf = ALL_NAMES) {
   const wanted = written.toLowerCase()
-  const fromApp = TOPICS.find((topic) => namesOf(topic).some((name) => name.toLowerCase() === wanted))
-  return fromApp?.id ?? written.charAt(0).toUpperCase() + written.slice(1)
+  return TOPICS.find((topic) => namesOf(topic).some((name) => name.toLowerCase() === wanted))?.id
 }
 
 // Um cartão antigo pode guardar o assunto pelo nome em português. As telas juntam os dois, e o que está gravado não muda
-export function withAppTopic(card: Card): Card {
-  const id = topicOf(card.topic)
-  return TOPICS.some((topic) => topic.id === id) ? { ...card, topic: id } : card
-}
+export const withAppTopic = (card: Card): Card => ({ ...card, topic: appTopicId(card.topic) ?? card.topic })
 
 export async function loadReadyCards(): Promise<Card[]> {
   const lists = await Promise.all(Object.values(FILES).map((load) => load()))
