@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { dragWithTouch, withSavedTasks, prepareReview, rightAnswer, saveInBrowser, savedTasks } from './helpers'
+import {
+  dragWithTouch,
+  prepareReview,
+  rightAnswer,
+  saveForNextVisit,
+  saveInBrowser,
+  savedTasks,
+  withSavedTasks,
+} from './helpers'
 import type { Page } from '@playwright/test'
 import type { Task } from '@/tasks/model'
 
@@ -31,18 +39,16 @@ test.describe('reordenar com o dedo (celular)', () => {
   })
 
   test('segurar e arrastar muda a ordem das etapas de uma meta', async ({ page }) => {
-    await page.evaluate(() => {
-      const steps = ['One', 'Two', 'Three'].map((title) => ({ id: title, title, doneDate: null }))
-      const goal = {
-        id: 'm',
-        name: 'Course',
-        period: 'year',
-        endDate: '2099-12-31',
-        pace: null,
-        modules: [{ id: 'x', name: '', steps }],
-      }
-      localStorage.setItem('goals', JSON.stringify([goal]))
-    })
+    const steps = ['One', 'Two', 'Three'].map((title) => ({ id: title, title, doneDate: null }))
+    const goal = {
+      id: 'm',
+      name: 'Course',
+      period: 'year',
+      endDate: '2099-12-31',
+      pace: null,
+      modules: [{ id: 'x', name: '', steps }],
+    }
+    await saveForNextVisit(page, { goals: [goal] })
     await page.goto('/goals/m')
     await page.getByRole('button', { name: 'Edit steps' }).tap()
     await dragWithTouch(

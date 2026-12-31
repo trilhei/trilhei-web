@@ -16,9 +16,27 @@ async function boxOf(target: Locator) {
   return box
 }
 
-export async function withSavedTasks(page: Page, tasks: object[]) {
+type SavedItems = Partial<Record<keyof Saved | 'theme', unknown>>
+
+let seeds = 0
+
+// Grava antes de o app iniciar na próxima abertura. O app também grava logo depois do `load`,
+// e um teste que escrevia nesse momento às vezes perdia os dados no Safari
+export async function saveForNextVisit(page: Page, items: SavedItems) {
+  seeds += 1
+  await page.addInitScript(
+    ({ values, mark }) => {
+      if (sessionStorage.getItem(mark) !== null) return
+      sessionStorage.setItem(mark, 'done')
+      for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value))
+    },
+    { values: items, mark: `seed-${seeds}` },
+  )
+}
+
+export async function withSavedTasks(page: Page, tasks: object[], others: SavedItems = {}) {
   await page.goto('/')
-  await page.evaluate((list: unknown[]) => localStorage.setItem('tasks', JSON.stringify(list)), tasks)
+  await saveForNextVisit(page, { tasks, ...others })
   await page.reload()
 }
 
@@ -101,7 +119,7 @@ export async function dragWithTouch(page: Page, handle: Locator, destination: Lo
 
 export async function prepareReview(page: Page, { theme = '', format }: { theme?: string; format: CardFormat }) {
   await page.goto('/review')
-  await page.evaluate((value) => localStorage.setItem('reviewPreferences', JSON.stringify(value)), { format })
+  await saveForNextVisit(page, { reviewPreferences: { format } })
   await page.goto('/review/redes')
   await page
     .getByRole('group', { name: 'Theme' })
@@ -126,11 +144,10 @@ export async function rightAnswer(page: Page, format: CardFormat) {
   return page.getByRole('button', { name: trueOne ? 'True' : 'False', exact: true })
 }
 
-export async function saveInBrowser(page: Page, data: Partial<Record<keyof Saved | 'theme', unknown>>) {
+export async function saveInBrowser(page: Page, data: SavedItems) {
   await page.goto('/')
-  await page.evaluate((items) => {
-    for (const [key, value] of Object.entries(items)) localStorage.setItem(key, JSON.stringify(value))
-  }, data)
+  await saveForNextVisit(page, data)
+  await page.reload()
 }
 
 export const readFromBrowser = <K extends keyof Saved>(page: Page, key: K): Promise<Saved[K]> =>
