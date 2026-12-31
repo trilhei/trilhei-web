@@ -11,9 +11,9 @@ Os princípios que não mudam de uma entrega para outra. Toda especificação, d
 5. **Funciona para todos.** De 320 px ao computador, com mouse, toque ou teclado, com contraste legível e sem movimento para quem prefere assim.
 6. **Simples de manter.** Regras em funções puras, um servidor só, e nenhuma biblioteca nova sem explicação e aprovação.
 7. **Teste antes do código.** Cada critério de aceite tem um teste. O que não foi testado é dito com clareza.
-8. **Dois idiomas, cada um no seu lugar.** O app fala inglês. Os nomes no código, nos arquivos, nos commits e nas branches são em inglês. Documentos, comentários do código, conversa e descrição do PR são em português (decisão 77).
+8. **Dois idiomas, cada um no seu lugar.** O app fala inglês e português, e a pessoa escolhe. Os nomes no código, nos arquivos, nos commits e nas branches são em inglês. Documentos, comentários do código, conversa e descrição do PR são em português (decisão 77).
 
-O princípio 3 e a parte da interface do 8 têm mudanças aprovadas nas especificações [8](specs/08-account-and-sync.md#princípio-que-muda) e [12](specs/12-trilhei-web.md#princípios-que-mudam). O 6 já mudou, com a base do [servidor](https://github.com/trilhei/trilhei-api). Cada texto novo entra aqui no mesmo PR que muda o comportamento (decisão 76).
+O princípio 3 tem uma mudança aprovada na especificação [8](specs/08-account-and-sync.md#princípio-que-muda). O 6 já mudou, com a base do [servidor](https://github.com/trilhei/trilhei-api). Cada texto novo entra aqui no mesmo PR que muda o comportamento (decisão 76).
 
 ## Simples na tela
 

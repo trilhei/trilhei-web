@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ReviewDialog from '../components/ReviewDialog'
 import { yearIfDifferent, localDay, monthAndDay, addDays } from '../lib/dates'
 import { useLanguage } from '../language/languageContext'
+import { optionOf } from '../language/languages'
 import { useTimers } from '../pomodoro/usePomodoro'
 import { UndoContext } from './undoContext'
 import { inSection } from './planning'
@@ -11,6 +12,9 @@ import type { ReactNode } from 'react'
 import type { ReviewInterval } from '../cards/schedule'
 import type { Texts } from '../language/en'
 import type { DaySection, Neighbors } from './planning'
+
+// O texto e o botão ficam no idioma em que o aviso apareceu, e `lang` diz qual é ao leitor de tela
+type Notice = { text: string; button: string; lang: string; undo: () => void }
 
 const UNDO_TIME_MS = 8_000
 
@@ -33,9 +37,9 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     completedStudy,
     closeCompletedStudy,
   } = useTasks()
-  const { t, locale } = useLanguage()
+  const { t, language, locale } = useLanguage()
   const { keep, restore } = useTimers()
-  const [notice, setNotice] = useState<{ text: string; undo: () => void } | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
 
   useEffect(() => {
     if (notice === null) return undefined
@@ -43,7 +47,8 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(id)
   }, [notice])
 
-  const offerUndo = (text: string, undo: () => void) => setNotice({ text, undo })
+  const offerUndo = (text: string, undo: () => void) =>
+    setNotice({ text, button: t.common.undo, lang: optionOf(language).lang, undo })
 
   function remove(id: string) {
     const index = tasks.findIndex((task) => task.id === id)
@@ -86,14 +91,17 @@ export function UndoProvider({ children }: { children: ReactNode }) {
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-3 top-3 z-30 flex flex-col items-center gap-2">
         {notice && (
-          <div className="pointer-events-auto flex items-center gap-4 rounded-2xl bg-painel py-2 pl-4 pr-2 text-sm text-painel-texto shadow-xl">
+          <div
+            lang={notice.lang === optionOf(language).lang ? undefined : notice.lang}
+            className="pointer-events-auto flex items-center gap-4 rounded-2xl bg-painel py-2 pl-4 pr-2 text-sm text-painel-texto shadow-xl"
+          >
             <span>{notice.text}</span>
             <button
               type="button"
               onClick={undo}
               className="min-h-10 rounded-xl bg-painel-texto px-4 font-semibold text-painel transition-colors hover:bg-painel-fraco focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto"
             >
-              {t.common.undo}
+              {notice.button}
             </button>
           </div>
         )}

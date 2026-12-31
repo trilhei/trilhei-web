@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { InfoIcon, SettingsIcon } from 'lucide-react'
 import ColorPicker from './ColorPicker'
+import LanguagePicker from './LanguagePicker'
 import YourData from './YourData'
 import { MENU_ITEM } from './menuItem'
 import { useLanguage } from '../language/languageContext'
@@ -51,6 +52,7 @@ export default function SettingsMenu() {
           className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-apagado"
         >
           <ColorPicker />
+          <LanguagePicker />
           <YourData />
           <Link to="/about" className={MENU_ITEM}>
             <InfoIcon className="h-5 w-5" aria-hidden="true" />

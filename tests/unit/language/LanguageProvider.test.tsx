@@ -12,7 +12,7 @@ import type { loadTexts } from '@/language/storage'
 const TEXTS = { en, pt }
 
 function Screen() {
-  const { language, t, locale, failed, changeLanguage } = useLanguage()
+  const { language, t, locale, chosen, failed, changeLanguage } = useLanguage()
   return (
     <>
       <p>
@@ -20,6 +20,7 @@ function Screen() {
         {failed && ' (failed)'}
       </p>
       <p>{weekdayAndDate('2026-12-23', locale)}</p>
+      <p>chosen: {chosen}</p>
       <button onClick={() => changeLanguage('pt')}>pt</button>
       <button onClick={() => changeLanguage('en')}>en</button>
     </>
@@ -53,6 +54,7 @@ describe('LanguageProvider', () => {
     open(load)
     await click('pt')
     expect(await screen.findByText('en: Save (failed)')).toBeInTheDocument()
+    expect(screen.getByText('chosen: en')).toBeInTheDocument()
     expect(localStorage.getItem('language')).toBeNull()
     await click('pt')
     expect(await screen.findByText('pt: Salvar')).toBeInTheDocument()
@@ -63,6 +65,9 @@ describe('LanguageProvider', () => {
     const { promise, resolve } = Promise.withResolvers<typeof pt>()
     open((language) => (language === 'pt' ? promise : Promise.resolve(en)))
     await click('pt')
+    // A escolha aparece na hora, com a tela ainda em inglês
+    expect(screen.getByText('chosen: pt')).toBeInTheDocument()
+    expect(screen.getByText('en: Save')).toBeInTheDocument()
     await click('en')
     await act(async () => resolve(pt))
     expect(screen.getByText('en: Save')).toBeInTheDocument()

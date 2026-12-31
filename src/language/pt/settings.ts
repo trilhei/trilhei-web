@@ -12,6 +12,8 @@ export const settings: Texts['settings'] = {
   // Menu
   settings: 'Configurações',
   about: 'Sobre o app',
+  language: 'Idioma',
+  languageFailed: 'Não deu para trocar o idioma. Confira a internet e tente de novo.',
   colors: 'Cores',
   themes: { default: 'Cinza', light: 'Claro', dark: 'Escuro', dracula: 'Dracula' },
 
