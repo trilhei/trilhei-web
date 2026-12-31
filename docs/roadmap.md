@@ -16,7 +16,7 @@ Até onde o app vai está em [Limites do app](product.md#limites-do-app). Um ite
 
 ## Ordem das entregas
 
-Uma entrega por vez. Função nova espera o Trilhei estar em uso no endereço novo, fora os dois idiomas. Até lá, o app anterior só recebe correção de erro grave (decisão 64).
+As tarefas de cada entrega, com o que uma precisa da outra, estão em [`tasks.md`](tasks.md). O app e o servidor podem ter uma entrega aberta cada um (decisão 80). Função nova espera o Trilhei estar em uso no endereço novo, fora os dois idiomas. Até lá, o app anterior só recebe correção de erro grave (decisão 64).
 
 Os números seguem a lista original, e aqui só fica o que não terminou. O que já está no ar, os itens 1 a 9, 14 a 18 e 23 a 28, está em [`product.md`](product.md). Os itens 19 e 20, chuva, mar e música, saíram do plano (decisão 79). O item 10, verificação automática e `main` protegida, faz parte do 29.
 
@@ -45,7 +45,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 
 **Falta testar do que está no ar:** o ruído do foco com a tela do celular apagada.
 
-**Ordem do que vem agora:** 29, 30, 11, 33, 31, 12, 13, 34 e 35.
+**Ordem do que vem agora:** 29, 33 e 31, no app, com a 11 ao lado, no servidor. Depois, 12, 13, 34 e 35.
 
 ## O que decide se uma ideia entra
 

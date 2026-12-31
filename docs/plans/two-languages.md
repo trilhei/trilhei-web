@@ -6,7 +6,9 @@
 
 **Situação:** aguarda aprovação
 
-**Arquitetura:** a área `language` guarda a escolha e entrega os textos, em um arquivo por idioma. Um componente lê os textos de um hook, e uma regra os recebe por parâmetro, como já recebe a hora. Só o arquivo do idioma em uso é baixado antes da primeira tela.
+**Divisão:** dez tarefas, com seis que podem ser feitas por agentes ao mesmo tempo. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
+
+**Arquitetura:** a área `language` guarda a escolha e entrega os textos, com um arquivo por área em cada idioma. Um componente lê os textos de um hook, e uma regra os recebe por parâmetro, como já recebe a hora. O build junta os de cada idioma em um só, e apenas o do idioma em uso é baixado antes da primeira tela.
 
 **Bibliotecas novas:** nenhuma. O navegador formata as datas, e o TypeScript acusa a tradução que falta.
 
@@ -16,20 +18,21 @@ Um script contou 561 textos em 92 arquivos de `src/`. O pacote principal tem 179
 
 ## Pontos para aprovar
 
-Os cinco primeiros completam ou mudam o texto da especificação, que é corrigida na tarefa 1.
+Os cinco primeiros completam ou mudam o texto da especificação, que é corrigida na L-01.
 
 1. **Plural sem o `Intl`.** Para ele, zero em português é singular: "0 tarefa". O app usa o singular só para 1, nos dois idiomas. As datas continuam com o `Intl`.
 2. **Datas sem ponto em português:** "Qua, 23 de dez". O navegador escreve "qua., 23 de dez.", e o ponto não cabe na coluna dos dias do resumo.
 3. **O que o app escreve dentro dos dados fica no idioma do momento.** São dois casos: "Review: " no título de uma tarefa de revisão e o nome da trilha na meta que a segue. A pessoa pode editar os dois, então eles são tratados como texto dela. Uma revisão de outra revisão reconhece os dois prefixos e não os soma.
 4. **Os testes de navegador completos rodam em inglês, e os caminhos principais, também em português.** Repetir todos dobraria a espera de cada PR para conferir as mesmas regras. As telas em português também passam pelos testes de largura e de contraste.
-5. **O arquivo de textos fica fora do limite de 250 linhas.** Ele é uma lista, e dividi-lo separaria a tradução do original.
+5. **Um arquivo de textos por área, em cada idioma.** A especificação diz "um arquivo por idioma". Com ele, seis agentes editariam as mesmas linhas. Separado, cada um escreve no seu, e todos cabem no limite de 250 linhas.
 6. **O leitor de tela passa a dizer o nome da tarefa arrastada.** Hoje a biblioteca de arrastar diz o código interno dela, em inglês. Como esses avisos precisam ser escritos de novo, eles saem certos nos dois idiomas.
+7. **Agentes ao mesmo tempo (decisão 80).** Muda a regra de uma entrega por vez: tarefas que não editam os mesmos arquivos podem correr juntas, até três no app, e o servidor pode ter uma entrega aberta ao lado.
 
 O nome "Task Manager" e o arquivo `manifest.webmanifest` ficam como estão. Os dois mudam na [parte 4](../specs/12-trilhei-web.md#entregas), com o nome novo.
 
 ## Nomes na tela
 
-A tarefa 1 leva esta coluna em português ao [glossário](../specs/14-engineering-rules.md#glossário).
+A L-01 leva a coluna em português ao [glossário](../specs/14-engineering-rules.md#glossário).
 
 | Em inglês | Em português | Em inglês | Em português |
 | --------- | ------------ | --------- | ------------ |
@@ -52,20 +55,21 @@ Os textos em português são curtos, dizem o que a pessoa pode fazer e servem pa
 
 ## Regras de todas as tarefas
 
-- O texto em inglês não muda, fora os avisos de arrastar. Os testes que já existem não são editados para passar, e são eles que provam isso.
+- O texto em inglês não muda, fora os avisos de arrastar. O resultado esperado dos testes que já existem não muda, e são eles que provam isso. O teste de uma regra que passa a receber `t` muda só a chamada.
 - Cada texto entra nos dois idiomas no mesmo commit. A verificação de tipos não aceita um sem o outro.
 - Uma frase é um texto inteiro, com os valores dentro. Pedaços colados na tela não funcionam quando a ordem das palavras muda.
 - O conteúdo de estudo não muda e continua marcado com `lang="pt-BR"`.
 - Mensagem de `console` e erro de uso de um hook ficam em inglês, porque são para quem desenvolve.
 - Um erro antigo achado no caminho vira um PR próprio.
-- Até a tarefa 6, o app abre sempre em inglês. Assim, a `main` nunca mostra uma tela pela metade.
+- Da L-02 à L-08, nenhuma tarefa edita `docs/`, fora a própria linha em `tasks.md`, nem `tests/helpers/`, `tests/integration/`, `tests/e2e/` ou o arquivo de textos de outra área. Se um texto comum faltar em `common.ts`, a tarefa o escreve no próprio arquivo.
+- Até a L-09, o app abre sempre em inglês. Assim, a `main` nunca mostra uma tela pela metade.
 
 ## Peças novas
 
 | Arquivo | O que faz |
 | ------- | --------- |
-| `src/language/en.ts` | `en` e o tipo `Texts = typeof en`. Um texto com valor é uma função, como `cards(n: number): string` |
-| `src/language/pt.ts` | `pt: Texts` |
+| `src/language/en/` | Um arquivo por área: `common`, `tasks`, `focus`, `goals`, `review`, `sessions` e `settings`. O `index.ts` os junta em `en`, com o tipo `Texts = typeof en`. Um texto com valor é uma função, como `cards(n: number): string` |
+| `src/language/pt/` | Os mesmos arquivos, com `pt: Texts` |
 | `src/language/languages.ts` | `LANGUAGES`, com `id`, `name`, `lang` e `locale`; o tipo `Language = 'en' \| 'pt'`; `normalizeLanguage(value: unknown, device: string): Language` |
 | `src/language/storage.ts` | `loadLanguage`, `saveLanguage` e `loadTexts(language): Promise<Texts>`, que baixa só um arquivo. Camada de armazenamento |
 | `src/language/LanguageProvider.tsx` e `languageContext.ts` | `useLanguage()`, com `language`, `t`, `failed` e `changeLanguage` |
@@ -75,54 +79,114 @@ A chave nova é `language`, com `"en"` ou `"pt"`. Ela fica fora da cópia export
 
 ## Tarefas
 
-Cada linha é um PR, em uma branch criada a partir da anterior. Os merges seguem a mesma ordem.
+```mermaid
+flowchart LR
+  L01["L-01 Base"] --> L02["L-02 Nomes da revisão"] & L03["L-03 Tarefas"] & L04["L-04 Foco"] & L05["L-05 Metas"] & L08["L-08 Menu e avisos"]
+  L02 --> L06["L-06 Revisão"] & L07["L-07 Sessões"]
+  L03 & L04 & L05 & L06 & L07 & L08 --> L09["L-09 Escolha"] --> L10["L-10 Testes em português"]
+```
 
-| Tarefa | Branch |
-| ------ | ------ |
-| 1. Base e datas | `feat/language-base` |
-| 2. Tarefas e foco | `feat/task-texts` |
-| 3. Metas e resumo | `feat/goal-texts` |
-| 4. Revisão e cartões | `feat/review-texts` |
-| 5. Menu, cópia, avisos e "About" | `feat/settings-texts` |
-| 6. Escolha do idioma | `feat/language-menu` |
+Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisitos entraram nela. O número de textos vem da contagem do começo, sem as mensagens para quem desenvolve.
 
-### Tarefa 1: base e datas
+### L-01: base e datas
 
-**Arquivos:** `src/language/`, `src/main.tsx`, `src/lib/dates.ts`, `tests/helpers/renderApp.tsx`, `tests/unit/config/`, `.oxlintrc.json`, `docs/`
+- **Objetivo:** deixar pronta a peça que todas as outras usam, sem mudar a tela
+- **Pré-requisitos:** P-01
+- **Branch:** `feat/language-base`
+- **Arquivos:** `src/language/`, `src/main.tsx`, `src/AppProviders.tsx`, `src/lib/dates.ts`, `tests/helpers/`, `tests/unit/config/`, `tests/unit/lib/`, `playwright.config.ts` e `docs/`. Nos testes de componente que não usam o `renderApp`, só o import do `render`
+- **Entrega para as outras:** `useLanguage()`, os arquivos de texto de cada área, `common.ts` preenchido, `loose-texts/` e o `render` dos testes com o idioma
 
 - [ ] Corrigir a especificação 12 com os pontos aprovados, pôr os nomes no glossário da 14 e registrar a decisão no próximo número livre
 - [ ] WEB-06.1. *Dado* um aparelho sem escolha gravada, *quando* o idioma dele é `pt-BR`, `pt-PT` ou `PT`, *então* o resultado é português; com `en-GB`, `es-ES` ou vazio, é inglês
 - [ ] *Dado* um valor gravado que não é `en` nem `pt`, ou que não é JSON, *quando* o app abre, *então* vale o idioma do aparelho
-- [ ] `main.tsx` baixa os textos antes da primeira tela. Nesta tarefa, sempre em inglês
-- [ ] As funções de `lib/dates.ts` recebem o `locale`, porque a base não importa nenhuma área. *Dado* 23/12/2026, *quando* a data aparece em inglês, *então* ela é "Wed, Dec 23", igual a hoje; em português, "qua, 23 de dez". Um título começa com maiúscula
-- [ ] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. Ele começa com a lista dos arquivos que faltam, que só diminui e termina vazia na tarefa 5
-- [ ] `renderApp` recebe o idioma, com inglês como padrão
-- [ ] WEB-06.3. Prova em uma cópia descartável: sem um texto em `pt.ts`, `npm run types` falha com o nome dele
+- [ ] `main.tsx` baixa os textos antes da primeira tela. Por enquanto, sempre em inglês
+- [ ] As funções de `lib/dates.ts` recebem o `locale`, com inglês como padrão até a L-09, para nenhuma tela precisar mudar nesta tarefa. *Dado* 23/12/2026, *quando* a data aparece em inglês, *então* ela é "Wed, Dec 23", igual a hoje; em português, "qua, 23 de dez". Um título começa com maiúscula
+- [ ] `weekdays(locale)` devolve os dias curtos, que hoje estão escritos em três lugares
+- [ ] `common.ts` recebe os textos usados em mais de uma área: Today, Review, Goals, Step, Steps, Your cards, Completed, In progress, Start, Pause, Paused, Resume, Off, Save, Cancel, Undo, Import, minutos, etapa feita, apagar etapa e arquivo acima de 5 MB
+- [ ] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu
+- [ ] `tests/helpers/` ganha um `render` com o idioma, usado pelos testes que montam um componente sem o app inteiro
+- [ ] A porta do Playwright vem de `E2E_PORT`, com 4181 como padrão. Hoje, com dois agentes na mesma máquina, os testes de um usariam o app do outro
+- [ ] WEB-06.3. Prova em uma cópia descartável: sem um texto em português, `npm run types` falha com o nome dele
 
-### Tarefas 2 a 5: os textos saem das telas
+### L-02: nomes da revisão
 
-Em cada uma, os textos vão para os dois arquivos, e as regras que montavam frases passam a receber `t`.
+- **Objetivo:** dar os nomes de assuntos, níveis e formatos nos dois idiomas às tarefas L-06 e L-07
+- **Pré-requisitos:** L-01
+- **Branch:** `feat/language-review-names`
+- **Arquivos:** `src/cards/catalog.ts`, `src/components/review/labels.ts` e os testes deles
+- **Entrega para as outras:** `topicName` e as funções de `labels.ts`, que recebem o idioma ou `t`, com inglês como padrão até a L-09
 
-- [ ] **2. Tarefas e foco:** `src/tasks/`, `src/pomodoro/`, `src/focuses/`, `src/sounds/`, as telas de tarefa e o painel do foco
-  - [ ] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
-  - [ ] *Dado* um foco feito na revisão, gravado com o título "Review", *quando* o resumo o mostra em português, *então* aparece "Revisão". A tela decide pelo `taskId`
-  - [ ] *Dado* um foco rodando, *quando* o idioma muda e ele termina, *então* o aviso e o título da aba saem no idioma novo
-  - [ ] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
-- [ ] **3. Metas e resumo:** `src/goals/`, `src/components/goals/`, `GoalsPage`, `GoalPage`, `CalendarPage` e `SummaryPage`
-  - [ ] `readList` devolve o tipo do erro e os números, e a tela escreve a frase
-- [ ] **4. Revisão e cartões:** `src/cards/`, `src/exercises/`, `src/components/review/`, `ReviewPage`, `PathPage` e `CardsPage`
-  - [ ] Assuntos e trilhas guardam o nome nos dois idiomas, em `catalog.ts` e `paths.json`. Os ids não mudam
-  - [ ] *Dado* um arquivo com o assunto "Databases" ou "Bancos de dados", *quando* ele é importado, *então* os cartões entram no mesmo assunto do app
-  - [ ] *Dado* um cartão sem id, já importado com um assunto em português, *quando* o mesmo arquivo é importado de novo, *então* nada se repete
-  - [ ] WEB-06.5. *Dado* o app em inglês, *quando* uma sessão abre, *então* pergunta, alternativas e motivos estão em português e marcados com `lang="pt-BR"`
-- [ ] **5. Menu, cópia, avisos e "About":** `src/backup/`, `src/theme/`, `src/pwa/`, `AppBar`, `SettingsMenu`, `YourData`, os avisos do topo e `AboutPage`
-  - [ ] `readBackup` e `readCardsFile` devolvem o tipo do erro, e a tela escreve a frase
-  - [ ] A lista dos textos soltos termina vazia
+- [ ] *Dado* o assunto `databases`, *quando* o nome dele é pedido, *então* é "Databases" em inglês e "Bancos de dados" em português. Os ids não mudam
 
-### Tarefa 6: escolha do idioma
+### L-03: tarefas
 
-**Arquivos:** `src/language/`, `src/components/LanguagePicker.tsx`, `src/components/SettingsMenu.tsx`, `src/main.tsx`, `tests/e2e/`, `docs/`
+- **Objetivo:** tirar das telas os 83 textos de tarefas
+- **Pré-requisitos:** L-01
+- **Branch:** `feat/language-tasks`
+- **Arquivos:** `src/tasks/`, `TaskPage`, `HomePage` e, em `src/components/`, `AddTask`, `CompleteCircle`, `DueDateField`, `PriorityDot`, `PrioritySelect`, `ReviewDialog`, `SortableItem`, `SortableList`, `SubtaskList`, `TaskCard`, `TaskDescription`, `TaskSection`, `Tasks` e `TitleEditor`; `tasks.ts` nos dois idiomas; `tests/unit/tasks/`
 
+- [ ] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
+- [ ] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
+
+### L-04: foco e resumo
+
+- **Objetivo:** tirar das telas os 93 textos do foco e do resumo
+- **Pré-requisitos:** L-01
+- **Branch:** `feat/language-focus`
+- **Arquivos:** `src/pomodoro/`, `src/focuses/`, `src/sounds/`, `SummaryPage`, `components/review/ReviewFocus` e, em `src/components/`, `BackgroundNoise`, `EstimateStepper`, `FocusLength`, `InProgress` e `PomodoroTimer`; `focus.ts` nos dois idiomas; `tests/unit/pomodoro/`, `tests/unit/focuses/` e `tests/unit/sounds/`
+
+- [ ] *Dado* um foco feito na revisão, gravado com o título "Review", *quando* o resumo o mostra em português, *então* aparece "Revisão". A tela decide pelo `taskId`
+- [ ] *Dado* um foco rodando, *quando* o idioma muda e ele termina, *então* o aviso e o título da aba saem no idioma novo
+
+### L-05: metas e calendário
+
+- **Objetivo:** tirar das telas os 109 textos das metas
+- **Pré-requisitos:** L-01
+- **Branch:** `feat/language-goals`
+- **Arquivos:** `src/goals/`, `src/components/goals/`, `GoalsPage`, `GoalPage` e `CalendarPage`; `goals.ts` nos dois idiomas; `tests/unit/goals/`
+
+- [ ] `readList` devolve o tipo do erro e os números, e a tela escreve a frase
+
+### L-06: revisão e trilhas
+
+- **Objetivo:** tirar das telas os 66 textos de escolher o que revisar
+- **Pré-requisitos:** L-02
+- **Branch:** `feat/language-review`
+- **Arquivos:** `src/cards/`, menos `catalog.ts` e `import.ts`; `ReviewPage`, `PathPage` e, em `src/components/review/`, `CardsLoading`, `Catalog`, `DailyBlanks`, `DailyReview`, `DueRows`, `FollowPath`, `MissingBasics`, `PathConcepts`, `Progress`, `ReviewRow`, `ReviewStart`, `Themes` e `TopicStudy`; `review.ts` nos dois idiomas; `tests/unit/cards/`, menos os testes desses dois arquivos
+
+- [ ] As trilhas guardam o nome nos dois idiomas, em `paths.json`. Os ids não mudam
+- [ ] *Dado* o app em português, *quando* a pessoa segue uma trilha, *então* a meta recebe o nome em português
+
+### L-07: sessões, exercícios e importação
+
+- **Objetivo:** tirar das telas os 81 textos de responder e de importar cartões
+- **Pré-requisitos:** L-02
+- **Branch:** `feat/language-sessions`
+- **Arquivos:** `src/exercises/`, `src/cards/import.ts`, `CardsPage` e, em `src/components/review/`, `AnswerComparison`, `CardSession`, `ExerciseLine`, `ExerciseQuestion`, `ExerciseSession`, `ExerciseSpaces`, `ExerciseStudy`, `Explanations`, `ImportCards`, `NotSaved`, `Result`, `SessionCard`, `SessionEnd`, `SessionProgressBar`, `SourceLink` e `TimeBar`; `sessions.ts` nos dois idiomas; `tests/unit/exercises/` e o teste de `import.ts`
+
+- [ ] `readCardsFile` devolve o tipo do erro, e a tela escreve a frase
+- [ ] *Dado* um arquivo com o assunto "Databases" ou "Bancos de dados", *quando* ele é importado, *então* os cartões entram no mesmo assunto do app
+- [ ] *Dado* um cartão sem id, já importado com um assunto em português, *quando* o mesmo arquivo é importado de novo, *então* nada se repete
+- [ ] WEB-06.5. *Dado* o app em inglês, *quando* uma sessão de cartões ou de exercícios abre, *então* o conteúdo de estudo está em português e marcado com `lang="pt-BR"`
+
+### L-08: menu, cópia, avisos e "About"
+
+- **Objetivo:** tirar das telas os 60 textos do que fica em volta das áreas
+- **Pré-requisitos:** L-01
+- **Branch:** `feat/language-settings`
+- **Arquivos:** `src/backup/`, `src/theme/`, `src/pwa/`, `AboutPage` e, em `src/components/`, `AppBar`, `ColorPicker`, `NewVersionNotice`, `NotSavedNotice`, `PageHeader`, `SettingsMenu`, `TestSiteNotice` e `YourData`; `settings.ts` nos dois idiomas; `tests/unit/backup/`, `tests/unit/theme/` e `tests/unit/pwa/`
+
+- [ ] `readBackup` devolve o tipo do erro, e a tela escreve a frase
+
+### L-09: escolha do idioma
+
+- **Objetivo:** ligar o português
+- **Pré-requisitos:** L-03, L-04, L-05, L-06, L-07 e L-08
+- **Branch:** `feat/language-menu`
+- **Arquivos:** `src/language/`, `src/components/LanguagePicker.tsx`, `src/components/SettingsMenu.tsx`, `src/main.tsx`, `src/lib/dates.ts`, `src/cards/catalog.ts`, `src/components/review/labels.ts`, `tests/e2e/`, `docs/` e a tela que a verificação de tipos acusar
+
+- [ ] Tirar o inglês como padrão das datas e dos nomes da revisão. A verificação de tipos acusa a tela que esqueceu de passar o idioma
+- [ ] A pasta `loose-texts/` está vazia e sai do repositório
 - [ ] WEB-06.1. O app abre no idioma do aparelho
 - [ ] WEB-06.2 e UC-06. *Dado* o app em português com um foco rodando, *quando* a pessoa toca em "English", *então* a tela muda sem recarregar, o tempo continua, o menu fica aberto, e a próxima abertura é em inglês
 - [ ] WEB-06.4. *Quando* o idioma muda, *então* o `lang` da página passa a `en` ou `pt-BR`, e datas, plurais e textos para leitor de tela mudam juntos
@@ -131,20 +195,30 @@ Em cada uma, os textos vão para os dois arquivos, e as regras que montavam fras
 - [ ] *Dado* que o arquivo do outro idioma não chegou, *quando* a pessoa o escolhe, *então* o idioma atual fica, a escolha não é gravada, e o menu avisa que não deu
 - [ ] *Dado* dois toques seguidos, *quando* os arquivos chegam fora de ordem, *então* vale o último toque
 - [ ] *Dado* duas abas, *quando* o idioma muda em uma, *então* a outra acompanha
-- [ ] Teste de navegador em português: as telas do teste `language.spec.ts`, sem nenhum texto em inglês, e os caminhos de `journeys.spec.ts`
+- [ ] Atualizar `product.md`, `architecture.md`, `guidelines.md` e `constitution.md` (princípio 8)
+
+### L-10: testes em português e conferência final
+
+- **Objetivo:** provar que as telas funcionam nos dois idiomas
+- **Pré-requisitos:** L-09
+- **Branch:** `test/language-browser`
+- **Arquivos:** `tests/e2e/`, `docs/roadmap.md`, `docs/tasks.md`, este plano e `CLAUDE.md`. Um erro de tela achado aqui é corrigido no mesmo PR
+
+- [ ] As telas do teste `language.spec.ts`, em português, sem nenhum texto em inglês, e os caminhos de `journeys.spec.ts`
 - [ ] Testes de largura e contraste em português, em 320 px. Eles também falham quando uma palavra quebra no meio
-- [ ] Atualizar `product.md`, `architecture.md`, `guidelines.md`, `constitution.md` (princípio 8), `roadmap.md` e `CLAUDE.md`
+- [ ] A [conferência no fim](#conferência-no-fim), item por item
+- [ ] A situação da entrega nos documentos
 
 ## Casos fáceis de esquecer
 
 | Caso | Esperado | Tarefa |
 | ---- | -------- | ------ |
-| Em 320 px, "Metas", "Calendário" e "Nova meta" não cabem em uma linha | Os botões descem para a linha de baixo | 3 |
-| Em 320 px, "Adicionar uma tarefa" é cortado no campo | O convite em português é "Nova tarefa" | 2 |
-| `[lang="pt-BR"]` também encontra a própria página em português | O teste procura só dentro de `body`. Senão, ele esconde tudo e passa sem conferir nada | 6 |
-| Texto passado para minúsculas no meio da frase, como "Atrasada, dias úteis" | Cada idioma tem a própria frase | 2 |
-| Um aviso com "Undo" está na tela quando o idioma muda | Ele termina no idioma em que apareceu | 5 |
-| Tradução automática do navegador | Sem oferta quando a página já está no idioma da pessoa, porque o `lang` está certo | 6 |
+| Em 320 px, "Metas", "Calendário" e "Nova meta" não cabem em uma linha | Os botões descem para a linha de baixo | L-05 |
+| Em 320 px, "Adicionar uma tarefa" é cortado no campo | O convite em português é "Nova tarefa" | L-03 |
+| `[lang="pt-BR"]` também encontra a própria página em português | O teste procura só dentro de `body`. Senão, ele esconde tudo e passa sem conferir nada | L-10 |
+| Texto passado para minúsculas no meio da frase, como "Atrasada, dias úteis" | Cada idioma tem a própria frase | L-03 |
+| Um aviso com "Undo" está na tela quando o idioma muda | Ele termina no idioma em que apareceu | L-09 |
+| Tradução automática do navegador | Sem oferta quando a página já está no idioma da pessoa, porque o `lang` está certo | L-09 |
 
 ## Conferência no fim
 
@@ -161,7 +235,7 @@ Em cada uma, os textos vão para os dois arquivos, e as regras que montavam fras
 
 - Conteúdo de estudo em inglês (item 41 do [roadmap](../roadmap.md))
 - Nome do app, endereço e nome do arquivo exportado (parte 4)
-- Um terceiro idioma, que pediria uma especificação
+- Um terceiro idioma está fora do que foi decidido e pediria uma decisão nova
 
 ## Testado antes de escrever
 
@@ -173,3 +247,4 @@ Em uma cópia descartável, em 31/12/2026, com o menu e a barra de navegação j
 - Outra aba acompanhou a troca, e a escolha valeu ao reabrir
 - O pacote principal foi a 179,90 KB, ainda com quase todos os textos dentro. Os 466 textos sem repetição somam 3,7 KB comprimidos, então ele deve cair para perto de 177 KB. Esse último número é uma estimativa
 - Dez telas com os textos em português, em 320 e 390 px. Nenhuma passou da largura, e as fotos mostraram os dois casos de 320 px da tabela acima. O teste de largura atual não os pegou
+- Um script leu os imports: cada arquivo com texto tem uma tarefa só, e nenhuma tarefa da L-03 à L-08 usa uma frase montada por outra

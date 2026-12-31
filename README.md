@@ -111,5 +111,6 @@ Abra uma [issue](https://github.com/trilhei/trilhei-web/issues/new/choose) e esc
 | [`docs/guidelines.md`](docs/guidelines.md) | Padrões de código, interface, segurança e testes |
 | [`docs/decisions.md`](docs/decisions.md) | Decisões e seus motivos |
 | [`docs/roadmap.md`](docs/roadmap.md) | O que vem e em que ordem |
+| [`docs/tasks.md`](docs/tasks.md) | As tarefas que faltam, com pré-requisitos e situação |
 | [`docs/specs/`](docs/specs/README.md) | O que foi aprovado antes de cada entrega |
 | [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md) | Regras de trabalho para assistentes de IA |

@@ -1,6 +1,6 @@
 # CLAUDE.md: trilhei-web
 
-App que ajuda a decidir onde focar agora, a trabalhar em uma tarefa por vez e a revisar os estudos. É de uso diário e também projeto de prática. Publicado na Vercel.
+App que organiza tarefas e estudos em quatro partes: tarefas, metas divididas pelos dias, foco e revisão com exercícios. Nada além disso é proposto ou construído ([limites](docs/product.md#limites-do-app)). É de uso diário e também projeto de prática. Publicado na Vercel.
 
 ## Onde está cada coisa
 Leia o que a tarefa pedir, antes de mudar o código:
@@ -9,7 +9,8 @@ Leia o que a tarefa pedir, antes de mudar o código:
 | ------- | --------------- |
 | `docs/constitution.md` | Começar qualquer tarefa: princípios e qual documento vale quando dois discordam |
 | `docs/product.md` | Criar ou mudar uma funcionalidade: problema, limites do app e regras de cada tela |
-| `docs/roadmap.md` | Escolher a próxima entrega: direção, ordem e o que decide se uma ideia entra |
+| `docs/tasks.md` | Começar uma tarefa: o que fazer, o que precisa estar pronto antes e em que arquivos mexer |
+| `docs/roadmap.md` | Entender a ordem das entregas: direção, ordem e o que decide se uma ideia entra |
 | `docs/architecture.md` | Mexer no código: mapa das pastas, formato dos dados e armadilhas conhecidas |
 | `docs/guidelines.md` | Escrever código, tela ou teste: padrões obrigatórios e a lista "Pronto quando" |
 | `docs/decisions.md` | Propor outro caminho: o que já foi decidido e por quê |
@@ -64,7 +65,7 @@ Pedido ambíguo que mude o resultado: pergunte. Se o código e os documentos dis
 ## Estado do plano
 - Especificação 12, parte 1 (o mesmo app neste repositório): na `main`, falta o endereço de teste.
 - Especificação 12, parte 2 (TypeScript e nomes em inglês): concluída em 30/12/2026 ([plano](docs/plans/typescript-and-english-names.md)).
-- A ordem completa está em `docs/roadmap.md`. Uma entrega por vez. Atualize esta seção depois de cada uma.
+- A ordem completa está em `docs/roadmap.md`, e as tarefas com os pré-requisitos, em `docs/tasks.md`. Uma entrega aberta no app e uma no servidor (decisão 80). Atualize esta seção depois de cada uma.
 - O app anterior e o site dele continuam no ar até o fim da convivência (decisão 64). Eles não são alterados daqui.
 
 ## Produto e visual
