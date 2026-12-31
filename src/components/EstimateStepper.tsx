@@ -1,4 +1,5 @@
 import { MinusIcon, PlusIcon } from 'lucide-react'
+import { useLanguage } from '../language/languageContext'
 import { LIMITS } from '../tasks/model'
 
 const BUTTON =
@@ -7,15 +8,16 @@ const BUTTON =
 type Props = { estimate: number; done: number; onChange: (value: number) => void }
 
 export default function EstimateStepper({ estimate, done, onChange }: Props) {
+  const { t } = useLanguage()
   const extras = done - estimate
 
   return (
-    <div role="group" aria-label="Estimated pomodoros" className="min-w-0">
-      <p className="mb-1 text-sm font-medium text-tinta-fraca">Estimated pomodoros</p>
+    <div role="group" aria-label={t.focus.estimatedPomodoros} className="min-w-0">
+      <p className="mb-1 text-sm font-medium text-tinta-fraca">{t.focus.estimatedPomodoros}</p>
       <div className="flex items-center justify-between rounded-xl bg-fundo p-1">
         <button
           type="button"
-          aria-label="Decrease estimated pomodoros"
+          aria-label={t.focus.decreaseEstimate}
           className={BUTTON}
           disabled={estimate <= LIMITS.pomodorosMin}
           onClick={() => onChange(estimate - 1)}
@@ -25,7 +27,7 @@ export default function EstimateStepper({ estimate, done, onChange }: Props) {
         <output className="font-semibold tabular-nums">{estimate}</output>
         <button
           type="button"
-          aria-label="Increase estimated pomodoros"
+          aria-label={t.focus.increaseEstimate}
           className={BUTTON}
           disabled={estimate >= LIMITS.pomodorosMax}
           onClick={() => onChange(estimate + 1)}
@@ -34,11 +36,7 @@ export default function EstimateStepper({ estimate, done, onChange }: Props) {
         </button>
       </div>
       <div className="mt-2 flex items-center gap-1.5">
-        <div
-          role="img"
-          aria-label={`${done} of ${estimate} focus sessions completed`}
-          className="flex flex-wrap gap-1.5"
-        >
+        <div role="img" aria-label={t.focus.sessionsCompleted(done, estimate)} className="flex flex-wrap gap-1.5">
           {Array.from({ length: estimate }, (_, position) => (
             <span
               key={position}

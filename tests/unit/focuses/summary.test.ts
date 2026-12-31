@@ -1,6 +1,7 @@
 import { like } from '../../helpers/like'
 import { describe, expect, it } from 'vitest'
 import { weekDays, formatMinutes, weekRows, minutesPerDay } from '@/focuses/summary'
+import { en } from '@/language/en'
 import type { Task } from '@/tasks/model'
 import type { FocusSession } from '@/focuses/focuses'
 
@@ -104,5 +105,5 @@ it.each([
   [60, '1 h'],
   [75, '1 h 15 min'],
 ])('%i minutos viram "%s"', (total, text) => {
-  expect(formatMinutes(total)).toBe(text)
+  expect(formatMinutes(total, en)).toBe(text)
 })

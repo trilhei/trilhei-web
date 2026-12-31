@@ -1,28 +1,30 @@
 import { breakSuggestion } from './messages'
-import { BREAKS, LABELS, formatMmSs, notStarted } from './pomodoro'
+import { BREAKS, formatMmSs, notStarted } from './pomodoro'
+import type { Texts } from '../language/en'
 import type { FocusMinutes, TimerPeriod, TimerState } from './pomodoro'
 
-const STATUSES = {
-  focus: { stopped: 'Ready to focus', running: 'Focusing', paused: 'Focus paused' },
-  shortBreak: { stopped: 'Ready for a short break', running: 'Short break', paused: 'Short break paused' },
-  longBreak: { stopped: 'Ready for a long break', running: 'Long break', paused: 'Long break paused' },
+export function timerStatus(state: TimerState, t: Texts) {
+  const statuses = t.focus.statuses[state.period]
+  if (state.running) return statuses.running
+  return notStarted(state) ? statuses.stopped : statuses.paused
 }
 
-export function timerStatus(state: TimerState) {
-  if (state.running) return STATUSES[state.period].running
-  return STATUSES[state.period][notStarted(state) ? 'stopped' : 'paused']
-}
-
-export function noticeMessage(ended: TimerPeriod, next: TimerPeriod, minutes: FocusMinutes, completedFocuses: number) {
+export function noticeMessage(
+  ended: TimerPeriod,
+  next: TimerPeriod,
+  minutes: FocusMinutes,
+  completedFocuses: number,
+  t: Texts,
+) {
   if (ended === 'focus' && next !== 'focus') {
     return {
-      title: 'Focus complete!',
-      body: `Time for a ${LABELS[next].toLowerCase()}: ${BREAKS[next] / 60_000} minutes. ${breakSuggestion(completedFocuses)}`,
+      title: t.focus.focusEnded,
+      body: `${t.focus.timeForBreak[next](BREAKS[next] / 60_000)} ${breakSuggestion(completedFocuses, t)}`,
     }
   }
-  return { title: 'Break is over!', body: `Time to focus again for ${minutes} minutes.` }
+  return { title: t.focus.breakEnded, body: t.focus.timeToFocus(minutes) }
 }
 
-export function tabTitle(remainingMs: number, period: TimerPeriod) {
-  return `${formatMmSs(remainingMs)} · ${LABELS[period]}`
+export function tabTitle(remainingMs: number, period: TimerPeriod, t: Texts) {
+  return `${formatMmSs(remainingMs)} · ${t.focus.periods[period]}`
 }

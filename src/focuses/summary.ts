@@ -1,5 +1,6 @@
 import { REVIEW } from './reviewFocus'
 import { dayOf, localDay, msOfDay } from '../lib/dates'
+import type { Texts } from '../language/en'
 import type { Task } from '../tasks/model'
 import type { FocusSession } from './focuses'
 
@@ -72,9 +73,9 @@ export function weekRows(tasks: Task[], focusSessions: FocusSession[], days: str
     .sort((a, b) => b.minutes - a.minutes || b.times - a.times)
 }
 
-export function formatMinutes(total: number) {
+export function formatMinutes(total: number, t: Texts) {
   const hours = Math.floor(total / 60)
   const minutes = total % 60
-  if (total === 0) return '0 min'
-  return [hours > 0 && `${hours} h`, minutes > 0 && `${minutes} min`].filter(Boolean).join(' ')
+  if (total === 0) return t.common.minutes(0)
+  return [hours > 0 && t.focus.hours(hours), minutes > 0 && t.common.minutes(minutes)].filter(Boolean).join(' ')
 }
