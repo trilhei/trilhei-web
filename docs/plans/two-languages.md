@@ -4,7 +4,7 @@
 
 **Especificação:** [12, parte 3](../specs/12-trilhei-web.md#dois-idiomas) (UC-06 e WEB-06) e decisão 69
 
-**Situação:** aprovado em 31/12/2026, em andamento
+**Situação:** aprovado e concluído em 31/12/2026. A leitura dos textos no endereço de teste é a P-05
 
 **Divisão:** dez tarefas, com seis que podem ser feitas por agentes ao mesmo tempo. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
 
@@ -215,10 +215,10 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `test/language-browser`
 - **Arquivos:** `tests/e2e/`, `docs/roadmap.md`, `docs/tasks.md`, este plano e `CLAUDE.md`. Um erro de tela achado aqui é corrigido no mesmo PR
 
-- [ ] As telas do teste `language.spec.ts`, em português, sem nenhum texto em inglês, e os caminhos de `journeys.spec.ts`
-- [ ] Testes de largura e contraste em português, em 320 px. Eles também falham quando uma palavra quebra no meio
-- [ ] A [conferência no fim](#conferência-no-fim), item por item
-- [ ] A situação da entrega nos documentos
+- [x] As telas do teste `language.spec.ts`, em português, sem nenhum texto em inglês, e os caminhos de `journeys.spec.ts`
+- [x] Testes de largura e contraste em português, em 320 px. Eles também falham quando uma palavra quebra no meio
+- [x] A [conferência no fim](#conferência-no-fim), item por item
+- [x] A situação da entrega nos documentos
 
 ## Casos fáceis de esquecer
 
@@ -241,7 +241,7 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 | Peso | Pacote principal de até 180 KB comprimidos, com os textos fora dele |
 | Não testado aqui | Um leitor de tela de verdade e um Android de verdade |
 
-A leitura dos textos em português, no endereço de teste, é a tarefa P-05 de [`docs/tasks.md`](../tasks.md). Ela vem depois da L-10 e fecha a parte 3.
+A leitura dos textos em português, no endereço de teste, é a tarefa P-05 de [`docs/tasks.md`](../tasks.md). Ela vem depois da L-10. O que a pessoa pedir para mudar entra em um PR próprio.
 
 ## O que fica para depois
 

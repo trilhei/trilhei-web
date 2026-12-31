@@ -98,7 +98,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
         )}
       />
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex gap-1.5">
         <Input
           type="text"
           placeholder={t.tasks.newStep}
