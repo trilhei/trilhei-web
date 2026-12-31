@@ -51,6 +51,10 @@ describe('vercel.json', () => {
     expect(cabecalho('Referrer-Policy')).toBe('no-referrer')
   })
 
+  it('WEB-01.7: asks search engines not to list the test site', () => {
+    expect(cabecalho('X-Robots-Tag')).toBe('noindex')
+  })
+
   it('o service worker é sempre revalidado, para ninguém ficar preso em versão antiga', () => {
     const regra = config.headers.find(({ source }) => source === '/sw.js')
     expect(regra.headers).toContainEqual({ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' })
