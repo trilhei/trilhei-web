@@ -4,11 +4,11 @@ import { remaining } from './pomodoro'
 import { timerDe } from './timers'
 
 export function useTimers() {
-  const contexto = useContext(TimersContext)
-  if (contexto === null) {
+  const context = useContext(TimersContext)
+  if (context === null) {
     throw new Error('useTimers precisa estar dentro de <PomodoroProvider>')
   }
-  return contexto
+  return context
 }
 
 export function usePomodoro({ id, focusMinutes }) {

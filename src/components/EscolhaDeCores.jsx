@@ -1,4 +1,4 @@
-import { TEMAS } from '../tema/tema'
+import { COLOR_THEMES } from '../theme/theme'
 import { useTema } from '../tema/temaContexto'
 
 function Amostra({ tema }) {
@@ -28,7 +28,7 @@ export default function EscolhaDeCores() {
     <fieldset className="min-w-0 px-2 pb-2 pt-1">
       <legend className="mb-2 text-sm font-medium text-tinta-fraca">Colors</legend>
       <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-        {TEMAS.map(({ id, nome }) => (
+        {COLOR_THEMES.map(({ id, nome }) => (
           <label key={id} className="group relative cursor-pointer">
             <input
               type="radio"

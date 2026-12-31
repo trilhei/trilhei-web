@@ -76,7 +76,7 @@ export default function GoalsPage() {
         {criando && (
           <FormularioDaMeta
             today={today}
-            onSalvar={(dados) => navigate(`/goals/${criar(dados)}`)}
+            onSalvar={(data) => navigate(`/goals/${criar(data)}`)}
             onCancelar={() => setCriando(false)}
           />
         )}

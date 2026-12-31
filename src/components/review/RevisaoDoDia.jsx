@@ -1,20 +1,20 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import PageHeader from '../PageHeader'
-import { cartoesDoDia, montarSessao, serveEm } from '../../cards/sessao'
-import { carregarRevisoes } from '../../cards/storage'
+import { dailyCards, buildSession, fitsFormat } from '../../cards/session'
+import { loadReviews } from '../../cards/storage'
 import { localDay } from '../../lib/dates'
 import FocoDaRevisao from './FocoDaRevisao'
 import SessaoDeCartoes from './SessaoDeCartoes'
 
 function montar({ storage, cartoes, preferencias }) {
   const today = localDay(Date.now())
-  const revisoes = carregarRevisoes(storage)
-  const ofDay = cartoesDoDia(cartoes, { revisoes, escondidos: preferencias.escondidos, today })
+  const revisoes = loadReviews(storage)
+  const ofDay = dailyCards(cartoes, { revisoes, escondidos: preferencias.escondidos, today })
   // Todo cartão funciona como flashcard. Sem esta troca, os que não servem no formato nunca sairiam da lista do dia
-  const formato = ofDay.some((cartao) => serveEm(preferencias.formato, cartao)) ? preferencias.formato : 'flashcards'
+  const formato = ofDay.some((cartao) => fitsFormat(preferencias.formato, cartao)) ? preferencias.formato : 'flashcards'
   const { quantidade } = preferencias
-  return { ...montarSessao({ cartoes: ofDay, revisoes, formato, quantidade, today, sorteio: Math.random }), formato }
+  return { ...buildSession({ cartoes: ofDay, revisoes, formato, quantidade, today, draw: Math.random }), formato }
 }
 
 export default function RevisaoDoDia({ storage, cartoes, preferencias, onMudar }) {

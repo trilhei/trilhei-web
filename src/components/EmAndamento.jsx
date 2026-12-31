@@ -10,7 +10,7 @@ const foco =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-painel-texto'
 const botao = `flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition-colors ${foco}`
 
-function situacao(state) {
+function status(state) {
   if (state.periodo !== 'foco') return LABELS[state.periodo]
   return state.rodando ? 'Focus now' : 'Focus paused'
 }
@@ -39,7 +39,7 @@ export default function EmAndamento({ task }) {
       }`}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm text-painel-fraco">{situacao(state)}</p>
+        <p className="text-sm text-painel-fraco">{status(state)}</p>
         <p role="timer" className="text-2xl font-semibold leading-none tabular-nums">
           {formatMmSs(restanteMs)}
         </p>

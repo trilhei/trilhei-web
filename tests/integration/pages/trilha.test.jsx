@@ -3,24 +3,24 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/AppProviders'
-import { carregarProntos } from '@/cards/catalogo'
-import { TRILHAS } from '@/cards/trilhas'
+import { loadReadyCards } from '@/cards/catalog'
+import { PATHS } from '@/cards/paths'
 import PathPage from '@/pages/PathPage'
 import { renderApp } from '../../helpers/renderApp'
 
 const ENDERECO = '/review/path/concorrencia'
-const { conceitos } = TRILHAS[0]
+const { conceitos } = PATHS[0]
 let cartoes
 beforeAll(async () => {
-  cartoes = await carregarProntos()
+  cartoes = await loadReadyCards()
 })
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 const acertar = (...temas) => {
-  const doTema = cartoes.filter(({ tema }) => temas.includes(tema))
+  const ofTheme = cartoes.filter(({ tema }) => temas.includes(tema))
   const record = { passo: 1, proxima: '2099-01-01', ultima: '2026-12-30', vezes: 1, erros: 0 }
-  localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(doTema.map(({ id }) => [id, record]))))
+  localStorage.setItem('revisoes', JSON.stringify(Object.fromEntries(ofTheme.map(({ id }) => [id, record]))))
 }
 
 async function abrir() {
@@ -99,12 +99,12 @@ describe('trilha', () => {
 
   it('se os cartões não carregam, avisa e permite tentar de novo', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const carregar = vi.fn().mockRejectedValueOnce(new Error('sem rede')).mockResolvedValue(cartoes)
+    const load = vi.fn().mockRejectedValueOnce(new Error('sem rede')).mockResolvedValue(cartoes)
     render(
       <AppProviders>
         <MemoryRouter initialEntries={[ENDERECO]}>
           <Routes>
-            <Route path="/review/path/:trilhaId" element={<PathPage carregar={carregar} />} />
+            <Route path="/review/path/:trilhaId" element={<PathPage load={load} />} />
           </Routes>
         </MemoryRouter>
       </AppProviders>,
@@ -122,7 +122,7 @@ describe('trilha', () => {
 })
 
 describe('seguir a trilha', () => {
-  const ler = (key) => JSON.parse(localStorage.getItem(key))
+  const read = (key) => JSON.parse(localStorage.getItem(key))
   const botao = (name) => screen.getByRole('button', { name })
   const topico = (name) => screen.getByRole('checkbox', { name })
   const clicar = (name) => fireEvent.click(botao(name))
@@ -159,7 +159,7 @@ describe('seguir a trilha', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Next month, until Jan 31, 2027' }))
     fireEvent.click(topico('Fri'))
     clicar('Save')
-    const [goal, ...others] = ler('metas')
+    const [goal, ...others] = read('metas')
     expect(others).toEqual([])
     expect(goal).toMatchObject({
       nome: 'Concurrency in practice',
@@ -176,7 +176,7 @@ describe('seguir a trilha', () => {
       ['Falhas entre serviços', 'eng-falhas'],
     ])
     expect(router.state.location.pathname).toBe(`/goals/${goal.id}`)
-    expect(ler('tasks').map(({ title }) => title)).toEqual(['Memória'])
+    expect(read('tasks').map(({ title }) => title)).toEqual(['Memória'])
   })
 
   it('sem nenhum conceito marcado, diz o motivo e não cria nada', async () => {
@@ -185,11 +185,11 @@ describe('seguir a trilha', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     clicar('Save')
     expect(screen.getByRole('alert')).toHaveTextContent('Choose at least one topic.')
-    expect(ler('metas') ?? []).toEqual([])
+    expect(read('metas') ?? []).toEqual([])
     fireEvent.click(topico(/^Memória/))
     expect(screen.queryByRole('alert')).toBeNull()
     clicar('Save')
-    expect(ler('metas')[0].modulos[0].etapas).toHaveLength(1)
+    expect(read('metas')[0].modulos[0].etapas).toHaveLength(1)
   })
 
   it('Cancel volta para a lista e não cria nada', async () => {
@@ -197,7 +197,7 @@ describe('seguir a trilha', () => {
     clicar('Cancel')
     expect(screen.getByRole('list', { name: 'Topics in this path' })).toBeInTheDocument()
     expect(botao('Follow this path')).toBeInTheDocument()
-    expect(ler('metas') ?? []).toEqual([])
+    expect(read('metas') ?? []).toEqual([])
   })
 
   it('com a meta aberta, mostra "Open goal" e sugere a próxima etapa dela. Undo a devolve', async () => {
@@ -212,7 +212,7 @@ describe('seguir a trilha', () => {
     expect(screen.queryByRole('button', { name: 'Follow this path' })).toBeNull()
 
     clicar('Open goal')
-    expect(router.state.location.pathname).toBe(`/goals/${ler('metas')[0].id}`)
+    expect(router.state.location.pathname).toBe(`/goals/${read('metas')[0].id}`)
     clicar('Delete goal')
     await act(() => router.navigate(ENDERECO))
     expect(await screen.findByRole('button', { name: 'Follow this path' })).toBeInTheDocument()

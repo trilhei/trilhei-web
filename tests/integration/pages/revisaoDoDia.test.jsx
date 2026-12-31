@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { criarCopia } from '@/backup/backup'
+import { createBackup } from '@/backup/backup'
 import { alertasFalsos } from '../../helpers/alertas'
 import { renderApp } from '../../helpers/renderApp'
 
@@ -14,16 +14,16 @@ const pessoal = (id, extra) => ({
   resposta: `Resposta ${id}`,
   ...extra,
 })
-const salvar = (dados) =>
-  Object.entries(dados).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const salvar = (data) =>
+  Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const row = (name) => screen.findByRole('link', { name })
 const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const abrir = (caminho = '/') => renderApp(caminho, { alertas: alertasFalsos() })
 
-async function importar(dados) {
-  const copy = criarCopia({ tasks: [], focos: [], ...dados, nowIso: new Date().toISOString() })
+async function importar(data) {
+  const copy = createBackup({ tasks: [], focos: [], ...data, nowIso: new Date().toISOString() })
   fireEvent.click(botao('Settings'))
   fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copy], 'copia.json')] } })
   fireEvent.click(await screen.findByRole('button', { name: 'Merge' }))
@@ -152,7 +152,7 @@ describe('sessão do dia', () => {
     })
     abrir('/review/today')
     await lembrar(1)
-    expect(ler('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
+    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
   })
 
   it('um cartão importado sem frases de True or false é revisado como flashcard', async () => {
@@ -167,7 +167,7 @@ describe('sessão do dia', () => {
     })
     abrir('/review/today')
     await lembrar(1)
-    expect(ler('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
+    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: HOJE })
   })
 
   it('sem vencidos, vai para o catálogo, e "End session" volta para as tarefas', async () => {
@@ -193,7 +193,7 @@ describe('foco na revisão', () => {
     expect(foco().getByRole('timer')).toHaveTextContent('24:00')
     await esperar(24 * 60_000 + 500)
     expect(foco().getByText('Ready for a short break')).toBeInTheDocument()
-    expect(ler('focos')).toMatchObject([{ taskId: 'review', title: 'Review', minutos: 25 }])
+    expect(read('focos')).toMatchObject([{ taskId: 'review', title: 'Review', minutos: 25 }])
     await act(() => router.navigate('/resumo'))
     expect(screen.getByRole('list', { name: 'What you did' })).toHaveTextContent('ReviewDid 125 min')
   })
@@ -209,6 +209,6 @@ describe('foco na revisão', () => {
     fireEvent.click(painel.getByRole('button', { name: 'Pause' }))
     fireEvent.click(painel.getByRole('button', { name: 'End focus' }))
     expect(screen.queryByRole('complementary', { name: 'In progress' })).toBeNull()
-    expect(ler('focos')).toBeNull()
+    expect(read('focos')).toBeNull()
   })
 })

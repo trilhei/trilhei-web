@@ -37,7 +37,7 @@ const espionarAvisos = () => {
 const avisos = (page) => page.evaluate(() => window.__avisos)
 
 // O Chromium descarta a notificação se a lista for consultada enquanto ela ainda está sendo exibida
-const esperarExibir = (page, quantas = 1) => expect.poll(async () => (await avisos(page)).exibidas).toBe(quantas)
+const esperarExibir = (page, howMany = 1) => expect.poll(async () => (await avisos(page)).exibidas).toBe(howMany)
 
 const notificacoes = (page) =>
   page.evaluate(async () => {

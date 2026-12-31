@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom'
 import CirculoDeConcluir from '../CirculoDeConcluir'
 import { stepsOf } from '../../goals/model'
 import { paceText } from '../../goals/pace'
-import { previsao, progresso } from './rotulos'
+import { previsao, progress } from './rotulos'
 
 export default function CartaoDaMeta({ goal, today, onAlternar }) {
   const etapas = stepsOf(goal)
   const concluida = goal.concluidaEm !== null
   const infos = [
-    etapas.length > 0 && progresso(etapas),
+    etapas.length > 0 && progress(etapas),
     etapas.length > 0 && !concluida && goal.ritmo !== null && paceText(goal.ritmo),
     !concluida && previsao(goal, today),
   ].filter(Boolean)

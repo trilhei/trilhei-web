@@ -11,7 +11,7 @@ import PrioritySelect from '../components/PrioritySelect'
 import SubtaskList from '../components/SubtaskList'
 import TitleEditor from '../components/TitleEditor'
 import { FOLHA } from '../components/folha'
-import { conceitoPorId, enderecoDoConceito } from '../cards/trilhas'
+import { conceptById, conceptAddress } from '../cards/paths'
 import { formatCreatedAt } from '../lib/dates'
 import { stepOfTask, goalOfStep } from '../goals/taskLink'
 import { useMetas } from '../metas/metasContexto'
@@ -40,8 +40,8 @@ function Detalhes({ task }) {
   const { metas } = useMetas()
   const [editando, setEditando] = useState(false)
 
-  const conceito = conceitoPorId(stepOfTask(metas, task.stepId)?.conceitoId)
-  const estudar = () => navigate(enderecoDoConceito(conceito, goalOfStep(metas, task.stepId).trilhaId))
+  const concept = conceptById(stepOfTask(metas, task.stepId)?.conceitoId)
+  const estudar = () => navigate(conceptAddress(concept, goalOfStep(metas, task.stepId).trilhaId))
 
   function excluir() {
     navigate('/')
@@ -81,7 +81,7 @@ function Detalhes({ task }) {
         </div>
       )}
 
-      {conceito !== undefined && (
+      {concept !== undefined && (
         <Button variante="principal" className="w-full" onClick={estudar}>
           Study this topic
         </Button>

@@ -3,27 +3,27 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/AppProviders'
-import { carregarProntos } from '@/cards/catalogo'
-import { PREFERENCIAS_PADRAO } from '@/cards/storage'
+import { loadReadyCards } from '@/cards/catalog'
+import { DEFAULT_PREFERENCES } from '@/cards/storage'
 import { localDay } from '@/lib/dates'
 import ReviewPage from '@/pages/ReviewPage'
 import { renderApp } from '../../helpers/renderApp'
 
 let cartoes
 beforeAll(async () => {
-  cartoes = await carregarProntos()
+  cartoes = await loadReadyCards()
 })
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
 const preferir = (extra) =>
-  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...PREFERENCIAS_PADRAO, ...extra }))
+  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...DEFAULT_PREFERENCES, ...extra }))
 const pergunta = () => screen.getByRole('heading', { level: 2 })
 const sem = (texto) => texto.replaceAll('`', '')
-const naTela = (texto) => sem(texto) === pergunta().textContent
+const onScreen = (texto) => sem(texto) === pergunta().textContent
 // O título é lido uma vez só: buscá-lo na tela a cada cartão deixava os testes no limite do tempo
 function cartaoDaTela() {
   const titulo = pergunta().textContent
@@ -32,12 +32,12 @@ function cartaoDaTela() {
 }
 const certaDe = (cartao) => cartao.alternativas.find(({ certa }) => certa)
 
-const renderPagina = (carregar, caminho = '/review/all') =>
+const renderPagina = (load, caminho = '/review/all') =>
   render(
     <AppProviders>
       <MemoryRouter initialEntries={[caminho]}>
         <Routes>
-          <Route path="/review/:assunto?" element={<ReviewPage carregar={carregar} />} />
+          <Route path="/review/:assunto?" element={<ReviewPage load={load} />} />
         </Routes>
       </MemoryRouter>
     </AppProviders>,
@@ -187,8 +187,8 @@ describe('início da revisão', () => {
   })
 
   it('um cartão sem afirmações fica fora só de True or false, e o app diz quantos', async () => {
-    const [um, outro] = cartoes.filter(({ assunto }) => assunto === 'redes')
-    const semAfirmacoes = { ...outro, alternativas: outro.alternativas.map((a) => ({ ...a, afirmacao: '' })) }
+    const [um, other] = cartoes.filter(({ assunto }) => assunto === 'redes')
+    const semAfirmacoes = { ...other, alternativas: other.alternativas.map((a) => ({ ...a, afirmacao: '' })) }
     const { unmount } = renderPagina(async () => [um, semAfirmacoes])
     await userEvent.click(await screen.findByRole('radio', { name: 'True or false' }))
     expect(screen.getByText('1 card')).toBeInTheDocument()
@@ -248,9 +248,9 @@ describe('início da revisão', () => {
   })
 
   it('se os cartões não carregam, avisa e permite tentar de novo', async () => {
-    const carregar = vi.fn().mockRejectedValueOnce(new Error('rede')).mockResolvedValue(cartoes)
+    const load = vi.fn().mockRejectedValueOnce(new Error('rede')).mockResolvedValue(cartoes)
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    renderPagina(carregar)
+    renderPagina(load)
     expect(await screen.findByText('Could not load the cards.')).toBeInTheDocument()
     await userEvent.click(botao('Try again'))
     expect(await screen.findByRole('button', { name: 'Start' })).toBeEnabled()
@@ -296,7 +296,7 @@ describe('tema pelo endereço', () => {
     await userEvent.click(opcao('Multiple choice'))
     await userEvent.click(botao('Start'))
     expect(cartaoDaTela().tema).toBe('Transações')
-    expect(ler('revisao_preferencias')).toMatchObject({ escondidos: ['banco'], formato: 'alternativas' })
+    expect(read('revisao_preferencias')).toMatchObject({ escondidos: ['banco'], formato: 'alternativas' })
   })
 
   it('sem a trilha, o conceito de um assunto escondido volta ao catálogo', async () => {
@@ -318,14 +318,14 @@ describe('base que ajuda', () => {
       JSON.stringify(Object.fromEntries(cartoes.filter((c) => c.tema === tema).map(({ id }) => [id, record]))),
     )
   }
-  async function terminar(certas) {
+  async function terminar(rightOnes) {
     await userEvent.click(botao('Start'))
     for (let i = 0; screen.queryByText('Session complete') === null; i += 1) {
       expect(row()).toBeNull()
       await userEvent.click(botao('Show answer'))
-      await userEvent.click(botao(i < certas || i >= 6 ? 'I knew it' : 'I forgot'))
+      await userEvent.click(botao(i < rightOnes || i >= 6 ? 'I knew it' : 'I forgot'))
     }
-    expect(screen.getByText(`${certas} of 6 right the first time`)).toBeInTheDocument()
+    expect(screen.getByText(`${rightOnes} of 6 right the first time`)).toBeInTheDocument()
   }
 
   it('mostra a base não firme do tema escolhido, sem desligar o Start', async () => {
@@ -374,7 +374,7 @@ describe('base que ajuda', () => {
     await abrir('banco?concept=bd-transacoes')
     await userEvent.click(base('Concorrência'))
     expect(opcao('Concorrência')).toBeChecked()
-    expect(ler('revisao_preferencias').escondidos).toEqual(['sistemas'])
+    expect(read('revisao_preferencias').escondidos).toEqual(['sistemas'])
   })
 
   it('no fim, com menos da metade certa de primeira, a linha aparece e abre a base', async () => {
@@ -430,19 +430,19 @@ describe('responder', () => {
     conferirExplicacoes(cartao)
     expect(screen.getByText('Your answer')).toBeInTheDocument()
     expect(botao('Next')).toHaveFocus()
-    expect(ler('revisoes')[cartao.id]).toMatchObject({ passo: acertar ? 1 : 0, erros: acertar ? 0 : 1 })
+    expect(read('revisoes')[cartao.id]).toMatchObject({ passo: acertar ? 1 : 0, erros: acertar ? 0 : 1 })
   })
 
   it.each([[true], [false]])('verdadeiro ou falso mostra o motivo de todas (acerto: %s)', async (acertar) => {
     await comecar({ assunto: 'redes', formato: 'verdadeiro-falso' })
     const cartao = cartaoDaTela()
-    const verdadeira = naTela(certaDe(cartao).afirmacao)
+    const trueOne = onScreen(certaDe(cartao).afirmacao)
     // Antes da resposta aparece só a frase para julgar, sem a pergunta e sem alternativa solta
     expect(screen.queryByText(sem(cartao.pergunta))).toBeNull()
     for (const { texto } of cartao.alternativas) expect(screen.queryByText(sem(texto))).toBeNull()
-    await userEvent.click(botao(verdadeira === acertar ? 'True' : 'False'))
+    await userEvent.click(botao(trueOne === acertar ? 'True' : 'False'))
     expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(acertar ? 'Correct' : 'Not quite')
-    expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(`The answer is ${verdadeira}`)
+    expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(`The answer is ${trueOne}`)
     expect(screen.getByText(sem(cartao.pergunta))).toBeInTheDocument()
     conferirExplicacoes(cartao)
   })
@@ -454,9 +454,9 @@ describe('responder', () => {
     expect(screen.queryByRole('button', { name: 'I knew it' })).toBeNull()
     await userEvent.click(botao('Show answer'))
     conferirExplicacoes(cartao)
-    expect(ler('revisoes')).toBeNull()
+    expect(read('revisoes')).toBeNull()
     await userEvent.click(botao('I knew it'))
-    expect(ler('revisoes')[cartao.id].passo).toBe(1)
+    expect(read('revisoes')[cartao.id].passo).toBe(1)
     expect(screen.getByText('1 of 10 done')).toBeInTheDocument()
     expect(pergunta()).toHaveFocus()
   })
@@ -489,7 +489,7 @@ describe('responder', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(1)
     expect(list).toHaveTextContent(sem(errado.pergunta))
     expect(list).toHaveTextContent(sem(certaDe(errado).motivo))
-    expect(ler('revisoes')[errado.id]).toMatchObject({ passo: 0, vezes: 1, erros: 1 })
+    expect(read('revisoes')[errado.id]).toMatchObject({ passo: 0, vezes: 1, erros: 1 })
     await userEvent.click(botao('New session'))
     expect(botao('Start')).toBeInTheDocument()
     expect(screen.getByText('2 cards')).toBeInTheDocument()
@@ -504,7 +504,7 @@ describe('responder', () => {
     expect(screen.getByText('Practice: the review date stays the same.')).toBeInTheDocument()
     await userEvent.click(botao('Show answer'))
     await userEvent.click(botao('I forgot'))
-    expect(ler('revisoes')).toEqual({ [cartao.id]: record })
+    expect(read('revisoes')).toEqual({ [cartao.id]: record })
   })
 
   it('o nível pode ser trocado depois da resposta', async () => {
@@ -514,7 +514,7 @@ describe('responder', () => {
     await userEvent.click(botao('Show answer'))
     expect(screen.getByLabelText('Card level')).toHaveDisplayValue('Beginner')
     await userEvent.selectOptions(screen.getByLabelText('Card level'), 'Advanced')
-    expect(ler('revisao_preferencias').niveis).toEqual({ [id]: 'avancado' })
+    expect(read('revisao_preferencias').niveis).toEqual({ [id]: 'avancado' })
   })
 
   it('encerrar no meio mantém as respostas dadas', async () => {
@@ -524,7 +524,7 @@ describe('responder', () => {
     await userEvent.click(botao('I knew it'))
     await userEvent.click(botao('End session'))
     expect(botao('Start')).toBeInTheDocument()
-    expect(Object.keys(ler('revisoes'))).toEqual([id])
+    expect(Object.keys(read('revisoes'))).toEqual([id])
   })
 
   it('cada resposta usa o dia em que foi dada', async () => {
@@ -539,7 +539,7 @@ describe('responder', () => {
       const segundo = cartaoDaTela().id
       await userEvent.click(botao('Show answer'))
       await userEvent.click(botao('I knew it'))
-      expect([ler('revisoes')[first].ultima, ler('revisoes')[segundo].ultima]).toEqual(['2026-12-29', '2026-12-30'])
+      expect([read('revisoes')[first].ultima, read('revisoes')[segundo].ultima]).toEqual(['2026-12-29', '2026-12-30'])
     } finally {
       vi.useRealTimers()
     }
@@ -561,6 +561,6 @@ describe('responder', () => {
     await comecar({ assunto: 'redes' })
     await userEvent.click(botao('Show answer'))
     await userEvent.click(botao('I knew it'))
-    expect(ler('tasks').map(({ title }) => title)).toEqual(['Minha'])
+    expect(read('tasks').map(({ title }) => title)).toEqual(['Minha'])
   })
 })

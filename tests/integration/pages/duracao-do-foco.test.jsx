@@ -10,7 +10,7 @@ const options = () => {
   return group ? within(group).getAllByRole('radio') : []
 }
 const tempo = () => screen.getByRole('timer').textContent
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 
 describe('duração do foco por tarefa', () => {
   beforeEach(() => {
@@ -34,7 +34,7 @@ describe('duração do foco por tarefa', () => {
     expect(tempo()).toBe('25:00')
     fireEvent.click(opcao(10))
     expect(tempo()).toBe('10:00')
-    expect(ler('tasks').map(({ focusMinutes }) => focusMinutes)).toEqual([10, 25])
+    expect(read('tasks').map(({ focusMinutes }) => focusMinutes)).toEqual([10, 25])
   })
 
   it('some com o foco rodando ou pausado, e Restart traz de volta', () => {
@@ -49,7 +49,7 @@ describe('duração do foco por tarefa', () => {
     fireEvent.click(botao('Restart'))
     expect(opcao(10)).toBeChecked()
     expect(tempo()).toBe('10:00')
-    expect(ler('focos')).toBeNull()
+    expect(read('focos')).toBeNull()
   })
 
   it('um foco de 10 minutos soma 1 pomodoro e 10 minutos, e a próxima herda a duração', () => {
@@ -60,11 +60,11 @@ describe('duração do foco por tarefa', () => {
     expect(screen.getByText('1 of 1 pomodoros')).toBeInTheDocument()
     expect(tempo()).toBe('05:00')
     expect(options()).toHaveLength(0)
-    expect(ler('focos')).toMatchObject([{ taskId: 'a', minutos: 10 }])
+    expect(read('focos')).toMatchObject([{ taskId: 'a', minutos: 10 }])
     unmount()
     renderApp('/')
     fireEvent.click(botao('Done: Duolingo'))
-    expect(ler('tasks')[1]).toMatchObject({ title: 'Duolingo', dueDate: '2026-12-24', focusMinutes: 10 })
+    expect(read('tasks')[1]).toMatchObject({ title: 'Duolingo', dueDate: '2026-12-24', focusMinutes: 10 })
   })
 
   it('com o app fechado, o foco conta com a duração escolhida', () => {
@@ -74,7 +74,7 @@ describe('duração do foco por tarefa', () => {
     app.unmount()
     vi.setSystemTime(new Date(2026, 11, 23, 9, 6))
     renderApp('/task/a')
-    expect(ler('focos')).toMatchObject([{ em: new Date(2026, 11, 23, 9, 5).toISOString(), minutos: 5 }])
+    expect(read('focos')).toMatchObject([{ em: new Date(2026, 11, 23, 9, 5).toISOString(), minutos: 5 }])
   })
 
   it('tarefa concluída não oferece as opções', () => {

@@ -4,8 +4,8 @@ import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
 const MIN = 60_000
-const ler = (key) => JSON.parse(localStorage.getItem(key))
-const ids = () => ler('tasks').map((t) => t.id)
+const read = (key) => JSON.parse(localStorage.getItem(key))
+const ids = () => read('tasks').map((t) => t.id)
 const botao = (name) => screen.getByRole('button', { name })
 const excluir = async (router, id) => {
   await act(() => router.navigate(`/task/${id}`))
@@ -38,12 +38,12 @@ describe('desfazer exclusão', () => {
 
   it('Desfazer devolve a tarefa à mesma posição, com todos os campos', async () => {
     const { router } = renderApp('/', { alertas })
-    const before = ler('tasks')
+    const before = read('tasks')
     await excluir(router, 'b')
     expect(ids()).toEqual(['a', 'c'])
     expect(screen.getByText('Task deleted').closest('[role=status]')).not.toBeNull()
     fireEvent.click(botao('Undo'))
-    expect(ler('tasks')).toEqual(before)
+    expect(read('tasks')).toEqual(before)
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
 

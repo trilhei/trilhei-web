@@ -1,26 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  PREFERENCIAS_PADRAO,
-  acrescentarRespostas,
-  acrescentarRevisoes,
-  carregarCartoes,
-  carregarPreferencias,
-  carregarRespostas,
-  carregarRevisoes,
-  juntarPreferencias,
-  normalizarPreferencias,
-  normalizarRevisoes,
-  registrarResposta,
-  registrarTempoEsgotado,
-  salvarCartoes,
-  salvarPreferencias,
+  DEFAULT_PREFERENCES,
+  addAnswers,
+  addReviews,
+  loadCards,
+  loadPreferences,
+  loadAnswers,
+  loadReviews,
+  mergePreferences,
+  normalizePreferences,
+  normalizeReviews,
+  recordAnswer,
+  recordTimeOut,
+  saveCards,
+  savePreferences,
 } from '@/cards/storage'
 
 const HOJE = '2026-12-29'
 const record = (extra) => ({ passo: 1, proxima: '2027-01-01', ultima: HOJE, vezes: 1, erros: 0, ...extra })
 const AGORA = Date.parse('2026-12-29T15:00:00.000Z')
 const certo = { certo: true, formato: 'flashcards', today: HOJE, now: AGORA, ms: 4000 }
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const cheio = () => ({
   getItem: () => null,
   setItem: () => {
@@ -32,21 +32,21 @@ beforeEach(() => localStorage.clear())
 
 describe('revisões', () => {
   it('sem nada salvo, abre vazio', () => {
-    expect(carregarRevisoes(localStorage)).toEqual({})
+    expect(loadReviews(localStorage)).toEqual({})
   })
 
   it('registrar grava a resposta e mantém as outras, inclusive as de outra aba', () => {
-    expect(registrarResposta(localStorage, 'a', certo)).toBe(true)
-    localStorage.setItem('revisoes', JSON.stringify({ ...ler('revisoes'), other: record() }))
-    registrarResposta(localStorage, 'b', certo)
-    expect(Object.keys(ler('revisoes')).sort()).toEqual(['a', 'b', 'other'])
-    expect(ler('revisoes').a).toEqual(record())
+    expect(recordAnswer(localStorage, 'a', certo)).toBe(true)
+    localStorage.setItem('revisoes', JSON.stringify({ ...read('revisoes'), other: record() }))
+    recordAnswer(localStorage, 'b', certo)
+    expect(Object.keys(read('revisoes')).sort()).toEqual(['a', 'b', 'other'])
+    expect(read('revisoes').a).toEqual(record())
   })
 
   it('texto corrompido abre vazio, guarda o original e não toca nas tarefas', () => {
     localStorage.setItem('tasks', '[{"id":"t"}]')
     localStorage.setItem('revisoes', '{quebrado')
-    expect(carregarRevisoes(localStorage)).toEqual({})
+    expect(loadReviews(localStorage)).toEqual({})
     expect(localStorage.getItem('revisoes_backup')).toBe('{quebrado')
     expect(localStorage.getItem('tasks')).toBe('[{"id":"t"}]')
   })
@@ -54,7 +54,7 @@ describe('revisões', () => {
   it('descarta só os registros inválidos', () => {
     const bom = record()
     expect(
-      normalizarRevisoes({
+      normalizeReviews({
         bom,
         passo: record({ passo: 9 }),
         day: record({ proxima: 'ontem' }),
@@ -62,27 +62,27 @@ describe('revisões', () => {
         vezes: record({ vezes: -1 }),
       }),
     ).toEqual({ bom })
-    expect(normalizarRevisoes([1])).toEqual({})
+    expect(normalizeReviews([1])).toEqual({})
   })
 
   it('com o armazenamento cheio, devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(registrarResposta(cheio(), 'a', certo)).toBe(false)
+    expect(recordAnswer(cheio(), 'a', certo)).toBe(false)
     vi.restoreAllMocks()
   })
 
   it('o tempo esgotado adia o vencido para amanhã, sem somar erro, e mantém os outros', () => {
     const vencido = record({ passo: 4, proxima: HOJE, ultima: '2026-11-29' })
     localStorage.setItem('revisoes', JSON.stringify({ a: vencido, b: record() }))
-    expect(registrarTempoEsgotado(localStorage, 'a', HOJE)).toBe(true)
-    expect(ler('revisoes')).toEqual({ a: { ...vencido, proxima: '2026-12-30', ultima: HOJE }, b: record() })
+    expect(recordTimeOut(localStorage, 'a', HOJE)).toBe(true)
+    expect(read('revisoes')).toEqual({ a: { ...vencido, proxima: '2026-12-30', ultima: HOJE }, b: record() })
   })
 
   it('o tempo esgotado em cartão novo ou de treino não grava nada', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ treino: record() }))
+    localStorage.setItem('revisoes', JSON.stringify({ practice: record() }))
     const write = vi.spyOn(Storage.prototype, 'setItem')
-    expect(registrarTempoEsgotado(localStorage, 'new', HOJE)).toBe(true)
-    expect(registrarTempoEsgotado(localStorage, 'treino', HOJE)).toBe(true)
+    expect(recordTimeOut(localStorage, 'new', HOJE)).toBe(true)
+    expect(recordTimeOut(localStorage, 'practice', HOJE)).toBe(true)
     expect(write).not.toHaveBeenCalled()
     vi.restoreAllMocks()
   })
@@ -90,7 +90,7 @@ describe('revisões', () => {
   it('sem espaço, o tempo esgotado devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const texto = JSON.stringify({ a: record({ proxima: HOJE, ultima: '2026-12-26' }) })
-    expect(registrarTempoEsgotado({ ...cheio(), getItem: () => texto }, 'a', HOJE)).toBe(false)
+    expect(recordTimeOut({ ...cheio(), getItem: () => texto }, 'a', HOJE)).toBe(false)
     vi.restoreAllMocks()
   })
 
@@ -104,8 +104,8 @@ describe('revisões', () => {
       b: record({ ultima: '2026-12-01', passo: 3 }),
       c: record(),
     }
-    expect(acrescentarRevisoes(localStorage, newItems)).toBe(true)
-    expect(ler('revisoes')).toMatchObject({ a: { passo: 3 }, b: { passo: 1 }, c: { passo: 1 } })
+    expect(addReviews(localStorage, newItems)).toBe(true)
+    expect(read('revisoes')).toMatchObject({ a: { passo: 3 }, b: { passo: 1 }, c: { passo: 1 } })
   })
 })
 
@@ -122,35 +122,35 @@ describe('histórico de respostas', () => {
 
   it('cada resposta que muda a data entra no histórico, com os dias desde a anterior', () => {
     localStorage.setItem('revisoes', JSON.stringify({ b: record({ proxima: HOJE, ultima: '2026-12-22' }) }))
-    registrarResposta(localStorage, 'a', certo)
-    registrarResposta(localStorage, 'b', { ...certo, certo: false })
-    expect(ler('respostas')).toEqual([resposta(), resposta({ cartao: 'b', certo: false, dias: 7 })])
+    recordAnswer(localStorage, 'a', certo)
+    recordAnswer(localStorage, 'b', { ...certo, certo: false })
+    expect(read('respostas')).toEqual([resposta(), resposta({ cartao: 'b', certo: false, dias: 7 })])
   })
 
   it('treino e tempo esgotado ficam de fora', () => {
-    localStorage.setItem('revisoes', JSON.stringify({ treino: record(), vencido: record({ proxima: HOJE }) }))
-    registrarResposta(localStorage, 'treino', certo)
-    registrarTempoEsgotado(localStorage, 'vencido', HOJE)
-    registrarTempoEsgotado(localStorage, 'new', HOJE)
-    expect(ler('respostas')).toBeNull()
+    localStorage.setItem('revisoes', JSON.stringify({ practice: record(), vencido: record({ proxima: HOJE }) }))
+    recordAnswer(localStorage, 'practice', certo)
+    recordTimeOut(localStorage, 'due', HOJE)
+    recordTimeOut(localStorage, 'new', HOJE)
+    expect(read('respostas')).toBeNull()
   })
 
   it('mantém o que outra aba gravou e descarta o que passou de 12 meses', () => {
     const velha = resposta({ cartao: 'velha', em: '2025-12-28T15:00:00.000Z' })
     const outraAba = resposta({ cartao: 'outra', em: '2026-01-29T15:00:00.000Z' })
     localStorage.setItem('respostas', JSON.stringify([velha, outraAba]))
-    registrarResposta(localStorage, 'a', certo)
-    expect(ler('respostas')).toEqual([outraAba, resposta()])
+    recordAnswer(localStorage, 'a', certo)
+    expect(read('respostas')).toEqual([outraAba, resposta()])
   })
 
   it('texto corrompido abre vazio, e as tarefas e as datas continuam', () => {
     localStorage.setItem('tasks', '[{"id":"t"}]')
     localStorage.setItem('revisoes', JSON.stringify({ b: record() }))
     localStorage.setItem('respostas', '{quebrado')
-    expect(carregarRespostas(localStorage)).toEqual([])
-    registrarResposta(localStorage, 'a', certo)
-    expect(ler('respostas')).toEqual([resposta()])
-    expect(Object.keys(ler('revisoes'))).toEqual(['b', 'a'])
+    expect(loadAnswers(localStorage)).toEqual([])
+    recordAnswer(localStorage, 'a', certo)
+    expect(read('respostas')).toEqual([resposta()])
+    expect(Object.keys(read('revisoes'))).toEqual(['b', 'a'])
     expect(localStorage.getItem('tasks')).toBe('[{"id":"t"}]')
   })
 
@@ -164,22 +164,22 @@ describe('histórico de respostas', () => {
       if (key === cheia) throw new Error('QuotaExceeded')
       return original.call(this, key, value)
     })
-    expect(registrarResposta(localStorage, 'a', certo)).toBe(salvou)
+    expect(recordAnswer(localStorage, 'a', certo)).toBe(salvou)
     expect(Object.keys(localStorage)).toEqual(chaves)
     vi.restoreAllMocks()
   })
 
   it('acrescentar as mesmas respostas outra vez não muda nada', () => {
     const list = [resposta(), resposta({ cartao: 'b' })]
-    expect(acrescentarRespostas(localStorage, list, AGORA)).toBe(true)
-    expect(acrescentarRespostas(localStorage, list, AGORA)).toBe(true)
-    expect(ler('respostas')).toEqual(list)
+    expect(addAnswers(localStorage, list, AGORA)).toBe(true)
+    expect(addAnswers(localStorage, list, AGORA)).toBe(true)
+    expect(read('respostas')).toEqual(list)
   })
 })
 
 describe('preferências', () => {
   it('na primeira vez, sugere tudo, em flashcards, com 10 cartões', () => {
-    expect(carregarPreferencias(localStorage)).toEqual({
+    expect(loadPreferences(localStorage)).toEqual({
       nivel: null,
       formato: 'flashcards',
       quantidade: 10,
@@ -190,20 +190,20 @@ describe('preferências', () => {
   })
 
   it('salva e lê de volta', () => {
-    const escolha = {
-      ...PREFERENCIAS_PADRAO,
+    const choice = {
+      ...DEFAULT_PREFERENCES,
       formato: 'alternativas',
       quantidade: 0,
       tempo: true,
       niveis: { a: 'avancado' },
     }
-    expect(salvarPreferencias(localStorage, escolha)).toBe(true)
-    expect(carregarPreferencias(localStorage)).toEqual(escolha)
+    expect(savePreferences(localStorage, choice)).toBe(true)
+    expect(loadPreferences(localStorage)).toEqual(choice)
   })
 
   it('valor inválido volta ao padrão', () => {
     expect(
-      normalizarPreferencias({
+      normalizePreferences({
         nivel: 'mestre',
         formato: 'x',
         quantidade: 7,
@@ -211,20 +211,20 @@ describe('preferências', () => {
         escondidos: [1, 'git'],
         niveis: { a: 'x', b: 'iniciante' },
       }),
-    ).toEqual({ ...PREFERENCIAS_PADRAO, escondidos: ['git'], niveis: { b: 'iniciante' } })
+    ).toEqual({ ...DEFAULT_PREFERENCES, escondidos: ['git'], niveis: { b: 'iniciante' } })
     localStorage.setItem('revisao_preferencias', 'x')
-    expect(carregarPreferencias(localStorage)).toEqual(PREFERENCIAS_PADRAO)
+    expect(loadPreferences(localStorage)).toEqual(DEFAULT_PREFERENCES)
   })
 
   it('ao juntar uma cópia, soma níveis e assuntos escondidos e mantém as escolhas atuais', () => {
-    const current = { ...PREFERENCIAS_PADRAO, formato: 'alternativas', escondidos: ['git'], niveis: { a: 'avancado' } }
+    const current = { ...DEFAULT_PREFERENCES, formato: 'alternativas', escondidos: ['git'], niveis: { a: 'avancado' } }
     const copy = {
-      ...PREFERENCIAS_PADRAO,
+      ...DEFAULT_PREFERENCES,
       quantidade: 30,
       escondidos: ['git', 'docker'],
       niveis: { a: 'iniciante', b: 'iniciante' },
     }
-    expect(juntarPreferencias(current, copy)).toEqual({
+    expect(mergePreferences(current, copy)).toEqual({
       ...current,
       escondidos: ['git', 'docker'],
       niveis: { a: 'avancado', b: 'iniciante' },
@@ -236,19 +236,19 @@ describe('cartões da pessoa', () => {
   const cartao = { id: 'a', assunto: 'git', pergunta: 'P?', resposta: 'R' }
 
   it('sem nada salvo, abre vazio, e salvar e ler devolve o cartão', () => {
-    expect(carregarCartoes(localStorage)).toEqual([])
-    expect(salvarCartoes(localStorage, [cartao])).toBe(true)
-    expect(carregarCartoes(localStorage)).toEqual([expect.objectContaining(cartao)])
+    expect(loadCards(localStorage)).toEqual([])
+    expect(saveCards(localStorage, [cartao])).toBe(true)
+    expect(loadCards(localStorage)).toEqual([expect.objectContaining(cartao)])
   })
 
   it.each(['{quebrado', '{}'])('guarda à parte o texto corrompido %s', (texto) => {
     localStorage.setItem('cartoes', texto)
-    expect(carregarCartoes(localStorage)).toEqual([])
+    expect(loadCards(localStorage)).toEqual([])
     expect(localStorage.getItem('cartoes_backup')).toBe(texto)
   })
 
   it('sem espaço, devolve falso', () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => {})
-    expect(salvarCartoes(cheio(), [cartao])).toBe(false)
+    expect(saveCards(cheio(), [cartao])).toBe(false)
   })
 })

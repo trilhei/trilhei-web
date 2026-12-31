@@ -96,7 +96,7 @@ describe('createAlerts', () => {
     it.each([
       ['ainda não existe', undefined],
       ['ainda não está ativo', { active: null, showNotification: vi.fn() }],
-      ['falha', { active: {}, showNotification: vi.fn(async () => Promise.reject(new Error('falhou'))) }],
+      ['falha', { active: {}, showNotification: vi.fn(async () => Promise.reject(new Error('failed'))) }],
     ])('se o service worker %s, usa a notificação comum', async (_, record) => {
       const n = comServiceWorker(navegadorFalso({ permissao: 'granted' }), record)
       createAlerts(n.win).notify(MENSAGEM)
@@ -188,10 +188,10 @@ describe('createAlerts', () => {
       const n = navegadorFalso()
       const alertas = createAlerts(n.win)
       alertas.prepareOnGesture()
-      const [contexto] = n.contextos
-      contexto.state = 'suspended'
+      const [context] = n.contextos
+      context.state = 'suspended'
       let liberar
-      contexto.resume = vi.fn(() => new Promise((ok) => (liberar = ok)))
+      context.resume = vi.fn(() => new Promise((ok) => (liberar = ok)))
       alertas.play('stretch', 1)
       await vi.advanceTimersByTimeAsync(10_000)
       liberar()
@@ -215,9 +215,9 @@ describe('createAlerts', () => {
       }
     }
 
-    function abas(quantas) {
+    function abas(howMany) {
       const locks = travasDoNavegador()
-      return Array.from({ length: quantas }, () => {
+      return Array.from({ length: howMany }, () => {
         const n = navegadorFalso({ permissao: 'granted' })
         n.win.navigator.locks = locks
         return { ...n, alertas: createAlerts(n.win) }

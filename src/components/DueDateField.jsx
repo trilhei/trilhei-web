@@ -1,6 +1,6 @@
 import { REPETITIONS } from '../tasks/dueDate'
 
-const campo =
+const field =
   'min-h-10 w-full rounded-xl border border-borda bg-cartao px-3 text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta'
 
 export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatChange }) {
@@ -27,7 +27,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
           max="9999-12-31"
           value={dueDate ?? ''}
           onChange={(event) => onDueChange(event.target.value || null)}
-          className={campo}
+          className={field}
         />
       </div>
 
@@ -40,7 +40,7 @@ export default function DueDateField({ dueDate, repeat, onDueChange, onRepeatCha
             id="repetir"
             value={repeat ?? ''}
             onChange={(event) => onRepeatChange(event.target.value || null)}
-            className={campo}
+            className={field}
           >
             <option value="">Don't repeat</option>
             {Object.entries(REPETITIONS).map(([value, label]) => (

@@ -1,21 +1,21 @@
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { criarCopia } from '@/backup/backup'
+import { createBackup } from '@/backup/backup'
 import { createFocus } from '@/focuses/focuses'
 import { metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 
 const NOW = '2026-12-23T12:00:00.000Z'
-const ler = (key) => JSON.parse(localStorage.getItem(key))
-const titulos = () => ler('tasks').map((t) => t.title)
+const read = (key) => JSON.parse(localStorage.getItem(key))
+const titulos = () => read('tasks').map((t) => t.title)
 const foco = createFocus({ minutos: 10, taskId: 'b', title: 'Nova', instant: Date.parse(NOW) })
 const botao = (name) => screen.getByRole('button', { name })
 const doArquivo = [
   { id: 'a', title: 'Do arquivo' },
   { id: 'b', title: 'Nova' },
 ]
-const arquivo = (texto = criarCopia({ tasks: doArquivo, focos: [foco], nowIso: NOW })) =>
+const arquivo = (texto = createBackup({ tasks: doArquivo, focos: [foco], nowIso: NOW })) =>
   new File([texto], 'tarefas.json', { type: 'application/json' })
 
 async function escolher(file) {
@@ -54,7 +54,7 @@ describe('Seus dados', () => {
     expect(titulos()).toEqual(['Minha'])
     await userEvent.click(botao('Merge'))
     expect(titulos()).toEqual(['Minha', 'Nova'])
-    expect(ler('focos')).toEqual([foco])
+    expect(read('focos')).toEqual([foco])
     expect(screen.getByText('Backup imported.')).toBeInTheDocument()
   })
 
@@ -64,7 +64,7 @@ describe('Seus dados', () => {
     expect(titulos()).toEqual(['Minha'])
     await userEvent.click(botao('Yes, replace all'))
     expect(titulos()).toEqual(['Do arquivo', 'Nova'])
-    expect(ler('tasks_backup').map((t) => t.title)).toEqual(['Minha'])
+    expect(read('tasks_backup').map((t) => t.title)).toEqual(['Minha'])
   })
 
   it('se não der para guardar a lista anterior, não substitui', async () => {
@@ -107,9 +107,14 @@ describe('Seus dados', () => {
   describe('cartões da pessoa', () => {
     const cartao = (id, pergunta) => ({ id, assunto: 'git', pergunta, resposta: 'R' })
     const comCartoes = arquivo(
-      criarCopia({ tasks: doArquivo, focos: [], cartoes: [cartao('x', 'Da cópia'), cartao('y', 'Nova')], nowIso: NOW }),
+      createBackup({
+        tasks: doArquivo,
+        focos: [],
+        cartoes: [cartao('x', 'Da cópia'), cartao('y', 'Nova')],
+        nowIso: NOW,
+      }),
     )
-    const perguntas = () => ler('cartoes').map(({ pergunta }) => pergunta)
+    const perguntas = () => read('cartoes').map(({ pergunta }) => pergunta)
     beforeEach(() =>
       localStorage.setItem('cartoes', JSON.stringify([cartao('w', 'Só aqui'), cartao('x', 'Do aparelho')])),
     )
@@ -131,8 +136,8 @@ describe('Seus dados', () => {
 
   describe('metas', () => {
     const goal = (id, nome) => metaDeTeste({ id, nome, ritmo: null })
-    const nomes = () => ler('metas').map(({ nome }) => nome)
-    const comMetas = (metas) => arquivo(criarCopia({ tasks: doArquivo, focos: [], metas, nowIso: NOW }))
+    const nomes = () => read('metas').map(({ nome }) => nome)
+    const comMetas = (metas) => arquivo(createBackup({ tasks: doArquivo, focos: [], metas, nowIso: NOW }))
     beforeEach(() => localStorage.setItem('metas', JSON.stringify([goal('m', 'Mine')])))
 
     it('Merge mantém a que já existe e acrescenta as novas', async () => {
@@ -147,7 +152,7 @@ describe('Seus dados', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
       await userEvent.click(botao('Yes, replace all'))
       expect(nomes()).toEqual(['New'])
-      expect(ler('metas_backup').map(({ nome }) => nome)).toEqual(['Mine'])
+      expect(read('metas_backup').map(({ nome }) => nome)).toEqual(['Mine'])
     })
 
     it.each(['Merge', 'Replace'])('a trilha da meta e o conceito da etapa voltam iguais, em %s', async (mode) => {
@@ -156,7 +161,7 @@ describe('Seus dados', () => {
       await escolher(comMetas([daTrilha]))
       await userEvent.click(await screen.findByRole('button', { name: mode }))
       if (mode === 'Replace') await userEvent.click(botao('Yes, replace all'))
-      expect(ler('metas').at(-1)).toMatchObject(daTrilha)
+      expect(read('metas').at(-1)).toMatchObject(daTrilha)
     })
 
     it.each(['Merge', 'Replace'])('uma cópia antiga mantém as metas, em %s', async (mode) => {
@@ -169,7 +174,7 @@ describe('Seus dados', () => {
 
   describe('revisão de cartões', () => {
     const record = (ultima, passo) => ({ passo, proxima: '2027-01-10', ultima, vezes: 1, erros: 0 })
-    const comRevisoes = (extra) => arquivo(criarCopia({ tasks: doArquivo, focos: [], nowIso: NOW, ...extra }))
+    const comRevisoes = (extra) => arquivo(createBackup({ tasks: doArquivo, focos: [], nowIso: NOW, ...extra }))
 
     it('Exportar leva o progresso, sem o texto dos cartões', async () => {
       const resposta = { cartao: 'd01', em: NOW, certo: true, formato: 'flashcards', dias: null, ms: 4000 }
@@ -197,7 +202,7 @@ describe('Seus dados', () => {
         await userEvent.click(botao('Replace'))
         await userEvent.click(botao('Yes, replace all'))
       }
-      expect(ler('revisoes')).toMatchObject({ a: { passo: 3 }, b: { passo: 1 } })
+      expect(read('revisoes')).toMatchObject({ a: { passo: 3 }, b: { passo: 1 } })
     })
 
     it.each(['merge', 'replace'])('ao %s, o histórico de respostas se soma, sem repetir', async (mode) => {
@@ -207,7 +212,7 @@ describe('Seus dados', () => {
       await escolher(comRevisoes({ respostas: [resposta('b'), resposta('c')] }))
       await userEvent.click(await screen.findByRole('button', { name: mode === 'merge' ? 'Merge' : 'Replace' }))
       if (mode === 'replace') await userEvent.click(botao('Yes, replace all'))
-      expect(ler('respostas')).toEqual([resposta('a'), resposta('b'), resposta('c')])
+      expect(read('respostas')).toEqual([resposta('a'), resposta('b'), resposta('c')])
     })
 
     it('uma cópia antiga não apaga o progresso', async () => {
@@ -215,9 +220,9 @@ describe('Seus dados', () => {
       localStorage.setItem('revisoes', JSON.stringify({ a: record('2026-12-20', 1) }))
       await escolher(arquivo())
       await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
-      expect(ler('revisoes')).toEqual({ a: record('2026-12-20', 1) })
-      expect(ler('revisao_preferencias')).toBeNull()
-      expect(ler('respostas')).toEqual([])
+      expect(read('revisoes')).toEqual({ a: record('2026-12-20', 1) })
+      expect(read('revisao_preferencias')).toBeNull()
+      expect(read('respostas')).toEqual([])
     })
 
     it('se o progresso não couber, avisa', async () => {

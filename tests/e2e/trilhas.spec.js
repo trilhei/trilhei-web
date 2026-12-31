@@ -8,12 +8,12 @@ const seguir = async (page, ...desmarcados) => {
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Concurrency in practice' })).toBeVisible()
 }
-const conceito = (page, nome) => page.getByRole('listitem').filter({ hasText: nome })
+const concept = (page, nome) => page.getByRole('listitem').filter({ hasText: nome })
 
 test('TRILHA-01: estudar fora da ordem firma o conceito e mantém a sugestão no começo', async ({ page }) => {
   await page.goto('/review')
   await page.getByRole('link', { name: /^Concurrency in practice/ }).click()
-  await expect(conceito(page, 'Processos e threads')).toContainText('Suggested next')
+  await expect(concept(page, 'Processos e threads')).toContainText('Suggested next')
 
   await page.getByRole('link', { name: /Falhas entre serviços/ }).click()
   await page.reload()
@@ -28,8 +28,8 @@ test('TRILHA-01: estudar fora da ordem firma o conceito e mantém a sugestão no
 
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(page).toHaveURL(/\/review\/path\/concorrencia$/)
-  await expect(conceito(page, 'Falhas entre serviços')).toContainText('Solid')
-  await expect(conceito(page, 'Processos e threads')).toContainText('Suggested next')
+  await expect(concept(page, 'Falhas entre serviços')).toContainText('Solid')
+  await expect(concept(page, 'Processos e threads')).toContainText('Suggested next')
   expect(Object.keys(await lerDoNavegador(page, 'revisoes'))).toHaveLength(6)
 })
 
@@ -55,12 +55,12 @@ test('TRILHA-02: seguir a trilha leva a etapa para Today, dela ao estudo, e a su
   await page.getByRole('button', { name: 'Study this topic' }).click()
   await expect(page.getByRole('radio', { name: 'Concorrência' })).toBeChecked()
   await page.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect(conceito(page, 'Concorrência')).toContainText('Suggested next')
+  await expect(concept(page, 'Concorrência')).toContainText('Suggested next')
 
   await page.goto('/')
   await page.getByRole('button', { name: 'Done: Concorrência' }).click()
   await page.goto('/review/path/concorrencia')
-  await expect(conceito(page, 'Tarefas ao mesmo tempo')).toContainText('Suggested next')
+  await expect(concept(page, 'Tarefas ao mesmo tempo')).toContainText('Suggested next')
   await page.getByRole('button', { name: 'Open goal' }).click()
   await expect(page.getByText('1 of 4 steps')).toBeVisible()
 })
@@ -70,13 +70,13 @@ test('a cópia leva a trilha seguida para um navegador limpo', async ({ page, br
   const copy = await exportarCopia(page)
   const metas = await lerDoNavegador(page, 'metas')
 
-  const outro = await browser.newContext({ baseURL })
-  const limpo = await outro.newPage()
-  await importarCopia(limpo, copy)
-  expect(await lerDoNavegador(limpo, 'metas')).toEqual(metas)
-  await limpo.goto('/review/path/concorrencia')
-  await expect(limpo.getByRole('button', { name: 'Open goal' })).toBeVisible()
-  await outro.close()
+  const other = await browser.newContext({ baseURL })
+  const clean = await other.newPage()
+  await importarCopia(clean, copy)
+  expect(await lerDoNavegador(clean, 'metas')).toEqual(metas)
+  await clean.goto('/review/path/concorrencia')
+  await expect(clean.getByRole('button', { name: 'Open goal' })).toBeVisible()
+  await other.close()
 })
 
 test('TRILHA-03: a linha "Builds on" leva à base, e some quando ela fica firme', async ({ page }) => {

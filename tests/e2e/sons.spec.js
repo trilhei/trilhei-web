@@ -25,9 +25,9 @@ const volume = (page) =>
   page.evaluate(() => {
     const volumes = [...window.__medidores].map(([context, medidor]) => {
       if (context.state !== 'running') return 0
-      const amostras = new Float32Array(medidor.fftSize)
-      medidor.getFloatTimeDomainData(amostras)
-      return Math.sqrt(amostras.reduce((soma, v) => soma + v * v, 0) / amostras.length)
+      const samples = new Float32Array(medidor.fftSize)
+      medidor.getFloatTimeDomainData(samples)
+      return Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length)
     })
     return Math.max(0, ...volumes)
   })

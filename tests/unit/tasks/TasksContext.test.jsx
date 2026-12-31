@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { TasksProvider, useTasks } from '@/tasks/TasksContext'
 
 function criarStorageFalso(inicial = {}) {
-  const dados = new Map(Object.entries(inicial))
+  const data = new Map(Object.entries(inicial))
   return {
-    dados,
-    getItem: (key) => (dados.has(key) ? dados.get(key) : null),
-    setItem: (key, value) => dados.set(key, String(value)),
+    data,
+    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    setItem: (key, value) => data.set(key, String(value)),
   }
 }
 
@@ -36,7 +36,7 @@ describe('useTasks', () => {
     const { result } = renderUseTasks(storage)
     act(() => result.current.addTask('Nova', { description: 'desc' }))
     expect(result.current.tasks[0].title).toBe('Nova')
-    const salvas = JSON.parse(storage.dados.get('tasks'))
+    const salvas = JSON.parse(storage.data.get('tasks'))
     expect(salvas[0]).toMatchObject({ title: 'Nova', description: 'desc', iscompleted: false })
   })
 
@@ -44,9 +44,9 @@ describe('useTasks', () => {
     const storage = criarStorageFalso({ tasks: JSON.stringify([{ id: 'a', title: 'A' }]) })
     const { result } = renderUseTasks(storage)
     act(() => result.current.toggleTask('a'))
-    expect(JSON.parse(storage.dados.get('tasks'))[0].iscompleted).toBe(true)
+    expect(JSON.parse(storage.data.get('tasks'))[0].iscompleted).toBe(true)
     act(() => result.current.removeTask('a'))
-    expect(JSON.parse(storage.dados.get('tasks'))).toEqual([])
+    expect(JSON.parse(storage.data.get('tasks'))).toEqual([])
   })
 
   it('planTask reordena e grava a nova ordem', () => {
@@ -58,7 +58,7 @@ describe('useTasks', () => {
     })
     const { result } = renderUseTasks(storage)
     act(() => result.current.planTask('b', 'depois', { beforeId: 'a' }))
-    expect(JSON.parse(storage.dados.get('tasks')).map((t) => t.id)).toEqual(['b', 'a'])
+    expect(JSON.parse(storage.data.get('tasks')).map((t) => t.id)).toEqual(['b', 'a'])
   })
 
   it('as ações de detalhe gravam no storage', () => {
@@ -72,7 +72,7 @@ describe('useTasks', () => {
     act(() => result.current.toggleSubtask('a', subId))
     act(() => result.current.moveSubtask('a', 0, 1))
     act(() => result.current.incrementPomodoro('a'))
-    const [salva] = JSON.parse(storage.dados.get('tasks'))
+    const [salva] = JSON.parse(storage.data.get('tasks'))
     expect(salva.priority).toBe('baixa')
     expect(salva.pomodorosEstimated).toBe(3)
     expect(salva.pomodorosDone).toBe(1)
@@ -81,7 +81,7 @@ describe('useTasks', () => {
       ['Passo 1', true],
     ])
     act(() => result.current.removeSubtask('a', subId))
-    expect(JSON.parse(storage.dados.get('tasks'))[0].subtasks.map((s) => s.title)).toEqual(['Passo 2'])
+    expect(JSON.parse(storage.data.get('tasks'))[0].subtasks.map((s) => s.title)).toEqual(['Passo 2'])
   })
 
   it('getTask devolve a tarefa pelo id ou undefined', () => {

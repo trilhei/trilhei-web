@@ -181,8 +181,8 @@ export function PomodoroProvider({ storage = window.localStorage, alertas, child
         definir(newItem)
         if (focusCompleted) contarFoco(id, Date.now(), minutos)
       },
-      guardar: (id) => keepTimer(timersRef.current, id, Date.now()),
-      devolver: (id, kept) => definir(restoreTimer(timersRef.current, id, kept)),
+      keep: (id) => keepTimer(timersRef.current, id, Date.now()),
+      restore: (id, kept) => definir(restoreTimer(timersRef.current, id, kept)),
       backToFocus: (id) => definir(changeTimer(timersRef.current, id, backToFocus)),
       encerrar: (id) => definir(changeTimer(resetTimer(timersRef.current, id), id, () => initialState())),
     }

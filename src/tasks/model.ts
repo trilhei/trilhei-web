@@ -1,11 +1,11 @@
 import { v4 } from 'uuid'
-import { STAGES } from '../cards/revisao'
+import { STAGES } from '../cards/schedule'
 import { isValidDay } from '../lib/dates'
 import { focusMinutesOf } from '../pomodoro/pomodoro'
 import { isOneOf } from '../lib/isOneOf'
 import { REPETITIONS, routineDay } from './dueDate'
 import type { FocusMinutes } from '../pomodoro/pomodoro'
-import type { ReviewInterval } from '../cards/revisao'
+import type { ReviewInterval } from '../cards/schedule'
 import type { Repetition } from './dueDate'
 
 export const PRIORITIES = ['alta', 'media', 'baixa'] as const

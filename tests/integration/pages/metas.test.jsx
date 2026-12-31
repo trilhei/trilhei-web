@@ -5,7 +5,7 @@ import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
 const alertas = alertasFalsos()
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const abrir = (caminho, metas = [metaDeTeste()]) => {
   localStorage.setItem('metas', JSON.stringify(metas))
   return renderApp(caminho, { alertas })
@@ -14,8 +14,8 @@ const botao = (name) => screen.getByRole('button', { name })
 const clicar = (name) => fireEvent.click(botao(name))
 const escrever = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const escolher = (name) => fireEvent.click(screen.getByRole('radio', { name }))
-const progresso = () => screen.getByRole('progressbar', { name: 'Goal progress' })
-const etapas = () => ler('metas')[0].modulos.flatMap((module) => module.etapas)
+const progress = () => screen.getByRole('progressbar', { name: 'Goal progress' })
+const etapas = () => read('metas')[0].modulos.flatMap((module) => module.etapas)
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -58,10 +58,10 @@ describe('lista de metas', () => {
     expect(screen.getByRole('link', { name: /React course/ })).toHaveTextContent('Ends around Dec 31')
     expect(screen.queryByRole('button', { name: 'Done: React course' })).toBeNull()
     clicar('Done: Notes')
-    expect(ler('metas')[1].concluidaEm).not.toBeNull()
+    expect(read('metas')[1].concluidaEm).not.toBeNull()
     fireEvent.click(screen.getByText('Completed (1)'))
     clicar('Done: Notes')
-    expect(ler('metas')[1].concluidaEm).toBeNull()
+    expect(read('metas')[1].concluidaEm).toBeNull()
   })
 })
 
@@ -76,17 +76,17 @@ describe('nova meta', () => {
     expect(screen.queryByRole('group', { name: 'Steps per day' })).toBeNull()
     escrever('Steps', '# Basics\nJSX\nProps\nState\n# Hooks\nuseState\nuseEffect\nuseMemo')
     expect(screen.getByText('2 modules, 6 steps')).toBeInTheDocument()
-    expect(ler('metas')).toEqual([])
+    expect(read('metas')).toEqual([])
     await act(async () => clicar('Save'))
     expect(screen.getByRole('heading', { level: 1, name: 'React course' })).toBeInTheDocument()
-    expect(progresso()).toHaveAttribute('aria-valuemax', '6')
+    expect(progress()).toHaveAttribute('aria-valuemax', '6')
     expect(screen.getByText('0 of 6 steps')).toBeInTheDocument()
-    expect(ler('metas')[0]).toMatchObject({
+    expect(read('metas')[0]).toMatchObject({
       periodo: 'ano',
       fimDoPeriodo: '2027-12-31',
       ritmo: { porDia: 1, dias: [1, 2, 3, 4, 5] },
     })
-    expect(ler('tasks').map(({ title }) => title)).toEqual(['JSX'])
+    expect(read('tasks').map(({ title }) => title)).toEqual(['JSX'])
   })
 
   it('sem nome ou com uma linha longa demais, diz o motivo e não grava', () => {
@@ -98,7 +98,7 @@ describe('nova meta', () => {
     escrever('Steps', `A\n${'x'.repeat(201)}`)
     expect(screen.getByText('Line 2 is longer than 200 characters.')).toBeInTheDocument()
     clicar('Save')
-    expect(ler('metas')).toEqual([])
+    expect(read('metas')).toEqual([])
   })
 
   it('só com o nome, a meta fica sem ritmo. Cancelar não grava', async () => {
@@ -106,12 +106,12 @@ describe('nova meta', () => {
     clicar('New goal')
     escrever('Name', 'Old')
     clicar('Cancel')
-    expect(ler('metas')).toEqual([])
+    expect(read('metas')).toEqual([])
     clicar('New goal')
     escrever('Name', 'Organize my notes')
     await act(async () => clicar('Save'))
-    expect(ler('metas')[0]).toMatchObject({ nome: 'Organize my notes', ritmo: null, modulos: [] })
-    expect(ler('tasks')).toEqual([])
+    expect(read('metas')[0]).toMatchObject({ nome: 'Organize my notes', ritmo: null, modulos: [] })
+    expect(read('tasks')).toEqual([])
   })
 
   it('sem nenhum dia escolhido, avisa que a meta fica sem ritmo', async () => {
@@ -122,7 +122,7 @@ describe('nova meta', () => {
     for (const day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) fireEvent.click(screen.getByRole('checkbox', { name: day }))
     expect(screen.getByText('Steps will not go to Today by themselves.')).toBeInTheDocument()
     await act(async () => clicar('Save'))
-    expect(ler('metas')[0].ritmo).toBeNull()
+    expect(read('metas')[0].ritmo).toBeNull()
   })
 })
 
@@ -144,11 +144,11 @@ describe('detalhe da meta', () => {
     abrir('/goals/m')
     const jsx = () => screen.getByRole('checkbox', { name: 'Step done: JSX' })
     fireEvent.click(jsx())
-    expect(ler('tasks')[0].iscompleted).toBe(true)
-    expect(progresso()).toHaveAttribute('aria-valuenow', '1')
+    expect(read('tasks')[0].iscompleted).toBe(true)
+    expect(progress()).toHaveAttribute('aria-valuenow', '1')
     expect(screen.getByText('1 of 2')).toBeInTheDocument()
     fireEvent.click(jsx())
-    expect(ler('tasks')[0].iscompleted).toBe(false)
+    expect(read('tasks')[0].iscompleted).toBe(false)
     expect(etapas()[0].feitaEm).toBeNull()
   })
 
@@ -156,7 +156,7 @@ describe('detalhe da meta', () => {
     abrir('/goals/m')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Step done: Props' }))
     expect(etapas()[1].feitaEm).toBe('2026-12-29')
-    expect(ler('tasks')).toHaveLength(1)
+    expect(read('tasks')).toHaveLength(1)
   })
 
   it('o módulo com a próxima etapa abre sozinho e continua aberto quando ela termina', () => {
@@ -178,7 +178,7 @@ describe('detalhe da meta', () => {
     clicar('Resume')
     expect(screen.getByText(/Ends around/)).toBeInTheDocument()
     clicar('One more step')
-    expect(ler('tasks').map(({ title }) => title)).toEqual(['JSX', 'Props'])
+    expect(read('tasks').map(({ title }) => title)).toEqual(['JSX', 'Props'])
     clicar('One more step')
     expect(botao('One more step')).toBeDisabled()
   })
@@ -187,21 +187,21 @@ describe('detalhe da meta', () => {
     abrir('/goals/m', [metaDeTeste({ modulos: [{ id: 'x', nome: '', etapas: [step('a', 'JSX')] }] })])
     expect(screen.queryByRole('button', { name: 'Complete goal' })).toBeNull()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Step done: JSX' }))
-    expect(ler('metas')[0].concluidaEm).toBeNull()
+    expect(read('metas')[0].concluidaEm).toBeNull()
     clicar('Complete goal')
-    expect(ler('metas')[0].concluidaEm).not.toBeNull()
+    expect(read('metas')[0].concluidaEm).not.toBeNull()
     clicar('Reopen goal')
-    expect(ler('metas')[0].concluidaEm).toBeNull()
+    expect(read('metas')[0].concluidaEm).toBeNull()
   })
 
   it('excluir oferece Undo e mantém a tarefa criada, sem o nome da meta', async () => {
     const { router } = abrir('/goals/m')
     await act(async () => clicar('Delete goal'))
     expect(router.state.location.pathname).toBe('/goals')
-    expect(ler('metas')).toEqual([])
-    expect(ler('tasks')).toHaveLength(1)
+    expect(read('metas')).toEqual([])
+    expect(read('tasks')).toHaveLength(1)
     clicar('Undo')
-    expect(ler('metas')[0].nome).toBe('React course')
+    expect(read('metas')[0].nome).toBe('React course')
   })
 
   it('a tarefa concluída antes do Undo aparece feita na meta devolvida', async () => {
@@ -220,17 +220,17 @@ describe('detalhe da meta', () => {
     expect(screen.getByRole('radio', { name: 'Until Nov 30' })).toBeChecked()
     escrever('Name', 'React')
     clicar('Save')
-    expect(ler('metas')[0]).toMatchObject({ nome: 'React', fimDoPeriodo: '2026-11-30', ultimoDia: '2026-12-29' })
+    expect(read('metas')[0]).toMatchObject({ nome: 'React', fimDoPeriodo: '2026-11-30', ultimoDia: '2026-12-29' })
     clicar('Edit goal')
     escolher('Next month, until Jan 31, 2027')
     escolher('2 steps')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sun' }))
     clicar('Save')
-    expect(ler('metas')[0]).toMatchObject({
+    expect(read('metas')[0]).toMatchObject({
       fimDoPeriodo: '2027-01-31',
       ritmo: { porDia: 2, dias: [0, 1, 2, 3, 4, 5] },
     })
-    expect(ler('tasks')).toHaveLength(2)
+    expect(read('tasks')).toHaveLength(2)
   })
 
   it('meta que não existe leva de volta à lista', () => {
@@ -247,14 +247,14 @@ describe('editar etapas', () => {
 
   it('renomeia etapa e módulo ao sair do campo, e vazio volta ao que era', () => {
     editar()
-    const campo = screen.getByLabelText('Step: JSX')
-    fireEvent.change(campo, { target: { value: 'JSX and TSX' } })
-    fireEvent.blur(campo)
+    const field = screen.getByLabelText('Step: JSX')
+    fireEvent.change(field, { target: { value: 'JSX and TSX' } })
+    fireEvent.blur(field)
     const module = screen.getByLabelText('Module: Basics')
     fireEvent.change(module, { target: { value: ' ' } })
     fireEvent.blur(module)
     expect(etapas()[0].titulo).toBe('JSX and TSX')
-    expect(ler('metas')[0].modulos[0].nome).toBe('Basics')
+    expect(read('metas')[0].modulos[0].nome).toBe('Basics')
     expect(module).toHaveValue('Basics')
   })
 
@@ -274,7 +274,7 @@ describe('editar etapas', () => {
     editar()
     expect(botao('Move up: Basics')).toBeDisabled()
     clicar('Move down: Basics')
-    expect(ler('metas')[0].modulos.map(({ nome }) => nome)).toEqual(['Hooks', 'Basics'])
+    expect(read('metas')[0].modulos.map(({ nome }) => nome)).toEqual(['Hooks', 'Basics'])
     escrever('New steps', '# Router\nLinks')
     expect(screen.getByText('1 module, 1 step')).toBeInTheDocument()
     clicar('Add steps')

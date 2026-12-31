@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { advance, start, responderItem } from '../../cards/andamento'
-import { nivelDe, segundosPorCartao } from '../../cards/sessao'
-import { carregarRevisoes, registrarResposta, registrarTempoEsgotado } from '../../cards/storage'
+import { advance, start, answerItem } from '../../cards/sessionProgress'
+import { levelOf, secondsPerCard } from '../../cards/session'
+import { loadReviews, recordAnswer, recordTimeOut } from '../../cards/storage'
 import { localDay } from '../../lib/dates'
 import CartaoDaSessao from './CartaoDaSessao'
 import FimDaSessao from './FimDaSessao'
@@ -24,23 +24,23 @@ export default function SessaoDeCartoes({
     // O tempo pode acabar no mesmo instante do toque, antes de a tela mudar, e só o primeiro vale
     if (vezRespondida.current === sessao.turn) return
     vezRespondida.current = sessao.turn
-    const { id } = sessao.fila[0].cartao
-    if (!Object.hasOwn(sessao.primeiras, id)) setNaoSalvou(!registrar(id, Date.now()))
+    const { id } = sessao.queue[0].cartao
+    if (!Object.hasOwn(sessao.firstOnes, id)) setNaoSalvou(!registrar(id, Date.now()))
     setSessao((current) => {
-      const respondida = responderItem(current, certo)
+      const respondida = answerItem(current, certo)
       // No flashcard a explicação já foi lida antes de a pessoa dizer se sabia
       return formato === 'flashcards' ? advance(respondida) : respondida
     })
   }
 
-  const responder = (certo, ms) =>
-    complete(certo, (id, now) => registrarResposta(storage, id, { certo, formato, today: localDay(now), now, ms }))
+  const answer = (certo, ms) =>
+    complete(certo, (id, now) => recordAnswer(storage, id, { certo, formato, today: localDay(now), now, ms }))
 
   // Para a sessão, o cartão ainda precisa ser acertado. Para a revisão, não é um erro
-  const esgotar = () => complete(false, (id, now) => registrarTempoEsgotado(storage, id, localDay(now)))
+  const esgotar = () => complete(false, (id, now) => recordTimeOut(storage, id, localDay(now)))
 
-  const cartao = sessao.fila[0]?.cartao
-  const travou = cartao === undefined && (sessao.total - sessao.errados.length) * 2 < sessao.total
+  const cartao = sessao.queue[0]?.cartao
+  const travou = cartao === undefined && (sessao.total - sessao.missed.length) * 2 < sessao.total
 
   return (
     <>
@@ -50,15 +50,15 @@ export default function SessaoDeCartoes({
         </p>
       )}
       {cartao === undefined ? (
-        <FimDaSessao sessao={sessao} bases={travou && linhaDasBases?.(carregarRevisoes(storage))} onNova={onNova} />
+        <FimDaSessao sessao={sessao} bases={travou && linhaDasBases?.(loadReviews(storage))} onNova={onNova} />
       ) : (
         <CartaoDaSessao
           key={sessao.turn}
           sessao={sessao}
           formato={formato}
-          seconds={preferencias.tempo ? segundosPorCartao(formato) : null}
-          nivel={nivelDe(cartao, preferencias.niveis)}
-          onResponder={responder}
+          seconds={preferencias.tempo ? secondsPerCard(formato) : null}
+          nivel={levelOf(cartao, preferencias.niveis)}
+          onResponder={answer}
           onTempoEsgotado={esgotar}
           onAvancar={() => setSessao(advance(sessao))}
           onMudarNivel={(nivel) => onMudar({ niveis: { ...preferencias.niveis, [cartao.id]: nivel } })}

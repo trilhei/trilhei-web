@@ -1,7 +1,7 @@
 import { CheckIcon, XIcon } from 'lucide-react'
 import TextoComCodigo from './TextoComCodigo'
 
-function Alternativa({ alternativa: { texto, certa, motivo }, escolhida }) {
+function Alternativa({ option: { texto, certa, motivo }, escolhida }) {
   const Icone = certa ? CheckIcon : XIcon
   return (
     <li className="flex gap-3 py-3">
@@ -26,7 +26,7 @@ function Alternativa({ alternativa: { texto, certa, motivo }, escolhida }) {
   )
 }
 
-export default function Explicacoes({ cartao, ordem, escolhida = null }) {
+export default function Explicacoes({ cartao, order, escolhida = null }) {
   if (cartao.tipo === 'aberta') {
     return (
       <p lang="pt-BR" data-testid="resposta" className="break-words rounded-xl bg-fundo p-4">
@@ -34,12 +34,12 @@ export default function Explicacoes({ cartao, ordem, escolhida = null }) {
       </p>
     )
   }
-  const certa = cartao.alternativas.findIndex((alternativa) => alternativa.certa)
-  const indices = ordem ?? [certa, ...cartao.alternativas.map((_, i) => i).filter((i) => i !== certa)]
+  const certa = cartao.alternativas.findIndex((option) => option.certa)
+  const indexes = order ?? [certa, ...cartao.alternativas.map((_, i) => i).filter((i) => i !== certa)]
   return (
     <ul aria-label="Why" className="divide-y divide-apagado border-y border-apagado">
-      {indices.map((index) => (
-        <Alternativa key={index} alternativa={cartao.alternativas[index]} escolhida={index === escolhida} />
+      {indexes.map((index) => (
+        <Alternativa key={index} option={cartao.alternativas[index]} escolhida={index === escolhida} />
       ))}
     </ul>
   )

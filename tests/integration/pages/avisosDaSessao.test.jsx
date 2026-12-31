@@ -12,7 +12,7 @@ const skip = (ms) => {
 }
 
 function abrir(alertas = alertasFalsos()) {
-  const tocador = { play: vi.fn(), parar: vi.fn(), mudarVolume: vi.fn(), wake: vi.fn(), abaixar: vi.fn() }
+  const tocador = { play: vi.fn(), stop: vi.fn(), changeVolume: vi.fn(), wake: vi.fn(), lower: vi.fn() }
   const app = renderApp('/task/a', { alertas, tocador })
   return { ...app, alertas, tocador, tocados: () => alertas.play.mock.calls.map(([tipo]) => tipo) }
 }
@@ -79,10 +79,10 @@ describe('avisos da sessão', () => {
     localStorage.setItem('som', JSON.stringify({ tipo: 'rosa', volume: 40 }))
     const { tocador } = abrir()
     fireEvent.click(botao('Start'))
-    expect(tocador.abaixar).toHaveBeenCalledTimes(1)
+    expect(tocador.lower).toHaveBeenCalledTimes(1)
     passar(4 * MIN + 250)
-    expect(tocador.abaixar).toHaveBeenCalledTimes(2)
+    expect(tocador.lower).toHaveBeenCalledTimes(2)
     passar(MIN)
-    expect(tocador.abaixar).toHaveBeenCalledTimes(3)
+    expect(tocador.lower).toHaveBeenCalledTimes(3)
   })
 })

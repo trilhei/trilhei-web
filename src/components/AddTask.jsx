@@ -9,7 +9,7 @@ import { REPETITIONS, dueText } from '../tasks/dueDate'
 const HOJE = 'today'
 const REPETICAO_PADRAO = 'diaria'
 
-const campo =
+const field =
   'flex min-h-10 items-center gap-1.5 rounded-xl bg-fundo px-3 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-tinta'
 
 function abrirCalendario({ currentTarget }) {
@@ -72,7 +72,7 @@ function AddTask({ today, onTaskSubmit }) {
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className={`${campo} relative`}>
+        <span className={`${field} relative`}>
           <CalendarIcon className="h-4 w-4 text-tinta-fraca" aria-hidden="true" />
           <span aria-hidden="true">{dueDate ? dueText(dueDate, today) : 'No due date'}</span>
           <input
@@ -90,7 +90,7 @@ function AddTask({ today, onTaskSubmit }) {
             aria-label="Repeat"
             value={repeat}
             onChange={(event) => setRepeat(event.target.value)}
-            className={`${campo} cursor-pointer border-r-8 border-transparent`}
+            className={`${field} cursor-pointer border-r-8 border-transparent`}
           >
             {Object.entries(REPETITIONS).map(([value, label]) => (
               <option key={value} value={value}>

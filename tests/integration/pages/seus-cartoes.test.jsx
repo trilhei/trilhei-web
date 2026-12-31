@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { lerArquivoDeCartoes } from '@/cards/importar'
+import { readCardsFile } from '@/cards/import'
 import { renderApp } from '../../helpers/renderApp'
 
-const ler = (key) => JSON.parse(localStorage.getItem(key))
+const read = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const cartao = (id, extra) => ({
   id,
@@ -56,12 +56,12 @@ describe('seus cartões', () => {
     renderApp('/cards')
     await importar(ARQUIVO)
     expect(await screen.findByText('Cards imported.')).toBeInTheDocument()
-    expect(ler('cartoes').map(({ id }) => id)).toEqual(['a', 'b', 'c'])
-    expect(ler('revisoes').a.passo).toBe(2)
+    expect(read('cartoes').map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+    expect(read('revisoes').a.passo).toBe(2)
     await escolher(ARQUIVO)
     expect(await screen.findByText('0 new, 0 changed, 3 repeated.')).toBeInTheDocument()
     await userEvent.click(botao('Import'))
-    expect(ler('cartoes')).toHaveLength(3)
+    expect(read('cartoes')).toHaveLength(3)
   })
 
   it('o progresso mais recente do aparelho não é trocado', async () => {
@@ -70,7 +70,7 @@ describe('seus cartões', () => {
     renderApp('/cards')
     await importar(ARQUIVO)
     await screen.findByText('Cards imported.')
-    expect(ler('revisoes').a).toEqual(current)
+    expect(read('revisoes').a).toEqual(current)
   })
 
   it('recusa um arquivo que não é de cartões ou grande demais', async () => {
@@ -103,11 +103,11 @@ describe('seus cartões', () => {
     localStorage.setItem('cartoes', JSON.stringify([cartao('a'), cartao('b'), cartao('c', { assunto: 'docker' })]))
     renderApp('/cards')
     fireEvent.click(botao('Delete card: Pergunta a'))
-    expect(ler('cartoes').map(({ id }) => id)).toEqual(['b', 'c'])
+    expect(read('cartoes').map(({ id }) => id)).toEqual(['b', 'c'])
     fireEvent.click(botao('Undo'))
-    expect(ler('cartoes').map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+    expect(read('cartoes').map(({ id }) => id)).toEqual(['a', 'b', 'c'])
     fireEvent.click(botao('Delete topic: Inglês'))
-    expect(ler('cartoes').map(({ id }) => id)).toEqual(['c'])
+    expect(read('cartoes').map(({ id }) => id)).toEqual(['c'])
     expect(screen.queryByText('Pergunta a')).toBeNull()
     fireEvent.click(botao('Undo'))
     expect(screen.getByText('Pergunta a')).toBeInTheDocument()
@@ -149,8 +149,8 @@ describe('seus cartões', () => {
   })
 
   it('o arquivo de exemplo é lido inteiro', () => {
-    const lido = lerArquivoDeCartoes(readFileSync('public/example-cards.json', 'utf8'))
-    expect(lido).toMatchObject({ incompletos: 0, semMotivo: 0 })
+    const lido = readCardsFile(readFileSync('public/example-cards.json', 'utf8'))
+    expect(lido).toMatchObject({ incomplete: 0, withoutReason: 0 })
     expect(new Set(lido.cartoes.map(({ tipo }) => tipo))).toEqual(new Set(['alternativas', 'aberta']))
   })
 })

@@ -3,19 +3,19 @@ import Button from '../Button'
 import { FOLHA } from '../folha'
 import EscolhaDoPeriodo from '../goals/EscolhaDoPeriodo'
 import EscolhaDoRitmo from '../goals/EscolhaDoRitmo'
-import { situacaoDoConceito } from '../../cards/trilhas'
+import { conceptStatus } from '../../cards/paths'
 import { SUGGESTED_PACE, fimDoPeriodo, normalizePace } from '../../goals/model'
 import { NOMES_DAS_SITUACOES } from './rotulos'
 
-export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalvar, onCancelar }) {
-  const conceitos = trilha.conceitos.map((conceito) => ({
-    ...conceito,
-    situacao: situacaoDoConceito(conceito, cartoes, revisoes),
+export default function SeguirTrilha({ path, cartoes, revisoes, today, onSalvar, onCancelar }) {
+  const conceitos = path.conceitos.map((concept) => ({
+    ...concept,
+    status: conceptStatus(concept, cartoes, revisoes),
   }))
   const [{ periodo, end }, setPeriodo] = useState({ periodo: 'mes', end: fimDoPeriodo('mes', false, today) })
   const [ritmo, setRitmo] = useState(SUGGESTED_PACE)
   const [marcados, setMarcados] = useState(() =>
-    conceitos.filter(({ situacao }) => situacao !== 'firme').map(({ id }) => id),
+    conceitos.filter(({ status }) => status !== 'firme').map(({ id }) => id),
   )
   const [error, setErro] = useState('')
   const formulario = useRef(null)
@@ -24,7 +24,7 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
   useEffect(() => formulario.current.focus(), [])
 
   function alternar(id) {
-    setMarcados(marcados.includes(id) ? marcados.filter((outro) => outro !== id) : [...marcados, id])
+    setMarcados(marcados.includes(id) ? marcados.filter((other) => other !== id) : [...marcados, id])
     setErro('')
   }
 
@@ -36,8 +36,8 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
       return
     }
     onSalvar({
-      nome: trilha.nome,
-      trilhaId: trilha.id,
+      nome: path.nome,
+      trilhaId: path.id,
       periodo,
       next: end === fimDoPeriodo(periodo, true, today),
       ritmo: normalizePace(ritmo),
@@ -57,7 +57,7 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
 
       <fieldset className="min-w-0">
         <legend className="mb-1 text-sm font-medium text-tinta-fraca">Topics</legend>
-        {conceitos.map(({ id, tema, situacao }) => (
+        {conceitos.map(({ id, tema, status }) => (
           <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3 py-1">
             <input
               type="checkbox"
@@ -68,8 +68,8 @@ export default function SeguirTrilha({ trilha, cartoes, revisoes, today, onSalva
             <span lang="pt-BR" className="min-w-0 flex-1 break-words">
               {tema}
             </span>
-            {situacao !== 'new' && (
-              <span className="shrink-0 text-sm text-tinta-fraca">{NOMES_DAS_SITUACOES[situacao]}</span>
+            {status !== 'new' && (
+              <span className="shrink-0 text-sm text-tinta-fraca">{NOMES_DAS_SITUACOES[status]}</span>
             )}
           </label>
         ))}

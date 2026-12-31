@@ -31,7 +31,7 @@ export function MetasProvider({ storage = window.localStorage, children }) {
 
   useEffect(() => {
     if (followTasks(metas, tasks) !== metas) {
-      dispatch({ type: 'acompanhar', tasks })
+      dispatch({ type: 'follow', tasks })
       return
     }
     const ofDay = metas.filter((goal) => waitsForToday(goal, today))
@@ -45,8 +45,8 @@ export function MetasProvider({ storage = window.localStorage, children }) {
       metas,
       naoSalvo,
       corrupted: inicial.corrupted,
-      criar(dados) {
-        const goal = createGoal({ ...dados, today: diaDeHoje(), now: agoraIso() })
+      criar(data) {
+        const goal = createGoal({ ...data, today: diaDeHoje(), now: agoraIso() })
         dispatch({ type: 'criar', goal })
         return goal.id
       },
@@ -59,7 +59,7 @@ export function MetasProvider({ storage = window.localStorage, children }) {
       complete: (id) => dispatch({ type: 'complete', id, now: agoraIso() }),
       reopen: (id) => dispatch({ type: 'reopen', id }),
       excluir: (id) => dispatch({ type: 'excluir', id }),
-      devolver: (goal, index) => dispatch({ type: 'devolver', goal, index }),
+      restore: (goal, index) => dispatch({ type: 'restore', goal, index }),
       importarMetas: (importadas, mode) => dispatch({ type: 'import', metas: importadas, mode }),
       acrescentar: (id, modulos) => dispatch({ type: 'acrescentar', id, modulos: createModules(modulos) }),
       trocarModulos: (id, modulos) => dispatch({ type: 'trocarModulos', id, modulos }),

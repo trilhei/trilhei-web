@@ -1,12 +1,12 @@
 import { useId } from 'react'
-import { contar } from './rotulos'
+import { count } from './rotulos'
 
 const ERROS_VISIVEIS = 3
 
 export default function CampoDeEtapas({ label, value, list, onChange }) {
   const id = useId()
   const modulos = list.modulos.filter(({ nome }) => nome !== '').length
-  const previa = [modulos > 0 && contar(modulos, 'module'), contar(list.etapas, 'step')].filter(Boolean).join(', ')
+  const previa = [modulos > 0 && count(modulos, 'module'), count(list.etapas, 'step')].filter(Boolean).join(', ')
 
   return (
     <div>

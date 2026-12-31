@@ -1,7 +1,7 @@
-import { STAGES } from '../cards/revisao'
+import { STAGES } from '../cards/schedule'
 import { addDays } from '../lib/dates'
 import { LIMITS, createTask } from './model'
-import type { ReviewInterval } from '../cards/revisao'
+import type { ReviewInterval } from '../cards/schedule'
 import type { Task } from './model'
 
 const PREFIX = 'Review: '

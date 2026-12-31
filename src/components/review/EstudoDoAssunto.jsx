@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import PageHeader from '../PageHeader'
-import { nomeDoAssunto } from '../../cards/catalogo'
-import { prioridadePorNivel } from '../../cards/nivel'
-import { montarSessao } from '../../cards/sessao'
-import { carregarRevisoes } from '../../cards/storage'
-import { basesQueFaltam } from '../../cards/trilhas'
+import { topicName } from '../../cards/catalog'
+import { priorityByLevel } from '../../cards/level'
+import { buildSession } from '../../cards/session'
+import { loadReviews } from '../../cards/storage'
+import { missingBasics } from '../../cards/paths'
 import { localDay } from '../../lib/dates'
 import BasesQueFaltam from './BasesQueFaltam'
 import FocoDaRevisao from './FocoDaRevisao'
@@ -26,25 +26,25 @@ export default function EstudoDoAssunto({
   const [tema, setTema] = useState(temaInicial)
   const [sessao, setSessao] = useState(null)
 
-  function comecar(escolha) {
-    const revisoes = carregarRevisoes(storage)
-    const { items } = montarSessao({
-      ...escolha,
+  function comecar(choice) {
+    const revisoes = loadReviews(storage)
+    const { items } = buildSession({
+      ...choice,
       quantidade: preferencias.quantidade,
       revisoes,
-      prioridade: preferencias.nivel === null ? prioridadePorNivel(cartoes, revisoes, preferencias.niveis) : undefined,
+      priority: preferencias.nivel === null ? priorityByLevel(cartoes, revisoes, preferencias.niveis) : undefined,
       today: localDay(Date.now()),
-      sorteio: Math.random,
+      draw: Math.random,
     })
-    setSessao({ items, formato: escolha.formato })
+    setSessao({ items, formato: choice.formato })
   }
 
   const linhaDasBases = (revisoes) => (
-    <BasesQueFaltam bases={basesQueFaltam({ assunto, tema }, cartoes, revisoes)} enderecoDaBase={enderecoDaBase} />
+    <BasesQueFaltam bases={missingBasics({ assunto, tema }, cartoes, revisoes)} enderecoDaBase={enderecoDaBase} />
   )
 
   function start() {
-    const revisoes = carregarRevisoes(storage)
+    const revisoes = loadReviews(storage)
     return (
       <InicioDaRevisao
         cartoes={cartoes}
@@ -64,7 +64,7 @@ export default function EstudoDoAssunto({
 
   return (
     <>
-      <PageHeader voltarPara={voltarPara}>{assunto === null ? 'All topics' : nomeDoAssunto(assunto)}</PageHeader>
+      <PageHeader voltarPara={voltarPara}>{assunto === null ? 'All topics' : topicName(assunto)}</PageHeader>
       <FocoDaRevisao />
       {sessao === null ? (
         start()

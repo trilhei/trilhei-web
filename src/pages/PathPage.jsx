@@ -5,30 +5,30 @@ import PageHeader from '../components/PageHeader'
 import CargaDosCartoes from '../components/review/CargaDosCartoes'
 import ConceitosDaTrilha from '../components/review/ConceitosDaTrilha'
 import SeguirTrilha from '../components/review/SeguirTrilha'
-import { carregarProntos } from '../cards/catalogo'
-import { carregarRevisoes } from '../cards/storage'
-import { trilhaPorId } from '../cards/trilhas'
-import { useCartoes } from '../cards/useCartoes'
+import { loadReadyCards } from '../cards/catalog'
+import { loadReviews } from '../cards/storage'
+import { pathById } from '../cards/paths'
+import { useCards } from '../cards/useCards'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { goalOfPath } from '../goals/taskLink'
 import { useMetas } from '../metas/metasContexto'
 
-function Conteudo({ trilha, cartoes, revisoes }) {
+function Conteudo({ path, cartoes, revisoes }) {
   const { metas, criar } = useMetas()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [escolhendo, setEscolhendo] = useState(false)
-  const goal = goalOfPath(metas, trilha.id)
+  const goal = goalOfPath(metas, path.id)
 
   if (escolhendo && goal === undefined) {
     return (
       <SeguirTrilha
-        trilha={trilha}
+        path={path}
         cartoes={cartoes}
         revisoes={revisoes}
         today={today}
-        onSalvar={(dados) => navigate(`/goals/${criar(dados)}`)}
+        onSalvar={(data) => navigate(`/goals/${criar(data)}`)}
         onCancelar={() => setEscolhendo(false)}
       />
     )
@@ -37,7 +37,7 @@ function Conteudo({ trilha, cartoes, revisoes }) {
   return (
     <>
       <p className="px-1 text-tinta-fraca">Follow the order, or open any topic.</p>
-      <ConceitosDaTrilha trilha={trilha} cartoes={cartoes} revisoes={revisoes} goal={goal} />
+      <ConceitosDaTrilha path={path} cartoes={cartoes} revisoes={revisoes} goal={goal} />
       {goal === undefined ? (
         <Button variante="principal" className="w-full" onClick={() => setEscolhendo(true)}>
           Follow this path
@@ -51,21 +51,21 @@ function Conteudo({ trilha, cartoes, revisoes }) {
   )
 }
 
-export default function PathPage({ storage = window.localStorage, carregar = carregarProntos }) {
+export default function PathPage({ storage = window.localStorage, load = loadReadyCards }) {
   const { trilhaId } = useParams()
-  const { cartoes, falhou, tentarDeNovo } = useCartoes(carregar, storage)
-  const trilha = trilhaPorId(trilhaId)
+  const { cartoes, failed, retry } = useCards(load, storage)
+  const path = pathById(trilhaId)
 
-  if (trilha === undefined) return <Navigate to="/review" replace />
+  if (path === undefined) return <Navigate to="/review" replace />
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        <PageHeader voltarPara="/review">{trilha.nome}</PageHeader>
+        <PageHeader voltarPara="/review">{path.nome}</PageHeader>
         {cartoes === null ? (
-          <CargaDosCartoes falhou={falhou} onTentarDeNovo={tentarDeNovo} />
+          <CargaDosCartoes failed={failed} onTentarDeNovo={retry} />
         ) : (
-          <Conteudo trilha={trilha} cartoes={cartoes} revisoes={carregarRevisoes(storage)} />
+          <Conteudo path={path} cartoes={cartoes} revisoes={loadReviews(storage)} />
         )}
       </div>
     </div>

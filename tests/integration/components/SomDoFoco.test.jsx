@@ -5,21 +5,21 @@ import { renderApp } from '../../helpers/renderApp'
 
 const tocadorFalso = () => ({
   play: vi.fn(),
-  parar: vi.fn(),
-  mudarVolume: vi.fn(),
+  stop: vi.fn(),
+  changeVolume: vi.fn(),
   wake: vi.fn(),
-  abaixar: vi.fn(),
+  lower: vi.fn(),
 })
 const botao = (name) => screen.getByRole('button', { name })
 const opcao = (name) => screen.getByRole('radio', { name })
-const last = ({ play, parar }) => {
-  const [a, b] = [play, parar].map((f) => f.mock.invocationCallOrder.at(-1) ?? 0)
+const last = ({ play, stop }) => {
+  const [a, b] = [play, stop].map((f) => f.mock.invocationCallOrder.at(-1) ?? 0)
   return a > b ? play.mock.calls.at(-1)[0] : 'silêncio'
 }
 
-function abrir(som) {
+function abrir(sound) {
   localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Ler', focusMinutes: 5 }]))
-  if (som) localStorage.setItem('som', JSON.stringify(som))
+  if (sound) localStorage.setItem('som', JSON.stringify(sound))
   const tocador = tocadorFalso()
   return { tocador, ...renderApp('/task/a', { tocador }) }
 }
@@ -93,7 +93,7 @@ describe('ruído durante o foco', () => {
   it('o volume muda na hora e fica guardado para a próxima vez', async () => {
     const { tocador, unmount } = abrir({ tipo: 'rosa', volume: 40 })
     fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '75' } })
-    expect(tocador.mudarVolume).toHaveBeenLastCalledWith(75)
+    expect(tocador.changeVolume).toHaveBeenLastCalledWith(75)
     unmount()
     renderApp('/task/a', { tocador: tocadorFalso() })
     expect(opcao('Pink')).toBeChecked()
@@ -104,9 +104,9 @@ describe('ruído durante o foco', () => {
     const { tocador } = abrir({ tipo: 'rosa', volume: 40 })
     const p = pessoa()
     await p.click(botao('Start'))
-    tocador.parar.mockClear()
+    tocador.stop.mockClear()
     await p.click(botao('Back'))
-    expect(tocador.parar).not.toHaveBeenCalled()
+    expect(tocador.stop).not.toHaveBeenCalled()
     await p.click(botao('Complete task'))
     expect(last(tocador)).toBe('silêncio')
   })

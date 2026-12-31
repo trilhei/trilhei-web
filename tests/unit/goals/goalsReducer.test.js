@@ -25,7 +25,7 @@ const metas = () =>
     }),
   ])
 const change = (action, state = metas()) => goalsReducer(state, { id: 'm', ...action })[0]
-const ordem = (goal) =>
+const order = (goal) =>
   stepsOf(goal)
     .map(({ id }) => id)
     .join('')
@@ -74,7 +74,7 @@ describe('goalsReducer', () => {
   it('acrescentar etapas só zera o último dia quando não havia nada pendente', () => {
     const modulos = [{ id: 'z', nome: 'Z', etapas: [step('d')] }]
     const comPendente = change({ type: 'acrescentar', modulos })
-    expect([ordem(comPendente), comPendente.ultimoDia]).toEqual(['abcd', '2026-12-29'])
+    expect([order(comPendente), comPendente.ultimoDia]).toEqual(['abcd', '2026-12-29'])
     const tudoFeito = congelar([
       { ...metas()[0], modulos: [{ id: 'x', nome: 'X', etapas: [step('a', '2026-12-28')] }] },
     ])
@@ -89,11 +89,11 @@ describe('goalsReducer', () => {
   it('renomeia, move e remove etapas e módulos', () => {
     expect(stepsOf(change({ type: 'renomearEtapa', stepId: 'b', titulo: ' new ' }))[1].titulo).toBe('new')
     expect(stepsOf(change({ type: 'renomearEtapa', stepId: 'b', titulo: '' }))[1].titulo).toBe('B')
-    expect(ordem(change({ type: 'moverEtapa', moduleId: 'x', from: 0, to: 1 }))).toBe('bac')
-    expect(ordem(change({ type: 'removerEtapa', stepId: 'a' }))).toBe('bc')
+    expect(order(change({ type: 'moverEtapa', moduleId: 'x', from: 0, to: 1 }))).toBe('bac')
+    expect(order(change({ type: 'removerEtapa', stepId: 'a' }))).toBe('bc')
     expect(change({ type: 'renomearModulo', moduleId: 'x', nome: 'Novo' }).modulos[0].nome).toBe('Novo')
-    expect(ordem(change({ type: 'moverModulo', from: 1, to: 0 }))).toBe('cab')
-    expect(ordem(change({ type: 'removerModulo', moduleId: 'x' }))).toBe('c')
+    expect(order(change({ type: 'moverModulo', from: 1, to: 0 }))).toBe('cab')
+    expect(order(change({ type: 'removerModulo', moduleId: 'x' }))).toBe('c')
   })
 
   it('marcar e desmarcar uma etapa guarda o dia, e a última não conclui a meta', () => {
@@ -110,8 +110,8 @@ describe('goalsReducer', () => {
     const [goal] = metas()
     const vazio = goalsReducer(metas(), { type: 'excluir', id: 'm' })
     expect(vazio).toEqual([])
-    const devolvida = goalsReducer(vazio, { type: 'devolver', goal, index: 0 })
-    expect(goalsReducer(devolvida, { type: 'devolver', goal, index: 0 })).toEqual([goal])
+    const devolvida = goalsReducer(vazio, { type: 'restore', goal, index: 0 })
+    expect(goalsReducer(devolvida, { type: 'restore', goal, index: 0 })).toEqual([goal])
   })
 
   it('importar junta só as metas novas, ou substitui', () => {

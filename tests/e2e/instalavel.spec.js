@@ -15,8 +15,8 @@ const TIPOS = {
 
 async function servirBuild() {
   let sufixo = ''
-  const servidor = createServer(async (pedido, resposta) => {
-    const caminho = new URL(pedido.url, 'http://x').pathname
+  const servidor = createServer(async (request, resposta) => {
+    const caminho = new URL(request.url, 'http://x').pathname
     const arquivo = extname(caminho) ? caminho : '/index.html'
     const content = await readFile(join('dist', arquivo)).catch(() => null)
     resposta.writeHead(content ? 200 : 404, {

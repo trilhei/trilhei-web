@@ -79,9 +79,9 @@ export function TasksProvider({ storage = window.localStorage, children }) {
 }
 
 export function useTasks() {
-  const contexto = useContext(TasksContext)
-  if (contexto === null) {
+  const context = useContext(TasksContext)
+  if (context === null) {
     throw new Error('useTasks precisa estar dentro de <TasksProvider>')
   }
-  return contexto
+  return context
 }
