@@ -3,7 +3,7 @@ import { extname, relative } from 'node:path'
 import { parseSync } from 'vite'
 import { describe, expect, it } from 'vitest'
 
-const NOT_OURS = ['node_modules', 'dist', 'playwright-report', 'test-results', '.git', '.specs', '.vercel']
+const NOT_OURS = ['node_modules', '.claude', 'dist', 'playwright-report', 'test-results', '.git', '.specs', '.vercel']
 
 // O navegador lê estes três como estão, sem o build
 const PLAIN_JAVASCRIPT = ['postcss.config.js', 'public/theme.js', 'pwa/sw.js']
