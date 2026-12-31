@@ -40,7 +40,7 @@ Quando dois discordarem, vale o que está mais acima:
 | ----- | --------- | -------------- |
 | 1 | `docs/constitution.md` | O que nunca pode ser quebrado |
 | 2 | [`docs/decisions.md`](decisions.md) | O que foi decidido e por quê. A decisão mais nova vale sobre a antiga |
-| 3 | [`docs/product.md`](product.md) | Como o app se comporta hoje |
+| 3 | [`docs/product.md`](product.md) | Como o app se comporta hoje e até onde ele vai |
 | 4 | [`docs/architecture.md`](architecture.md) e [`docs/guidelines.md`](guidelines.md) | Como o código é organizado e escrito |
 | 5 | [`docs/specs/`](specs/README.md) | O que foi aprovado em cada entrega, como registro da época |
 | 6 | [`docs/roadmap.md`](roadmap.md) | Para onde o app vai e em que ordem |

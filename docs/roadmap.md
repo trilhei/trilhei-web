@@ -37,7 +37,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 37 | Criar cartões de um texto com IA | Sem especificação | Depois da 35 (decisão 75) |
 | 38 | Perguntar à IA sobre um cartão | Sem especificação | Só se a 37 for usada |
 | 39 | Gráfico do que a pessoa ainda lembra | Sem especificação | Depois da 35. Usa o histórico de respostas |
-| 22 | Aviso das metas com o app fechado | [9, parte 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) | Aguarda aprovação e uma mudança na constituição |
+| 22 | Aviso das metas com o app fechado | [9, parte 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) | Ainda não foi decidido se entra. Exige uma mudança na constituição |
 | 40 | Ligar ao Outlook e ao Teams, para cuidar das tarefas e receber avisos | Sem especificação | Depois da 35 (decisão 79). Precisa da permissão da pessoa em cada serviço |
 | 41 | Conteúdo de estudo também em inglês | Sem especificação | Ideia. Por enquanto, as questões ficam só em português (decisão 69) |
 | 42 | Completar o que falta em um comando, com peças e digitando | [15](specs/15-fill-in-the-blank.md) | Aprovada em 30/12/2026. Parte 1, Git e Docker, na `main` (decisão 78) |

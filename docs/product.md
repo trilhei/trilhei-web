@@ -12,14 +12,14 @@ Depois da escolha, muita coisa disputa a atenção. Por isso o app também cuida
 
 ## Limites do app
 
-Este é o único lugar que diz até onde o app vai (decisão 79). Uma ideia que passa daqui fica de fora, mesmo que seja boa. Um limite só muda com uma decisão nova da pessoa responsável, em [`decisions.md`](decisions.md).
+Este é o único lugar que diz até onde o app vai (decisão 79). As regras de cada parte, mais abaixo, fazem parte dele. Uma ideia que passa daqui fica de fora, mesmo que seja boa. Um limite só muda com uma decisão nova da pessoa responsável, em [`decisions.md`](decisions.md).
 
 ### O que o app faz
 
 | Parte | Pergunta que responde | Até onde vai |
 | ----- | --------------------- | ------------ |
 | Tarefas | O que eu faço hoje? | Lista do dia, etapas, prazo por data e repetição |
-| Metas | Quanto eu avanço em cada dia? | Etapas divididas pelos dias, no ritmo escolhido, com o calendário delas. Planejar, aqui, é isso |
+| Metas | Quanto eu avanço em cada dia? | Etapas divididas pelos dias, no ritmo escolhido, com o calendário delas |
 | Foco | Como eu me mantenho em uma tarefa? | Timer, pausas, avisos da sessão, três ruídos de fundo e o resumo da semana |
 | Revisão | O que eu estou esquecendo? | Cartões e exercícios que voltam na data certa |
 
@@ -34,17 +34,20 @@ O app não dá aula. Os cursos e as anotações ficam nas ferramentas que a pess
 
 O endereço novo, os dois idiomas e a ida do servidor para a AWS seguem como já foram decididos. A ordem está em [`roadmap.md`](roadmap.md).
 
+### O que ainda não foi decidido
+
+O aviso das metas com o app fechado (item 22 do [`roadmap.md`](roadmap.md)) só entra se a pessoa aprovar. Ele exige servidor, Web Push e uma mudança na constituição.
+
 ### O que não entra
 
 | Item | Motivo |
 | ---- | ------ |
-| Simuladores e aulas | Já existem sites gratuitos dedicados a isso |
+| Simuladores | Já existem sites gratuitos dedicados a isso |
 | Novas trilhas prontas | A de concorrência continua como está. A trilha de outro site vira uma meta, com as etapas coladas |
 | Novos sons, como chuva, mar e música | Os três ruídos atendem ao foco, e um som gravado pede arquivo e licença |
-| Compromissos com hora marcada | Quem cuida deles é a agenda. A ligação com o Outlook não cria outra agenda aqui |
+| Compromissos próprios | Quem cuida deles é a agenda. A ligação com o Outlook não cria outra agenda aqui |
 | Minutos de estudo por dia e tempo por questão que se ajusta sozinho | O ritmo da meta já diz quanto fazer em cada dia |
 | Tela de anotações | Outros programas já resolvem bem (decisão 30) |
-| Aviso do próprio app, com ele fechado | Fica fora por enquanto. Exige servidor e Web Push, e o das metas espera aprovação na [especificação 9](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) |
 | Prazo com hora | Sem aviso com o app fechado, a hora prometeria mais do que entrega |
 | Etiquetas e projetos | Organizam mais, sem ajudar a escolher o que fazer agora |
 | Filtros na lista | Today já separa o que importa |

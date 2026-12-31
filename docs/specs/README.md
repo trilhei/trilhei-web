@@ -56,8 +56,9 @@ O plano transforma cada critério em pelo menos um teste. **Dado** é o estado d
 Uma função nova começa por perguntas a quem pediu. A especificação só é escrita quando não sobra dúvida que mude o que vai ser feito (decisão 56).
 
 - **Uma pergunta por vez**, objetiva, com a resposta recomendada e o motivo. A resposta decide qual é a próxima.
+- **Antes de tudo, os limites:** a ideia cabe nos [limites do app](../product.md#limites-do-app)? Se não couber, avise e pare, até uma decisão nova da pessoa.
 - **O que o código ou os documentos respondem não é perguntado.** Leia antes.
-- **A própria ideia é questionada:** ela cabe nos [limites do app](../product.md#limites-do-app)? Resolve o problema? Algo que já existe resolve? Qual é a menor versão?
+- **A própria ideia é questionada:** ela resolve o problema? Algo que já existe resolve? Qual é a menor versão?
 - **O que aparece na tela é mostrado com conteúdo real**, antes e depois de cada ação. Uma descrição como "mostra uma das alternativas" aceita duas leituras, e um exemplo aceita uma só.
 
 | Assunto | O que precisa ficar claro |

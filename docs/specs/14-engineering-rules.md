@@ -65,7 +65,7 @@ Cada etapa produz um texto e para em um aceite. A etapa seguinte não começa se
 
 **Aceite com resumo.** Antes de cada aceite, o agente resume o que muda na tela, nos dados e no custo, e lista as escolhas que fez. Se o resumo e o arquivo discordarem, vale o resumo que a pessoa aprovou, e o arquivo é corrigido.
 
-**Ajuste pequeno** dispensa as etapas 1 a 3. Ele cabe em um PR, não muda formato de dado, contrato nem regra escrita, e não acrescenta biblioteca.
+**Ajuste pequeno** dispensa as perguntas e as etapas 2 e 3. A conferência dos limites vale sempre. Ele cabe em um PR, não muda formato de dado, contrato nem regra escrita, e não acrescenta biblioteca.
 
 **Se o plano não couber na realidade,** o agente para na tarefa, explica a diferença e propõe a mudança no texto. O código não se afasta do plano em silêncio.
 
@@ -181,7 +181,7 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 | `README.md` | Como rodar, testar e publicar |
 | `CLAUDE.md` | Como o agente trabalha, em até 150 linhas, apontando para os outros |
 | `docs/constitution.md` | O que nunca pode ser quebrado |
-| `docs/product.md` | Como funciona hoje |
+| `docs/product.md` | Como funciona hoje e até onde o app vai |
 | `docs/architecture.md` | Mapa, camadas, formatos e armadilhas |
 | `docs/guidelines.md` | Como escrever código, tela e teste |
 | `docs/decisions.md` | O que foi decidido, por quê e o que custa |
