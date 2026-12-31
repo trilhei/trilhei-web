@@ -70,6 +70,7 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 - O título da tela é o dia de hoje. O formulário pede só o título da tarefa, e a descrição é escrita nos detalhes.
 - A tarefa nova vem com prazo hoje e repetição diária, e os dois podem mudar antes de adicionar. Tarefas que já existiam não mudam.
 - Cada tarefa tem o círculo, o título, uma linha de informações, o botão de planejar e a alça. O círculo conclui, e o título abre os detalhes.
+- Sem nenhuma tarefa, meta, foco, cartão da pessoa ou revisão, um bloco embaixo do convite para a primeira tarefa explica como trazer os dados de outro endereço ou aparelho. "Choose file" mostra o que o arquivo tem, e "Import" traz tudo, com as preferências da revisão. O bloco some no primeiro uso e volta se a pessoa apagar tudo (decisão 82).
 - **Today** mostra as tarefas escolhidas pela pessoa e, sem ação da pessoa, as que vencem no dia ou estão atrasadas.
 - Today mostra o progresso ("2 of 5 done"), contando só as tarefas do dia, e "All done for today" no fim. Não há limite de tarefas.
 - O que ficou aberto continua em Today no dia seguinte, com o selo "From yesterday" ou "From N days ago".
@@ -196,6 +197,8 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 - A cópia leva também as metas. Merge acrescenta só as novas, e Replace troca todas e guarda uma cópia das anteriores. Uma cópia antiga, sem metas, não mexe nas atuais.
 - A cópia leva os cartões da pessoa, e nenhum é apagado. No mesmo cartão, Merge mantém o texto do aparelho, e Replace usa o da cópia.
 - A cópia leva também o progresso da revisão e o histórico de respostas. Nos dois modos, vale a revisão mais recente de cada cartão, as respostas se somam sem repetir, e nada é apagado.
+- As preferências da revisão são as do arquivo em um Replace, e também em um Merge quando o app está vazio ou ainda não tem nenhuma. Nos outros casos, Merge mantém as do aparelho e soma os assuntos escondidos e os níveis.
+- As tarefas são gravadas primeiro. Se elas não couberem no aparelho, nada entra. Se outra parte não couber, a mensagem diz o nome dela, o resto entra, e o mesmo arquivo pode ser importado de novo com Merge.
 - **About** (`/about`): como usar.
 
 ### App instalado

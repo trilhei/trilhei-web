@@ -76,7 +76,7 @@ A parte do princípio 8 sobre código e documentos já vale. A parte sobre a tel
 
 - **Quem:** pessoa que usa, uma vez em cada aparelho
 - **Começa quando:** a parte 4 está no ar
-- **Caminho principal:** 1. Termina o foco em andamento. 2. Exporta do app anterior. 3. Abre o Trilhei e importa. 4. Confere a prévia com as quantidades. 5. Confirma com "Replace", porque o app está vazio. 6. Instala o novo
+- **Caminho principal:** 1. Termina o foco em andamento. 2. Exporta do app anterior. 3. Abre o Trilhei e importa. 4. Confere a prévia com as quantidades. 5. Confirma com "Import", o único botão do app vazio (decisão 82). 6. Instala o novo
 - **Se o arquivo não for aceito:** nada muda no app novo, a mensagem diz o motivo, e o atual continua em uso
 - **Se já houver dados no novo:** a pessoa escolhe entre "Merge" e "Replace", como hoje
 - **Termina quando:** as quantidades batem e o app novo está instalado
