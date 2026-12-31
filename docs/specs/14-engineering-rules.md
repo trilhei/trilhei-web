@@ -104,6 +104,8 @@ O mesmo conceito tem um nome só, igual no app, no arquivo exportado, no contrat
 | Cartão | Pergunta de estudo | Card | `cartao` | `card` |
 | Revisão | Passo e próxima data de um cartão | Review | `revisao` | `cardReview` |
 | Resposta | Registro de uma resposta que mudou a data | Answer | `resposta` | `reviewAnswer` |
+| Exercício | Linha com uma parte que falta, para completar | Fill in the blank | Não existia | `exercise` |
+| Peça | Pedaço da resposta de um exercício, para tocar | Sem nome | Não existia | `piece` |
 | Trilha | Ordem sugerida de conceitos | Path | `trilha` | `path` |
 | Assunto | Do que o cartão trata, como Docker | Topic | `assunto` | `topic` |
 | Tema | Parte de um assunto | Theme | `tema` | `theme` |
