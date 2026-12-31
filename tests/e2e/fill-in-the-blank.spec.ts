@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { exportBackup, mergeBackup, readFromBrowser, saveInBrowser } from './helpers'
+import { appReady, exportBackup, mergeBackup, readFromBrowser, saveInBrowser } from './helpers'
 import type { Page } from '@playwright/test'
 
 // Os testes seguem as histórias da especificação 15
@@ -23,6 +23,7 @@ test('UC-01: começar Git com peças, e encontrar o que faltou no dia certo', as
   await expect(page.getByRole('button', { name: 'Next' })).toBeFocused()
   await press(page, 'End session')
   await page.goto('/')
+  await appReady(page)
   await expect(page.getByRole('region', { name: 'Today' })).toHaveCount(0)
   await page.clock.fastForward('24:00:00')
   await page.reload()
