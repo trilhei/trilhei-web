@@ -20,7 +20,7 @@ export type TasksValue = {
   notSaved: boolean
   getTask: (id: string) => Task | undefined
   addTask: (title: string, fields?: NewTaskFields) => void
-  // The study task just completed, which waits for the choice of a review
+  // A tarefa de estudo que acabou de ser concluída e espera a escolha de uma revisão
   completedStudy: string | null
   closeCompletedStudy: () => void
   toggleTask: (id: string) => void
@@ -59,7 +59,7 @@ export function TasksProvider({ storage = window.localStorage, children }: Provi
   const [completedStudy, setCompletedStudy] = useState<string | null>(null)
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- the result only exists after writing to the browser
+    // oxlint-disable-next-line react/set-state-in-effect -- o resultado só existe depois de gravar no navegador
     setNotSaved(!saveTasks(storage, tasks))
   }, [storage, tasks])
 

@@ -30,13 +30,13 @@ type AddTaskProps = {
 
 function AddTask({ today, onTaskSubmit }: AddTaskProps) {
   const [title, setTitle] = useState('')
-  // Until the person picks a day, the due date follows the clock and changes at midnight
+  // Enquanto a pessoa não escolhe um dia, o prazo segue o relógio e muda à meia-noite
   const [due, setDue] = useState<string | null>(TODAY)
   const [repeat, setRepeat] = useState<Repetition | ''>(DEFAULT_REPETITION)
   const [error, setError] = useState('')
   const dueDate = due === TODAY ? today : due
 
-  // With a form, Enter also adds the task
+  // Com um form, o Enter também adiciona a tarefa
   function handleSubmit(event: SyntheticEvent) {
     event.preventDefault()
 

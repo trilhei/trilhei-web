@@ -21,10 +21,10 @@ export type Card = {
   source: { title: string; url: string } | null
 }
 
-// Zero means every card of the choice
+// Zero quer dizer todos os cartões da escolha
 export const COUNTS = [10, 20, 30, 0] as const
 
-// The level the person gave to a card, by card id
+// O nível que a pessoa deu a um cartão, por id do cartão
 export type CardLevels = Record<string, CardLevel>
 
 export type ReviewPreferences = {
@@ -94,7 +94,7 @@ export function normalizeCard(raw: unknown): Card | null {
   }
 }
 
-// A card with the same id changes its text in place. The progress is kept apart, by id
+// Um cartão com o mesmo id troca o texto no lugar. O progresso fica à parte, por id
 export function mergeCards(currentItems: Card[], newItems: Card[]) {
   const byId = new Map(currentItems.map((card) => [card.id, card]))
   for (const card of newItems) byId.set(card.id, card)

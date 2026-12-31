@@ -4,7 +4,7 @@ export type AlertSound = 'focus' | 'rest' | 'stretch' | 'end'
 
 type Message = { title: string; body: string }
 
-// `renotify` exists in Chrome and is not in the TypeScript definitions
+// `renotify` existe no Chrome e não está nas definições do TypeScript
 type NotificationWithRenotify = NotificationOptions & { renotify?: boolean }
 
 const LOW_TONE = 523
@@ -23,7 +23,7 @@ const NOTES: Record<AlertSound, Tone[]> = {
   end: [tone(880, 0), tone(880, 0.35), tone(880, 0.7)],
 }
 const TOLERANCE_MS = 2_000
-// A hidden tab can reach the same notice up to 1 minute late
+// Uma aba escondida pode chegar ao mesmo aviso com até 1 minuto de atraso
 const KEEP_TURN_MS = 90_000
 const VIBRATION = [200, 100, 200]
 
@@ -70,7 +70,7 @@ export function createAlerts(win: AlertWindow) {
     }
   }
 
-  // Without a tap on the page, the browser holds the sound. If it is only released later, the notice is no longer on time
+  // Sem um toque na página, o navegador segura o som. Se ele só for liberado depois, o aviso já passou da hora
   function withAudio(task: (ctx: AudioContext) => void) {
     const ctx = audioContext()
     if (!ctx) return
@@ -80,7 +80,7 @@ export function createAlerts(win: AlertWindow) {
     else waitingFor?.then(() => Date.now() - requestedAt <= TOLERANCE_MS && task(ctx)).catch(() => {})
   }
 
-  // With the app in two tabs, the first one to reach the instant of the notice takes it
+  // Com o app em duas abas, a primeira a chegar ao momento do aviso fica com ele
   function inOneTab(name: string, instant: number | null | undefined, task: () => void) {
     const { locks } = win.navigator
     if (instant == null || locks === undefined) {
@@ -112,7 +112,7 @@ export function createAlerts(win: AlertWindow) {
       }
     }
 
-    // Chrome on Android only accepts a notification created by the service worker
+    // O Chrome no Android só aceita uma notificação criada pelo service worker
     const container = win.navigator?.serviceWorker
     if (!container) {
       shared()

@@ -38,14 +38,14 @@ export default function CardSession({
   const answeredTurn = useRef<number | null>(null)
 
   function complete(correct: boolean, save: (id: string, now: number) => boolean) {
-    // Time can run out at the same instant as the tap, before the screen changes, and only the first one counts
+    // O tempo pode acabar no mesmo instante do toque, antes de a tela mudar, e só o primeiro conta
     if (item === undefined || answeredTurn.current === session.turn) return
     answeredTurn.current = session.turn
     const { id } = item.card
     if (!Object.hasOwn(session.firstOnes, id)) setDidNotSave(!save(id, Date.now()))
     setSession((current) => {
       const answered = answerItem(current, correct)
-      // On a flashcard the explanation was read before the person said if they knew it
+      // No flashcard, a explicação foi lida antes de a pessoa dizer se sabia
       return format === 'flashcards' ? advance(answered) : answered
     })
   }
@@ -53,7 +53,7 @@ export default function CardSession({
   const answer = (correct: boolean, ms: number) =>
     complete(correct, (id, now) => answerCard(id, { correct, format, today: localDay(now), now, ms }))
 
-  // For the session, the card still has to be answered right. For the review, it is not a mistake
+  // Para a sessão, o cartão ainda precisa de um acerto. Para a revisão, isto não é um erro
   const runOut = () => complete(false, (id, now) => runOutOfTime(id, localDay(now)))
 
   const struggled = item === undefined && (session.total - session.missed.length) * 2 < session.total

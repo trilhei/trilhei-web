@@ -7,7 +7,7 @@ import type { Timers } from '@/pomodoro/timers'
 import type { FocusSound } from '@/sounds/focusSound'
 import type { Task } from '@/tasks/model'
 
-// What the app keeps on the device, by key
+// O que o app guarda no aparelho, por chave
 export type Saved = {
   tasks: Task[]
   tasks_backup: Task[]
@@ -22,5 +22,5 @@ export type Saved = {
   sound: FocusSound
 }
 
-// Nothing saved comes back as null, and the test that expects something fails by itself
+// Nada gravado volta como null, e o teste que espera algo falha sozinho
 export const readSaved = <K extends keyof Saved>(key: K): Saved[K] => JSON.parse(localStorage.getItem(key) ?? 'null')

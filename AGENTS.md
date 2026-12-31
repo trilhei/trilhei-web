@@ -1,5 +1,7 @@
 # AGENTS.md
 
-The rules of this repository for any AI assistant are in [`CLAUDE.md`](CLAUDE.md). Read the whole file before changing the code, starting with the section "What the agent can do".
+As regras deste repositório para qualquer assistente de IA estão em [`CLAUDE.md`](CLAUDE.md). Leia o arquivo
+inteiro antes de mudar o código, a começar pela seção "O que o agente pode fazer".
 
-It says when to read each file in `docs/`. Keep the rules only there, so there are never two versions.
+Ele indica quando consultar cada arquivo de `docs/`: produto, arquitetura, boas práticas e decisões. Mantenha
+as regras só lá, para não existirem duas versões.

@@ -6,7 +6,7 @@ const sample = (name: string) => JSON.parse(readFileSync(`tests/fixtures/${name}
 
 const CREATED = '2026-12-01T12:00:00.000Z'
 
-// What each task of the file has, written by hand. Only the differences from a plain task are listed
+// O que cada tarefa do arquivo tem, escrito à mão. Só aparecem as diferenças para uma tarefa simples
 const task = (id: string, title: string, extra = {}) => ({
   id,
   title,
@@ -252,7 +252,7 @@ const REVIEW_PREFERENCES = {
 }
 
 describe('convertLegacyBackup', () => {
-  it('WEB-02.7: keeps every item, id, date and text of the previous app', () => {
+  it('WEB-02.7: mantém todos os itens, ids, datas e textos do app anterior', () => {
     expect(convertLegacyBackup(sample('backup-v1-full'))).toEqual({
       app: 'trilhei',
       version: 2,
@@ -267,14 +267,14 @@ describe('convertLegacyBackup', () => {
     })
   })
 
-  it('a file with only tasks does not gain empty lists', () => {
+  it('um arquivo só com tarefas não ganha listas vazias', () => {
     const converted = convertLegacyBackup(sample('backup-v1-tasks-only'))
     expect(converted).toMatchObject({ app: 'trilhei', version: 2, tasks: TASKS })
     expect(converted).not.toHaveProperty('goals')
     expect(converted).not.toHaveProperty('cards')
   })
 
-  it('keeps the fields and the values it does not know, for normalize to decide', () => {
+  it('mantém os campos e os valores que não conhece, para o normalize decidir', () => {
     const app = 'gerenciador-de-tarefas'
     const tasks = [{ id: 'a', priority: 'urgente', color: 'red', repeat: 7 }, null, 'text']
     expect(convertLegacyBackup({ app, versao: 1, extra: { nome: 'x' }, tasks, metas: 'x', revisoes: null })).toEqual({
@@ -298,7 +298,7 @@ describe('convertLegacyBackup', () => {
 })
 
 describe('convertLegacyCards', () => {
-  it('converts the cards file of the previous app', () => {
+  it('converte o arquivo de cartões do app anterior', () => {
     expect(convertLegacyCards(sample('cards-v1'))).toEqual({
       cards: [
         {
@@ -333,7 +333,7 @@ describe('convertLegacyCards', () => {
     })
   })
 
-  it('converts the study page, with its one-letter names', () => {
+  it('converte a página de estudos, com os nomes de uma letra', () => {
     expect(convertLegacyCards(sample('cards-study-page'))).toEqual({
       cards: [
         {
@@ -378,7 +378,7 @@ describe('convertLegacyCards', () => {
     })
   })
 
-  it('does not touch a file in the new format', () => {
+  it('não mexe em um arquivo no formato novo', () => {
     const raw = { cards: [{ id: 'a', topic: 'docker' }] }
     expect(convertLegacyCards(raw)).toBe(raw)
   })

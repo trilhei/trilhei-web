@@ -1,149 +1,151 @@
-# Architecture
+# Arquitetura
 
-A single-page app, with no server. Rules live in pure functions, and components only show things and fire actions.
+App de uma página, sem servidor. As regras ficam em funções puras, e os componentes só mostram e disparam ações.
 
-## Map of the code
+Os textos usam as palavras em português do [glossário](specs/14-engineering-rules.md#glossário), que diz o nome de cada uma no código.
 
-| Folder | Responsibility |
-| ------ | -------------- |
-| `src/tasks/` | Tasks: `model.ts` (format and `normalizeTask()`), `tasksReducer.ts` (every change), `TasksContext.tsx` (`useTasks`), `today.ts`, `planning.ts` (moving between Today and Later), `dueDate.ts`, `repetition.ts`, `review.ts` (when to review a study task), `storage.ts`, `UndoProvider.tsx` (notice with Undo and the review question) |
-| `src/pomodoro/` | Timer: `pomodoro.ts` (one timer), `timers.ts` (one per task), `PomodoroProvider.tsx`, `alerts.ts` (sound, notification, vibration), `notices.ts` (notification and status texts), `messages.ts` (focus and break line) |
-| `src/sounds/` | Background noise: `noise.ts` (generates the samples), `focusSound.ts` (choices and volume), `preference.ts` (saves them), `player.ts` (turns the browser audio on and off), `SoundProvider.tsx` (decides when to play) |
-| `src/theme/` | App colors: `colorThemes.ts` (list), `theme.ts` (saves and applies the choice), `ThemeProvider.tsx` (applies it in `data-theme`). `public/theme.js` does the same before the first paint, so the screen does not flash |
-| `src/focuses/` | Focus history, `useFocuses.ts` (reads it for the screens), weekly summary math and `reviewFocus.ts` (the fixed item that receives review focuses) |
-| `src/cards/` | Review: `ready/` (one JSON per topic), `catalog.ts` (names and loading), `model.ts` (format), `schedule.ts` (intervals), `level.ts` (current level per topic), `paths.json` and `paths.ts` (suggested order between themes and the status of each), `session.ts` (filter and build), `progress.ts` (numbers per theme or topic), `useDailyCards.ts` (count for the line in Today), `sessionProgress.ts` (session queue), `useCountdown.ts` (time per question), `import.ts` (reads the person's file), `storage.ts`, `useReviews.ts`, `usePreferences.ts` and `useOwnCards.ts` (deliver to the screens what is saved), `introduction.json` (short explanation of each topic and theme) |
-| `src/goals/` | Goals: `model.ts` (format), `stepList.ts` (reads the pasted list), `goalsReducer.ts` (every change), `pace.ts` (steps of the day and forecast), `taskLink.ts` (step and task), `calendar.ts` (days of the month), `storage.ts`, `GoalsProvider.tsx` and `goalsContext.ts` (`useGoals`) |
-| `src/backup/` | Builds and reads the backup file, `useBackup.ts` (exports and imports in the screen), converts the files of the previous app (`legacy.ts`), and tells the screen when one is imported (`importEvent.ts`) |
-| `src/pwa/` and `pwa/` | `update.ts` and `useNewVersion.ts` (new version notice in the app), and generation of `sw.js` in the build |
-| `src/lib/` | Dates, `arrayMove` and `isOneOf` |
-| `src/hooks/` | `useNow` (screen clock) and `useOtherTab` (`storage` event) |
-| `src/components/`, `src/pages/` | Interface. Colors are in `tailwind.config.ts`, and repeated styles are in `sheet.ts`, `menuItem.ts` and `Button.tsx` (`variant`). Routes are in `src/router.tsx` |
+## Mapa do código
 
-Order of the providers, in `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Tests use the same setup through `tests/helpers/renderApp.tsx`.
+| Pasta | Responsabilidade |
+| ----- | ---------------- |
+| `src/tasks/` | Tarefas: `model.ts` (formato e `normalizeTask()`), `tasksReducer.ts` (todas as mudanças), `TasksContext.tsx` (`useTasks`), `today.ts`, `planning.ts` (mover entre Today e Later), `dueDate.ts`, `repetition.ts`, `review.ts` (quando rever uma tarefa de estudo), `storage.ts`, `UndoProvider.tsx` (aviso com Undo e a pergunta da revisão) |
+| `src/pomodoro/` | Timer: `pomodoro.ts` (um timer), `timers.ts` (um por tarefa), `PomodoroProvider.tsx`, `alerts.ts` (som, notificação, vibração), `notices.ts` (textos da notificação e da situação), `messages.ts` (linha do foco e da pausa) |
+| `src/sounds/` | Ruído de fundo: `noise.ts` (gera as amostras), `focusSound.ts` (opções e volume), `preference.ts` (grava a escolha), `player.ts` (liga e desliga o áudio do navegador), `SoundProvider.tsx` (decide quando tocar) |
+| `src/theme/` | Cores do app: `colorThemes.ts` (lista), `theme.ts` (grava e aplica a escolha), `ThemeProvider.tsx` (aplica em `data-theme`). `public/theme.js` faz o mesmo antes da primeira pintura, para a tela não piscar |
+| `src/focuses/` | Histórico de focos, `useFocuses.ts` (entrega o histórico às telas), contas do resumo da semana e `reviewFocus.ts` (o item fixo que recebe os focos da revisão) |
+| `src/cards/` | Revisão: `ready/` (um JSON por assunto), `catalog.ts` (nomes e carga), `model.ts` (formato), `schedule.ts` (intervalos), `level.ts` (nível atual por assunto), `paths.json` e `paths.ts` (ordem sugerida entre temas e situação de cada um), `session.ts` (filtrar e montar), `progress.ts` (números por tema ou assunto), `useDailyCards.ts` (conta da linha em Today), `sessionProgress.ts` (fila da sessão), `useCountdown.ts` (tempo por questão), `import.ts` (lê o arquivo da pessoa), `storage.ts`, `useReviews.ts`, `usePreferences.ts` e `useOwnCards.ts` (entregam às telas o que está gravado), `introduction.json` (explicação breve de cada assunto e tema) |
+| `src/goals/` | Metas: `model.ts` (formato), `stepList.ts` (lê a lista colada), `goalsReducer.ts` (todas as mudanças), `pace.ts` (etapas do dia e previsão), `taskLink.ts` (etapa e tarefa), `calendar.ts` (dias do mês), `storage.ts`, `GoalsProvider.tsx` e `goalsContext.ts` (`useGoals`) |
+| `src/backup/` | Monta e lê o arquivo de cópia, `useBackup.ts` (exporta e importa na tela), converte os arquivos do app anterior (`legacy.ts`) e avisa a tela quando uma cópia é importada (`importEvent.ts`) |
+| `src/pwa/` e `pwa/` | `update.ts` e `useNewVersion.ts` (aviso de versão nova no app), e geração do `sw.js` no build |
+| `src/lib/` | Datas, `arrayMove` e `isOneOf` |
+| `src/hooks/` | `useNow` (relógio da tela) e `useOtherTab` (evento `storage`) |
+| `src/components/`, `src/pages/` | Interface. As cores estão em `tailwind.config.ts`, e os estilos repetidos, em `sheet.ts`, `menuItem.ts` e `Button.tsx` (`variant`). As rotas estão em `src/router.tsx` |
 
-A screen never reads localStorage by itself: a hook of the area does it. `tests/unit/config/layers.test.ts` checks who may import what, and has one exception, `UndoProvider`, which needs a dialog.
+Ordem dos providers, em `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Os testes usam a mesma montagem por `tests/helpers/renderApp.tsx`.
 
-`TestSiteNotice.tsx` only appears when the build receives `VITE_TEST_SITE=true`. The notice and the `X-Robots-Tag: noindex` header in `vercel.json` leave together with the test address, in part 4 of [spec 12](specs/12-trilhei-web.md).
+Uma tela nunca lê o localStorage direto: um hook da área faz isso. `tests/unit/config/layers.test.ts` confere quem pode importar o quê, e tem uma exceção, `UndoProvider`, que precisa de um diálogo.
 
-## Data in localStorage
+`TestSiteNotice.tsx` só aparece quando o build recebe `VITE_TEST_SITE=true`. O aviso e o cabeçalho `X-Robots-Tag: noindex` do `vercel.json` saem junto com o endereço de teste, na parte 4 da [especificação 12](specs/12-trilhei-web.md).
 
-| Key | Content |
-| --- | ------- |
-| `tasks` | Task list, in screen order |
-| `tasks_backup` | Original text of `tasks` when it was corrupted, or the list before a "Replace" |
-| `pomodoro` | `{ active, byTask }`: the task in the panel and the timer of each one |
-| `focusSessions` | One record per counted focus: `{ id, taskId, title, at, minutes }`, for 12 months. Without `minutes`, it is 25. A focus done in review has `taskId` equal to `review`, also used in `pomodoro` |
-| `sound` | `{ type, volume }`: `none`, `pink`, `white` or `brown`, and volume from 0 to 100. Not in the exported backup |
-| `goals` | Goal list, in the format below |
-| `goals_backup` | Original text of `goals` when it was corrupted, or the goals before a "Replace" |
-| `theme` | Text with the color theme: `default`, `light`, `dark` or `dracula`. Not in the exported backup |
-| `cardReviews` | `{ [card id]: { stage, dueDate, lastDate, reviews, misses } }`. `stage` is the position in 1, 3, 7, 15, 30 and 60 days, and dates are `YYYY-MM-DD` |
-| `reviewAnswers` | One record per answer that changed a card's date: `{ cardId, at, correct, format, days, ms }`, for 12 months. `days` counts from `lastDate` and is null for a new card, and `ms` is the time until answering or turning the card. Practice and timeouts are left out. Corrupted, it opens empty |
-| `reviewPreferences` | `{ level, format, count, timed, hidden, levels }`: last choices, hidden topics and levels changed by the person |
-| `cardReviews_backup` | Original text of `cardReviews` when it was corrupted |
-| `cards` | Only the cards imported by the person, in the format below |
-| `cards_backup` | Original text of `cards` when it was corrupted |
+## Dados no localStorage
 
-The text of ready-made cards does not go to localStorage or to the backup. So a published fix reaches everyone without touching the progress, and the `id` of a ready-made card never changes.
+| Chave | Conteúdo |
+| ----- | -------- |
+| `tasks` | Lista de tarefas, na ordem da tela |
+| `tasks_backup` | Texto original de `tasks` quando estava corrompido, ou a lista anterior a um "Replace" |
+| `pomodoro` | `{ active, byTask }`: a tarefa do painel e o timer de cada uma |
+| `focusSessions` | Um registro por foco contado: `{ id, taskId, title, at, minutes }`, por 12 meses. Sem `minutes`, vale 25. O foco feito na revisão tem `taskId` igual a `review`, também usado em `pomodoro` |
+| `sound` | `{ type, volume }`: `none`, `pink`, `white` ou `brown`, e volume de 0 a 100. Fica fora da cópia exportada |
+| `goals` | Lista de metas, no formato abaixo |
+| `goals_backup` | Texto original de `goals` quando estava corrompido, ou as metas anteriores a um "Replace" |
+| `theme` | Texto com o tema de cores: `default`, `light`, `dark` ou `dracula`. Fica fora da cópia exportada |
+| `cardReviews` | `{ [id do cartão]: { stage, dueDate, lastDate, reviews, misses } }`. `stage` é a posição em 1, 3, 7, 15, 30 e 60 dias, e as datas são `AAAA-MM-DD` |
+| `reviewAnswers` | Um registro por resposta que mudou a data de um cartão: `{ cardId, at, correct, format, days, ms }`, por 12 meses. `days` conta desde `lastDate` e é nulo no cartão novo, e `ms` é o tempo até responder ou virar o cartão. Treino e tempo esgotado ficam de fora. Corrompida, abre vazia |
+| `reviewPreferences` | `{ level, format, count, timed, hidden, levels }`: últimas escolhas, assuntos escondidos e níveis trocados pela pessoa |
+| `cardReviews_backup` | Texto original de `cardReviews` quando estava corrompido |
+| `cards` | Só os cartões importados pela pessoa, no formato abaixo |
+| `cards_backup` | Texto original de `cards` quando estava corrompido |
 
-### Task
+O texto dos cartões prontos não vai para o localStorage nem para a cópia. Por isso uma correção publicada chega a todos sem mexer no progresso, e o `id` de um cartão pronto nunca muda.
 
-`normalizeTask()` runs on every reading (opening, another tab and import) and fills in what is missing.
+### Tarefa
 
-| Field | Value | Default |
-| ----- | ----- | ------- |
-| `id` | text | new UUID |
-| `title`, `description` | text | empty |
-| `completed` | true or false | false |
-| `createdAt` | ISO date and time | now |
-| `completedAt` | ISO date and time, or null | null |
-| `priority` | `high`, `medium` or `low` | `medium` |
-| `subtasks` | list of `{ id, title, done }` | empty |
-| `pomodorosEstimated` | integer from 1 to 20 | 1 |
-| `pomodorosDone` | integer from 0 | 0 |
-| `focusMinutes` | focus length: 5, 10, 20, 25 or 30 | 25 |
-| `todaySince` | day `YYYY-MM-DD` it entered Today, or null | null |
-| `dueDate` | day `YYYY-MM-DD`, or null | null |
-| `repeat` | `daily`, `weekdays`, `weekly`, `monthly` or null | null |
-| `repeatDay` | day of the month, only for monthly repetition | day of the due date |
-| `repeatWeekday` | weekday, from 0 (Sunday) to 6, only for weekly | day of the due date |
-| `nextId` | id of the next task created by the repetition | null |
-| `stepId` | id of the goal step that created the task | null |
-| `study` | study task: true or false | false |
-| `reviewDays` | interval that created this review: 1, 3, 7, 15, 30, 60 or null | null |
+`normalizeTask()` roda em toda leitura (abertura, outra aba e importação) e preenche o que faltar.
 
-### Goal
+| Campo | Valor | Padrão |
+| ----- | ----- | ------ |
+| `id` | texto | UUID novo |
+| `title`, `description` | texto | vazio |
+| `completed` | verdadeiro ou falso | falso |
+| `createdAt` | data e hora ISO | agora |
+| `completedAt` | data e hora ISO, ou nulo | nulo |
+| `priority` | `high`, `medium` ou `low` | `medium` |
+| `subtasks` | lista de `{ id, title, done }` | vazia |
+| `pomodorosEstimated` | inteiro de 1 a 20 | 1 |
+| `pomodorosDone` | inteiro a partir de 0 | 0 |
+| `focusMinutes` | duração do foco: 5, 10, 20, 25 ou 30 | 25 |
+| `todaySince` | dia `AAAA-MM-DD` em que entrou em Today, ou nulo | nulo |
+| `dueDate` | dia `AAAA-MM-DD`, ou nulo | nulo |
+| `repeat` | `daily`, `weekdays`, `weekly`, `monthly` ou nulo | nulo |
+| `repeatDay` | dia do mês, só na repetição mensal | dia do prazo |
+| `repeatWeekday` | dia da semana, de 0 (domingo) a 6, só na semanal | dia do prazo |
+| `nextId` | id da próxima tarefa criada pela repetição | nulo |
+| `stepId` | id da etapa de uma meta que criou a tarefa | nulo |
+| `study` | tarefa de estudo: verdadeiro ou falso | falso |
+| `reviewDays` | intervalo que criou esta revisão: 1, 3, 7, 15, 30, 60 ou nulo | nulo |
 
-`normalizeGoals()` runs on every reading. A goal with no id or name is dropped, and an invalid field becomes the default.
+### Meta
 
-| Field | Value | Default |
-| ----- | ----- | ------- |
-| `id`, `name` | text | none |
-| `period` | `week`, `month` or `year` | `month` |
-| `endDate` | day `YYYY-MM-DD` | end of the period in which it was created |
-| `pace` | `{ perDay, days }`: 1 to 3 steps, and the weekdays, from 0 (Sunday) to 6 | null |
-| `paused` | true or false | false |
-| `createdAt`, `completedAt` | ISO date and time. The second can be null | null for the second |
-| `lastDate` | last day `YYYY-MM-DD` on which the pace put steps in Today | null |
-| `pathId` | id of the path that created the goal | null |
-| `modules` | list of `{ id, name, steps: [{ id, title, doneDate, conceptId }] }`. `doneDate` is the day, or null. `conceptId` is the path concept, or null. An empty name means steps with no module | empty |
+`normalizeGoals()` roda em toda leitura. Uma meta sem id ou sem nome é descartada, e o campo inválido vira o padrão.
 
-### Card
+| Campo | Valor | Padrão |
+| ----- | ----- | ------ |
+| `id`, `name` | texto | não há |
+| `period` | `week`, `month` ou `year` | `month` |
+| `endDate` | dia `AAAA-MM-DD` | fim do período em que foi criada |
+| `pace` | `{ perDay, days }`: de 1 a 3 etapas, e os dias da semana, de 0 (domingo) a 6 | nulo |
+| `paused` | verdadeiro ou falso | falso |
+| `createdAt`, `completedAt` | data e hora ISO. A segunda pode ser nula | nulo na segunda |
+| `lastDate` | último dia `AAAA-MM-DD` em que o ritmo colocou etapas em Today | nulo |
+| `pathId` | id da trilha que criou a meta | nulo |
+| `modules` | lista de `{ id, name, steps: [{ id, title, doneDate, conceptId }] }`. `doneDate` é o dia, ou nulo. `conceptId` é o conceito da trilha, ou nulo. O nome vazio indica etapas sem módulo | vazia |
 
-Ready-made ones are in one file per topic in `src/cards/ready/`, with one card per line. The person's cards use the same format, in the `cards` key. For those, a new topic is its own name, and there can be two or more options. `tests/unit/cards/ready.test.js` checks the format of all of them.
+### Cartão
 
-| Field | Value |
+Os prontos ficam em um arquivo por assunto em `src/cards/ready/`, com um cartão por linha. Os da pessoa usam o mesmo formato, na chave `cards`. Neles, o assunto novo é o próprio nome, e as alternativas podem ser duas ou mais. `tests/unit/cards/ready.test.ts` confere o formato de todos.
+
+| Campo | Valor |
 | ----- | ----- |
-| `id` | unique text, which never changes after being published |
-| `topic`, `theme` | topic id in `catalog.ts`, and name of the theme |
-| `level` | `beginner`, `intermediate`, `advanced` or null |
-| `type` | `options` or `open` |
-| `question` | text. Parts between backticks appear as code |
-| `options` | four `{ text, correct, reason, statement }`, with one right. Empty for an open question |
-| `options[].statement` | full sentence for "True or false", or empty, which is the default for old cards. In ready-made ones, the right option and one of the wrong ones have theirs. Without a true one and a false one, the card stays out of this format |
-| `hint` | text shown only in "Flashcards", or empty |
-| `answer` | text, only for an open question |
+| `id` | texto único, que nunca muda depois de publicado |
+| `topic`, `theme` | id do assunto em `catalog.ts` e nome do tema |
+| `level` | `beginner`, `intermediate`, `advanced` ou nulo |
+| `type` | `options` ou `open` |
+| `question` | texto. Trechos entre crases aparecem como código |
+| `options` | quatro `{ text, correct, reason, statement }`, com uma certa. Vazia na pergunta aberta |
+| `options[].statement` | frase completa para "True or false", ou vazia, que é o padrão dos cartões antigos. Nos prontos, a certa e uma das erradas têm a delas. Sem uma verdadeira e uma falsa, o cartão fica fora desse formato |
+| `hint` | texto mostrado só em "Flashcards", ou vazio |
+| `answer` | texto, só na pergunta aberta |
 | `source` | `{ title, url }` |
 
-### Backup file
+### Arquivo de cópia
 
-`{ app: 'trilhei', version: 2, exportedAt, tasks, focusSessions, goals, cards, cardReviews, reviewAnswers, reviewPreferences }`. A file without one of the lists keeps what is on the device.
+`{ app: 'trilhei', version: 2, exportedAt, tasks, focusSessions, goals, cards, cardReviews, reviewAnswers, reviewPreferences }`. Um arquivo sem uma das listas mantém o que está no aparelho.
 
-Files from the previous app had names and values in Portuguese. `src/backup/legacy.ts` converts them before `normalize`, and is the only place that knows the old names. It also reads the two old card files: the previous app's and the study page's.
+Os arquivos do app anterior tinham nomes e valores em português. `src/backup/legacy.ts` os converte antes do `normalize`, e é o único lugar que conhece os nomes antigos. Ele também lê os dois formatos antigos de cartões: o do app anterior e o da página de estudos.
 
-## Known pitfalls
+## Armadilhas conhecidas
 
-- **Step and task:** while the task of a step exists, it says if the step was done, and `followTasks()` copies that to the goal. Change the step through `markStep` from `useGoals`, which picks the right side. The task uses the id `step-<step id>`, so two tabs do not duplicate it.
-- **Step of the day only once:** `lastDate` keeps a step moved to Later from coming back on the same day. Changing the pace clears it, so the change applies at once.
-- **Cards outside the main bundle:** `catalog.ts` uses dynamic import, and the task list opens without downloading them. The exception is a day with a due review: `useDailyCards` downloads them after the list has opened (decision 47). A direct `import` from `ready/` in any screen undoes this. The service worker stores all of them in the background, so review opens offline.
-- **Imported backup:** the browser only tells other tabs when the data changes. A screen that keeps in state what it read from the review needs `onImported()`, from `src/backup/importEvent.ts`, so it does not show what was there before.
-- **Card text never becomes HTML:** `TextWithCode.tsx` splits the parts between backticks and returns React elements.
-- **Days and hours:** "what day is today" comes from `localDay()`, in the device time zone. Slicing an ISO text gives the UTC day and is wrong at night in Brazil. Math between days uses `msOfDay()` and `dayOf()`.
-- **Position when dragging:** each section shows only part of the list, and another tab can change it in the middle of a drag. So `planTask` receives the ids of the neighbors, never indexes.
-- **Description height:** in `TaskDescription.tsx`, an invisible copy of the text sits behind the field and sets the height. Both need the same text classes (`TEXT`), or the height is wrong.
-- **Dragging between sections:** the task only changes list when dropped. Moving it before that remounts the card and misaligns the dnd-kit drag. The target is computed in `src/components/drag.ts`.
-- **Focus counted once:** the focus id is `taskId:instant`, and `navigator.locks` protects the write. Without it, two tabs count the same focus.
-- **Testing the end of a focus:** the screen changes to the break before the focus is saved, because the lock is asynchronous. In Playwright, read what was saved with `expect.poll`.
-- **Focus length:** the task keeps `focusMinutes`, and each timer keeps the `minutes` it started with. So changing the task in another tab does not change a running focus.
-- **Reopening a repetition:** `repetition.ts` rebuilds the next task and compares it with the saved one. A new task field also has to go into `createNext()`, if it cannot be inherited.
-- **CSP:** scripts and styles only from the same origin, with no inline code. `npm run preview` sends the same headers as Vercel, and the development server does not.
-- **Blocked sound:** the browser only allows audio after a tap. So `SoundProvider.tsx` tries to wake the sound on every tap while the focus runs.
-- **Sound in two tabs:** `navigator.locks` holds the turn to play. Whoever arrives later waits, and takes over when the first one stops or closes.
-- **Alert in two tabs:** `alerts.ts` asks for one lock per alert and holds it for 90 seconds, because a hidden tab can arrive late. A tab without allowed audio does not ask for the turn, or the alert would be silent.
-- **Final stretch after a reload:** the first check of the page marks the alert as given, without playing it. Without this, reloading in the last minute would repeat it.
-- **Two audio outputs:** alerts and noise use separate contexts. The timer provider tells the sound one through `listenToNotices`, and the player lowers the noise.
-- **Review question:** it is born in `toggleTask`, which every way of completing goes through. Completing a task any other way leaves the question out.
-- **Audio file through `blob:`:** the CSP blocks it. The noise comes straight from Web Audio, with no file.
-- **Service worker:** it only exists in the build. Deleting `sw.js` does not remove the app from people who installed it: a `sw.js` that clears the cache and unregisters itself has to be published.
-- **Notifications on Android:** Chrome there refuses `new Notification()`. So `alerts.ts` asks the service worker for the notification and only uses the regular way when there is none, as in `npm run dev`. Tapping it is handled in `pwa/sw.js`.
+- **Etapa e tarefa:** enquanto a tarefa da etapa existe, ela diz se a etapa foi feita, e `followTasks()` copia para a meta. Mude a etapa por `markStep` do `useGoals`, que escolhe o lado certo. A tarefa usa o id `step-<id da etapa>`, para duas abas não a duplicarem.
+- **Etapa do dia uma vez só:** `lastDate` impede que uma etapa levada para Later volte no mesmo dia. Trocar o ritmo o zera, para a mudança valer na hora.
+- **Cartões fora do pacote principal:** `catalog.ts` usa importação dinâmica, e a lista de tarefas abre sem baixá-los. A exceção é o dia com revisão vencida: `useDailyCards` os baixa depois que a lista já abriu (decisão 47). Um `import` direto de `ready/` em qualquer tela desfaz isso. O service worker guarda todos em segundo plano, para a revisão abrir sem internet.
+- **Cópia importada:** o navegador só avisa as outras abas quando os dados mudam. Uma tela que guarda no estado o que leu da revisão precisa de `onImported()`, de `src/backup/importEvent.ts`, para não mostrar o que havia antes.
+- **Texto do cartão nunca vira HTML:** `TextWithCode.tsx` separa os trechos entre crases e devolve elementos do React.
+- **Dias e horas:** "que dia é hoje" vem de `localDay()`, no fuso do aparelho. Fatiar um texto ISO dá o dia em UTC e erra à noite no Brasil. Contas entre dias usam `msOfDay()` e `dayOf()`.
+- **Posição ao arrastar:** cada seção mostra só parte da lista, e outra aba pode mudá-la no meio do arraste. Por isso `planTask` recebe os ids das vizinhas, nunca índices.
+- **Altura da descrição:** em `TaskDescription.tsx`, uma cópia invisível do texto fica atrás do campo e define a altura. As duas precisam das mesmas classes de texto (`TEXT`), senão a altura sai errada.
+- **Arraste entre seções:** a tarefa só muda de lista ao soltar. Movê-la antes disso remonta o card e desalinha o arraste do dnd-kit. O cálculo do destino fica em `src/components/drag.ts`.
+- **Foco contado uma vez:** o id do foco é `taskId:momento`, e `navigator.locks` protege a gravação. Sem isso, duas abas contam o mesmo foco.
+- **Teste do fim do foco:** a tela muda para a pausa antes de o foco ser gravado, porque a trava é assíncrona. No Playwright, leia o que foi salvo com `expect.poll`.
+- **Duração do foco:** a tarefa guarda `focusMinutes`, e cada timer guarda os `minutes` com que começou. Por isso mudar a tarefa em outra aba não altera um foco em andamento.
+- **Reabrir uma repetição:** `repetition.ts` recria a próxima tarefa e compara com a salva. Campo novo na tarefa precisa entrar também em `createNext()`, se não puder ser herdado.
+- **CSP:** scripts e estilos só da própria origem, sem código inline. O `npm run preview` envia os mesmos cabeçalhos da Vercel, e o servidor de desenvolvimento não.
+- **Som bloqueado:** o navegador só libera áudio depois de um toque. Por isso `SoundProvider.tsx` tenta acordar o som a cada toque enquanto o foco roda.
+- **Som em duas abas:** `navigator.locks` guarda a vez de tocar. Quem chega depois espera, e assume quando a primeira para ou fecha.
+- **Aviso em duas abas:** `alerts.ts` pede uma trava por aviso e a segura por 90 segundos, porque uma aba escondida pode chegar atrasada. Uma aba sem áudio liberado não pede a vez, senão o aviso sairia mudo.
+- **Reta final depois de recarregar:** a primeira conferência da página marca o aviso como dado, sem tocar. Sem isso, recarregar no último minuto o repetiria.
+- **Duas saídas de áudio:** os avisos e o ruído usam contextos separados. O provider do timer avisa o do som por `listenToNotices`, e o tocador baixa o ruído.
+- **Pergunta da revisão:** nasce em `toggleTask`, por onde passam todas as formas de concluir. Quem concluir uma tarefa por outro caminho deixa a pergunta de fora.
+- **Arquivo de áudio por `blob:`:** a CSP bloqueia. O ruído sai direto da Web Audio, sem arquivo.
+- **Service worker:** existe só no build. Apagar o `sw.js` não remove o app de quem já o instalou: é preciso publicar um `sw.js` que limpe o cache e se desregistre.
+- **Notificação no Android:** o Chrome de lá recusa `new Notification()`. Por isso `alerts.ts` pede a notificação ao service worker e usa a forma comum só quando ele não existe, como no `npm run dev`. O toque nela é tratado em `pwa/sw.js`.
 
-## Tests
+## Testes
 
-- A pure rule goes in `tests/unit/`, a screen in `tests/integration/` and a use case in `tests/e2e/`. The `stories-*.spec.ts` files follow the stories in the specs, with the requirement and criterion number in the test name.
-- Find elements by role and accessible name. A style class changes with the look and breaks the test.
-- Dates use a simulated clock: `vi.setSystemTime` in Vitest and `page.clock` in Playwright. To skip minutes, prefer `fastForward`.
-- Run `npm test` and `npm run test:e2e` one after the other. Together, they overload the machine and time out.
-- Browser tests do not use system notifications (`playwright.config.ts`). On Linux, the desktop sometimes closed one of them in the middle of a test.
-- The `iphone` profile of Playwright needs system packages. Without them, use `--project=desktop --project=android` and record that the profile did not run on the machine. The automatic checks run all three profiles on every PR.
-- **WebKit is not Safari on an iPhone:** the `iphone` profile uses the Safari engine on Linux. Installation, sound and a screen that is off need a real device.
-- **Automatic checks:** they run in UTC, with actions pinned by commit and a token that can only read the repository. A flaky test fails the first time, with no retry.
+- Regra pura vai em `tests/unit/`, tela em `tests/integration/` e caso de uso em `tests/e2e/`. Os arquivos `stories-*.spec.ts` seguem as histórias das especificações, com o número do requisito e do critério no nome do teste.
+- Busque elementos pelo papel e nome acessível. Classe de estilo muda com o visual e quebra o teste.
+- Datas usam relógio simulado: `vi.setSystemTime` no Vitest e `page.clock` no Playwright. Para pular minutos, prefira `fastForward`.
+- Rode `npm test` e `npm run test:e2e` um depois do outro. Juntos, sobrecarregam a máquina e estouram o tempo.
+- Os testes de navegador não usam as notificações do sistema (`playwright.config.ts`). No Linux, o ambiente gráfico às vezes fechava uma delas no meio do teste.
+- O perfil `iphone` do Playwright precisa de pacotes do sistema. Sem eles, use `--project=desktop --project=android` e registre que o perfil não rodou na máquina. A verificação automática roda os três perfis em cada PR.
+- **WebKit não é o Safari do iPhone:** o perfil `iphone` usa o motor do Safari no Linux. Instalação, som e tela apagada pedem um aparelho de verdade.
+- **Verificação automática:** roda em UTC, com as actions fixadas pelo commit e um token que só lê o repositório. Um teste intermitente falha na primeira vez, sem nova tentativa.

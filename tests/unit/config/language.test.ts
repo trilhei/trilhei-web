@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest'
 
 const NOT_OURS = ['node_modules', 'dist', 'playwright-report', 'test-results', '.git', '.specs', '.vercel']
 
-// The browser reads these three as they are, without the build
+// O navegador lê estes três como estão, sem o build
 const PLAIN_JAVASCRIPT = ['postcss.config.js', 'public/theme.js', 'pwa/sw.js']
 
-// Colors keep their names in this file, and the others read what the previous app saved
+// As cores mantêm os nomes neste arquivo, e os outros leem o que o app anterior gravou
 const MAY_USE_OLD_NAMES = [
   'tailwind.config.ts',
   'src/backup/legacy.ts',
@@ -43,7 +43,7 @@ const files = readdirSync('.', { withFileTypes: true })
 
 type Node = { type?: string; name?: unknown; value?: unknown }
 
-// Names and whole texts of the code. Messages and test titles are sentences, and never match a single word
+// Nomes e textos inteiros do código. Mensagens e títulos de teste são frases, e nunca são iguais a uma palavra só
 function wordsOf(node: unknown): { fields: string[]; values: string[] } {
   const fields: string[] = []
   const values: string[] = []
@@ -58,12 +58,12 @@ function wordsOf(node: unknown): { fields: string[]; values: string[] } {
   return { fields, values }
 }
 
-describe('language of the code', () => {
-  it('WEB-02.6: only the files the browser reads directly are in JavaScript', () => {
+describe('idioma do código', () => {
+  it('WEB-02.6: só os arquivos que o navegador lê direto estão em JavaScript', () => {
     expect(files.filter((file) => /^\.[cm]?jsx?$/.test(extname(file))).sort()).toEqual(PLAIN_JAVASCRIPT)
   })
 
-  it('WEB-02.8: the names of the previous app are only in the converter', () => {
+  it('WEB-02.8: os nomes do app anterior só aparecem no conversor', () => {
     const found = files
       .filter((file) => /\.(tsx?|js)$/.test(file) && !MAY_USE_OLD_NAMES.includes(file))
       .flatMap((file) => {

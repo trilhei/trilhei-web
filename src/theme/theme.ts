@@ -25,6 +25,6 @@ export function saveTheme(storage: TextStorage, theme: ThemeId) {
 export function applyTheme(theme: ThemeId, page = document) {
   page.documentElement.dataset.theme = theme
   const background = getComputedStyle(page.body).backgroundColor
-  // The phone's bar follows the background of the app
+  // A barra do celular acompanha o fundo do app
   if (background) page.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
 }

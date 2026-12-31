@@ -22,7 +22,7 @@ export function loadGoals(storage: TextStorage): { goals: Goal[]; corrupted: boo
     const value: unknown = JSON.parse(text)
     if (Array.isArray(value)) return { goals: normalizeGoals(value), corrupted: false }
   } catch {
-    // Text that is not JSON takes the same way as a value that is not a list
+    // Um texto que não é JSON segue o mesmo caminho de um valor que não é lista
   }
   write(storage, BACKUP_KEY, text)
   return { goals: [], corrupted: true }

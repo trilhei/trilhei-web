@@ -115,7 +115,7 @@ export default function SessionCard({
   const next = useRef<HTMLButtonElement>(null)
 
   useEffect(() => question.current?.focus(), [])
-  // Without scrolling: the result and the explanation come before the button that gets the focus
+  // Sem rolar a tela: o resultado e a explicação vêm antes do botão que recebe o foco
   useEffect(() => {
     if (answered) next.current?.focus({ preventScroll: true })
   }, [answered])
@@ -135,7 +135,7 @@ export default function SessionCard({
   })
   const finished = withTime && remaining === 0
 
-  // After flipping, the person reads the answer, and that time does not count
+  // Depois de virar, a pessoa lê a resposta, e esse tempo não conta
   function flip() {
     msUntilFlip.current = duration()
     setFlipped(true)

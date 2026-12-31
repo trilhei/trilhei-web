@@ -1,3 +1,3 @@
-# Sample files from the previous app
+# Arquivos de exemplo do app anterior
 
-`backup-v1-full.json` was exported by the live app on 2026-12-30, with invented data. The other files keep the formats it accepts. They prove that old files still open, so they are never edited.
+O `backup-v1-full.json` foi exportado do app no ar em 30/12/2026, com dados inventados. Os outros arquivos guardam os formatos que ele aceita. Eles provam que os arquivos antigos ainda abrem, então nunca são editados.

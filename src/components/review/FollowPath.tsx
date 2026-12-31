@@ -36,7 +36,7 @@ export default function FollowPath({ path, cards, cardReviews, today, onSave, on
   const [error, setError] = useState('')
   const formRef = useRef<HTMLFormElement>(null)
 
-  // The button that opened the form leaves the screen, and without this the keyboard would go back to the top of the page
+  // O botão que abriu o formulário sai da tela, e sem isto o teclado voltaria para o topo da página
   useEffect(() => formRef.current?.focus(), [])
 
   function toggle(id: string) {

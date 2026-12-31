@@ -5,7 +5,7 @@ export type SessionProgress = {
   queue: SessionItem[]
   total: number
   doneCount: number
-  // The first answer of each card, by card id
+  // A primeira resposta de cada cartão, por id do cartão
   firstOnes: Record<string, boolean>
   missed: Card[]
   answer: boolean | null

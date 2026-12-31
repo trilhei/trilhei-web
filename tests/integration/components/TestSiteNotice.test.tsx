@@ -16,7 +16,7 @@ describe('TestSiteNotice', () => {
     },
   )
 
-  it('WEB-01.8: shows nothing outside the test site', () => {
+  it('WEB-01.8: não mostra nada fora do endereço de teste', () => {
     renderApp('/')
     expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
   })

@@ -1,66 +1,68 @@
-# Guidelines
+# Boas práticas
 
-How to write code in this project. The limits of what an AI assistant can do are in [`CLAUDE.md`](../CLAUDE.md), and the map of the code is in [`architecture.md`](architecture.md).
+Como escrever código neste projeto. Os limites do que um assistente de IA pode fazer estão no [`CLAUDE.md`](../CLAUDE.md), e o mapa do código, em [`architecture.md`](architecture.md).
 
-## Where each thing goes
+## Onde colocar cada coisa
 
-| What it is | Where it goes |
-| ---------- | ------------- |
-| Business rule (math, dates, validation) | A pure function in the folder of its subject: `src/tasks/`, `src/pomodoro/`, `src/focuses/`, `src/backup/` |
-| Change to the task list | An action in `src/tasks/tasksReducer.ts`, exposed by `useTasks` |
-| Reading and writing in the browser | The `storage.ts` of the folder |
-| Clock, events and effects | Provider or hook |
-| Looks and clicks | Component in `src/components/`, with no business rule inside |
-| Screen with an address | `src/pages/`, with the route in `src/router.tsx` |
+| O que é | Onde vai |
+| ------- | -------- |
+| Regra de negócio (contas, datas, validação) | Função pura na pasta do assunto: `src/tasks/`, `src/pomodoro/`, `src/focuses/`, `src/backup/` |
+| Mudança na lista de tarefas | Uma ação em `src/tasks/tasksReducer.ts`, exposta por `useTasks` |
+| Leitura e gravação no navegador | O `storage.ts` da pasta, entregue às telas por um hook da área |
+| Relógio, eventos e efeitos | Provider ou hook |
+| Aparência e cliques | Componente em `src/components/`, sem regra de negócio dentro |
+| Tela com endereço | `src/pages/`, com a rota em `src/router.tsx` |
 
-## Code
+## Código
 
-- A pure function receives the time as a parameter. `Date.now()` and `new Date()` with no argument stay in providers, hooks and components.
-- Whatever uses localStorage receives `storage` as a parameter, so a test can pass another one.
-- Reading from the browser never trusts the content: it validates, uses the default when something is missing and never breaks the screen.
-- A failure to save tasks is shown to the person. No error disappears in silence when data could be lost.
-- New state is always a copy. A value that can be computed from the tasks does not become another state.
-- An effect that creates an interval or listens to an event returns the cleanup.
-- Existing names stay in Portuguese until their file is converted to TypeScript (decision 70). A new file is born with English names from the [glossary](specs/14-engineering-rules.md#glossary). Follow the style of the file you are editing, including quotes and semicolons.
-- A comment only explains a reason the code does not show.
-- Reuse what exists before creating: `Button`, `Input`, `PageHeader`, `SortableList`, `src/lib/dates.ts`.
-- Change only what the task asks for. An improvement found on the way is reported, and becomes another commit or another branch.
+- Função pura recebe o horário por parâmetro. `Date.now()` e `new Date()` sem argumento ficam em providers, hooks e componentes.
+- Quem usa o localStorage recebe `storage` por parâmetro, para o teste passar outro.
+- Leitura do navegador nunca confia no conteúdo: valida, usa o padrão quando falta algo e não derruba a tela.
+- Falha ao gravar tarefas aparece para a pessoa. Nenhum erro some em silêncio quando há risco de perder dados.
+- Estado novo é sempre uma cópia. Valor que dá para calcular a partir das tarefas não vira outro estado.
+- Efeito que cria intervalo ou escuta evento devolve a limpeza.
+- Nomes em inglês, com as palavras do [glossário](specs/14-engineering-rules.md#glossário). O Prettier cuida da forma (`npm run format`).
+- Tipo estrito, sem `any`. Uma lista de valores dá o tipo, com `as const`, para os dois nunca discordarem.
+- Comentário em português, e só quando explica um motivo que o código não mostra.
+- Reaproveite o que existe antes de criar: `Button`, `Input`, `PageHeader`, `SortableList`, `src/lib/dates.ts`.
+- Mude só o que a tarefa pede. Melhoria encontrada no caminho é avisada, e vira outro commit ou outra branch.
 
-## Interface and accessibility
+## Interface e acessibilidade
 
-- Every text on the screen, in an alert or for a screen reader is in English, with correct singular and plural. Saved values (`alta`, `semanal`) stay in Portuguese until decision 70 is delivered.
-- Dates on the screen use `mesEDia()`, as in "Dec 23".
-- It works from 320 px wide to a desktop, with no sideways scrolling.
-- Every icon-only button has an `aria-label`, and the icon has `aria-hidden="true"`.
-- Everything done with the mouse can also be done with the keyboard, with visible focus.
-- Colors come from the names in `tailwind.config.ts`, with the values of each theme in `src/index.css`: `tinta` for text, `cartao` for blocks, `destaque` for what is selected, `sobre` for text over a color, `tomate` for focus and overdue, `folha` for completed, `ambar` and `ceu` for medium and low priority, and `painel` for the running focus. `white` and fixed colors are forbidden, because they break in dark themes. Text has a contrast of 4.5 to 1, and buttons have at least 40 px. The test `visual.spec.ts` checks both.
-- People who ask for less motion on their device see no animation or transition. A single rule in `src/index.css` takes care of it, and `visual.spec.ts` checks it.
-- Color is never the only information: the priority dot also has text.
-- A new element, on any screen, follows ["Simple on screen"](constitution.md#simple-on-screen). On the main screen, it also has to help choose or keep the focus. A new part of the app goes in `BarraDoApp.jsx`, and a setting goes in the gear menu.
+- Todo texto que aparece na tela, em aviso ou para leitor de tela é em inglês, com singular e plural corretos. Os valores salvos também (`high`, `weekly`).
+- Datas na tela usam `monthAndDay()`, como "Dec 23".
+- Funciona de 320 px de largura até o computador, sem rolagem lateral.
+- Todo botão só com ícone tem `aria-label`, e o ícone tem `aria-hidden="true"`.
+- Tudo o que se faz com o mouse também se faz com o teclado, com o foco visível.
+- Cores vêm dos nomes de `tailwind.config.ts`, com os valores de cada tema em `src/index.css`: `tinta` nos textos, `cartao` nos blocos, `destaque` no que está escolhido, `sobre` no texto em cima de uma cor, `tomate` para foco e atraso, `folha` para concluído, `ambar` e `ceu` para prioridade média e baixa, e `painel` para o foco em andamento. `white` e cor fixa são proibidas, porque quebram nos temas escuros. Os nomes das cores ficam em português. Texto tem contraste de 4,5 para 1, e botão tem pelo menos 40 px. O teste `visual.spec.ts` confere os dois.
+- Quem pede menos movimento no aparelho não vê animação nem transição. Uma regra única no `src/index.css` cuida disso, e o teste `visual.spec.ts` confere.
+- Cor nunca é a única informação: o ponto de prioridade também tem texto.
+- Elemento novo, em qualquer tela, segue a seção ["Simples na tela"](constitution.md#simples-na-tela) da constituição. Na tela principal, ele também precisa ajudar a escolher ou a manter o foco. Uma parte nova do app entra em `AppBar.tsx`, e configuração, no menu da engrenagem.
 
-## Security and privacy
+## Segurança e privacidade
 
-- The person's text is shown by React as text. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are forbidden.
-- No data leaves the device: no external request, usage tracking, font or script from another site.
-- The CSP in `vercel.json` is never loosened for a feature to pass. Find another way.
-- An imported file has a size limit, is validated and goes through `normalize`.
-- Passwords, tokens, `.env` and personal data never go into code, tests, commits or PRs.
+- Texto da pessoa é mostrado pelo React como texto. `dangerouslySetInnerHTML`, `innerHTML` e `eval` são proibidos.
+- Nenhum dado sai do aparelho: sem requisição externa, análise de uso, fonte ou script de outro site.
+- A CSP do `vercel.json` não é afrouxada para uma função passar. Procure outro caminho.
+- Arquivo importado tem limite de tamanho, é validado e passa por `normalize`.
+- Senha, token, `.env` e dado pessoal nunca entram em código, teste, commit ou PR.
 
-## Tests
+## Testes
 
-- The test comes before the code and fails for the right reason before the implementation.
-- A bug fix starts with a test that reproduces the bug.
-- The test checks what the person sees or what is saved, not internal details.
-- A test is never deleted, skipped or loosened to pass. If the behavior changed on purpose, the commit explains it.
-- A flaky test is investigated until the cause is found. Repeating until it passes is not a fix.
-- To check that a test really protects, break the rule on purpose in a copy and see the test fail.
+- Título e comentário do teste em português, dizendo o caso. O número do critério entra no título, como `WEB-03.2`.
+- O teste vem antes do código e falha pelo motivo certo antes da implementação.
+- Correção de bug começa por um teste que reproduz o bug.
+- O teste verifica o que a pessoa vê ou o que fica salvo, e não detalhes internos.
+- Teste não é apagado, pulado nem afrouxado para passar. Se o comportamento mudou de propósito, o commit explica.
+- Teste intermitente é investigado até a causa. Repetir até passar não vale como correção.
+- Para checar se um teste protege mesmo, quebre a regra de propósito em uma cópia e veja o teste falhar.
 
-## Ready when
+## Pronto quando
 
-- [ ] It solves the requested problem and respects ["Simple on screen"](constitution.md#simple-on-screen): nothing extra and nothing that holds the person
-- [ ] Tasks in the old format still open
-- [ ] At the end of the delivery, `npm test`, `npm run lint` and `npm run build` with no errors, and `npm run test:e2e` if the change appears on the screen
-- [ ] The four jobs of the automatic checks passed in the PR
-- [ ] Checked in the browser, in desktop and phone sizes
-- [ ] Documents updated in the same PR
-- [ ] What was not tested is said plainly
+- [ ] Resolve o problema pedido e respeita ["Simples na tela"](constitution.md#simples-na-tela): nada sobrando e nada que prenda a pessoa
+- [ ] Tarefas no formato antigo continuam abrindo
+- [ ] No fim da entrega, `npm test`, `npm run types`, `npm run lint`, `npm run format:check` e `npm run build` sem erros, e `npm run test:e2e` se a mudança aparece na tela
+- [ ] Os seis jobs da verificação automática passaram no PR
+- [ ] Conferido no navegador, em tamanho de computador e de celular
+- [ ] Documentação atualizada no mesmo PR
+- [ ] O que não foi testado está dito com todas as letras

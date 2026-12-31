@@ -8,7 +8,7 @@ import type { Goal, Pace } from './model'
 const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONDAY_TO_SUNDAY = [1, 2, 3, 4, 5, 6, 0]
 
-// The pace that is worth today: none for a goal that is paused or done
+// O ritmo que vale hoje: nenhum para uma meta pausada ou concluída
 const activePace = ({ pace, paused, completedAt }: Goal) => (paused || completedAt !== null ? null : pace)
 
 const doneOnDay = (goal: Goal, day: string) => stepsOf(goal).filter(({ doneDate }) => doneDate === day).length
@@ -23,7 +23,7 @@ function withStatus(goal: Goal, tasks: Task[], today: string) {
 
 export function waitsForToday(goal: Goal, today: string) {
   if (!activePace(goal)?.days.includes(weekdayOf(today))) return false
-  // Also covers a clock that went back: a day already served is not repeated
+  // Vale também para um relógio que voltou: um dia já atendido não se repete
   return goal.lastDate === null || goal.lastDate < today
 }
 

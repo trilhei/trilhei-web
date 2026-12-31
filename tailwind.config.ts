@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss'
 
-// The values of each theme are in src/index.css
+// Os valores de cada tema estão em src/index.css
 const color = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
 
 export default {

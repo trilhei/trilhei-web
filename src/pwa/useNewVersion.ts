@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { applyVersion, watchVersion } from './update'
 
-// Returns how to apply the version that is waiting, or nothing while there is none
+// Devolve como aplicar a versão que está esperando, ou nada enquanto não há nenhuma
 export function useNewVersion(container: ServiceWorkerContainer | undefined, reload: () => void) {
   const [record, setRecord] = useState<ServiceWorkerRegistration | null>(null)
 

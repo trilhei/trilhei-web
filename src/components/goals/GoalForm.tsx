@@ -16,7 +16,7 @@ const NO_PACE = { ...SUGGESTED_PACE, perDay: 0 }
 
 const samePace = (a: Pace | null, b: Pace | null) => JSON.stringify(a) === JSON.stringify(b)
 
-// Without a goal, the form creates one. With it, the form says what changed
+// Sem uma meta, o formulário cria uma. Com ela, o formulário diz o que mudou
 type Props = { today: string; onCancel: () => void } & (
   { goal?: undefined; onSave: (goal: GoalDraft) => void } | { goal: Goal; onSave: (changes: GoalChanges) => void }
 )

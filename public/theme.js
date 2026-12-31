@@ -1,7 +1,7 @@
-// Runs before the first paint, so the app does not flash in the default theme. The CSP does not accept a script inside the HTML
+// Roda antes da primeira pintura, para o app não piscar no tema padrão. A CSP não aceita um script dentro do HTML
 try {
   const theme = JSON.parse(localStorage.getItem('theme'))
   if (typeof theme === 'string') document.documentElement.dataset.theme = theme
 } catch {
-  // Without a saved theme that can be read, the default one applies
+  // Sem um tema gravado que dê para ler, vale o padrão
 }

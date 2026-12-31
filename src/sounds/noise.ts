@@ -1,4 +1,4 @@
-// Math.random in the app, and a fixed sequence in the tests
+// Math.random no app, e uma sequência fixa nos testes
 type Random = () => number
 
 const MEAN_VOLUME = 0.2
@@ -10,7 +10,7 @@ function white(random: Random) {
   return () => random() * 2 - 1
 }
 
-// Paul Kellet's filter: a sum of simple filters that drops 3 dB per octave
+// Filtro de Paul Kellet: uma soma de filtros simples que cai 3 dB por oitava
 function pink(random: Random) {
   const next = white(random)
   let a = 0
@@ -34,7 +34,7 @@ function pink(random: Random) {
   }
 }
 
-// Each value starts from the previous one, which drops 6 dB per octave
+// Cada valor parte do anterior, o que cai 6 dB por oitava
 function brown(random: Random) {
   const next = white(random)
   let value = 0
@@ -70,7 +70,7 @@ export function generateNoise(type: NoiseType, { rate, seconds = 10, random = Ma
   const size = Math.round(rate * seconds)
   const seam = Math.round(rate * SEAM)
   const samples = Float32Array.from({ length: size }, () => next())
-  // The part that would come after the end is mixed into the start, so the loop does not click
+  // O trecho que viria depois do fim é misturado ao começo, para a repetição não estalar
   for (let i = 0; i < seam; i += 1) {
     const part = i / seam
     samples[i] = (samples[i] ?? 0) * Math.sqrt(part) + next() * Math.sqrt(1 - part)

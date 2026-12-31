@@ -1,4 +1,4 @@
-// What the browser tests write in the page to look at later
+// O que os testes de navegador escrevem na página para olhar depois
 interface Window {
   __notices: { beeps: number; permissionRequests: number; shown: number }
   __forcedPermission?: NotificationPermission
@@ -12,7 +12,7 @@ interface Window {
   __invaded?: unknown
 }
 
-// What a service worker has and a page does not, for the code the tests run inside it
+// O que um service worker tem e uma página não, para o código que os testes rodam dentro dele
 interface WorkerClient {
   url: string
   focus: () => Promise<WorkerClient>

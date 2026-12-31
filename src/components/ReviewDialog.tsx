@@ -11,7 +11,7 @@ type Props = { options: ReviewInterval[]; onChoose: (days: ReviewInterval) => vo
 export default function ReviewDialog({ options, onChoose, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
 
-  // In the capture phase, the dialog closes before the tap reaches a button that may open the dialog of another task
+  // Na fase de captura, o diálogo fecha antes de o toque chegar a um botão que pode abrir o diálogo de outra tarefa
   useEffect(() => {
     const onTap = ({ target }: MouseEvent) => {
       if (!box.current?.contains(target as Node)) onClose()

@@ -11,7 +11,7 @@ export type Path = Omit<(typeof data.paths)[number], 'concepts'> & { concepts: C
 
 export type ConceptStatus = 'new' | 'learning' | 'solid'
 
-// The step of a path, and the theme of a card, are looked up by these two fields
+// A etapa de uma trilha e o tema de um cartão são procurados por estes dois campos
 type Theme = Pick<Concept, 'topic' | 'theme'>
 
 export const conceptById = (id: string): Concept | undefined => data.concepts.find((concept) => concept.id === id)
@@ -28,7 +28,7 @@ export function conceptStatus({ topic, theme }: Theme, cards: Card[], cardReview
   return isSolid(ofTheme, cardReviews) ? 'solid' : 'learning'
 }
 
-// Whoever follows the path gets the order of their own goal, the same as in Today
+// Quem segue a trilha recebe a ordem da própria meta, a mesma de Today
 type Study = { cards: Card[]; cardReviews: CardReviews; goal?: Goal | undefined }
 
 export function suggestedConcept({ concepts }: Path, { cards, cardReviews, goal }: Study) {

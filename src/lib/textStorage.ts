@@ -1,2 +1,2 @@
-// The two calls the app needs from localStorage, so tests can pass a simple object
+// As duas chamadas que o app usa do localStorage, para os testes poderem passar um objeto simples
 export type TextStorage = Pick<Storage, 'getItem' | 'setItem'>

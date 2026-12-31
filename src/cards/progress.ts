@@ -40,7 +40,7 @@ function summarize(name: string, cards: Card[], cardReviews: CardReviews, today:
   }
 }
 
-// `key` is the theme or the topic. The first of the list with cards for today is the suggestion of what to review
+// `key` é o tema ou o assunto. O primeiro da lista com cartões para hoje é a sugestão do que rever
 export function progressBy(key: 'theme' | 'topic', cards: Card[], cardReviews: CardReviews, today: string) {
   const names = [...new Set(cards.map((card) => card[key]))]
   return names

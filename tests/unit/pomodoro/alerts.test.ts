@@ -3,7 +3,7 @@ import type { Mock } from 'vitest'
 import { createAlerts } from '@/pomodoro/alerts'
 import { like } from '../../helpers/like'
 
-// Only the parts of the browser each test turns on
+// Só as partes do navegador que cada teste liga
 type Win = { navigator: { vibrate?: Mock; serviceWorker?: { getRegistration: Mock }; locks?: object } } & Record<
   string,
   unknown

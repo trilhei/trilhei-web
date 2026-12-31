@@ -12,14 +12,14 @@ export function useOwnCards(storage: TextStorage) {
   const readCards = () => loadCards(storage)
   const update = () => setCards(readCards())
 
-  // Returns how to undo, or nothing when the deletion was not saved
+  // Devolve como desfazer, ou nada quando a exclusão não foi gravada
   function removeCards(leaves: (card: Card) => boolean) {
     const before = readCards()
     const remaining = before.filter((card) => !leaves(card))
     if (!saveCards(storage, remaining)) return null
     update()
     return () => {
-      // Joins what arrived after the deletion, instead of replacing the whole list
+      // Junta o que chegou depois da exclusão, em vez de trocar a lista inteira
       saveCards(storage, mergeCards(before, readCards()))
       update()
     }

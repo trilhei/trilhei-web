@@ -3,7 +3,7 @@ import { loadReviews, recordAnswer, recordTimeOut } from './storage'
 import type { TextStorage } from '../lib/textStorage'
 import type { Answer } from './answers'
 
-// Reads at the moment of use, because an answer in another tab changes the reviews
+// Lê na hora do uso, porque uma resposta em outra aba muda as revisões
 export function useReviews(storage: TextStorage) {
   return useMemo(
     () => ({

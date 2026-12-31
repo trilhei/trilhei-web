@@ -23,7 +23,7 @@ export function GoalsProvider({ storage = window.localStorage, children }: Provi
   const today = localDay(useNow())
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- the result only exists after writing to the browser
+    // oxlint-disable-next-line react/set-state-in-effect -- o resultado só existe depois de gravar no navegador
     setNotSaved(!saveGoals(storage, goals))
   }, [storage, goals])
 
@@ -73,7 +73,7 @@ export function GoalsProvider({ storage = window.localStorage, children }: Provi
       moveStep: (id, moduleId, from, to) => dispatch({ type: 'moveStep', id, moduleId, from, to }),
       removeStep: (id, stepId) => dispatch({ type: 'removeStep', id, stepId }),
       markStep(id, stepId, done) {
-        // Both change together. Waiting for the task to reach the goal would make the box flicker
+        // Os dois mudam juntos. Esperar a tarefa chegar à meta faria a caixa piscar
         const task = getTask(stepTaskId(stepId))
         dispatch({ type: 'markStep', id, stepId, day: done ? currentDay() : null })
         if (task !== undefined && task.completed !== done) toggleTask(task.id)

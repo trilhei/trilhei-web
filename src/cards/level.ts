@@ -6,7 +6,7 @@ import type { CardReview, CardReviews } from './schedule'
 const MIN_ANSWERS = 5
 const ACCURACY_TO_ADVANCE = 0.8
 
-// A mistake takes the stage back to zero, so above zero the last review was right
+// Um erro leva o passo de volta a zero, então acima de zero a última revisão foi um acerto
 const lastWasRight = ({ stage }: CardReview) => stage > 0
 
 export function isSolid(cards: Card[], cardReviews: CardReviews) {
@@ -15,13 +15,13 @@ export function isSolid(cards: Card[], cardReviews: CardReviews) {
   return answeredItems.filter(lastWasRight).length >= answeredItems.length * ACCURACY_TO_ADVANCE
 }
 
-// A level without cards counts as solid, so the person is not stuck in it
+// Um nível sem cartões conta como firme, para a pessoa não ficar presa nele
 export function currentLevel(topicCards: Card[], cardReviews: CardReviews, levels: CardLevels) {
   const ofLevel = (level: CardLevel) => topicCards.filter((card) => levelOf(card, levels) === level)
   return LEVELS.find((level) => !isSolid(ofLevel(level), cardReviews)) ?? 'advanced'
 }
 
-// The lower, the sooner: the current level, the harder ones and, at last, the easier ones
+// Quanto menor, mais cedo: o nível atual, os mais difíceis e, por último, os mais fáceis
 export function priorityByLevel(cards: Card[], cardReviews: CardReviews, levels: CardLevels) {
   const topics = [...new Set(cards.map(({ topic }) => topic))]
   const currentPosition = (id: string) =>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 
-// Tells for how many milliseconds the card has been in view. The count pauses while the app is off screen
+// Diz há quantos milissegundos o cartão está à vista. A conta para enquanto o app está fora da tela
 export function useDuration() {
   const measure = useRef<{ total: number; since: number | null }>({ total: 0, since: null })
 

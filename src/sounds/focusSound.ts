@@ -21,5 +21,5 @@ export function normalizeSound(raw: unknown): FocusSound {
   return { type, volume }
 }
 
-// The ear hears volume in a curve: without it, half of the control would already sound almost at the maximum
+// O ouvido percebe o volume em curva: sem ela, metade do controle já soaria quase no máximo
 export const gainOf = (volume: number) => (volume / 100) ** 1.5

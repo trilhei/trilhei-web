@@ -3,7 +3,7 @@ import type { KeptTimer, Timers } from './timers'
 
 export type TimersValue = {
   timers: Timers
-  // Returns the function that stops listening
+  // Devolve a função que para de ouvir
   listenToNotices: (listener: () => void) => () => void
   start: (id: string) => void
   pause: (id: string) => void

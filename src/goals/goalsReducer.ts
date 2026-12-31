@@ -90,7 +90,7 @@ export function goalsReducer(goals: Goal[], action: GoalsAction): Goal[] {
       return update(goals, action.id, (goal) => ({
         ...goal,
         modules: mergeModules(goal.modules, action.modules),
-        // With a pending step, clearing it would bring back the one the person moved to Later today
+        // Com uma etapa pendente, limpar traria de volta a que a pessoa passou hoje para Later
         lastDate: pendingOf(goal).length === 0 ? null : goal.lastDate,
       }))
 

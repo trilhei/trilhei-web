@@ -2,7 +2,7 @@ import type { Goal, Step } from '@/goals/model'
 
 export const step = (id: string, title: string, doneDate: string | null = null) => ({ id, title, doneDate }) as Step
 
-// Has only the fields the person fills in, as in a goal saved long ago
+// Tem só os campos que a pessoa preenche, como em uma meta gravada há muito tempo
 export const testGoal = (extra: Partial<Goal> = {}) =>
   ({
     id: 'm',

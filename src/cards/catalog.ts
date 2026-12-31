@@ -25,7 +25,7 @@ export const TOPICS: Topic[] = [
   { id: 'ia', name: 'AI for developers' },
 ]
 
-// Each file becomes a separate piece of the build, downloaded only when the review opens
+// Cada arquivo vira um pedaço separado do build, baixado só quando a revisão abre
 const FILES = import.meta.glob<unknown[]>('./ready/*.json', { import: 'default' })
 
 export const topicName = (id: string) => TOPICS.find((topic) => topic.id === id)?.name ?? id

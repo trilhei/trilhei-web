@@ -59,7 +59,7 @@ export function notStarted(state: TimerState) {
   return !state.running && state.remainingMs >= durationOf(state)
 }
 
-// A focus in progress keeps the length it started with. Outside it, the length of the task applies
+// Um foco em andamento mantém a duração com que começou. Fora dele, vale a duração da tarefa
 export function withMinutes(state: TimerState, minutes: FocusMinutes): TimerState {
   if (state.minutes === minutes) return state
   if (state.period !== 'focus') return { ...state, minutes }
@@ -118,7 +118,7 @@ export function backToFocus(state: TimerState) {
 const LAST_STRETCH = MINUTE
 const ACCEPTED_DELAY = 30_000
 
-// Left out: a session resumed with less than 1 minute, and a device that slept and woke up after the time
+// Ficam de fora: uma sessão retomada com menos de 1 minuto, e um aparelho que dormiu e acordou depois da hora
 export function inLastStretch(state: TimerState, now: number) {
   if (!state.running || state.remainingMs <= LAST_STRETCH) return false
   const missing = remaining(state, now)

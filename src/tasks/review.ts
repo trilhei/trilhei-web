@@ -7,7 +7,7 @@ import type { Task } from './model'
 const PREFIX = 'Review: '
 const TOMORROW: ReviewInterval = 1
 
-// The first option is the suggestion. An empty list means the sequence is over
+// A primeira opção é a sugestão. Uma lista vazia quer dizer que a sequência acabou
 export function reviewOptions({ reviewDays }: Pick<Task, 'reviewDays'>): ReviewInterval[] {
   const stage = reviewDays === null ? 0 : STAGES.indexOf(reviewDays) + 1
   if (stage === STAGES.length) return []
@@ -16,7 +16,7 @@ export function reviewOptions({ reviewDays }: Pick<Task, 'reviewDays'>): ReviewI
 
 function reviewTitle(title: string) {
   const original = title.startsWith(PREFIX) ? title.slice(PREFIX.length) : title
-  // The cut can fall in the middle of an emoji, which takes two positions
+  // O corte pode cair no meio de um emoji, que ocupa duas posições
   return `${PREFIX}${original}`.slice(0, LIMITS.title).replace(/[\uD800-\uDBFF]$/, '')
 }
 
