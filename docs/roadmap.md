@@ -1,79 +1,60 @@
-# Plano
+# Roadmap
 
-Para onde o app vai e em que ordem. O que ele faz hoje está em [`product.md`](product.md), e o detalhe de cada item, nas [especificações](specs/README.md).
+Where the app is going and in what order. What it does today is in [`product.md`](product.md), and the detail of each item is in the [specs](specs/README.md).
 
-## Direção
+## Direction
 
-**Objetivo:** ser uma ferramenta de apoio aos estudos e às tarefas do dia a dia.
+**Goal:** to be a tool that supports study and everyday tasks.
 
-O app começou como um gerenciador de tarefas. Ele passa a cuidar de três momentos:
+| Moment | Question the app answers | Status |
+| ------ | ------------------------ | ------ |
+| Choose | Where do I put my energy now? | Live |
+| Focus | How do I stay on it and rest well? | Timer, sounds, alerts and messages are live |
+| Learn | How do I not forget what I studied? | Ready-made cards, progress by topic, study tasks, goals and paths are live |
 
-| Momento | Pergunta que o app responde | Situação |
-| ------- | --------------------------- | -------- |
-| Escolher | Em que eu coloco minha energia agora? | No ar |
-| Focar | Como eu me mantenho nisso e descanso bem? | Timer, ruídos, avisos e mensagens no ar |
-| Aprender | Como eu não esqueço o que estudei? | Cartões prontos, progresso por tema, tarefa de estudo, metas e trilhas no ar |
+## Order of deliveries
 
-## Ordem das entregas
+One delivery at a time. A new feature waits until Trilhei is in use at its new address, except for the two languages. Until then, the previous app only receives fixes for serious errors (decision 64).
 
-Uma entrega por vez, cada uma com branch própria. Função nova espera o Trilhei estar em uso no endereço novo, fora os dois idiomas, e até lá o app atual só recebe correção de erro grave (decisão 64). As da revisão e das metas foram publicadas juntas em 30/12/2026 (decisão 40).
+Numbers follow the original list, and only what is not finished is here. What is already live, items 1 to 9, 14 to 18 and 23 to 28, is in [`product.md`](product.md). Item 10, automatic checks and a protected `main`, is now part of 29.
 
-| Nº | Entrega | Especificação | Situação |
-| -- | ------- | ------------- | -------- |
-| 1 | Ruídos com volume no foco | [5, parte 1](specs/05-focus-sounds.md) | No ar. Falta testar com a tela do celular apagada |
-| 2 | Cartões prontos de redes, níveis e sessão de revisão | [7, parte 1](specs/07-review-cards.md) | No ar |
-| 3 | Metas, módulos e etapas | [9, parte 1](specs/09-goals.md) | No ar |
-| 4 | Ritmo diário das metas em Today | [9, parte 2](specs/09-goals.md) | No ar |
-| 5 | Tempo por questão | [7, parte 2](specs/07-review-cards.md) | No ar |
-| 6 | Calendário das metas | [9, parte 3](specs/09-goals.md) | No ar |
-| 7 | Importar os próprios cartões | [7, parte 3](specs/07-review-cards.md) | No ar |
-| 8 | Mais fundamentos, um assunto por vez | [7](specs/07-review-cards.md) | No ar |
-| 9 | Avisos de início e de reta final | [5, parte 2](specs/05-focus-sounds.md) | No ar |
-| 10 | Verificação automática e proteção do repositório | [8, parte 1](specs/08-account-and-sync.md) | CI escrita, falta rodar no GitHub e proteger a `main` |
-| 11 | Base do servidor, em `trilhei-api` | [13](specs/13-trilhei-api.md) | Aprovada. Começa depois dos formatos em TypeScript |
-| 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | Depois da 11 e da 31 (decisão 65) |
-| 13 | Sincronizar tarefas e focos, com cópia diária | [8, parte 4](specs/08-account-and-sync.md) | Depois da 12 |
-| 14 | Progresso por tema | [7, parte 4](specs/07-review-cards.md) | No ar |
-| 15 | Cartões do dia em Today | [7, parte 5](specs/07-review-cards.md) | No ar |
-| 16 | Mensagens no foco e na pausa | [6, parte 1](specs/06-study-support.md) | No ar |
-| 17 | Tarefa de estudo e convite para lembrar | [6, parte 2](specs/06-study-support.md) | No ar |
-| 18 | Revisão espaçada de tarefas sem cartões | [6, parte 3](specs/06-study-support.md) | No ar |
-| 19 | Chuva e mar | [5, parte 3](specs/05-focus-sounds.md) | Só se os ruídos forem usados |
-| 20 | Música instrumental | [5, parte 4](specs/05-focus-sounds.md) | Só se os ruídos forem usados |
-| 21 | Servidor na AWS | Sem especificação | Depois de 30 dias de sincronização sem problema (decisão 71) |
-| 22 | Aviso das metas com o app fechado | [9, parte 4](specs/09-goals.md) | Aguarda aprovação e uma mudança na constituição |
-| 23 | Tempo esgotado sem perder o progresso | [10, parte 1](specs/10-answer-history.md) | No ar |
-| 24 | Histórico de respostas | [10, parte 2](specs/10-answer-history.md) | No ar |
-| 25 | Trilha com todos os conceitos abertos | [11, parte 1](specs/11-learning-paths.md) | No ar |
-| 26 | Seguir a trilha como uma meta | [11, parte 2](specs/11-learning-paths.md) | No ar |
-| 27 | Base que ajuda a entender um conceito | [11, parte 3](specs/11-learning-paths.md) | No ar |
-| 28 | Cartões de lógica e matemática | [7, parte 6](specs/07-review-cards.md#lógica-e-matemática) | No ar |
-| 29 | O mesmo app em `trilhei-web` | [12, parte 1](specs/12-trilhei-web.md) | [Plano](plans/trilhei-web-setup.md) aprovado em 30/12/2026, em andamento |
-| 30 | TypeScript e nomes em inglês em todo o código, da base para a tela | [12, parte 2](specs/12-trilhei-web.md#ordem-do-typescript) | Depois da 29 (decisão 62) |
-| 31 | Nome, endereço gratuito e passagem dos dados | [12, parte 4](specs/12-trilhei-web.md) | Depois da 33 |
-| 32 | Encerrar o repositório atual | [12, parte 5](specs/12-trilhei-web.md) | Depois da convivência (decisão 64) |
-| 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | Depois da 30 (decisão 69) |
-| 34 | Abrir para os convidados | [8, parte 5](specs/08-account-and-sync.md#antes-do-primeiro-convidado) | Depois da 13 e da conferência jurídica |
-| 35 | Sincronizar metas, e depois cartões e revisões | [8, partes 6 e 7](specs/08-account-and-sync.md) | Depois da 13 |
-| 36 | Domínio próprio e app no CloudFront | Sem especificação | Quando virar produto (decisão 65) |
-| 37 | Criar cartões de um texto com IA | Sem especificação | Depois da 35 (decisão 75) |
-| 38 | Perguntar à IA sobre um cartão | Sem especificação | Só se a 37 for usada |
-| 39 | Gráfico do que a pessoa ainda lembra | Sem especificação | Depois da 35. Usa o histórico da 24 |
-| 40 | Ler a agenda ao planejar o dia | Sem especificação | Ideia. Precisa de permissão no Google ou no Outlook |
-| 41 | Conteúdo de estudo também em inglês | Sem especificação | Ideia. Por enquanto, as questões ficam só em português (decisão 69) |
+| No. | Delivery | Spec | Status |
+| --- | -------- | ---- | ------ |
+| 29 | The same app in `trilhei-web` | [12, part 1](specs/12-trilhei-web.md) | In progress |
+| 30 | TypeScript and English names in all the code, from the base to the screen | [12, part 2](specs/12-trilhei-web.md#typescript-order) | After 29 (decision 62) |
+| 11 | Server base, in `trilhei-api` | [13, in Portuguese](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) | Approved. Starts after the formats are in TypeScript |
+| 33 | English and Portuguese on the screen | [12, part 3](specs/12-trilhei-web.md#two-languages) | After 30 (decision 69) |
+| 31 | Name, free address and moving the data | [12, part 4](specs/12-trilhei-web.md) | After 33 |
+| 12 | Sign in by invitation | [8, part 3](specs/08-account-and-sync.md) | After 11 and 31 (decision 65) |
+| 13 | Sync tasks and focuses, with a daily backup | [8, part 4](specs/08-account-and-sync.md) | After 12 |
+| 34 | Open to guests | [8, part 5](specs/08-account-and-sync.md#before-the-first-guest) | After 13 and the legal check |
+| 35 | Sync goals, then cards and reviews | [8, parts 6 and 7](specs/08-account-and-sync.md) | After 13 |
+| 32 | Close the previous repository | [12, part 5](specs/12-trilhei-web.md) | After the time side by side (decision 64) |
+| 21 | Server on AWS | No spec | After 30 days of sync with no problem (decision 71) |
+| 36 | Own domain and app on CloudFront | No spec | When it becomes a product (decision 65) |
+| 37 | Create cards from a text with AI | No spec | After 35 (decision 75) |
+| 38 | Ask the AI about a card | No spec | Only if 37 is used |
+| 39 | Chart of what the person still remembers | No spec | After 35. Uses the answer history |
+| 19 | Rain and sea sounds | [5, part 3](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md) | Only if the noises are used |
+| 20 | Instrumental music | [5, part 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md) | Only if the noises are used |
+| 22 | Goal alert with the app closed | [9, part 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) | Waiting for approval and a change in the constitution |
+| 40 | Read the calendar when planning the day | No spec | Idea. Needs permission in Google or Outlook |
+| 41 | Study content in English too | No spec | Idea. For now, questions are only in Portuguese (decision 69) |
 
-## O que decide se uma ideia entra
+**Still to test from what is live:** the focus sound with the phone screen off.
 
-1. Qual problema ela resolve, em uma frase?
-2. Ela ajuda a escolher, a focar ou a aprender?
-3. O que já existe não resolve?
-4. O problema aparece na rotina, e não só uma vez?
-5. Cabe sem encher a tela?
-6. A pessoa termina e volta para a atividade, sem nada que a segure no app?
-7. Funciona sem enviar dado para fora do aparelho?
+**Order of what comes next:** 29, 30 up to the formats, 11, the rest of 30, 33, 31, 12, 13, 34 and 35.
 
-**Ordem do que vem agora:** 29, 30 até os formatos, 11, o resto da 30, 33, 31, 12, 13, 34 e 35.
+## What decides if an idea gets in
 
-As perguntas 5 e 6 seguem a seção ["Simples na tela"](constitution.md#simples-na-tela) da constituição.
+1. What problem does it solve, in one sentence?
+2. Does it help choose, focus or learn?
+3. Does nothing we already have solve it?
+4. Does the problem show up in the routine, and not just once?
+5. Does it fit without crowding the screen?
+6. Does the person finish and go back to the activity, with nothing holding them in the app?
+7. Does it work without sending data off the device?
 
-Um problema que não cabe em uma frase, ou uma resposta "não", deixa a ideia de fora ou pede uma decisão nova em [`decisions.md`](decisions.md).
+Questions 5 and 6 follow ["Simple on screen"](constitution.md#simple-on-screen).
+
+A problem that does not fit in one sentence, or a "no", keeps the idea out or asks for a new decision in [`decisions.md`](decisions.md).

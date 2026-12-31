@@ -9,7 +9,7 @@ import {
   salvarNoNavegador,
 } from './helpers'
 
-// Os testes seguem as histórias de docs/specs/07-review-cards.md. O número é o do critério de aceite
+// Os testes seguem as histórias de spec 7 (link em docs/specs/README.md). O número é o do critério de aceite
 const TERCA = new Date(2026, 11, 29, 9, 0)
 const HOJE = '2026-12-29'
 const AMANHA = '2026-12-30'

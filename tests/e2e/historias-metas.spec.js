@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { cartao, comTarefas, exportarCopia, importarCopia, lerDoNavegador, tarefasSalvas } from './helpers'
 
-// Os testes seguem as histórias de docs/specs/09-goals.md. O número é o do critério de aceite
+// Os testes seguem as histórias de spec 9 (link em docs/specs/README.md). O número é o do critério de aceite
 const TERCA = new Date(2026, 11, 29, 9, 0)
 const QUINTA = new Date(2026, 11, 31, 9, 0)
 const DIA = 24 * 60 * 60_000

@@ -1,388 +1,390 @@
-# Trilhei Web: o app no repositório novo
+# Trilhei Web: the app in the new repository
 
-**Situação:** aprovada, ainda não construída
-**Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos o nome (decisão 57), os repositórios (58), o TypeScript (62), a verificação automática (63) e a convivência com o app atual (64). As respostas de 30/12/2026 estão nas decisões 65 a 75. As regras de trabalho e de código estão na [especificação 14](14-engineering-rules.md)
+**Status:** part 1 in progress
+**Approval:** Dec 30, 2026 (decision 76). The name (decision 57), the repositories (58), TypeScript (62), the automatic checks (63) and running next to the previous app (64) had already been chosen. The other answers are in decisions 65 to 75. Work and code rules are in [spec 14](14-engineering-rules.md)
 
-## Problema
+## Problem
 
-O app cresceu em um repositório de curso, com nome e endereço provisórios. Trocar tudo no lugar, com dados em uso, deixaria a pessoa sem uma versão boa para voltar se algo desse errado.
+The app grew in a course repository, with a temporary name and address. Changing everything in place, with data in use, would leave the person without a good version to go back to if something went wrong.
 
-**Menor versão que resolve:** um repositório novo com o mesmo app, construído em passos, enquanto o atual continua no ar.
+**Smallest version that solves it:** a new repository with the same app, built in steps, while the previous one stays live.
 
-## Objetivos
+## Goals
 
-- Ter o app em `trilhei-web`, com nome, histórico, verificação e documentos próprios
-- Conferir o app novo contra o atual antes de confiar dados a ele
-- Levar os dados uma vez só, sem perder nenhum
-- Ter TypeScript nas regras e nos formatos antes de o servidor existir
-- Usar os mesmos nomes em inglês no código, nos dados e no servidor
-- Atender quem lê inglês e quem lê português
+- Have the app in `trilhei-web`, with its own name, history, checks and documents
+- Check the new app against the previous one before trusting it with data
+- Move the data only once, without losing any
+- Have TypeScript in the rules and formats before the server exists
+- Use the same English names in the code, the data and the server
+- Serve people who read English and people who read Portuguese
 
-## Fora do escopo
+## Out of scope
 
-| Item | Por que ficou de fora |
-| ---- | --------------------- |
-| Outra função nova ou mudança de visual | Fora o idioma e a forma de atualizar, qualquer diferença entre os dois apps é um erro |
-| Traduzir o conteúdo de estudo | São 665 cartões, e entender a pergunta importa mais que praticar o idioma. Só a interface muda. Questões em inglês podem vir depois, com especificação própria |
-| Domínio próprio | Vem quando o Trilhei virar produto (decisão 71) |
-| Conta e sincronização | Ficam na [especificação 8](08-account-and-sync.md) |
-| Servidor | Fica na [especificação 13](13-trilhei-api.md) |
-| CloudFront e S3 | O app fica na Vercel até ter domínio próprio (decisão 71) |
+| Item | Why it stays out |
+| ---- | ---------------- |
+| Any other new feature or visual change | Apart from the language and the way of updating, any difference between the two apps is an error |
+| Translating study content | There are 665 cards, and understanding the question matters more than practicing the language. Only the interface changes. Questions in English can come later, with their own spec |
+| Own domain | It comes when Trilhei becomes a product (decision 71) |
+| Account and sync | They are in [spec 8](08-account-and-sync.md) |
+| Server | It is in [spec 13](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/13-trilhei-api.md) |
+| CloudFront and S3 | The app stays on Vercel until it has its own domain (decision 71) |
 
-## O que acontece com o repositório atual
+## What happens to the previous repository
 
-Nada se perde. Ele muda de papel em três momentos (decisão 64):
+Nothing is lost. It changes role in three moments (decision 64):
 
-| Momento | `curso_react_yt` e o endereço atual | `trilhei-web` |
-| ------- | ----------------------------------- | ------------- |
-| Construção (partes 1 a 3) | No ar, com os dados da pessoa. É a versão em uso | Em um endereço de teste, só com dados de exemplo |
-| Troca (parte 4) | No ar, com os dados do dia da troca | No endereço gratuito, com os dados levados por Export e Import |
-| Depois (parte 5) | Arquivado: dá para ler, e nada muda | A única versão que evolui |
+| Moment | `curso_react_yt` and its address | `trilhei-web` |
+| ------ | -------------------------------- | ------------- |
+| Building (parts 1 to 3) | Live, with the person's data. It is the version in use | At a test address, only with sample data |
+| Switch (part 4) | Live, with the data from the day of the switch | At the free address, with the data moved by Export and Import |
+| After (part 5) | Archived: it can be read, and nothing changes | The only version that evolves |
 
-**Durante a construção, o app atual só recebe correção** de erro que perde dado ou impede o uso, e a mesma correção entra no novo. Uma função feita nos dois lugares custaria o dobro e atrapalharia a comparação.
+**While building, the previous app only receives fixes** for errors that lose data or prevent its use, and the same fix goes into the new one. A feature made in both places would cost twice and get in the way of the comparison.
 
-**A troca tem só um sentido.** O Trilhei abre os arquivos do app atual, e o app atual não abre os do Trilhei, porque os nomes gravados passam para inglês (decisão 70).
+**The switch goes one way only.** Trilhei opens files from the previous app, and the previous app does not open files from Trilhei, because the saved names become English (decision 70).
 
-## Princípios que mudam
+## Principles that change
 
-A [constituição](../constitution.md) só muda com aprovação. Aceitar esta especificação aceita estes textos, que valem no `trilhei-web`:
+The [constitution](../constitution.md) only changes with approval. These texts were accepted and enter it with the delivery of each one (decision 76):
 
-| Princípio | Hoje | Proposta |
-| --------- | ---- | -------- |
-| 4. A pessoa decide | O app só troca de versão com o aceite dela | O app não conclui nem apaga tarefa por conta própria. A versão nova entra sozinha na abertura seguinte, nunca com o app em uso |
-| 8. Dois idiomas | O app fala inglês. Conversa, documentos e commits são em português | O app fala inglês e português, e a pessoa escolhe. Código, documentos, commits e nomes de branch são em inglês. A conversa, a descrição do PR e o resumo de cada aprovação são em português |
-
-## Quem participa
-
-| Quem | O que faz |
-| ---- | --------- |
-| Pessoa que usa | Trabalha no app atual durante a construção e faz a passagem dos dados |
-| Pessoa responsável | Aprova cada parte, cria a organização, testa em um celular Android e pede cada merge |
-| Agente | Escreve testes, código e documentos dentro do plano aprovado |
-
-## Casos de uso
-
-### UC-01: Conferir o app novo contra o atual
-
-- **Quem:** pessoa responsável
-- **Começa quando:** uma parte termina e está no endereço de teste
-- **Caminho principal:** 1. Exporta um arquivo do app atual. 2. Importa no endereço de teste, em uma janela anônima. 3. Passa pelas telas nos dois, lado a lado. 4. Exporta do novo e compara com o primeiro arquivo, já convertido para o formato novo
-- **Se der errado:** uma diferença vira um erro registrado com o passo e o que se esperava, e a parte não é aceita
-- **Termina quando:** os dados são iguais e nenhuma diferença ficou aberta
-
-### UC-02: Passar os dados para o Trilhei
-
-- **Quem:** pessoa que usa, uma vez em cada aparelho
-- **Começa quando:** a parte 4 está no ar
-- **Caminho principal:** 1. Termina o foco em andamento. 2. Exporta do app atual. 3. Abre o Trilhei e importa. 4. Confere a prévia com as quantidades. 5. Confirma com "Replace", porque o app está vazio. 6. Instala o novo
-- **Se o arquivo não for aceito:** nada muda no app novo, a mensagem diz o motivo, e o atual continua em uso
-- **Se já houver dados no novo:** a pessoa escolhe entre "Merge" e "Replace", como hoje
-- **Termina quando:** as quantidades batem e o app novo está instalado
-
-### UC-03: Voltar para a versão anterior
-
-- **Quem:** pessoa responsável
-- **Começa quando:** uma versão nova do Trilhei tem um problema grave
-- **Caminho principal:** 1. Volta a publicação anterior na hospedagem. 2. Quem abre o app recebe a versão anterior, com os dados do aparelho. 3. A correção entra como uma versão nova
-- **Se a versão com problema mudou o formato gravado:** a anterior precisa ler o formato novo. Por isso uma mudança de formato são duas publicações: a primeira aprende a ler, e a segunda passa a gravar
-- **Termina quando:** o app abre com todos os dados, e o erro tem um teste
-
-### UC-04: Corrigir um erro grave durante a construção
-
-- **Quem:** agente, a pedido da pessoa responsável
-- **Começa quando:** um erro perde dado ou impede o uso do app atual
-- **Caminho principal:** 1. Escreve no app atual um teste que reproduz o erro. 2. Corrige e publica. 3. Leva o mesmo teste e a mesma correção para o `trilhei-web`, com o link do primeiro PR
-- **Se o erro não existe no novo:** só o teste é levado
-- **Termina quando:** o teste passa nos dois
-
-### UC-05: Converter uma etapa para TypeScript
-
-- **Quem:** agente
-- **Começa quando:** a etapa anterior está na `main`
-- **Caminho principal:** 1. Confirma que todos os testes passam. 2. Troca a extensão, escreve os tipos e passa os nomes para inglês, em commits separados. 3. Roda tipos, testes e build. 4. Abre o PR com o tamanho do pacote antes e depois
-- **Se um teste quebra:** no teste só mudam nomes, imports e campos gravados. O caso e o resultado esperado continuam iguais, e um resultado diferente é erro da conversão
-- **Se aparece um erro antigo:** ele é anotado e vira um PR separado
-- **Termina quando:** nenhum arquivo da etapa está em JavaScript, e a quantidade de testes não diminuiu
-
-### UC-06: Trocar o idioma
-
-- **Quem:** pessoa que usa
-- **Começa quando:** o app abriu em um idioma que ela não quer
-- **Caminho principal:** 1. Abre a engrenagem. 2. Escolhe "English" ou "Português", cada um escrito no próprio idioma. 3. A tela muda na hora
-- **Se há um foco rodando:** ele continua, sem perder tempo
-- **Termina quando:** a escolha vale também na próxima abertura daquele aparelho
-
-## Entregas
-
-| Parte | O que entra | Dados reais? |
-| ----- | ----------- | ------------ |
-| 1 | Repositório na organização, com o código atual, a verificação, a `main` protegida e um endereço de teste | Não |
-| 2 | TypeScript e nomes em inglês em todo o código e nos dados, da base para a tela | Não |
-| 3 | Inglês e português na tela | Não |
-| 4 | Nome, endereço gratuito, atualização automática e a passagem dos dados | Sim |
-| 5 | Encerramento do repositório atual | Sim, no app novo |
-
-### Ordem do TypeScript
-
-No fim, o código inteiro está em TypeScript: o app, os testes e a configuração. A conversão vai da base para a tela, e cada etapa usa só tipos que já existem.
-
-| Etapa | O que é convertido | Tamanho em `src/` | Por que nesta posição |
-| ----- | ------------------ | ----------------- | --------------------- |
-| 1. Base | Configuração do TypeScript, `src/lib/` e `src/hooks/` | 4 arquivos, 116 linhas | Não dependem de nada. Servem para acertar a verificação |
-| 2. Formatos e regras | Os arquivos sem React de `tasks`, `metas`, `pomodoro` e `focos`, com `cards/revisao.js`, que `tasks` usa. Depois, os de `cards`, `backup`, `sons`, `tema` e `pwa` | 43 arquivos, 2.646 linhas | Definem os dados que todo o resto usa e que o servidor vai receber |
-| 3. Estado | Os providers, os contextos e os hooks de cada área | 16 arquivos, 750 linhas | Ligam as regras à tela |
-| 4. Componentes | `src/components/` | 63 arquivos, 3.684 linhas | Recebem os tipos prontos das etapas anteriores |
-| 5. Páginas e rotas | `src/pages/`, `router`, `AppProviders` e `main` | 13 arquivos, 1.059 linhas | Juntam tudo |
-| 6. Testes e ferramentas | `tests/`, `pwa/plugin.js` e as configurações do Vite, do Playwright e do Tailwind | 117 arquivos de teste | Até aqui eles só trocam nomes, imports e campos, e por isso mostram se o comportamento mudou |
-| 7. Camadas | Os 15 imports que furam as camadas: 13 em telas, que passam a usar um hook, e 2 em regras, que ficam sem o armazenamento | 11 arquivos | Precisa dos tipos prontos, para a mudança ser segura |
-
-- **Por camada:** `tasks` e `metas` usam as regras uma da outra, então converter uma pasta inteira por vez deixaria tipos faltando. Pelas camadas, só `DesfazerProvider` usa algo de uma etapa posterior.
-- **Tamanho do PR:** cada etapa tem um ou mais PRs. A 2 é dividida nos dois grupos da tabela, e a 4 e a 6, por área.
-- **Só tipos e nomes, nas etapas 1 a 6:** o PR não muda regra nem visual. O commit dos tipos vem antes do commit dos nomes, para cada um ser revisado sozinho. Um erro achado no caminho vira um PR separado, com teste.
-- **Durante a passagem:** JavaScript e TypeScript convivem, e os dois passam pelos mesmos testes.
-- **O que continua em JavaScript:** `public/tema.js` e `pwa/sw.js`, que chegam ao navegador sem compilação, e `postcss.config.js`, que pediria mais uma biblioteca.
-
-### Nomes e formato em inglês
-
-- **De onde vêm:** do [glossário](14-engineering-rules.md#glossário). `meta` vira `goal` no código, no aparelho, no arquivo e no servidor
-- **Arquivo do Trilhei:** identificador `trilhei` e `version: 2`. O antigo, `gerenciador-de-tarefas` com `versao: 1`, abre para sempre
-- **Um conversor só:** ele recebe o arquivo antigo e devolve o novo, e fica em `backup`. O resto do código não conhece os nomes antigos
-- **Como é provado:** antes da etapa 2, o app atual gera arquivos de exemplo com todos os tipos de dado. Eles ficam em `tests/fixtures/` e nunca são editados
-- **Cartões da pessoa:** o arquivo de cartões passa a usar nomes em inglês, e os dois formatos aceitos hoje continuam aceitos
-- **Ids que já existem não mudam:** nem os de tarefa, nem os de cartão, assunto e trilha. Mudar um deles separaria o cartão do progresso
-
-### Dois idiomas
-
-- **Como o app escolhe:** português se o idioma do aparelho começa com `pt`, e inglês nos outros casos. A escolha no menu vale mais que o aparelho
-- **Onde ficam os textos:** um arquivo por idioma, com as mesmas chaves e tipos. Uma tradução que falta quebra a verificação de tipos
-- **Sem biblioteca nova:** o navegador já formata data e plural com `Intl`
-- **O que muda junto:** botões, avisos, mensagens de erro, textos para leitor de tela, títulos das trilhas do app, datas e o idioma da página
-- **O que não muda:** o conteúdo de estudo fica em português nos dois idiomas da interface. Isso inclui perguntas, alternativas, frases do verdadeiro ou falso, flashcards, motivos das respostas e explicações de assuntos e temas. O que a pessoa escreveu também fica como está
-- **Nomes em inglês no código não traduzem conteúdo:** muda o nome do campo, como `pergunta` para `question`, e nunca o texto dentro dele
-
-## Arquitetura do app
-
-Cada camada importa só as de baixo. Uma regra não sabe que existe React, e uma tela não sabe onde o dado é guardado.
-
-| Camada | Onde | Pode importar | Não pode |
-| ------ | ---- | ------------- | -------- |
-| Página | `src/pages/`, `router` | Componentes, estado e regras | Armazenamento |
-| Componente | `src/components/` | Outros componentes, estado e regras | Armazenamento e página |
-| Estado | Providers, contextos e hooks de cada área | Regras, armazenamento e base | Página. Componente, só o `DesfazerProvider` |
-| Armazenamento e navegador | `storage` de cada área, e os arquivos que falam com o navegador: `alertas.js`, `tocador.js` e `aviso.js` | Regras e base | React |
-| Regra | Os outros arquivos de cada área | Outras regras e base | React, armazenamento, navegador e rede. A hora chega por parâmetro |
-| Base | `src/lib/`, `src/hooks/` | Só a própria base | Qualquer área |
-
-- **Conferido por teste:** um teste lê os imports e recusa os proibidos. Ele começa com a lista dos 15 casos atuais, que só pode diminuir e termina vazia na etapa 7
-- **Áreas:** `tasks`, `goals`, `focuses`, `pomodoro`, `cards`, `sounds`, `theme`, `backup` e `language`. Uma área nova pede decisão registrada
-- **Sem preparar o que não existe:** nenhuma camada de rede entra antes da [especificação 8](08-account-and-sync.md)
-- **Chaves do aparelho:** em inglês, com o formato novo. O endereço é novo, então não há chave antiga para converter. Depois da parte 4, mudar uma delas pede especificação
-
-## Requisitos de qualidade
-
-| Qualidade | Limite | Como conferir |
+| Principle | Before | Accepted text |
 | --------- | ------ | ------------- |
-| Peso | Pacote principal de até 180 KB comprimidos. Hoje são 174,81 KB. Só o idioma em uso é carregado, e o outro fica guardado para uso sem internet | Build na verificação |
-| Idioma | As duas versões cabem na tela a partir de 320 px | Testes de navegador nos dois idiomas |
-| Uso sem internet | O app abre e grava depois da primeira visita | Teste de navegador |
-| Acessibilidade | Contraste de 4,5 para 1, botão de 40 px, tudo pelo teclado e a partir de 320 px | `visual.spec.js` e teste por papel e nome |
-| Privacidade | Nenhuma requisição para outro endereço | Teste de navegador e CSP |
-| Segurança | Os mesmos cabeçalhos de hoje, ou mais fechados | Teste do `vercel.json` |
-| Navegadores | Chrome, Edge e Safari, na versão atual e na anterior, em computador e celular | Playwright nos três, e um Android de verdade antes da parte 4. Não há iPhone para testar: o primeiro convidado com um confere a instalação e o uso sem internet, e até lá isso é dito como não testado |
+| 4. The person decides | The app only changes version when they accept | The app never completes or deletes a task by itself. A new version enters by itself at the next opening, never while the app is in use |
+| 8. Two languages | The app speaks English. Conversation, documents and commits are in Portuguese | The app speaks English and Portuguese, and the person chooses. Code, documents, commits and branch names are in English. Conversation, PR descriptions and the summary for each approval are in Portuguese |
 
-## Premissas e dúvidas
+The part of principle 8 about code and documents already applies. The part about the screen enters with part 3.
 
-| Premissa / decisão | Escolha | Razão | Confirmado? |
-| ------------------ | ------- | ----- | ----------- |
-| Repositório atual | Fica no ar durante a construção | Serve de cópia de segurança e de comparação | s |
-| Dono dos repositórios | Uma organização, com os dois públicos | Decisão 58 | s |
-| TypeScript | Estrito, em todo o código e em etapas, começando pela base | Decisão 62 | s |
-| Ponto de partida | O código atual, com o histórico de commits | Traz os 993 testes e os 187 de navegador, que mostram se algo mudou | s |
-| Autoria no histórico novo | Só o e-mail privado do GitHub | O repositório nasce público | s |
-| Funções novas durante a construção | Esperam a parte 4, fora os dois idiomas e a atualização automática | Mantém os dois apps comparáveis | s |
-| Ordem | TypeScript, depois a tradução, depois a troca de endereço | Um erro da conversão aparece sem afetar os dados em uso, e os textos saem das telas já com tipos | s |
-| Endereço | Gratuito, na Vercel. O domínio próprio, `trilhei.app.br`, só quando virar produto | Decisão 71. Um `vercel.app` [não vai para o CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html), então o app muda de endereço mais uma vez. Até lá os dados já sincronizam | s |
-| Nomes no código e no formato gravado | Inglês, trocados junto com o TypeScript | Decisão 70 | s |
-| Arquivo do app antigo | Aceito para sempre | Decisão 70 | s |
-| Idiomas | Inglês e português, pelo aparelho e com troca no menu | Decisão 69 | s |
-| Atualização | A versão nova entra na abertura seguinte | Decisão 72 | s |
-| Nome do endereço gratuito | `trilhei.vercel.app` | Não respondia em 30/12/2026, e só fica garantido ao criar o projeto. Se não estiver livre, a pessoa escolhe outro | s |
-| Tempo de convivência depois da troca | 30 dias de uso sem problema | Cobre um ciclo de metas e de revisões longas | s |
-| Repositório atual depois de arquivado | Público ou privado, decidido na parte 5 | Só faz diferença quando ele deixar de ser usado | s |
-| Ícone e cores | Os de hoje, com o nome novo | O pedido foi trocar o nome | s |
-| Nome curto no celular | "Trilhei" | Cabe embaixo do ícone | s |
-| Nome do arquivo exportado | `trilhei-AAAA-MM-DD.json` | Separa os arquivos dos dois apps | s |
-| Ferramenta de formatação | Escolhida no começo da parte 2 | Entra no mesmo PR da configuração, para o código mudar de forma uma vez só | s |
+## Who takes part
 
-Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
+| Who | What they do |
+| --- | ------------ |
+| Person who uses it | Works in the previous app while the new one is built, and then moves the data |
+| Person responsible | Approves each part, creates the organization, tests on an Android phone and asks for each merge |
+| Agent | Writes tests, code and documents inside the approved plan |
 
-## Histórias de usuário
+## Use cases
 
-### P1: O mesmo app, em um repositório novo
+### UC-01: Check the new app against the previous one
 
-**História**: Como pessoa responsável pelo projeto, quero o app em um repositório próprio e protegido para evoluir sem arriscar a versão em uso.
+- **Who:** person responsible
+- **Starts when:** a part ends and is at the test address
+- **Main path:** 1. Exports a file from the previous app. 2. Imports it at the test address, in a private window. 3. Goes through the screens in both, side by side. 4. Exports from the new one and compares it with the first file, already converted to the new format
+- **If something goes wrong:** a difference becomes a recorded error with the step and what was expected, and the part is not accepted
+- **Ends when:** the data is the same and no difference is open
 
-**Critérios de aceite**:
+### UC-02: Move the data to Trilhei
 
-1. O sistema DEVE ter em `trilhei-web` o mesmo código e os mesmos testes do repositório atual, com todos passando
-2. O sistema DEVE mostrar no histórico só autoria com o e-mail privado do GitHub
-3. QUANDO um PR é aberto o sistema DEVE rodar lint, testes, build e navegador
-4. SE um dos jobs falha o sistema DEVE impedir o merge na `main`
-5. O sistema DEVE recusar push direto e push forçado na `main`
-6. SE um segredo aparece em um commit o sistema DEVE recusar o push
-7. ENQUANTO o endereço é de teste o sistema DEVE pedir aos buscadores que não o listem
+- **Who:** person who uses it, once on each device
+- **Starts when:** part 4 is live
+- **Main path:** 1. Finishes the running focus. 2. Exports from the previous app. 3. Opens Trilhei and imports. 4. Checks the preview with the amounts. 5. Confirms with "Replace", because the app is empty. 6. Installs the new one
+- **If the file is not accepted:** nothing changes in the new app, the message says why, and the previous one stays in use
+- **If the new one already has data:** the person chooses between "Merge" and "Replace", as today
+- **Ends when:** the amounts match and the new app is installed
 
-**Teste independente**: um PR com um teste quebrado de propósito não pode ser mesclado, e o app atual continua abrindo com os dados.
+### UC-03: Go back to the previous version
 
-### P1: Tipos nas regras e nos dados
+- **Who:** person responsible
+- **Starts when:** a new version of Trilhei has a serious problem
+- **Main path:** 1. Goes back to the previous deployment in the hosting. 2. Whoever opens the app gets the previous version, with the data on the device. 3. The fix enters as a new version
+- **If the version with the problem changed the saved format:** the previous one has to be able to read the new format. So a format change takes two releases: the first learns to read it, and the second starts to write it
+- **Ends when:** the app opens with all the data, and the error has a test
 
-**História**: Como pessoa que mantém o app, quero que um formato errado apareça no editor para não descobrir o erro com os dados da pessoa.
+### UC-04: Fix a serious error while building
 
-**Critérios de aceite**:
+- **Who:** agent, at the request of the person responsible
+- **Starts when:** an error loses data or prevents the use of the previous app
+- **Main path:** 1. Writes in the previous app a test that reproduces the error. 2. Fixes and releases. 3. Takes the same test and the same fix to `trilhei-web`, with the link of the first PR
+- **If the error does not exist in the new one:** only the test is taken
+- **Ends when:** the test passes in both
 
-1. QUANDO um PR é aberto o sistema DEVE conferir os tipos com `tsc --noEmit`
-2. O sistema DEVE usar o modo estrito, e cada `any` DEVE ter o motivo escrito ao lado
-3. QUANDO um dado é lido do aparelho ou de um arquivo o sistema DEVE continuar passando pelas funções `normalizar`
-4. QUANDO uma etapa é convertida o sistema DEVE passar nos mesmos casos de teste, com os mesmos resultados esperados
-5. O sistema DEVE manter o pacote principal com no máximo 180 KB comprimidos
-6. QUANDO a etapa 6 termina o sistema DEVE recusar arquivo JavaScript novo fora das três exceções da [ordem](#ordem-do-typescript)
-7. QUANDO um arquivo de exemplo do app antigo é convertido o sistema DEVE manter todos os itens, ids, datas e textos
-8. QUANDO a parte 2 termina o sistema DEVE ter nomes antigos só no conversor, nas mensagens e nos arquivos de exemplo
+### UC-05: Convert a stage to TypeScript
 
-**Teste independente**: trocar o tipo de um campo de tarefa em uma cópia faz a verificação falhar.
+- **Who:** agent
+- **Starts when:** the previous stage is in `main`
+- **Main path:** 1. Confirms that every test passes. 2. Changes the extension, writes the types and moves the names to English, in separate commits. 3. Runs types, tests and build. 4. Opens the PR with the bundle size before and after
+- **If a test breaks:** in the test, only names, imports and saved fields change. The case and the expected result stay the same, and a different result is a conversion error
+- **If an old error appears:** it is noted and becomes a separate PR
+- **Ends when:** no file of the stage is in JavaScript, and the number of tests did not go down
 
-### P1: Camadas limpas
+### UC-06: Change the language
 
-**História**: Como pessoa que mantém o app, quero que cada camada tenha um papel para mudar a origem dos dados sem mexer nas telas.
+- **Who:** person who uses it
+- **Starts when:** the app opened in a language they do not want
+- **Main path:** 1. Opens the gear menu. 2. Chooses "English" or "Português", each written in its own language. 3. The screen changes at once
+- **If a focus is running:** it continues, without losing time
+- **Ends when:** the choice also applies the next time the app opens on that device
 
-**Critérios de aceite**:
+## Deliveries
 
-1. SE um arquivo importa uma camada proibida o sistema DEVE falhar na verificação, com o nome dos dois arquivos
-2. O sistema DEVE aceitar só as exceções da lista, e um PR DEVE apenas diminuí-la
-3. QUANDO a etapa 7 termina o sistema DEVE ter a lista de exceções vazia, fora o `DesfazerProvider`
-4. QUANDO a etapa 7 termina o sistema DEVE passar nos mesmos testes de navegador
+| Part | What gets in | Real data? |
+| ---- | ------------ | ---------- |
+| 1 | Repository in the organization, with the current code, the checks, a protected `main` and a test address | No |
+| 2 | TypeScript and English names in all the code and data, from the base to the screen | No |
+| 3 | English and Portuguese on the screen | No |
+| 4 | Name, free address, automatic update and moving the data | Yes |
+| 5 | Closing the previous repository | Yes, in the new app |
 
-**Teste independente**: em uma cópia, importar `storage` em um componente faz a verificação falhar.
+### TypeScript order
 
-### P1: O app no meu idioma
+In the end, all the code is in TypeScript: the app, the tests and the configuration. The conversion goes from the base to the screen, and each stage only uses types that already exist.
 
-**História**: Como pessoa convidada, quero usar o app em português, enquanto outra pessoa o usa em inglês para praticar.
+| Stage | What is converted | Size in `src/` | Why in this position |
+| ----- | ----------------- | -------------- | -------------------- |
+| 1. Base | TypeScript configuration, `src/lib/` and `src/hooks/` | 4 files, 116 lines | They depend on nothing. They serve to set up the checks |
+| 2. Formats and rules | Files without React in `tasks`, `metas`, `pomodoro` and `focos`, with `cards/revisao.js`, which `tasks` uses. Then those in `cards`, `backup`, `sons`, `tema` and `pwa` | 43 files, 2,646 lines | They define the data everything else uses and the server will receive |
+| 3. State | Providers, contexts and hooks of each area | 16 files, 750 lines | They connect the rules to the screen |
+| 4. Components | `src/components/` | 63 files, 3,684 lines | They get the types from the previous stages |
+| 5. Pages and routes | `src/pages/`, `router`, `AppProviders` and `main` | 13 files, 1,059 lines | They put everything together |
+| 6. Tests and tools | `tests/`, `pwa/plugin.js` and the Vite, Playwright and Tailwind configurations | 117 test files | Until here they only change names, imports and fields, so they show if the behavior changed |
+| 7. Layers | The 15 imports that break the layers: 13 in screens, which start using a hook, and 2 in rules, which stop using storage | 11 files | It needs the types ready, for the change to be safe |
 
-**Critérios de aceite**:
+- **By layer:** `tasks` and `metas` use each other's rules, so converting a whole folder at a time would leave types missing. By layers, only `DesfazerProvider` uses something from a later stage.
+- **PR size:** each stage has one or more PRs. Stage 2 is split into the two groups of the table, and 4 and 6, by area.
+- **Only types and names, in stages 1 to 6:** the PR does not change a rule or the look. The commit of the types comes before the commit of the names, so each can be reviewed alone. An error found on the way becomes a separate PR, with a test.
+- **During the transition:** JavaScript and TypeScript live together, and both go through the same tests.
+- **What stays in JavaScript:** `public/tema.js` and `pwa/sw.js`, which reach the browser without compilation, and `postcss.config.js`, which would need one more library.
 
-1. QUANDO o app abre pela primeira vez em um aparelho em português o sistema DEVE mostrar os textos em português, e em inglês nos outros idiomas
-2. QUANDO a pessoa troca o idioma o sistema DEVE mudar a tela sem recarregar e guardar a escolha no aparelho
-3. SE falta uma tradução o sistema DEVE falhar na verificação, com o nome do texto
-4. QUANDO o idioma muda o sistema DEVE mudar também datas, plurais, textos para leitor de tela e o atributo `lang` da página
-5. QUANDO a interface está em inglês o sistema DEVE continuar mostrando em português todo o conteúdo de estudo, marcado com esse idioma para o leitor de tela
-6. O sistema DEVE manter os textos da pessoa como ela os escreveu
-7. QUANDO a pessoa troca o idioma sem internet o sistema DEVE funcionar
+### Names and format in English
 
-**Teste independente**: os testes de navegador das telas principais passam nos dois idiomas.
+- **Where they come from:** the [glossary](14-engineering-rules.md#glossary). `meta` becomes `goal` in the code, on the device, in the file and on the server
+- **Trilhei file:** identifier `trilhei` and `version: 2`. The old one, `gerenciador-de-tarefas` with `versao: 1`, opens forever
+- **A single converter:** it receives the old file and returns the new one, and lives in `backup`. The rest of the code does not know the old names
+- **How it is proved:** before stage 2, the previous app generates sample files with every kind of data. They live in `tests/fixtures/` and are never edited
+- **The person's cards:** the card file starts using English names, and the two formats accepted today are still accepted
+- **Existing ids do not change:** not those of tasks, nor those of cards, subjects and paths. Changing one would separate the card from its progress
 
-### P1: Versão nova sem interromper
+### Two languages
 
-**História**: Como pessoa que usa o app todo dia, quero a versão nova sem precisar aceitar nem perder o que estou fazendo.
+- **How the app chooses:** Portuguese if the device language starts with `pt`, and English in the other cases. The choice in the menu wins over the device
+- **Where the texts live:** one file per language, with the same keys and types. A missing translation breaks the type check
+- **No new library:** the browser already formats dates and plurals with `Intl`
+- **What changes together:** buttons, alerts, error messages, screen reader texts, titles of the app's paths, dates and the page language
+- **What does not change:** study content stays in Portuguese in both interface languages. This includes questions, options, true or false sentences, flashcards, reasons for the answers and explanations of subjects and topics. What the person wrote also stays as it is
+- **English names in the code do not translate content:** the field name changes, like `pergunta` to `question`, and never the text inside it
 
-**Critérios de aceite**:
+## App architecture
 
-1. QUANDO há versão nova o sistema DEVE baixá-la sem mostrar aviso
-2. QUANDO a pessoa abre o app depois do download o sistema DEVE abrir a versão nova, com os mesmos dados
-3. ENQUANTO o app está aberto em alguma aba o sistema DEVE manter a versão em uso nela
-4. SE o download falha o sistema DEVE continuar na versão atual e tentar na abertura seguinte
+Each layer only imports the ones below. A rule does not know React exists, and a screen does not know where the data is stored.
 
-**Teste independente**: com um foco rodando, publicar uma versão nova não muda a tela. Depois de fechar e abrir, a versão é a nova.
+| Layer | Where | Can import | Cannot |
+| ----- | ----- | ---------- | ------ |
+| Page | `src/pages/`, `router` | Components, state and rules | Storage |
+| Component | `src/components/` | Other components, state and rules | Storage and page |
+| State | Providers, contexts and hooks of each area | Rules, storage and base | Page. Component, only `DesfazerProvider` |
+| Storage and browser | `storage` of each area, and the files that talk to the browser: `alertas.js`, `tocador.js` and `aviso.js` | Rules and base | React |
+| Rule | The other files of each area | Other rules and base | React, storage, browser and network. The time arrives as a parameter |
+| Base | `src/lib/`, `src/hooks/` | Only the base itself | Any area |
 
-### P1: Nome, endereço e dados
+- **Checked by a test:** a test reads the imports and refuses the forbidden ones. It starts with the list of the 15 current cases, which can only shrink and ends empty in stage 7
+- **Areas:** `tasks`, `goals`, `focuses`, `pomodoro`, `cards`, `sounds`, `theme`, `backup` and `language`. A new area needs a recorded decision
+- **Not preparing what does not exist:** no network layer gets in before [spec 8](08-account-and-sync.md)
+- **Device keys:** in English, with the new format. The address is new, so there is no old key to convert. After part 4, changing one of them needs a spec
 
-**História**: Como pessoa que usa o app todo dia, quero passar para o Trilhei e encontrar tudo lá.
+## Quality requirements
 
-**Critérios de aceite**:
+| Quality | Limit | How to check |
+| ------- | ----- | ------------ |
+| Size | Main bundle up to 180 KB compressed. It was 174.81 KB when this was written. Only the language in use is loaded, and the other is stored for offline use | Build in the checks |
+| Language | Both versions fit on the screen from 320 px | Browser tests in both languages |
+| Offline use | The app opens and saves after the first visit | Browser test |
+| Accessibility | Contrast of 4.5 to 1, 40 px buttons, everything by keyboard and from 320 px | `visual.spec.js` and tests by role and name |
+| Privacy | No request to another address | Browser test and CSP |
+| Security | The same headers as today, or stricter | `vercel.json` test |
+| Browsers | Chrome, Edge and Safari, in the current and previous versions, on desktop and phone | Playwright in all three, and a real Android before part 4. There is no iPhone to test: the first guest with one checks installation and offline use, and until then this is said to be untested |
 
-1. O sistema DEVE mostrar "Trilhei" no título, no app instalado e nas mensagens, sem "Task Manager" em nenhuma tela
-2. QUANDO um arquivo exportado pelo app atual é importado o sistema DEVE aceitá-lo, mesmo com o identificador antigo, `gerenciador-de-tarefas`
-3. QUANDO a importação termina o sistema DEVE ter as mesmas tarefas, focos, metas, cartões, revisões, respostas e preferências
-4. SE o arquivo é recusado o sistema DEVE manter o que havia antes e dizer o motivo
-5. O sistema DEVE manter o app atual no ar, sem mudança, até o fim da convivência
-6. QUANDO o Trilhei publica uma mudança de formato a versão anterior DEVE conseguir ler o que a nova grava
-7. QUANDO o app é aberto pela primeira vez no endereço novo, sem dados, o sistema DEVE mostrar como trazer os dados do app antigo
-8. SE falta espaço para uma parte do arquivo o sistema DEVE dizer o que entrou e o que ficou de fora, e aceitar o mesmo arquivo de novo
-9. QUANDO a pessoa importa ou começa a usar o app o sistema DEVE deixar de mostrar esse aviso
+## Assumptions and doubts
 
-**Teste independente**: exportar do app atual, importar no novo e exportar de novo gera o mesmo conteúdo do arquivo antigo convertido, fora a data da exportação.
+| Assumption / decision | Choice | Reason | Confirmed? |
+| --------------------- | ------ | ------ | ---------- |
+| Previous repository | Stays live while building | It serves as a backup and for comparison | y |
+| Owner of the repositories | An organization, with both public | Decision 58 | y |
+| TypeScript | Strict, in all the code and in stages, starting with the base | Decision 62 | y |
+| Starting point | The current code, with the commit history | It brings the 993 tests and the 187 browser ones, which show if something changed | y |
+| Authorship in the new history | Only the private GitHub e-mail | The repository is born public | y |
+| New features while building | They wait for part 4, except the two languages and the automatic update | It keeps both apps comparable | y |
+| Order | TypeScript, then translation, then the switch to the new address | A conversion error appears without affecting data in use, and texts leave the screens already typed | y |
+| Address | Free, on Vercel. The own domain, `trilhei.app.br`, only when it becomes a product | Decision 71. A `vercel.app` address [cannot move to CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html), so the app changes address one more time. By then the data already syncs | y |
+| Names in the code and in the saved format | English, changed together with TypeScript | Decision 70 | y |
+| Files from the old app | Accepted forever | Decision 70 | y |
+| Languages | English and Portuguese, from the device and with a switch in the menu | Decision 69 | y |
+| Update | A new version enters at the next opening | Decision 72 | y |
+| Name of the free address | `trilhei.vercel.app` | It did not answer on Dec 30, 2026, and is only guaranteed when the project is created. If it is taken, the person chooses another | y |
+| Time side by side after the switch | 30 days of use with no problem | It covers a cycle of goals and long reviews | y |
+| Previous repository after being archived | Public or private, decided in part 5 | It only matters when it is no longer used | y |
+| Icon and colors | The current ones, with the new name | The request was to change the name | y |
+| Short name on the phone | "Trilhei" | It fits under the icon | y |
+| Name of the exported file | `trilhei-YYYY-MM-DD.json` | It separates the files of the two apps | y |
+| Formatting tool | Chosen at the start of part 2 | It enters in the same PR as the configuration, so the code changes shape only once | y |
 
-### P2: Encerrar o repositório atual
+Everything in this table was accepted on Dec 30, 2026 (decision 76).
 
-**História**: Como pessoa responsável pelo projeto, quero uma versão só para manter, sem perder a história de como ela começou.
+## User stories
 
-**Critérios de aceite**:
+### P1: The same app, in a new repository
 
-1. QUANDO a convivência termina sem problema em aberto o sistema DEVE ter um aviso no README antigo com o link do novo
-2. O sistema DEVE deixar o repositório antigo arquivado, sem apagá-lo
-3. SE a pessoa abre o endereço antigo o sistema DEVE mostrar o app com os dados daquele endereço e o caminho para o novo
+**Story**: As the person responsible for the project, I want the app in its own protected repository, to evolve without risking the version in use.
 
-**Teste independente**: abrir o endereço antigo em um aparelho que não fez a passagem ainda permite exportar.
+**Acceptance criteria**:
 
-## Como os dois apps são comparados
+1. The system SHALL have in `trilhei-web` the same code and the same tests as the previous repository, all passing
+2. The system SHALL show in the history only authorship with the private GitHub e-mail
+3. WHEN a PR is opened, the system SHALL run lint, tests, build and browser
+4. IF one of the jobs fails, THEN the system SHALL block the merge into `main`
+5. The system SHALL refuse a direct push and a forced push to `main`
+6. IF a secret appears in a commit, THEN the system SHALL refuse the push
+7. WHILE the address is a test one, the system SHALL ask search engines not to list it
+8. WHILE the address is a test one, the system SHALL warn on every screen that the data there can be deleted
 
-| O que | Como |
-| ----- | ---- |
-| Comportamento | Os mesmos testes, unitários e de navegador, passam nos dois |
-| Dados | O mesmo arquivo é importado nos dois, e o antigo convertido é igual ao novo |
-| Tela | Conferência lado a lado, em tamanho de celular e de computador |
-| Peso | Tamanho do pacote principal, medido no build |
+**Independent test**: a PR with a test broken on purpose cannot be merged, and the previous app still opens with its data.
 
-## Casos de borda
+### P1: Types in the rules and data
 
-- O tema de cores, o idioma, o ruído escolhido e o timer em andamento [ficam fora da cópia](../architecture.md#dados-no-localstorage). A pessoa escolhe tema e ruído de novo e faz a passagem sem foco em andamento
-- SE a pessoa usa o app em dois aparelhos o sistema DEVE exigir a passagem em cada um, porque os dados ainda não sincronizam
-- SE o app fica aberto por dias o sistema DEVE continuar na versão em uso até ele ser fechado. Se o servidor não a aceitar mais, vale a regra de [versão antiga](08-account-and-sync.md#versão-antiga-do-app)
-- SE a pessoa continua usando o endereço antigo depois da passagem o sistema DEVE permitir importar de novo com "Merge"
-- O app instalado no celular aponta para o endereço antigo. A pessoa instala o novo e remove o antigo só depois de conferir os dados
-- SE o arquivo exportado passa de 5 MB o sistema DEVE recusá-lo com o motivo, como hoje, e a passagem DEVE ser resolvida antes da troca
-- SE a pessoa abre o endereço de teste o sistema DEVE avisar que os dados de lá podem ser apagados
+**Story**: As the person who maintains the app, I want a wrong format to show up in the editor, so I do not find the error with someone's data.
 
-## Varredura do que costuma ficar implícito
+**Acceptance criteria**:
 
-| Dimensão | Resposta |
-| -------- | -------- |
-| Validação da entrada | `normalizar` em toda leitura (WEB-02.3, WEB-03.2) |
-| Falha no meio | Arquivo recusado não muda nada (WEB-03.4), e falta de espaço diz o que entrou (WEB-03.8) |
-| Repetir a mesma ação | Importar o mesmo arquivo com "Merge" não repete nada, como hoje |
-| Acesso e limites | Não se aplica: não há conta nem servidor |
-| Duas abas | As travas de hoje continuam, com os mesmos testes |
-| Ciclo de vida dos dados | Os prazos de hoje continuam. O app antigo guarda os dados dele até a pessoa apagar |
-| Registros e medição | Não se aplica: o app não mede uso |
-| Serviço de fora | Só a hospedagem. Sem ela, o app instalado continua abrindo |
-| Mudança de estado | Os três momentos de cada repositório estão na tabela do começo |
-| Dados pessoais | Ficam no aparelho. O arquivo da passagem é da pessoa e não vai para o repositório |
+1. WHEN a PR is opened, the system SHALL check the types with `tsc --noEmit`
+2. The system SHALL use strict mode, and each `any` SHALL have the reason written next to it
+3. WHEN data is read from the device or a file, the system SHALL still go through the `normalizar` functions
+4. WHEN a stage is converted, the system SHALL pass the same test cases, with the same expected results
+5. The system SHALL keep the main bundle at 180 KB compressed or less
+6. WHEN stage 6 ends, the system SHALL refuse new JavaScript files outside the three exceptions of the [order](#typescript-order)
+7. WHEN a sample file from the old app is converted, the system SHALL keep every item, id, date and text
+8. WHEN part 2 ends, the system SHALL have old names only in the converter, the messages and the sample files
 
-## Riscos
+**Independent test**: changing the type of a task field in a copy makes the checks fail.
 
-| Risco | O que reduz |
-| ----- | ----------- |
-| Dado perdido na passagem | App antigo no ar, arquivo guardado e comparação dos dois |
-| Um problema grave depois da troca, sem volta para o app antigo | Volta à versão anterior na hospedagem, e formato novo sempre lido antes de ser gravado |
-| Nome e tipo trocados na mesma etapa escondem um erro | Commits separados, e testes com os mesmos resultados esperados |
-| Os dois apps se afastam | Sem função nova, e correção levada para os dois |
-| A conversão muda uma regra | Os casos de teste e os resultados esperados não mudam |
-| A construção não termina e os dois ficam pela metade | Cada etapa vai para a `main` pronta, e o app atual serve enquanto isso |
+### P1: Clean layers
 
-## Rastreio dos requisitos
+**Story**: As the person who maintains the app, I want each layer to have one role, to change where the data comes from without touching the screens.
 
-| Requisito | História | Parte | Situação |
-| --------- | -------- | ----- | -------- |
-| WEB-01 | P1: O mesmo app, em um repositório novo | 1 | Pendente |
-| WEB-02 | P1: Tipos nas regras e nos dados | 2 | Pendente |
-| WEB-03 | P1: Nome, endereço e dados | 4 | Pendente |
-| WEB-04 | P2: Encerrar o repositório atual | 5 | Pendente |
-| WEB-05 | P1: Camadas limpas | 2 | Pendente |
-| WEB-06 | P1: O app no meu idioma | 3 | Pendente |
-| WEB-07 | P1: Versão nova sem interromper | 4 | Pendente |
+**Acceptance criteria**:
 
-## Critérios de sucesso
+1. IF a file imports a forbidden layer, THEN the system SHALL fail in the checks, with the name of both files
+2. The system SHALL accept only the exceptions in the list, and a PR SHALL only shrink it
+3. WHEN stage 7 ends, the system SHALL have an empty exception list, apart from `DesfazerProvider`
+4. WHEN stage 7 ends, the system SHALL pass the same browser tests
 
-- Os dados depois da passagem são iguais aos de antes
-- 30 dias de uso no endereço novo sem perder dado
-- A lista de exceções das camadas vazia, fora o `DesfazerProvider`
-- Todo o código em TypeScript, fora as três exceções, sem teste apagado nem afrouxado
+**Independent test**: in a copy, importing `storage` in a component makes the checks fail.
+
+### P1: The app in my language
+
+**Story**: As a guest, I want to use the app in Portuguese, while someone else uses it in English to practice.
+
+**Acceptance criteria**:
+
+1. WHEN the app opens for the first time on a device in Portuguese, the system SHALL show the texts in Portuguese, and in English for other languages
+2. WHEN the person changes the language, the system SHALL change the screen without reloading and save the choice on the device
+3. IF a translation is missing, THEN the system SHALL fail in the checks, with the name of the text
+4. WHEN the language changes, the system SHALL also change dates, plurals, screen reader texts and the page's `lang` attribute
+5. WHEN the interface is in English, the system SHALL still show all study content in Portuguese, marked with that language for the screen reader
+6. The system SHALL keep the person's texts as they wrote them
+7. WHEN the person changes the language offline, the system SHALL show the screen in the chosen language
+
+**Independent test**: the browser tests of the main screens pass in both languages.
+
+### P1: A new version without interrupting
+
+**Story**: As a person who uses the app every day, I want the new version without having to accept it or lose what I am doing.
+
+**Acceptance criteria**:
+
+1. WHEN there is a new version, the system SHALL download it without showing a notice
+2. WHEN the person opens the app after the download, the system SHALL open the new version, with the same data
+3. WHILE the app is open in any tab, the system SHALL keep the version in use in it
+4. IF the download fails, THEN the system SHALL stay on the current version and try again at the next opening
+
+**Independent test**: with a focus running, releasing a new version does not change the screen. After closing and opening, the version is the new one.
+
+### P1: Name, address and data
+
+**Story**: As a person who uses the app every day, I want to move to Trilhei and find everything there.
+
+**Acceptance criteria**:
+
+1. The system SHALL show "Trilhei" in the title, in the installed app and in the messages, with no "Task Manager" on any screen
+2. WHEN a file exported by the previous app is imported, the system SHALL accept it, even with the old identifier, `gerenciador-de-tarefas`
+3. WHEN the import ends, the system SHALL have the same tasks, focuses, goals, cards, reviews, answers and preferences
+4. IF the file is refused, THEN the system SHALL keep what was there before and say why
+5. The system SHALL keep the previous app live, unchanged, until the end of the time side by side
+6. WHEN Trilhei releases a format change, the previous Trilhei version SHALL be able to read what the new one writes
+7. WHEN the app is opened for the first time at the new address, with no data, the system SHALL show how to bring the data from the old app
+8. IF there is no room for part of the file, THEN the system SHALL say what got in and what was left out, and accept the same file again
+9. WHEN the person imports or starts using the app, the system SHALL stop showing that notice
+
+**Independent test**: exporting from the previous app, importing in the new one and exporting again gives the same content as the converted old file, apart from the export date.
+
+### P2: Close the previous repository
+
+**Story**: As the person responsible for the project, I want a single version to maintain, without losing the story of how it began.
+
+**Acceptance criteria**:
+
+1. WHEN the time side by side ends with no open problem, the system SHALL have a notice in the old README with the link to the new one
+2. The system SHALL leave the old repository archived, without deleting it
+3. WHEN the person opens the old address, the system SHALL show the app with the data from that address and the way to the new one
+
+**Independent test**: opening the old address on a device that has not moved its data still allows exporting.
+
+## How the two apps are compared
+
+| What | How |
+| ---- | --- |
+| Behavior | The same tests, unit and browser, pass in both |
+| Data | The same file is imported in both, and the converted old one is equal to the new one |
+| Screen | Side by side, in phone and desktop sizes |
+| Size | Size of the main bundle, measured in the build |
+
+## Edge cases
+
+- The color theme, the language, the chosen noise and the running timer [are not in the backup](../architecture.md#data-in-localstorage). The person chooses theme and noise again and moves with no focus running
+- WHEN the person uses the app on two devices, the system SHALL require the move on each, because the data does not sync yet
+- IF the app stays open for days, THEN the system SHALL stay on the version in use until it is closed. If the server no longer accepts it, the rule for an [old version](08-account-and-sync.md#old-app-versions) applies
+- WHILE the person keeps using the old address after the move, the system SHALL allow importing again with "Merge"
+- The app installed on the phone points to the old address. The person installs the new one and only removes the old one after checking the data
+- IF the exported file is over 5 MB, THEN the system SHALL refuse it with the reason, as today, and this SHALL be solved before the switch
+
+## Sweep of what usually stays implicit
+
+| Dimension | Answer |
+| --------- | ------ |
+| Input validation | `normalizar` on every reading (WEB-02.3, WEB-03.2) |
+| Failure midway | A refused file changes nothing (WEB-03.4), and lack of space says what got in (WEB-03.8) |
+| Repeating the same action | Importing the same file with "Merge" repeats nothing, as today |
+| Access and limits | Does not apply: there is no account or server |
+| Two tabs | Today's locks stay, with the same tests |
+| Data life cycle | Today's periods stay. The old app keeps its data until the person deletes it |
+| Records and measurement | Does not apply: the app does not measure usage |
+| Outside service | Only the hosting. Without it, the installed app still opens |
+| State change | The three moments of each repository are in the table at the beginning |
+| Personal data | It stays on the device. The file used in the move belongs to the person and does not go to the repository |
+
+## Risks
+
+| Risk | What reduces it |
+| ---- | --------------- |
+| Data lost in the move | Old app live, file kept and both compared |
+| A serious problem after the switch, with no way back to the old app | Going back to the previous deployment, and a new format always read before it is written |
+| Name and type changed in the same stage hide an error | Separate commits, and tests with the same expected results |
+| The two apps drift apart | No new feature, and fixes taken to both |
+| The conversion changes a rule | The test cases and the expected results do not change |
+| The building does not end and both stay halfway | Each stage reaches `main` finished, and the previous app serves in the meantime |
+
+## Requirement tracking
+
+| Requirement | Story | Part | Status |
+| ----------- | ----- | ---- | ------ |
+| WEB-01 | P1: The same app, in a new repository | 1 | In progress |
+| WEB-02 | P1: Types in the rules and data | 2 | Pending |
+| WEB-03 | P1: Name, address and data | 4 | Pending |
+| WEB-04 | P2: Close the previous repository | 5 | Pending |
+| WEB-05 | P1: Clean layers | 2 | Pending |
+| WEB-06 | P1: The app in my language | 3 | Pending |
+| WEB-07 | P1: A new version without interrupting | 4 | Pending |
+
+## Success criteria
+
+- The data after the move is the same as before
+- 30 days of use at the new address without losing data
+- The layer exception list is empty, apart from `DesfazerProvider`
+- All the code in TypeScript, apart from the three exceptions, with no test deleted or loosened

@@ -1,65 +1,47 @@
-# Gerenciador de Tarefas
+# Trilhei
 
-App de tarefas que ajuda a decidir onde focar agora, a trabalhar em uma coisa por vez e a revisar os estudos. Feito em
-React 19 + Vite e publicado na Vercel. Não tem servidor: as tarefas ficam no navegador e nunca saem do
-aparelho. A interface é em inglês simples.
+A task app that helps you decide where to focus now, work on one thing at a time and review what you study. Built with React 19 and Vite, and deployed on Vercel. It has no server: tasks stay in the browser and never leave the device.
 
-## O que ele faz
+The name on the screen is still "Task Manager". It changes together with the final address ([spec 12](docs/specs/12-trilhei-web.md)).
 
-**Escolher o foco**
+## What it does
 
-- Separa a lista em "Today" e "Later". Arraste entre as duas ou use o botão da tarefa. Today mostra quanto do dia
-  já foi feito. O que ficou aberto continua lá no dia seguinte, com o selo "From yesterday".
-- Aceita prazo por data. O que vence no dia ou está atrasado entra em Today sozinho.
-- Conclui pelo círculo e abre os detalhes pelo título, onde também fica a exclusão.
-- Mostra a prioridade com um ponto colorido e o selo "Pending" nas tarefas abertas há 24h ou mais, fora de Today
-  e sem prazo.
-- Planeja o dia e reordena tarefas e etapas arrastando pela alça, com mouse, toque ou teclado.
+**Choose the focus**
 
-**Trabalhar em uma tarefa**
+- Splits the list into "Today" and "Later", and shows how much of the day is done. What was left open stays in Today the next day.
+- Accepts a due date. What is due that day or overdue goes to Today by itself.
+- Plans the day and reorders tasks and steps by dragging, with mouse, touch or keyboard.
 
-- Em `/task/:id` ficam título, descrição, etapas, prioridade, estimativa, prazo, repetição e o Pomodoro,
-  com focos de 5 a 30 minutos.
-- O painel "In progress" destaca a etapa atual na lista e permite concluí-la ali mesmo.
-- Toca um ruído de fundo durante o foco (Pink, White ou Brown), com volume, gerado no próprio aparelho.
-- O timer continua ao trocar de tela e ao recarregar. Só uma tarefa roda por vez, e um foco que termina com
-  o app fechado é contado ao reabrir.
-- No fim do foco e da pausa, toca três bipes, envia uma notificação do sistema e vibra no Android. A permissão
-  é pedida no primeiro Start, e tocar na notificação traz o app para a frente. Com a tela do celular
-  apagada, o navegador congela a página, e o aviso só chega quando você volta ao app.
+**Work on one task**
 
-**Manter a rotina**
+- Title, description, steps, priority, estimate, due date, repetition and a Pomodoro timer, with focuses from 5 to 30 minutes.
+- Background noise during the focus (Pink, White or Brown), generated on the device.
+- The timer keeps running when the screen changes or reloads. At the end, it beeps, sends a notification and vibrates on Android. With the phone screen off, the alert only arrives when you go back to the app.
 
-- A tarefa nova já vem com prazo hoje e repetição diária.
-- Repete tarefas todo dia, em dias úteis, toda semana ou todo mês: concluir uma cria a próxima.
-- Recolhe em "Completed" o que foi feito em dias anteriores, separado por dia.
-- O resumo da semana (`/resumo`) mostra o tempo de foco, o que foi concluído e os minutos por dia.
+**Keep the routine**
 
-**Lembrar do que estudou**
+- Repeats tasks every day, on weekdays, every week or every month.
+- Goals with steps and a daily pace, in `/goals`. The step of the day appears in Today.
+- The weekly summary (`/resumo`) shows focus time and what was completed.
 
-- Em `/review` há um catálogo com 665 cartões prontos de redes, Docker, Git, engenharia de software, estruturas de dados, lógica e matemática, sistemas operacionais, nuvem, banco de dados, segurança, linguagens e desenvolvimento full stack, em três níveis. Em "For you",
-  o app escolhe o nível pelas respostas anteriores.
-- Responde como flashcard, múltipla escolha ou verdadeiro ou falso, com tempo opcional e o motivo de cada
-  alternativa.
-- Cada cartão volta em 1, 3, 7, 15, 30 e 60 dias, conforme a resposta.
+**Remember what you studied**
 
-**Proteger os dados**
+- `/review` has 665 ready-made cards, in Portuguese, about networks, Docker, Git, software engineering, databases, cloud, security, languages and more, in three levels.
+- Answer as flashcards, multiple choice or true or false, always with the reason for each option.
+- Each card comes back after 1, 3, 7, 15, 30 and 60 days, depending on the answer.
 
-- "Undo" fica disponível por 8 segundos depois de excluir.
-- O menu da engrenagem exporta uma cópia em JSON e a importa, juntando com a lista ou substituindo tudo.
-  O progresso da revisão vai junto.
-- Abas abertas ao mesmo tempo mostram sempre a mesma lista.
+**Protect the data**
 
-**Usar no celular**
+- "Undo" is available for 8 seconds after deleting.
+- The gear menu exports a JSON backup and imports it, merging with the list or replacing everything.
 
-- Pode ser instalado na tela de início e abre sem internet depois da primeira visita. Quando há versão nova,
-  avisa e só troca se a pessoa tocar em "Update".
+It can be installed on the home screen and opens offline after the first visit.
 
-As regras completas de cada função estão em [`docs/product.md`](docs/product.md), e o que vem a seguir, em [`docs/roadmap.md`](docs/roadmap.md).
+The full rules of each feature are in [`docs/product.md`](docs/product.md), and what comes next is in [`docs/roadmap.md`](docs/roadmap.md).
 
-## Rodando localmente
+## Running locally
 
-Precisa do Node 22 (o arquivo `.nvmrc` fixa a versão).
+You need Node 22 (the `.nvmrc` file pins the version).
 
 ```bash
 nvm use
@@ -67,83 +49,65 @@ npm install
 npm run dev
 ```
 
-## Testes
+To see the test site notice, run `VITE_TEST_SITE=true npm run dev`.
+
+## Tests
 
 ```bash
 npm test
 ```
 
-Os testes usam Vitest, Testing Library e jsdom, e ficam fora de `src/`:
+Tests use Vitest, Testing Library and jsdom, and live outside `src/`:
 
-| Pasta | O que tem |
-| ----- | --------- |
-| `tests/unit/` | Regras puras e hooks: modelo de dados, reducer, prazos, Pomodoro, resumo, cópia, service worker |
-| `tests/integration/` | Componentes, páginas e rotas, renderizados como o usuário vê |
-| `tests/helpers/` | Utilitários compartilhados pelos testes |
-| `tests/e2e/` | Testes end-to-end com Playwright, num navegador de verdade |
-
-### Testes end-to-end (Playwright)
+| Folder | What is in it |
+| ------ | ------------- |
+| `tests/unit/` | Pure rules and hooks |
+| `tests/integration/` | Components, pages and routes, rendered as the user sees them |
+| `tests/helpers/` | Utilities shared by the tests |
+| `tests/e2e/` | End-to-end tests with Playwright, in a real browser |
 
 ```bash
 npm run test:e2e
 ```
 
-Abrem um navegador de verdade contra o build de produção (`npm run build && npm run preview`, com os
-mesmos cabeçalhos de segurança da Vercel) e usam o app como uma pessoa: criar, concluir, excluir,
-arrastar com mouse, teclado e toque, editar, etapas, Today, prazos, resumo, cópia, uso sem internet, Pomodoro
-(com relógio simulado, os 25 minutos passam em segundos), rotas diretas, CSP e XSS. Ficam em `tests/e2e/` e rodam em três perfis:
-`desktop` (Chrome), `android` (Pixel 7) e `iphone` (Safari/WebKit, toque).
+End-to-end tests open a real browser against the production build, with the same security headers as Vercel. They run in three profiles: `desktop` (Chrome), `android` (Pixel 7) and `iphone` (Safari/WebKit, touch).
 
-Na primeira vez, baixe os navegadores com `npx playwright install chromium webkit`. No Linux o
-WebKit ainda pede pacotes do sistema: `sudo npx playwright install-deps webkit`. O relatório de uma
-execução fica em `playwright-report/` (`npx playwright show-report`).
+The first time, download the browsers with `npx playwright install chromium webkit`. On Linux, WebKit also needs system packages: `sudo npx playwright install-deps webkit`. The report of a run is in `playwright-report/` (`npx playwright show-report`).
 
-Dentro dos testes, o código do app é importado pelo alias `@/`, que aponta para `src/`
-(ex.: `import TaskCard from '@/components/TaskCard'`).
+Inside the tests, app code is imported through the alias `@/`, which points to `src/`.
 
-## Antes de cada commit
+## Automatic checks
 
-```bash
-npm test && npm run lint && npm run build
-```
+Every PR goes through four jobs in GitHub Actions (`.github/workflows/ci.yml`), which run at the same time. `main` only accepts a PR when all four pass.
 
-Se a mudança aparece na tela, rode também `npm run test:e2e`, depois que o `npm test` terminar.
-
-## Verificação automática
-
-Cada PR passa por quatro jobs no GitHub Actions (`.github/workflows/ci.yml`), que rodam ao mesmo tempo:
-
-| Job | Comando |
+| Job | Command |
 | --- | ------- |
 | Lint | `npm run lint` |
 | Tests | `npm test` |
 | Build | `npm run build` |
-| Browser | `npm run test:e2e`, nos três perfis, com o iPhone |
+| Browser | `npm run test:e2e`, in all three profiles |
 
-A `main` passa pelos mesmos jobs depois do merge. Quando o job Browser falha, o relatório do Playwright fica na página da
-execução por 7 dias, em `playwright-report`.
+When the Browser job fails, the Playwright report stays on the run page for 7 days, in `playwright-report`.
 
 ## Deploy
 
-A Vercel publica a cada push na `main`. O `vercel.json` faz três coisas: devolve o `index.html`
-para qualquer caminho, para que abrir `/task/<id>` direto não dê 404; manda revalidar sempre o `sw.js`,
-para ninguém ficar preso em uma versão antiga; e envia cabeçalhos de segurança (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`,
-`X-Frame-Options`, `Permissions-Policy`). O `npm run preview` envia os mesmos cabeçalhos, para dar
-para conferir localmente.
+Vercel deploys on every push to `main`. `vercel.json` returns `index.html` for any path, so opening `/task/<id>` directly does not give a 404; always revalidates `sw.js`, so nobody is stuck on an old version; and sends the security headers. `npm run preview` sends the same headers, to check them locally.
 
-## Sugestões e erros
+While the address is a test one, the build receives `VITE_TEST_SITE=true`, which shows a notice on every screen, and the `X-Robots-Tag: noindex` header keeps the site out of search engines.
 
-Abra uma [issue](https://github.com/Nicholasnas/curso_react_yt/issues/new/choose) e escolha "Sugestão" ou "Erro". A página é pública,
-então não inclua dados pessoais.
+## Suggestions and bugs
 
-## Documentação
+Open an [issue](https://github.com/trilhei/trilhei-web/issues/new/choose) and choose "Suggestion" or "Bug". The page is public, so do not include personal data.
 
-| Arquivo | O que tem |
-| ------- | --------- |
-| [`docs/constitution.md`](docs/constitution.md) | Princípios do projeto e qual documento vale quando dois discordam |
-| [`docs/product.md`](docs/product.md) | Problema que o app resolve, regras de cada funcionalidade e o que ficou de fora |
-| [`docs/architecture.md`](docs/architecture.md) | Mapa do código, formato dos dados e armadilhas conhecidas |
-| [`docs/guidelines.md`](docs/guidelines.md) | Padrões de código, interface, segurança e testes |
-| [`docs/decisions.md`](docs/decisions.md) | Decisões tomadas e seus motivos |
-| [`docs/specs/`](docs/specs/README.md) | O que foi aprovado antes de cada entrega |
-| [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md) | Regras de trabalho para assistentes de IA |
+## Documents
+
+| File | What is in it |
+| ---- | ------------- |
+| [`docs/constitution.md`](docs/constitution.md) | Project principles and which document wins when two disagree |
+| [`docs/product.md`](docs/product.md) | The problem the app solves, the rules of each feature and what stays out |
+| [`docs/architecture.md`](docs/architecture.md) | Map of the code, data format and known pitfalls |
+| [`docs/guidelines.md`](docs/guidelines.md) | Code, interface, security and test standards |
+| [`docs/decisions.md`](docs/decisions.md) | Decisions and their reasons |
+| [`docs/roadmap.md`](docs/roadmap.md) | What comes next and in what order |
+| [`docs/specs/`](docs/specs/README.md) | What was approved before each delivery |
+| [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md) | Working rules for AI assistants |

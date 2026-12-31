@@ -1,20 +1,20 @@
-name: Sugestão
-description: Proponha uma melhoria ou uma função nova
-title: "Sugestão: "
+name: Suggestion
+description: Propose an improvement or a new feature
+title: "Suggestion: "
 body:
   - type: markdown
     attributes:
-      value: Esta página é pública. Não escreva senha, contato nem outro dado pessoal.
+      value: This page is public. Do not write passwords, contacts or other personal data.
   - type: textarea
-    id: problema
+    id: problem
     attributes:
-      label: Qual é o problema?
-      description: Conte o que você tentou fazer e o que atrapalhou.
+      label: What is the problem?
+      description: Say what you tried to do and what got in the way.
     validations:
       required: true
   - type: textarea
-    id: ideia
+    id: idea
     attributes:
-      label: O que você sugere?
+      label: What do you suggest?
     validations:
       required: true
