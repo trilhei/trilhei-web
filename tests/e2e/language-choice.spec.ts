@@ -82,6 +82,21 @@ test('se o arquivo do idioma não chega, o app continua como está, e o menu avi
   expect(await page.evaluate(() => localStorage.getItem('language'))).toBeNull()
 })
 
+test('depois de o arquivo não chegar, tentar de novo com a internet de volta troca o idioma', async ({ browser }) => {
+  // Sem o service worker, como na primeira visita
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
+  await page.route('**/assets/pt-*.js', (route) => route.abort())
+  await page.goto('/')
+  await choose(page, 'Settings', 'Português')
+  await expect(page.getByText(/^Could not change the language/)).toBeVisible()
+  await page.unrouteAll({ behavior: 'wait' })
+  await page.getByText('Português', { exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Tarefas' })).toBeVisible()
+  await expect(html(page)).toHaveAttribute('lang', 'pt-BR')
+  await context.close()
+})
+
 test('a troca feita em uma aba aparece na outra', async ({ page, context }) => {
   await page.goto('/')
   const other = await context.newPage()

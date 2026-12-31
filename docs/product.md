@@ -190,7 +190,7 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 
 ### Menu da engrenagem
 
-- **Language** troca o idioma da tela, na hora e em todas as abas. A escolha fica no aparelho e vale mais que o idioma dele. Se os textos não chegarem, a tela continua como está, e o menu avisa.
+- **Language** troca o idioma da tela, na hora e em todas as abas. A escolha fica no aparelho e vale mais que o idioma dele. Se os textos não chegarem, a tela continua como está, e o menu avisa. Na segunda falha, com o servidor respondendo, o app grava a escolha e recarrega.
 - **Colors** troca as cores do app, com uma amostra de cada tema: "Gray" (o padrão), "Light", "Dark" e "Dracula". Vale na hora, em todas as abas, e fica guardado no aparelho.
 - **Export** baixa uma cópia em JSON. **Import** mostra uma prévia e oferece Merge ou Replace.
 - Merge nunca altera uma tarefa que já existe. Replace pede confirmação e guarda uma cópia da lista anterior.

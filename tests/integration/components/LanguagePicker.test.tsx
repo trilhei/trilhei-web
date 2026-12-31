@@ -103,6 +103,38 @@ describe('escolha do idioma no menu', () => {
   })
 })
 
+// Uma aba aberta antes de uma versão nova pede um arquivo que não existe mais
+describe('quando o idioma falha de novo', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    ['com o servidor respondendo, grava a escolha e recarrega', () => Promise.resolve(new Response()), 1, '"pt"'],
+    ['sem internet, a tela aberta fica como está', () => Promise.reject(new Error('offline')), 0, null],
+  ])('%s', async (_, fetch, times, language) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal('fetch', vi.fn(fetch))
+    const reload = vi.fn()
+    renderAlone(
+      <LanguageProvider
+        initial={{ language: 'en', t: en }}
+        load={() => Promise.reject(new Error('404'))}
+        reload={reload}
+      >
+        <LanguagePicker />
+      </LanguageProvider>,
+    )
+    await userEvent.click(option('Português'))
+    expect(screen.getByRole('status')).toHaveTextContent(en.settings.languageFailed)
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+    await userEvent.click(option('Português'))
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalledOnce())
+    await act(async () => {})
+    expect(reload).toHaveBeenCalledTimes(times)
+    expect(localStorage.getItem('language')).toBe(language)
+    vi.mocked(console.error).mockRestore()
+  })
+})
+
 describe('com algo em andamento', () => {
   it('UC-06: o tempo do foco continua, e o painel muda de idioma', async () => {
     localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'Ler' }]))
@@ -125,7 +157,7 @@ describe('com algo em andamento', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Settings' }))
     await userEvent.click(option('Português'))
     expect(await screen.findByText('Idioma')).toBeInTheDocument()
-    expect(screen.getByText('Task deleted')).toBeInTheDocument()
+    expect(screen.getByText('Task deleted').parentElement).toHaveAttribute('lang', 'en')
     fireEvent.click(buttonOf('Undo'))
     expect(screen.getByRole('link', { name: /^Ler/ })).toBeInTheDocument()
   })

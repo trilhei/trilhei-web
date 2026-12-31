@@ -6,10 +6,13 @@ import { routes } from './router'
 import { AppProviders } from './AppProviders'
 import StartFailure from './components/StartFailure'
 import { LanguageProvider } from './language/LanguageProvider'
+import { optionOf } from './language/languages'
 import { loadLanguage, loadTexts } from './language/storage'
 import type { Texts } from './language/en'
 
 const language = loadLanguage(window.localStorage, navigator.language)
+// A tela de falha também precisa dele, e ela aparece sem o LanguageProvider
+document.documentElement.lang = optionOf(language).lang
 const root = createRoot(document.getElementById('root')!)
 
 const showApp = (t: Texts) =>
