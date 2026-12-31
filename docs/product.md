@@ -61,7 +61,7 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 ### Navegação
 
 - Uma barra no topo leva às partes do app com um toque: **Tasks**, **Goals**, **Review** e **Summary**. A atual fica destacada.
-- A engrenagem, ao lado da barra, guarda só configurações: cores, exportar, importar e sobre.
+- A engrenagem, ao lado da barra, guarda só configurações: cores, idioma, exportar, importar e sobre.
 - As telas de dentro, como a de uma tarefa ou de um assunto, têm a seta de voltar no lugar da barra.
 - No endereço de teste, uma linha no topo de todas as telas diz "Test site. What you save here can be deleted."
 
@@ -190,6 +190,7 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 
 ### Menu da engrenagem
 
+- **Language** troca o idioma da tela, na hora e em todas as abas. A escolha fica no aparelho e vale mais que o idioma dele. Se os textos não chegarem, a tela continua como está, e o menu avisa.
 - **Colors** troca as cores do app, com uma amostra de cada tema: "Gray" (o padrão), "Light", "Dark" e "Dracula". Vale na hora, em todas as abas, e fica guardado no aparelho.
 - **Export** baixa uma cópia em JSON. **Import** mostra uma prévia e oferece Merge ou Replace.
 - Merge nunca altera uma tarefa que já existe. Replace pede confirmação e guarda uma cópia da lista anterior.
