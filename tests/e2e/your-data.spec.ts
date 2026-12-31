@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { card, withSavedTasks, remove, savedTasks } from './helpers'
+import { appReady, card, readFromBrowser, withSavedTasks, remove, savedTasks } from './helpers'
 import type { Page } from '@playwright/test'
 import type { Task } from '@/tasks/model'
 
@@ -87,5 +87,48 @@ test.describe('dados protegidos', () => {
     await page.waitForTimeout(1_000)
     expect((await savedTasks(page))[0].pomodorosDone).toBe(1)
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('focusSessions')!).length)).toBe(1)
+  })
+})
+
+test.describe('trazer os dados pelo app vazio', () => {
+  const fits = (page: Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+
+  for (const width of [320, 375]) {
+    test(`WEB-03.7: em ${width} px, traz a cópia completa sem rolagem lateral`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 })
+      await page.goto('/')
+      await appReady(page)
+      await expect(page.getByText('Already using the app at another address or on another device?')).toBeVisible()
+      expect(await fits(page)).toBe(true)
+      await page.getByLabel('Choose file').setInputFiles('tests/fixtures/backup-v2-full.json')
+      await expect(page.getByText('13 tasks')).toBeVisible()
+      expect(await fits(page)).toBe(true)
+      await page.getByRole('button', { name: 'Import' }).click()
+      await expect(page.getByText('Backup imported.')).toBeInViewport()
+      await expect(page.getByLabel('Choose file')).toHaveCount(0)
+      expect(await fits(page)).toBe(true)
+      expect(await savedTasks(page)).toHaveLength(13)
+      expect(await readFromBrowser(page, 'goals')).toHaveLength(4)
+    })
+  }
+
+  test('traz a cópia só com o teclado', async ({ page }) => {
+    await page.goto('/')
+    await appReady(page)
+    const input = page.getByLabel('Choose file')
+    for (let i = 0; i < 30 && !(await input.evaluate((el) => el === document.activeElement)); i += 1) {
+      await page.keyboard.press('Tab')
+    }
+    await expect(input).toBeFocused()
+    const choosing = page.waitForEvent('filechooser')
+    await page.keyboard.press('Enter')
+    await (await choosing).setFiles('tests/fixtures/backup-v2-full.json')
+    await expect(page.getByRole('list', { name: 'This file has:' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Import' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Backup imported.')).toBeFocused()
+    expect(await savedTasks(page)).toHaveLength(13)
   })
 })
