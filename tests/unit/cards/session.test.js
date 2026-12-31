@@ -25,7 +25,7 @@ const semAfirmacoes = (id) => {
   const cartao = fechada(id)
   return { ...cartao, alternativas: cartao.alternativas.map((option) => ({ ...option, afirmacao: '' })) }
 }
-const list = (n, criar = fechada) => Array.from({ length: n }, (_, i) => criar(`c${i}`))
+const list = (n, create = fechada) => Array.from({ length: n }, (_, i) => create(`c${i}`))
 const TUDO = { assunto: null, tema: null, nivel: null, escondidos: [], niveis: {} }
 const ids = (cartoes) => cartoes.map(({ id }) => id)
 const montar = (extra) =>

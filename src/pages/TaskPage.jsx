@@ -14,8 +14,8 @@ import { FOLHA } from '../components/folha'
 import { conceptById, conceptAddress } from '../cards/paths'
 import { formatCreatedAt } from '../lib/dates'
 import { stepOfTask, goalOfStep } from '../goals/taskLink'
-import { useMetas } from '../metas/metasContexto'
-import { useAcoesComDesfazer } from '../tasks/desfazerContexto'
+import { useGoals } from '../goals/goalsContext'
+import { useActionsWithUndo } from '../tasks/undoContext'
 import { useTasks } from '../tasks/TasksContext'
 
 const cartao = `${FOLHA} p-4 sm:p-5`
@@ -36,14 +36,14 @@ function Detalhes({ task }) {
     removeSubtask,
     moveSubtask,
   } = useTasks()
-  const { excluir: excluirTarefa } = useAcoesComDesfazer()
-  const { metas } = useMetas()
+  const { remove: excluirTarefa } = useActionsWithUndo()
+  const { metas } = useGoals()
   const [editando, setEditando] = useState(false)
 
   const concept = conceptById(stepOfTask(metas, task.stepId)?.conceitoId)
   const estudar = () => navigate(conceptAddress(concept, goalOfStep(metas, task.stepId).trilhaId))
 
-  function excluir() {
+  function remove() {
     navigate('/')
     excluirTarefa(task.id)
   }
@@ -138,7 +138,7 @@ function Detalhes({ task }) {
 
       <div className="flex items-center justify-between gap-3 px-1">
         <p className="text-sm text-tinta-fraca">{formatCreatedAt(task.createdAt)}</p>
-        <Button variante="perigo" className="-mr-3" onClick={excluir}>
+        <Button variante="perigo" className="-mr-3" onClick={remove}>
           <TrashIcon className="h-5 w-5" aria-hidden="true" />
           Delete task
         </Button>

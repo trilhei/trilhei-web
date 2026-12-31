@@ -53,7 +53,7 @@ export function colisaoEntreSecoes(args) {
   return closestCenter({ ...args, droppableContainers: daSecao })
 }
 
-const vizinhos = (ids, id) => {
+const neighbors = (ids, id) => {
   const index = ids.indexOf(id)
   return { beforeId: ids[index + 1] ?? null, afterId: ids[index - 1] ?? null }
 }
@@ -71,12 +71,12 @@ export function destinoDoArraste({ active, over, activatorEvent }, secoes) {
   const alvo = ids.indexOf(over.id)
   if (origem === destino) {
     if (alvo === -1 || active.id === over.id) return null
-    return { section: destino, ...vizinhos(arrayMove(ids, ids.indexOf(active.id), alvo), active.id) }
+    return { section: destino, ...neighbors(arrayMove(ids, ids.indexOf(active.id), alvo), active.id) }
   }
   if (alvo === -1) return { section: destino, beforeId: null, afterId: null }
 
   const peloTeclado = activatorEvent.type === 'keydown'
   const depois = !peloTeclado && meio(active.rect.current.translated) > meio(over.rect)
   const index = alvo + (depois ? 1 : 0)
-  return { section: destino, ...vizinhos([...ids.slice(0, index), active.id, ...ids.slice(index)], active.id) }
+  return { section: destino, ...neighbors([...ids.slice(0, index), active.id, ...ids.slice(index)], active.id) }
 }

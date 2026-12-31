@@ -12,7 +12,7 @@ const emTelaDeToque = () => window.matchMedia?.('(pointer: coarse)').matches ?? 
 export default function PomodoroTimer({ task, onMinutesChange }) {
   const { state, restanteMs, start, pause, reset, skip, backToFocus } = usePomodoro(task)
   const concluida = task.iscompleted
-  const emFoco = state.periodo === 'foco'
+  const focused = state.periodo === 'foco'
   const stopped = notStarted(state)
 
   return (
@@ -27,9 +27,9 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
         </p>
       </div>
 
-      <Tracos duracaoMs={durationOf(state)} restanteMs={restanteMs} tom={emFoco ? 'foco' : 'rest'} />
+      <Tracos duracaoMs={durationOf(state)} restanteMs={restanteMs} tom={focused ? 'foco' : 'rest'} />
 
-      {emFoco && stopped && !concluida && <DuracaoDoFoco minutos={task.focusMinutes} onChange={onMinutesChange} />}
+      {focused && stopped && !concluida && <DuracaoDoFoco minutos={task.focusMinutes} onChange={onMinutesChange} />}
 
       <p className="mt-4 break-words">Now: {currentStep(task)}</p>
       {!concluida && (
@@ -45,7 +45,7 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
           </Button>
         ) : (
           <Button
-            variante={emFoco ? 'foco' : 'principal'}
+            variante={focused ? 'foco' : 'principal'}
             className="min-h-12 flex-1"
             disabled={concluida}
             onClick={start}
@@ -64,12 +64,12 @@ export default function PomodoroTimer({ task, onMinutesChange }) {
         variante="discreto"
         className="mt-1 w-full text-sm"
         disabled={concluida}
-        onClick={emFoco ? skip : backToFocus}
+        onClick={focused ? skip : backToFocus}
       >
-        {emFoco ? 'Skip to break' : 'Back to focus'}
+        {focused ? 'Skip to break' : 'Back to focus'}
       </Button>
 
-      {emFoco && !concluida && <SomDoFoco />}
+      {focused && !concluida && <SomDoFoco />}
 
       {concluida && (
         <p className="mt-2 text-sm text-tinta-fraca">Task completed. Reopen it in the list to use the timer.</p>

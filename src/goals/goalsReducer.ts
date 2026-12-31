@@ -8,24 +8,24 @@ import type { Goal, GoalModule, GoalPeriod, Pace, Step } from './model'
 export type PeriodChoice = { periodo: GoalPeriod; next: boolean }
 
 export type GoalsAction =
-  | { type: 'criar'; goal: Goal }
+  | { type: 'create'; goal: Goal }
   | { type: 'rename'; id: string; nome: string }
   | ({ type: 'setPeriod'; id: string; today: string } & PeriodChoice)
   | { type: 'setPace'; id: string; ritmo: Pace | null }
   | { type: 'pause'; id: string; pausada: boolean }
   | { type: 'complete'; id: string; now: string }
   | { type: 'reopen'; id: string }
-  | { type: 'excluir'; id: string }
+  | { type: 'remove'; id: string }
   | { type: 'restore'; goal: Goal; index: number }
-  | { type: 'acrescentar'; id: string; modulos: GoalModule[] }
-  | { type: 'trocarModulos'; id: string; modulos: GoalModule[] }
-  | { type: 'renomearModulo'; id: string; moduleId: string; nome: string }
-  | { type: 'moverModulo'; id: string; from: number; to: number }
-  | { type: 'removerModulo'; id: string; moduleId: string }
-  | { type: 'renomearEtapa'; id: string; stepId: string; titulo: string }
-  | { type: 'marcarEtapa'; id: string; stepId: string; day: string | null }
-  | { type: 'moverEtapa'; id: string; moduleId: string; from: number; to: number }
-  | { type: 'removerEtapa'; id: string; stepId: string }
+  | { type: 'append'; id: string; modulos: GoalModule[] }
+  | { type: 'setModules'; id: string; modulos: GoalModule[] }
+  | { type: 'renameModule'; id: string; moduleId: string; nome: string }
+  | { type: 'moveModule'; id: string; from: number; to: number }
+  | { type: 'removeModule'; id: string; moduleId: string }
+  | { type: 'renameStep'; id: string; stepId: string; titulo: string }
+  | { type: 'markStep'; id: string; stepId: string; day: string | null }
+  | { type: 'moveStep'; id: string; moduleId: string; from: number; to: number }
+  | { type: 'removeStep'; id: string; stepId: string }
   | { type: 'markDay'; ids: string[]; today: string }
   | { type: 'follow'; tasks: Task[] }
   | { type: 'import'; metas: Goal[]; mode: ImportMode }
@@ -52,7 +52,7 @@ function mergeModules(currentItems: GoalModule[], newItems: GoalModule[]) {
 
 export function goalsReducer(metas: Goal[], action: GoalsAction): Goal[] {
   switch (action.type) {
-    case 'criar':
+    case 'create':
       return [...metas, action.goal]
 
     case 'rename': {
@@ -79,14 +79,14 @@ export function goalsReducer(metas: Goal[], action: GoalsAction): Goal[] {
     case 'reopen':
       return update(metas, action.id, (goal) => ({ ...goal, concluidaEm: null }))
 
-    case 'excluir':
+    case 'remove':
       return metas.filter((goal) => goal.id !== action.id)
 
     case 'restore':
       if (metas.some((goal) => goal.id === action.goal.id)) return metas
       return [...metas.slice(0, action.index), action.goal, ...metas.slice(action.index)]
 
-    case 'acrescentar':
+    case 'append':
       return update(metas, action.id, (goal) => ({
         ...goal,
         modulos: mergeModules(goal.modulos, action.modulos),
@@ -94,29 +94,29 @@ export function goalsReducer(metas: Goal[], action: GoalsAction): Goal[] {
         ultimoDia: pendingOf(goal).length === 0 ? null : goal.ultimoDia,
       }))
 
-    case 'trocarModulos':
+    case 'setModules':
       return onModules(metas, action.id, () => action.modulos)
 
-    case 'renomearModulo':
+    case 'renameModule':
       return onModules(metas, action.id, (modulos) =>
         modulos.map((module) => (module.id === action.moduleId ? { ...module, nome: action.nome.trim() } : module)),
       )
 
-    case 'moverModulo':
+    case 'moveModule':
       return onModules(metas, action.id, (modulos) => arrayMove(modulos, action.from, action.to))
 
-    case 'removerModulo':
+    case 'removeModule':
       return onModules(metas, action.id, (modulos) => modulos.filter((module) => module.id !== action.moduleId))
 
-    case 'renomearEtapa': {
+    case 'renameStep': {
       const titulo = action.titulo.trim()
       return titulo === '' ? metas : onStep(metas, action, { titulo })
     }
 
-    case 'marcarEtapa':
+    case 'markStep':
       return onStep(metas, action, { feitaEm: action.day })
 
-    case 'moverEtapa':
+    case 'moveStep':
       return onModules(metas, action.id, (modulos) =>
         modulos.map((module) =>
           module.id === action.moduleId
@@ -125,7 +125,7 @@ export function goalsReducer(metas: Goal[], action: GoalsAction): Goal[] {
         ),
       )
 
-    case 'removerEtapa':
+    case 'removeStep':
       return onSteps(metas, action.id, (etapas) => etapas.filter((step) => step.id !== action.stepId))
 
     case 'markDay':

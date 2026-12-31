@@ -69,7 +69,7 @@ function janelaFalsa({ locks, state = 'running' } = {}) {
   return { win: { AudioContext: AudioContextFalso, navigator: locks ? { locks } : {} }, contextos }
 }
 
-const tocando = (context) =>
+const playing = (context) =>
   context.fontes.filter((f) => f.start.mock.calls.length > 0 && f.stop.mock.calls.length === 0)
 
 describe('createPlayer', () => {
@@ -78,64 +78,64 @@ describe('createPlayer', () => {
 
   it('toca o ruído em repetição e para quando pedem', async () => {
     const { win, contextos } = janelaFalsa()
-    const tocador = createPlayer(win)
-    tocador.play('rosa')
-    expect(tocando(contextos[0])).toHaveLength(1)
-    expect(tocando(contextos[0])[0].loop).toBe(true)
-    tocador.stop()
-    expect(tocando(contextos[0])).toHaveLength(0)
+    const player = createPlayer(win)
+    player.play('rosa')
+    expect(playing(contextos[0])).toHaveLength(1)
+    expect(playing(contextos[0])[0].loop).toBe(true)
+    player.stop()
+    expect(playing(contextos[0])).toHaveLength(0)
   })
 
   it('pedir o mesmo ruído de novo não reinicia, e outro ruído troca', () => {
     const { win, contextos } = janelaFalsa()
-    const tocador = createPlayer(win)
-    tocador.play('rosa')
-    const [primeira] = tocando(contextos[0])
-    tocador.play('rosa')
-    expect(tocando(contextos[0])).toEqual([primeira])
-    tocador.play('branco')
-    expect(tocando(contextos[0])).toHaveLength(1)
-    expect(tocando(contextos[0])[0]).not.toBe(primeira)
+    const player = createPlayer(win)
+    player.play('rosa')
+    const [primeira] = playing(contextos[0])
+    player.play('rosa')
+    expect(playing(contextos[0])).toEqual([primeira])
+    player.play('branco')
+    expect(playing(contextos[0])).toHaveLength(1)
+    expect(playing(contextos[0])[0]).not.toBe(primeira)
     expect(contextos).toHaveLength(1)
   })
 
   it('o volume muda sem recomeçar o som', () => {
     const { win, contextos } = janelaFalsa()
-    const tocador = createPlayer(win)
-    tocador.changeVolume(100)
-    tocador.play('rosa')
-    const [fonte] = tocando(contextos[0])
-    tocador.changeVolume(0)
+    const player = createPlayer(win)
+    player.changeVolume(100)
+    player.play('rosa')
+    const [fonte] = playing(contextos[0])
+    player.changeVolume(0)
     expect(contextos[0].ganhos[0].gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, expect.any(Number))
-    expect(tocando(contextos[0])).toEqual([fonte])
+    expect(playing(contextos[0])).toEqual([fonte])
   })
 
   it('acorda o áudio bloqueado pelo navegador só enquanto há som pedido', async () => {
     const { win, contextos } = janelaFalsa({ state: 'suspended' })
-    const tocador = createPlayer(win)
-    tocador.wake()
+    const player = createPlayer(win)
+    player.wake()
     expect(contextos).toHaveLength(0)
-    tocador.play('rosa')
+    player.play('rosa')
     contextos[0].state = 'interrupted'
     contextos[0].resume.mockClear()
-    tocador.wake()
+    player.wake()
     expect(contextos[0].resume).toHaveBeenCalledTimes(1)
-    tocador.stop()
+    player.stop()
     contextos[0].state = 'suspended'
     contextos[0].resume.mockClear()
-    tocador.wake()
+    player.wake()
     expect(contextos[0].resume).not.toHaveBeenCalled()
   })
 
   it('depois de parar, desliga o áudio para poupar bateria, a menos que volte a tocar', async () => {
     const { win, contextos } = janelaFalsa()
-    const tocador = createPlayer(win)
-    tocador.play('rosa')
-    tocador.stop()
-    tocador.play('rosa')
+    const player = createPlayer(win)
+    player.play('rosa')
+    player.stop()
+    player.play('rosa')
     await vi.advanceTimersByTimeAsync(2_000)
     expect(contextos[0].suspend).not.toHaveBeenCalled()
-    tocador.stop()
+    player.stop()
     await vi.advanceTimersByTimeAsync(2_000)
     expect(contextos[0].suspend).toHaveBeenCalledTimes(1)
   })
@@ -150,11 +150,11 @@ describe('createPlayer', () => {
     await esperar()
     abaB.play('rosa')
     await esperar()
-    expect(tocando(a.contextos[0])).toHaveLength(1)
-    expect(tocando(b.contextos[0])).toHaveLength(0)
+    expect(playing(a.contextos[0])).toHaveLength(1)
+    expect(playing(b.contextos[0])).toHaveLength(0)
     abaA.stop()
     await esperar()
-    expect(tocando(b.contextos[0])).toHaveLength(1)
+    expect(playing(b.contextos[0])).toHaveLength(1)
   })
 
   it('parar antes de chegar a vez desiste do pedido', async () => {
@@ -169,17 +169,17 @@ describe('createPlayer', () => {
     abaB.stop()
     abaA.stop()
     await esperar()
-    expect(tocando(b.contextos[0])).toHaveLength(0)
+    expect(playing(b.contextos[0])).toHaveLength(0)
   })
 
   it('tocar, parar e tocar em seguida deixa um som só', async () => {
     const { win, contextos } = janelaFalsa({ locks: filaDeTravas() })
-    const tocador = createPlayer(win)
-    tocador.play('rosa')
-    tocador.stop()
-    tocador.play('rosa')
+    const player = createPlayer(win)
+    player.play('rosa')
+    player.stop()
+    player.play('rosa')
     await esperar()
-    expect(tocando(contextos[0])).toHaveLength(1)
+    expect(playing(contextos[0])).toHaveLength(1)
   })
 
   it('sem suporte a áudio, ou com erro ao criar, nada quebra', () => {
@@ -192,12 +192,12 @@ describe('createPlayer', () => {
         }
       },
     })
-    for (const tocador of [semAudio, comErro]) {
+    for (const player of [semAudio, comErro]) {
       expect(() => {
-        tocador.changeVolume(50)
-        tocador.play('rosa')
-        tocador.wake()
-        tocador.stop()
+        player.changeVolume(50)
+        player.play('rosa')
+        player.wake()
+        player.stop()
       }).not.toThrow()
     }
   })
@@ -208,30 +208,30 @@ describe('createPlayer', () => {
 
     it('baixa o ruído e devolve o volume depois do aviso', () => {
       const { win, contextos } = janelaFalsa()
-      const tocador = createPlayer(win)
-      tocador.play('rosa')
-      tocador.lower()
+      const player = createPlayer(win)
+      player.play('rosa')
+      player.lower()
       const [[baixo, comeco], [normal, end]] = quedas(contextos[0])
       expect([baixo, normal]).toEqual([0.2, 1])
       expect(end).toBeGreaterThan(comeco)
-      expect(tocando(contextos[0])).toHaveLength(1)
+      expect(playing(contextos[0])).toHaveLength(1)
     })
 
     it('o aviso de início vem antes do ruído, e ele já começa baixo', () => {
       const { win, contextos } = janelaFalsa()
-      const tocador = createPlayer(win)
-      tocador.lower()
+      const player = createPlayer(win)
+      player.lower()
       expect(contextos).toHaveLength(0)
-      tocador.play('rosa')
+      player.play('rosa')
       expect(quedas(contextos[0]).map(([value]) => value)).toEqual([0.2, 1])
     })
 
     it('um aviso antigo não baixa o ruído que começa depois', () => {
       const { win, contextos } = janelaFalsa()
-      const tocador = createPlayer(win)
-      tocador.lower()
+      const player = createPlayer(win)
+      player.lower()
       vi.advanceTimersByTime(5_000)
-      tocador.play('rosa')
+      player.play('rosa')
       expect(quedas(contextos[0])).toEqual([])
     })
   })

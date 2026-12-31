@@ -4,11 +4,11 @@ import { step, metaDeTeste } from '../../helpers/metas'
 import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
-const alertas = alertasFalsos()
+const alerts = alertasFalsos()
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const abrir = (caminho, metas = [metaDeTeste()]) => {
   localStorage.setItem('metas', JSON.stringify(metas))
-  return renderApp(caminho, { alertas })
+  return renderApp(caminho, { alerts })
 }
 const botao = (name) => screen.getByRole('button', { name })
 const clicar = (name) => fireEvent.click(botao(name))
@@ -166,7 +166,7 @@ describe('detalhe da meta', () => {
     for (const nome of ['JSX', 'Props']) fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${nome}` }))
     expect([module('Basics').open, module('Hooks').open]).toEqual([true, false])
     unmount()
-    renderApp('/goals/m', { alertas })
+    renderApp('/goals/m', { alerts })
     expect([module('Basics').open, module('Hooks').open]).toEqual([false, true])
   })
 
@@ -240,13 +240,13 @@ describe('detalhe da meta', () => {
 })
 
 describe('editar etapas', () => {
-  const editar = (metas) => {
+  const edit = (metas) => {
     abrir('/goals/m', metas)
     clicar('Edit steps')
   }
 
   it('renomeia etapa e módulo ao sair do campo, e vazio volta ao que era', () => {
-    editar()
+    edit()
     const field = screen.getByLabelText('Step: JSX')
     fireEvent.change(field, { target: { value: 'JSX and TSX' } })
     fireEvent.blur(field)
@@ -259,7 +259,7 @@ describe('editar etapas', () => {
   })
 
   it('remove etapa e módulo, com Undo', () => {
-    editar()
+    edit()
     clicar('Delete step: Props')
     expect(etapas().map(({ id }) => id)).toEqual(['a', 'c'])
     clicar('Undo')
@@ -271,7 +271,7 @@ describe('editar etapas', () => {
   })
 
   it('muda a ordem dos módulos e acrescenta etapas com a prévia', () => {
-    editar()
+    edit()
     expect(botao('Move up: Basics')).toBeDisabled()
     clicar('Move down: Basics')
     expect(read('metas')[0].modulos.map(({ nome }) => nome)).toEqual(['Hooks', 'Basics'])

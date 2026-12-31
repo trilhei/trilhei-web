@@ -23,7 +23,7 @@ export default function EstudoDoAssunto({
   onMudar,
   onEsconder,
 }) {
-  const [tema, setTema] = useState(temaInicial)
+  const [tema, setTheme] = useState(temaInicial)
   const [sessao, setSessao] = useState(null)
 
   function comecar(choice) {
@@ -55,7 +55,7 @@ export default function EstudoDoAssunto({
         preferencias={preferencias}
         today={today}
         onMudar={onMudar}
-        onMudarTema={setTema}
+        onMudarTema={setTheme}
         onEsconder={onEsconder}
         onComecar={comecar}
       />

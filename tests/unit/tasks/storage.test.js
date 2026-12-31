@@ -3,8 +3,8 @@ import { loadTasks, saveTasks } from '@/tasks/storage'
 
 const NOW = '2026-12-18T12:00:00.000Z'
 
-function criarStorageFalso(inicial = {}) {
-  const data = new Map(Object.entries(inicial))
+function criarStorageFalso(initial = {}) {
+  const data = new Map(Object.entries(initial))
   return {
     data,
     getItem: (key) => (data.has(key) ? data.get(key) : null),

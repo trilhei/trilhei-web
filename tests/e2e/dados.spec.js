@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, excluir, tarefasSalvas } from './helpers'
+import { cartao, comTarefas, remove, tarefasSalvas } from './helpers'
 
 const titulos = async (page) => (await tarefasSalvas(page)).map((t) => t.title)
 
@@ -11,7 +11,7 @@ test.describe('dados protegidos', () => {
       { id: 'b', title: 'B' },
       { id: 'c', title: 'C' },
     ])
-    await excluir(page, 'B')
+    await remove(page, 'B')
     await expect(cartao(page, 'B')).toBeHidden()
     await page.getByRole('button', { name: 'Undo' }).click()
     await page.reload()

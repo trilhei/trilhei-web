@@ -11,7 +11,7 @@ const tarefas = () => JSON.parse(localStorage.getItem('tasks'))
 const irPara = (router, caminho) => act(() => router.navigate(caminho))
 
 describe('timer persistente', () => {
-  let alertas
+  let alerts
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -24,13 +24,13 @@ describe('timer persistente', () => {
         { id: 'b', title: 'Tarefa B' },
       ]),
     )
-    alertas = alertasFalsos()
+    alerts = alertasFalsos()
   })
 
   afterEach(() => vi.useRealTimers())
 
   it('sair para a lista e voltar mantém o timer rodando e desconta o tempo fora', async () => {
-    const { router } = renderApp('/task/a', { alertas })
+    const { router } = renderApp('/task/a', { alerts })
     clicar('Start')
     passar(MIN)
     await irPara(router, '/')
@@ -41,52 +41,52 @@ describe('timer persistente', () => {
   })
 
   it('recarregar com o timer rodando continua pelo relógio', () => {
-    const { unmount } = renderApp('/task/a', { alertas })
+    const { unmount } = renderApp('/task/a', { alerts })
     clicar('Start')
     passar(MIN)
     unmount()
     vi.setSystemTime(Date.now() + 4 * MIN)
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     expect(tempo()).toBe('20:00')
     passar(MIN)
     expect(tempo()).toBe('19:00')
   })
 
   it('recarregar com o timer pausado mostra o mesmo tempo', () => {
-    const { unmount } = renderApp('/task/a', { alertas })
+    const { unmount } = renderApp('/task/a', { alerts })
     clicar('Start')
     passar(3 * MIN)
     clicar('Pause')
     unmount()
     vi.setSystemTime(Date.now() + 60 * MIN)
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     expect(tempo()).toBe('22:00')
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
   })
 
   it('o foco que termina com a lista aberta conta 1 pomodoro e avisa uma vez', async () => {
-    const { router } = renderApp('/task/a', { alertas })
+    const { router } = renderApp('/task/a', { alerts })
     clicar('Start')
     await irPara(router, '/')
     passar(25 * MIN + 1_000)
     expect(tarefas().map((t) => t.pomodorosDone)).toEqual([1, 0])
-    expect(alertas.notify).toHaveBeenCalledTimes(1)
+    expect(alerts.notify).toHaveBeenCalledTimes(1)
   })
 
   it('reabrir horas depois do fim do foco conta 1 pomodoro só, sem aviso, e a pausa espera', () => {
-    const { unmount } = renderApp('/task/a', { alertas })
+    const { unmount } = renderApp('/task/a', { alerts })
     clicar('Start')
     unmount()
     vi.setSystemTime(Date.now() + 8 * 60 * MIN)
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     expect(tarefas()[0].pomodorosDone).toBe(1)
     expect(screen.getByText('Ready for a short break')).toBeInTheDocument()
     expect(tempo()).toBe('05:00')
-    expect(alertas.notify).not.toHaveBeenCalled()
+    expect(alerts.notify).not.toHaveBeenCalled()
   })
 
   it('iniciar B pausa A onde ela estava', async () => {
-    const { router } = renderApp('/task/a', { alertas })
+    const { router } = renderApp('/task/a', { alerts })
     clicar('Start')
     passar(10 * MIN)
     await irPara(router, '/task/b')
@@ -101,21 +101,21 @@ describe('timer persistente', () => {
 
   it.each([
     ['complete', '/', 'Done: Tarefa A'],
-    ['excluir', '/task/a', 'Delete task'],
+    ['remove', '/task/a', 'Delete task'],
   ])('%s a tarefa encerra o timer dela', async (_, tela, nome) => {
-    const { router } = renderApp('/task/a', { alertas })
+    const { router } = renderApp('/task/a', { alerts })
     clicar('Start')
     await irPara(router, tela)
     await act(async () => clicar(nome))
     passar(26 * MIN)
     expect(JSON.parse(localStorage.getItem('pomodoro'))).toEqual({ ativa: null, porTarefa: {} })
     expect(tarefas().every((t) => t.pomodorosDone === 0)).toBe(true)
-    expect(alertas.notify).not.toHaveBeenCalled()
+    expect(alerts.notify).not.toHaveBeenCalled()
   })
 
   it('timer salvo corrompido é ignorado e as tarefas ficam intactas', () => {
     localStorage.setItem('pomodoro', '{"ativa":"a","porTarefa":{"a":5}}')
-    renderApp('/task/a', { alertas })
+    renderApp('/task/a', { alerts })
     expect(tempo()).toBe('25:00')
     expect(tarefas()).toHaveLength(2)
   })

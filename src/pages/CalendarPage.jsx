@@ -2,10 +2,10 @@ import PageHeader from '../components/PageHeader'
 import Calendario from '../components/goals/Calendario'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
-import { useMetas } from '../metas/metasContexto'
+import { useGoals } from '../goals/goalsContext'
 
 export default function CalendarPage() {
-  const { metas } = useMetas()
+  const { metas } = useGoals()
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">

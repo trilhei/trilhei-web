@@ -7,10 +7,10 @@ const MIN = 60_000
 const painel = () => screen.queryByRole('complementary', { name: 'In progress' })
 const noPainel = () => within(painel())
 const botao = (name) => screen.getByRole('button', { name })
-const alertas = alertasFalsos()
+const alerts = alertasFalsos()
 
 async function iniciarEVoltar() {
-  const app = renderApp('/task/a', { alertas })
+  const app = renderApp('/task/a', { alerts })
   fireEvent.click(botao('Start'))
   await act(() => app.router.navigate('/'))
   return app
@@ -40,7 +40,7 @@ describe('painel In progress', () => {
   afterEach(() => vi.useRealTimers())
 
   it('não aparece sem tarefa em andamento', () => {
-    renderApp('/', { alertas })
+    renderApp('/', { alerts })
     expect(painel()).toBeNull()
   })
 
@@ -73,7 +73,7 @@ describe('painel In progress', () => {
   })
 
   it('sem etapas, o destaque é o título da tarefa, uma vez só', async () => {
-    const app = renderApp('/task/b', { alertas })
+    const app = renderApp('/task/b', { alerts })
     fireEvent.click(botao('Start'))
     await act(() => app.router.navigate('/'))
     expect(noPainel().getByRole('heading', { name: 'Tarefa B' })).toBeInTheDocument()
@@ -130,7 +130,7 @@ describe('painel In progress', () => {
   })
 
   it('tarefa sem etapas oferece direto Complete task', async () => {
-    const app = renderApp('/task/b', { alertas })
+    const app = renderApp('/task/b', { alerts })
     fireEvent.click(botao('Start'))
     await act(() => app.router.navigate('/'))
     expect(botao('Complete task')).toBeInTheDocument()

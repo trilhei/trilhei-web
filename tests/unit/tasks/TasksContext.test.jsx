@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { TasksProvider, useTasks } from '@/tasks/TasksContext'
 
-function criarStorageFalso(inicial = {}) {
-  const data = new Map(Object.entries(inicial))
+function criarStorageFalso(initial = {}) {
+  const data = new Map(Object.entries(initial))
   return {
     data,
     getItem: (key) => (data.has(key) ? data.get(key) : null),
@@ -20,7 +20,7 @@ function renderUseTasks(storage) {
 describe('useTasks', () => {
   it('lança erro claro quando usado fora do provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => renderHook(() => useTasks())).toThrow('useTasks precisa estar dentro de <TasksProvider>')
+    expect(() => renderHook(() => useTasks())).toThrow('useTasks must be used inside <TasksProvider>')
     vi.restoreAllMocks()
   })
 

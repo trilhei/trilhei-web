@@ -3,7 +3,7 @@ import { applyVersion, watchVersion } from '../pwa/update'
 
 const doNavegador = import.meta.env.PROD ? navigator.serviceWorker : undefined
 
-export default function AvisoNovaVersao({ container = doNavegador, reload = () => window.location.reload() }) {
+export default function NewVersionNotice({ container = doNavegador, reload = () => window.location.reload() }) {
   const [record, setRegistro] = useState(null)
 
   useEffect(() => (container ? watchVersion(container, setRegistro) : undefined), [container])

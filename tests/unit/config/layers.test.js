@@ -50,7 +50,7 @@ const EXCEPTIONS = [
   'pages/PathPage -> cards/storage',
   'pages/ReviewPage -> cards/storage',
   'pages/SummaryPage -> focuses/storage',
-  'tasks/DesfazerProvider -> components/PerguntaDeRevisao',
+  'tasks/UndoProvider -> components/PerguntaDeRevisao',
 ]
 
 const files = readdirSync('src', { recursive: true })

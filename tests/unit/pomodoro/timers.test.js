@@ -8,7 +8,7 @@ import {
   normalizeTimers,
   skipTimer,
   resetTimer,
-  timerDe,
+  timerOf,
   emptyTimers,
 } from '@/pomodoro/timers'
 import { pause } from '@/pomodoro/pomodoro'
@@ -20,30 +20,30 @@ describe('startTimer', () => {
   it('inicia a tarefa e a marca como ativa', () => {
     const timers = startTimer(emptyTimers(), 'a', AGORA)
     expect(timers.ativa).toBe('a')
-    expect(timerDe(timers, 'a')).toMatchObject({ rodando: true, fimEm: AGORA + 25 * MIN })
+    expect(timerOf(timers, 'a')).toMatchObject({ rodando: true, fimEm: AGORA + 25 * MIN })
   })
 
   it('iniciar B pausa A exatamente onde ela estava', () => {
     const comA = startTimer(emptyTimers(), 'a', AGORA)
     const timers = startTimer(comA, 'b', AGORA + 10 * MIN)
     expect(timers.ativa).toBe('b')
-    expect(timerDe(timers, 'a')).toMatchObject({ rodando: false, fimEm: null, restanteMs: 15 * MIN })
-    expect(timerDe(timers, 'b').rodando).toBe(true)
-    expect(timerDe(comA, 'a').rodando).toBe(true)
+    expect(timerOf(timers, 'a')).toMatchObject({ rodando: false, fimEm: null, restanteMs: 15 * MIN })
+    expect(timerOf(timers, 'b').rodando).toBe(true)
+    expect(timerOf(comA, 'a').rodando).toBe(true)
   })
 })
 
-describe('timerDe', () => {
+describe('timerOf', () => {
   it('tarefa sem timer começa no estado inicial, mesmo com id igual a nome de propriedade de objeto', () => {
-    expect(timerDe(emptyTimers(), 'x')).toEqual(initialState())
-    expect(timerDe(emptyTimers(), 'toString')).toEqual(initialState())
+    expect(timerOf(emptyTimers(), 'x')).toEqual(initialState())
+    expect(timerOf(emptyTimers(), 'toString')).toEqual(initialState())
   })
 })
 
 describe('duração por tarefa', () => {
   it('o foco usa os minutos da tarefa e conta com eles, mesmo que a tarefa mude no meio', () => {
     const timers = startTimer(emptyTimers(), 'a', AGORA, 10)
-    expect(timerDe(timers, 'a', 30)).toMatchObject({ rodando: true, fimEm: AGORA + 10 * MIN })
+    expect(timerOf(timers, 'a', 30)).toMatchObject({ rodando: true, fimEm: AGORA + 10 * MIN })
     expect(advanceTimers(timers, AGORA + 9 * MIN).event).toBeNull()
     expect(advanceTimers(timers, AGORA + 10 * MIN).event).toMatchObject({ focusCompleted: true, minutos: 10 })
   })
@@ -57,14 +57,14 @@ describe('resetTimer', () => {
   it('zera o tempo e tira a tarefa de "em andamento"', () => {
     const timers = resetTimer(startTimer(emptyTimers(), 'a', AGORA), 'a')
     expect(timers.ativa).toBeNull()
-    expect(timerDe(timers, 'a')).toMatchObject({ rodando: false, restanteMs: 25 * MIN })
+    expect(timerOf(timers, 'a')).toMatchObject({ rodando: false, restanteMs: 25 * MIN })
   })
 
   it('reiniciar A não mexe em B, que está ativa', () => {
     const comB = startTimer(startTimer(emptyTimers(), 'a', AGORA), 'b', AGORA + MIN)
     const timers = resetTimer(comB, 'a')
     expect(timers.ativa).toBe('b')
-    expect(timerDe(timers, 'b').rodando).toBe(true)
+    expect(timerOf(timers, 'b').rodando).toBe(true)
   })
 })
 
@@ -73,13 +73,13 @@ describe('skipTimer', () => {
     const r = skipTimer(startTimer(emptyTimers(), 'a', AGORA), 'a')
     expect(r.focusCompleted).toBe(true)
     expect(r.timers.ativa).toBe('a')
-    expect(timerDe(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false })
+    expect(timerOf(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false })
   })
 
   it('pular em B não tira A do posto enquanto A roda', () => {
     const { timers } = skipTimer(startTimer(emptyTimers(), 'a', AGORA), 'b')
     expect(timers.ativa).toBe('a')
-    expect(timerDe(timers, 'a').rodando).toBe(true)
+    expect(timerOf(timers, 'a').rodando).toBe(true)
   })
 })
 
@@ -102,7 +102,7 @@ describe('advanceTimers', () => {
       minutos: 25,
       focusCompleted: true,
     })
-    expect(timerDe(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false, restanteMs: 5 * MIN })
+    expect(timerOf(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false, restanteMs: 5 * MIN })
     expect(advanceTimers(r.timers, AGORA + 9 * 60 * MIN).event).toBeNull()
   })
 })
@@ -153,31 +153,31 @@ describe('normalizeTimers', () => {
 
   it('relógio do aparelho atrasado não deixa o período maior que a duração dele', () => {
     const timers = startTimer(emptyTimers(), 'a', AGORA + 60 * MIN)
-    expect(timerDe(ida(timers), 'a').fimEm).toBe(AGORA + 25 * MIN)
+    expect(timerOf(ida(timers), 'a').fimEm).toBe(AGORA + 25 * MIN)
   })
 
   it('timer salvo antes da duração por tarefa vale 25 minutos, e valor fora das opções também', () => {
     const { minutos, ...antigo } = { ...initialState(), restanteMs: 20 * MIN }
     expect(minutos).toBe(25)
     for (const a of [antigo, { ...antigo, minutos: 7 }]) {
-      expect(timerDe(ida({ ativa: null, porTarefa: { a } }), 'a')).toEqual({ ...antigo, minutos: 25 })
+      expect(timerOf(ida({ ativa: null, porTarefa: { a } }), 'a')).toEqual({ ...antigo, minutos: 25 })
     }
   })
 
   it('um foco de 10 minutos é limitado a 10', () => {
     const r = ida({ ativa: null, porTarefa: { a: { ...initialState(10), restanteMs: 25 * MIN } } })
-    expect(timerDe(r, 'a').restanteMs).toBe(10 * MIN)
+    expect(timerOf(r, 'a').restanteMs).toBe(10 * MIN)
   })
 
   it('restante acima da duração é limitado', () => {
     const r = ida({ ativa: null, porTarefa: { a: { ...initialState(), restanteMs: 99 * MIN } } })
-    expect(timerDe(r, 'a').restanteMs).toBe(25 * MIN)
+    expect(timerOf(r, 'a').restanteMs).toBe(25 * MIN)
   })
 
   it('só a tarefa ativa pode estar rodando', () => {
     const rodando = { ...initialState(), rodando: true, fimEm: AGORA + 5 * MIN }
     const r = ida({ ativa: 'a', porTarefa: { a: rodando, b: rodando } })
-    expect(timerDe(r, 'a').rodando).toBe(true)
-    expect(timerDe(r, 'b')).toMatchObject({ rodando: false, restanteMs: 5 * MIN })
+    expect(timerOf(r, 'a').rodando).toBe(true)
+    expect(timerOf(r, 'b')).toMatchObject({ rodando: false, restanteMs: 5 * MIN })
   })
 })

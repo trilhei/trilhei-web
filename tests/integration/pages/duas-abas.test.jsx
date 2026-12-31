@@ -5,7 +5,7 @@ import { renderApp } from '../../helpers/renderApp'
 import { alertasFalsos } from '../../helpers/alertas'
 
 const task = (id, extra = {}) => ({ id, title: `Tarefa ${id}`, ...extra })
-const alertas = alertasFalsos()
+const alerts = alertasFalsos()
 
 function outraAbaGrava(key, value) {
   const texto = typeof value === 'string' || value === null ? value : JSON.stringify(value)
@@ -24,7 +24,7 @@ describe('duas abas', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('a tarefa criada em outra aba aparece, e a próxima gravação não a apaga', () => {
-    renderApp('/', { alertas })
+    renderApp('/', { alerts })
     outraAbaGrava('tasks', [task('A'), task('B')])
     fireEvent.click(screen.getByRole('button', { name: 'Done: Tarefa B' }))
     expect(JSON.parse(localStorage.getItem('tasks')).map((t) => [t.id, t.iscompleted])).toEqual([
@@ -34,7 +34,7 @@ describe('duas abas', () => {
   })
 
   it('o timer iniciado em outra aba aparece no painel', () => {
-    renderApp('/', { alertas })
+    renderApp('/', { alerts })
     outraAbaGrava('pomodoro', startTimer(emptyTimers(), 'A', Date.now()))
     expect(screen.getByRole('complementary', { name: 'In progress' })).toHaveTextContent('Tarefa A')
   })
@@ -44,14 +44,14 @@ describe('duas abas', () => {
     ['objeto no lugar da lista', { a: 1 }],
     ['chave apagada', null],
   ])('ignora valor inválido de outra aba: %s', (_, value) => {
-    renderApp('/', { alertas })
+    renderApp('/', { alerts })
     outraAbaGrava('tasks', value)
     expect(screen.getByText('Tarefa A')).toBeInTheDocument()
     expect(localStorage.getItem('tasks_backup')).toBeNull()
   })
 
   it('receber da outra aba não muda o texto salvo, então as abas não ficam respondendo uma à outra', () => {
-    renderApp('/', { alertas })
+    renderApp('/', { alerts })
     const salvo = JSON.parse(localStorage.getItem('tasks'))
     outraAbaGrava('tasks', [...salvo, { ...salvo[0], id: 'B' }])
     const recebido = localStorage.getItem('tasks')
@@ -62,7 +62,7 @@ describe('duas abas', () => {
   it('ao fechar o app, para de ouvir a outra aba', () => {
     const listen = vi.spyOn(window, 'addEventListener')
     const stop = vi.spyOn(window, 'removeEventListener')
-    const { unmount } = renderApp('/', { alertas })
+    const { unmount } = renderApp('/', { alerts })
     unmount()
     const count = (espia) => espia.mock.calls.filter(([tipo]) => tipo === 'storage').length
     expect(count(listen)).toBeGreaterThan(0)
@@ -82,7 +82,7 @@ describe('falha ao salvar', () => {
         data.set(key, value)
       },
     }
-    renderApp('/', { alertas, storage })
+    renderApp('/', { alerts, storage })
     expect(screen.queryByRole('alert')).toBeNull()
     cheio = true
     fireEvent.click(screen.getByRole('button', { name: 'Done: Tarefa A' }))

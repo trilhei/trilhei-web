@@ -5,8 +5,8 @@ import { tasksReducer } from '@/tasks/tasksReducer'
 const HOJE = '2026-12-23'
 const NOW = new Date(2026, 11, 23, 10, 0).toISOString()
 const t = (id, extra) => Object.freeze({ ...createTask(id, '', NOW, id, extra), ...extra })
-const plan = (tasks, id, section, vizinhos) =>
-  tasksReducer(Object.freeze(tasks), { type: 'plan', id, section, today: HOJE, ...vizinhos })
+const plan = (tasks, id, section, neighbors) =>
+  tasksReducer(Object.freeze(tasks), { type: 'plan', id, section, today: HOJE, ...neighbors })
 const ids = (tasks) => tasks.map(({ id }) => id)
 const achar = (tasks, id) => tasks.find((task) => task.id === id)
 
@@ -48,15 +48,15 @@ describe('planejar o dia', () => {
 
   it('desfazer devolve seção, posição e prazo, e mantém o que mudou depois', () => {
     const list = [t('a', { todaySince: HOJE, dueDate: HOJE }), t('b')]
-    const adiada = plan(list, 'a', 'depois', { afterId: 'b' }).map((task) => ({
+    const postponed = plan(list, 'a', 'depois', { afterId: 'b' }).map((task) => ({
       ...task,
       title: `${task.title}!`,
     }))
     const voltar = { type: 'unplan', id: 'a', todaySince: HOJE, dueDate: HOJE, index: 0 }
-    const nova = tasksReducer(adiada, voltar)
+    const nova = tasksReducer(postponed, voltar)
     expect(ids(nova)).toEqual(['a', 'b'])
     expect(nova[0]).toEqual({ ...list[0], title: 'a!' })
-    const concluida = adiada.map((task) => ({ ...task, iscompleted: true }))
+    const concluida = postponed.map((task) => ({ ...task, iscompleted: true }))
     expect(tasksReducer(concluida, voltar)).toBe(concluida)
   })
 })
@@ -67,25 +67,25 @@ describe('adiar sem estragar a rotina', () => {
   const adiar = (task, today) => tasksReducer([task], { type: 'plan', id: 'a', section: 'depois', today })
 
   it('semanal de segunda, feita na terça: a próxima é na segunda', () => {
-    const adiada = adiar(t('a', { dueDate: '2026-12-21', repeat: 'semanal' }), '2026-12-21')
-    expect(adiada[0].dueDate).toBe('2026-12-22')
-    expect(concluirNoDia(adiada, 2026, 11, 22)[1]).toMatchObject({ dueDate: '2026-12-28', repeatWeekday: 1 })
+    const postponed = adiar(t('a', { dueDate: '2026-12-21', repeat: 'semanal' }), '2026-12-21')
+    expect(postponed[0].dueDate).toBe('2026-12-22')
+    expect(concluirNoDia(postponed, 2026, 11, 22)[1]).toMatchObject({ dueDate: '2026-12-28', repeatWeekday: 1 })
   })
 
   it('mensal do dia 31, feita no dia 1º: a próxima é no dia 31', () => {
-    const adiada = adiar(t('a', { dueDate: '2026-12-31', repeat: 'mensal' }), '2026-12-31')
-    expect(adiada[0].dueDate).toBe('2027-01-01')
-    expect(concluirNoDia(adiada, 2027, 0, 1)[1]).toMatchObject({ dueDate: '2027-01-31', repeatDay: 31 })
+    const postponed = adiar(t('a', { dueDate: '2026-12-31', repeat: 'mensal' }), '2026-12-31')
+    expect(postponed[0].dueDate).toBe('2027-01-01')
+    expect(concluirNoDia(postponed, 2027, 0, 1)[1]).toMatchObject({ dueDate: '2027-01-31', repeatDay: 31 })
   })
 
   it('mensal do dia 8, feita no dia 9: a próxima é no dia 8 do outro mês', () => {
-    const adiada = adiar(t('a', { dueDate: '2027-01-08', repeat: 'mensal' }), '2027-01-08')
-    expect(concluirNoDia(adiada, 2027, 0, 9)[1].dueDate).toBe('2027-02-08')
+    const postponed = adiar(t('a', { dueDate: '2027-01-08', repeat: 'mensal' }), '2027-01-08')
+    expect(concluirNoDia(postponed, 2027, 0, 9)[1].dueDate).toBe('2027-02-08')
   })
 
   it('mudar o prazo nos detalhes muda o dia da rotina', () => {
-    const adiada = adiar(t('a', { dueDate: '2026-12-21', repeat: 'semanal' }), '2026-12-21')
-    const mudada = tasksReducer(adiada, { type: 'setDue', id: 'a', day: '2026-12-24' })
+    const postponed = adiar(t('a', { dueDate: '2026-12-21', repeat: 'semanal' }), '2026-12-21')
+    const mudada = tasksReducer(postponed, { type: 'setDue', id: 'a', day: '2026-12-24' })
     expect(concluirNoDia(mudada, 2026, 11, 24)[1].dueDate).toBe('2026-12-31')
   })
 })

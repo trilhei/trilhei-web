@@ -13,17 +13,17 @@ const resposta = (extra) => ({
   ms: 11240,
   ...extra,
 })
-const criar = (previous) =>
+const create = (previous) =>
   createAnswer('a', previous, { certo: true, formato: 'alternativas', today: HOJE, now: AGORA, ms: 11240.4 })
 
 describe('respostas', () => {
   it('guarda o que aconteceu e há quantos dias o cartão foi visto', () => {
-    expect(criar(record('2027-02-08'))).toEqual(resposta())
+    expect(create(record('2027-02-08'))).toEqual(resposta())
   })
 
   it('no cartão novo não há dias, e com o relógio atrasado eles não ficam negativos', () => {
-    expect(criar(undefined).dias).toBeNull()
-    expect(criar(record('2027-03-20')).dias).toBe(0)
+    expect(create(undefined).dias).toBeNull()
+    expect(create(record('2027-03-20')).dias).toBe(0)
   })
 
   it('juntar não repete o mesmo cartão no mesmo instante, e devolve a mesma lista se nada mudou', () => {

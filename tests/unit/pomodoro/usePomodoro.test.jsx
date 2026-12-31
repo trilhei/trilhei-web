@@ -13,15 +13,15 @@ const doneCount = () => JSON.parse(localStorage.getItem('tasks'))[0].pomodorosDo
 function renderPomodoro() {
   localStorage.clear()
   localStorage.setItem('tasks', JSON.stringify([{ id: 'a', title: 'A' }]))
-  const alertas = alertasFalsos()
+  const alerts = alertasFalsos()
   const wrapper = ({ children }) => (
     <StrictMode>
       <TasksProvider>
-        <PomodoroProvider alertas={alertas}>{children}</PomodoroProvider>
+        <PomodoroProvider alerts={alerts}>{children}</PomodoroProvider>
       </TasksProvider>
     </StrictMode>
   )
-  return { ...renderHook(() => usePomodoro({ id: 'a', focusMinutes: 25 }), { wrapper }), alertas }
+  return { ...renderHook(() => usePomodoro({ id: 'a', focusMinutes: 25 }), { wrapper }), alerts }
 }
 
 describe('usePomodoro', () => {
@@ -97,31 +97,31 @@ describe('usePomodoro', () => {
   })
 
   it('avisa uma vez no fim de cada período e nunca antes', () => {
-    const { result, alertas } = renderPomodoro()
+    const { result, alerts } = renderPomodoro()
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(24 * MIN))
-    expect(alertas.notify).not.toHaveBeenCalled()
+    expect(alerts.notify).not.toHaveBeenCalled()
     act(() => vi.advanceTimersByTime(MIN + 1_000))
-    expect(alertas.notify).toHaveBeenCalledTimes(1)
+    expect(alerts.notify).toHaveBeenCalledTimes(1)
     act(() => result.current.start())
     act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
-    expect(alertas.notify).toHaveBeenCalledTimes(2)
+    expect(alerts.notify).toHaveBeenCalledTimes(2)
   })
 
   it('fora do provider explica o que falta', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => renderHook(() => useTimers())).toThrow('useTimers precisa estar dentro de <PomodoroProvider>')
+    expect(() => renderHook(() => useTimers())).toThrow('useTimers must be used inside <PomodoroProvider>')
     vi.restoreAllMocks()
   })
 
   describe('pular e voltar ao foco', () => {
     it('pular o foco conta o pomodoro uma vez, mesmo no StrictMode, e não dispara o aviso', () => {
-      const { result, alertas } = renderPomodoro()
+      const { result, alerts } = renderPomodoro()
       act(() => result.current.start())
       act(() => vi.advanceTimersByTime(10 * MIN))
       act(() => result.current.skip())
       expect(doneCount()).toBe(1)
-      expect(alertas.notify).not.toHaveBeenCalled()
+      expect(alerts.notify).not.toHaveBeenCalled()
       expect(result.current.state.periodo).toBe('pausaCurta')
       expect(result.current.restanteMs).toBe(5 * MIN)
       expect(vi.getTimerCount()).toBe(0)

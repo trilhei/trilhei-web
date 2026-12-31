@@ -20,7 +20,7 @@ const read = (key) => JSON.parse(localStorage.getItem(key))
 const botao = (name) => screen.getByRole('button', { name })
 const row = (name) => screen.findByRole('link', { name })
 const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
-const abrir = (caminho = '/') => renderApp(caminho, { alertas: alertasFalsos() })
+const abrir = (caminho = '/') => renderApp(caminho, { alerts: alertasFalsos() })
 
 async function importar(data) {
   const copy = createBackup({ tasks: [], focos: [], ...data, nowIso: new Date().toISOString() })

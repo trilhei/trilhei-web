@@ -5,17 +5,17 @@ const botao =
 
 const rotuloDe = (dias) => (dias === 1 ? 'Tomorrow' : `In ${dias} days`)
 
-export default function PerguntaDeRevisao({ options, onEscolher, onFechar }) {
+export default function ReviewDialog({ options, onChoose, onClose }) {
   const caixa = useRef(null)
 
   // Na captura, a pergunta fecha antes de o toque chegar ao botão, que pode abrir a pergunta de outra tarefa
   useEffect(() => {
     const aoTocar = ({ target }) => {
-      if (!caixa.current?.contains(target)) onFechar()
+      if (!caixa.current?.contains(target)) onClose()
     }
     document.addEventListener('click', aoTocar, true)
     return () => document.removeEventListener('click', aoTocar, true)
-  }, [onFechar])
+  }, [onClose])
 
   return (
     <div
@@ -32,7 +32,7 @@ export default function PerguntaDeRevisao({ options, onEscolher, onFechar }) {
           <button
             key={dias}
             type="button"
-            onClick={() => onEscolher(dias)}
+            onClick={() => onChoose(dias)}
             className={`${botao} ${
               index === 0
                 ? 'bg-painel-texto text-painel hover:bg-painel-fraco'
@@ -42,7 +42,7 @@ export default function PerguntaDeRevisao({ options, onEscolher, onFechar }) {
             {rotuloDe(dias)}
           </button>
         ))}
-        <button type="button" onClick={onFechar} className={`${botao} hover:bg-painel-texto/10`}>
+        <button type="button" onClick={onClose} className={`${botao} hover:bg-painel-texto/10`}>
           No review
         </button>
       </div>

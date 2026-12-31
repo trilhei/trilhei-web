@@ -11,10 +11,10 @@ const skip = (ms) => {
   passar(250)
 }
 
-function abrir(alertas = alertasFalsos()) {
-  const tocador = { play: vi.fn(), stop: vi.fn(), changeVolume: vi.fn(), wake: vi.fn(), lower: vi.fn() }
-  const app = renderApp('/task/a', { alertas, tocador })
-  return { ...app, alertas, tocador, tocados: () => alertas.play.mock.calls.map(([tipo]) => tipo) }
+function abrir(alerts = alertasFalsos()) {
+  const player = { play: vi.fn(), stop: vi.fn(), changeVolume: vi.fn(), wake: vi.fn(), lower: vi.fn() }
+  const app = renderApp('/task/a', { alerts, player })
+  return { ...app, alerts, player, tocados: () => alerts.play.mock.calls.map(([tipo]) => tipo) }
 }
 
 beforeEach(() => {
@@ -27,7 +27,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('avisos da sessão', () => {
   it('um foco de 5 minutos toca o início, a reta final aos 4 e o fim aos 5', () => {
-    const { alertas, tocados } = abrir()
+    const { alerts, tocados } = abrir()
     fireEvent.click(botao('Start'))
     expect(tocados()).toEqual(['foco'])
     passar(4 * MIN - 1_000)
@@ -36,7 +36,7 @@ describe('avisos da sessão', () => {
     expect(tocados()).toEqual(['foco', 'stretch'])
     passar(MIN)
     expect(tocados()).toEqual(['foco', 'stretch'])
-    expect(alertas.notify).toHaveBeenCalledTimes(1)
+    expect(alerts.notify).toHaveBeenCalledTimes(1)
   })
 
   it('o descanso tem o próprio início e a própria reta final', () => {
@@ -77,12 +77,12 @@ describe('avisos da sessão', () => {
 
   it('o ruído baixa em cada aviso, inclusive no do começo', () => {
     localStorage.setItem('som', JSON.stringify({ tipo: 'rosa', volume: 40 }))
-    const { tocador } = abrir()
+    const { player } = abrir()
     fireEvent.click(botao('Start'))
-    expect(tocador.lower).toHaveBeenCalledTimes(1)
+    expect(player.lower).toHaveBeenCalledTimes(1)
     passar(4 * MIN + 250)
-    expect(tocador.lower).toHaveBeenCalledTimes(2)
+    expect(player.lower).toHaveBeenCalledTimes(2)
     passar(MIN)
-    expect(tocador.lower).toHaveBeenCalledTimes(3)
+    expect(player.lower).toHaveBeenCalledTimes(3)
   })
 })

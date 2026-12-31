@@ -207,9 +207,9 @@ describe('início da revisão', () => {
   })
 
   it('quando só há perguntas abertas, oferece só Flashcards', async () => {
-    const abertas = [{ ...cartoes.find((c) => c.tipo === 'aberta'), assunto: 'git', tema: 'Dia a dia' }]
+    const openItems = [{ ...cartoes.find((c) => c.tipo === 'aberta'), assunto: 'git', tema: 'Dia a dia' }]
     preferir({ formato: 'alternativas' })
-    renderPagina(async () => abertas)
+    renderPagina(async () => openItems)
     await screen.findByRole('button', { name: 'Start' })
     expect(opcao('Flashcards')).toBeChecked()
     expect(opcao('Multiple choice')).toBeDisabled()
