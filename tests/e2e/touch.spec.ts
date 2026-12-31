@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { dragWithTouch, withSavedTasks, saveForNextVisit, prepareReview, rightAnswer, savedTasks } from './helpers'
+import {
+  dragWithTouch,
+  prepareReview,
+  rightAnswer,
+  saveForNextVisit,
+  saveInBrowser,
+  savedTasks,
+  withSavedTasks,
+} from './helpers'
 import type { Page } from '@playwright/test'
 import type { Task } from '@/tasks/model'
 
@@ -125,4 +133,13 @@ test.describe('revisar com o dedo (celular)', () => {
       await expect(page.getByText(`${total} of ${total} right the first time`)).toBeVisible()
     })
   }
+
+  test('LACUNA-01: montar o comando só com toque', async ({ page }) => {
+    const record = { stage: 1, dueDate: '2026-12-20', lastDate: '2026-12-17', reviews: 1, misses: 0 }
+    await saveInBrowser(page, { cardReviews: { 'fill-docker-run-port': record } })
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Fill in 1 blank' }).tap()
+    for (const name of ['-p', '8080:80', 'Check']) await page.getByRole('button', { name, exact: true }).tap()
+    await expect(page.getByRole('status', { name: 'Result' })).toHaveText('Correct')
+  })
 })

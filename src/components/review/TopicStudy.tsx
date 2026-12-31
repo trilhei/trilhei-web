@@ -10,6 +10,7 @@ import MissingBasics from './MissingBasics'
 import ReviewFocus from './ReviewFocus'
 import ReviewStart from './ReviewStart'
 import CardSession from './CardSession'
+import ExerciseStudy from './ExerciseStudy'
 import type { SessionCards } from './ReviewStart'
 import type { Card, ReviewPreferences, CardFormat } from '../../cards/model'
 import type { Concept } from '../../cards/paths'
@@ -43,6 +44,8 @@ export default function TopicStudy({
 }: Props) {
   const { readReviews } = useReviews(storage)
   const [theme, setTheme] = useState(initialTheme)
+  const [filling, setFilling] = useState(false)
+  const [practicing, setPracticing] = useState(false)
   const [session, setSession] = useState<{ items: SessionItem[]; format: CardFormat } | null>(null)
 
   function begin(choice: SessionCards) {
@@ -78,8 +81,30 @@ export default function TopicStudy({
         today={today}
         onPreferencesChange={onPreferencesChange}
         onThemeChange={setTheme}
+        filling={filling}
+        onFillingChange={setFilling}
         onHide={onHide}
         onStart={begin}
+        onStartExercises={() => setPracticing(true)}
+      />
+    )
+  }
+
+  function study() {
+    if (practicing && topic !== null) {
+      const leave = () => setPracticing(false)
+      return <ExerciseStudy storage={storage} topic={topic} onNew={leave} onEnd={leave} />
+    }
+    if (session === null) return start()
+    return (
+      <CardSession
+        {...session}
+        storage={storage}
+        preferences={preferences}
+        renderBasics={renderBasics}
+        onPreferencesChange={onPreferencesChange}
+        onNew={() => setSession(null)}
+        onEnd={() => setSession(null)}
       />
     )
   }
@@ -88,19 +113,7 @@ export default function TopicStudy({
     <>
       <PageHeader backTo={backTo}>{topic === null ? 'All topics' : topicName(topic)}</PageHeader>
       <ReviewFocus />
-      {session === null ? (
-        start()
-      ) : (
-        <CardSession
-          {...session}
-          storage={storage}
-          preferences={preferences}
-          renderBasics={renderBasics}
-          onPreferencesChange={onPreferencesChange}
-          onNew={() => setSession(null)}
-          onEnd={() => setSession(null)}
-        />
-      )}
+      {study()}
     </>
   )
 }

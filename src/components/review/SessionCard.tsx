@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckIcon, XIcon } from 'lucide-react'
 import Button from '../Button'
 import { SHEET } from '../sheet'
 import { inOrder } from '../../cards/session'
 import { topicName } from '../../cards/catalog'
 import { useDuration } from '../../cards/useDuration'
 import { useCountdown } from '../../cards/useCountdown'
+import Result from './Result'
+import SessionProgressBar from './SessionProgressBar'
+import SourceLink from './SourceLink'
 import TimeBar from './TimeBar'
 import Explanations from './Explanations'
 import TextWithCode from './TextWithCode'
 import { FIELD, LEVEL_NAMES } from './labels'
 import type { Card, CardFormat, CardLevel } from '../../cards/model'
-import type { ReactNode } from 'react'
 import type { SessionProgress } from '../../cards/sessionProgress'
 import type { CardOption } from '../../cards/model'
 import type { SessionItem } from '../../cards/session'
@@ -19,48 +20,12 @@ import type { SessionItem } from '../../cards/session'
 const OPTION =
   'min-h-12 w-full break-words rounded-xl bg-fundo px-4 py-3 text-left transition-colors hover:bg-apagado focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta'
 
-type ResultProps = { correct: boolean; children: ReactNode }
-
-function Result({ correct, children }: ResultProps) {
-  const Icon = correct ? CheckIcon : XIcon
-  return (
-    <p className={`flex items-center gap-2 font-semibold ${correct ? 'text-folha-escuro' : 'text-tomate-escuro'}`}>
-      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span>{children}</span>
-    </p>
-  )
-}
-
-type ProgressProps = { doneCount: number; total: number }
-
-function Progress({ doneCount, total }: ProgressProps) {
-  return (
-    <div>
-      <p className="text-sm text-tinta-fraca">
-        {doneCount} of {total} done
-      </p>
-      <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-apagado">
-        <span className="block h-full bg-folha transition-all" style={{ width: `${(doneCount / total) * 100}%` }} />
-      </span>
-    </div>
-  )
-}
-
 type AnswerFooterProps = { card: Card; level: CardLevel | null; onLevelChange: (level: CardLevel) => void }
 
 function AnswerFooter({ card, level, onLevelChange }: AnswerFooterProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-fraca">
-      {card.source && (
-        <a
-          href={card.source.url}
-          target="_blank"
-          rel="noreferrer"
-          className="min-w-0 break-words underline underline-offset-2 hover:text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
-        >
-          Source: <span lang="pt-BR">{card.source.title}</span>
-        </a>
-      )}
+      {card.source && <SourceLink source={card.source} />}
       <label className="flex items-center gap-2">
         <span className="shrink-0">Card level</span>
         <select
@@ -150,7 +115,7 @@ export default function SessionCard({
 
   return (
     <>
-      <Progress doneCount={session.doneCount} total={session.total} />
+      <SessionProgressBar doneCount={session.doneCount} total={session.total} />
       <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
         {withTime && <TimeBar remaining={remaining} seconds={seconds} />}
         <div className="space-y-2">

@@ -14,7 +14,7 @@ export const secondsPerCard = (format: CardFormat) => (format === 'true-false' ?
 
 const integerUpTo = (limit: number, draw: Random) => Math.floor(draw() * limit)
 
-function shuffle<T>(list: T[], draw: Random) {
+export function shuffle<T>(list: T[], draw: Random) {
   const copy = [...list]
   for (let i = copy.length - 1; i > 0; i--) {
     const j = integerUpTo(i + 1, draw)
@@ -61,7 +61,10 @@ export function fitsFormat(format: CardFormat, { type, options }: Pick<Card, 'ty
 
 type DueFilter = { cardReviews: CardReviews; hidden: string[]; today: string }
 
-export function dailyCards(cards: Card[], { cardReviews, hidden, today }: DueFilter) {
+export function dailyCards<T extends Pick<Card, 'id' | 'topic'>>(
+  cards: T[],
+  { cardReviews, hidden, today }: DueFilter,
+) {
   return cards.filter(({ id, topic }) => !hidden.includes(topic) && status(cardReviews[id], today) === 'due')
 }
 

@@ -13,12 +13,13 @@ Os textos usam as palavras em português do [glossário](specs/14-engineering-ru
 | `src/sounds/` | Ruído de fundo: `noise.ts` (gera as amostras), `focusSound.ts` (opções e volume), `preference.ts` (grava a escolha), `player.ts` (liga e desliga o áudio do navegador), `SoundProvider.tsx` (decide quando tocar) |
 | `src/theme/` | Cores do app: `colorThemes.ts` (lista), `theme.ts` (grava e aplica a escolha), `ThemeProvider.tsx` (aplica em `data-theme`). `public/theme.js` faz o mesmo antes da primeira pintura, para a tela não piscar |
 | `src/focuses/` | Histórico de focos, `useFocuses.ts` (entrega o histórico às telas), contas do resumo da semana e `reviewFocus.ts` (o item fixo que recebe os focos da revisão) |
-| `src/cards/` | Revisão: `ready/` (um JSON por assunto), `catalog.ts` (nomes e carga), `model.ts` (formato), `schedule.ts` (intervalos), `level.ts` (nível atual por assunto), `paths.json` e `paths.ts` (ordem sugerida entre temas e situação de cada um), `session.ts` (filtrar e montar), `progress.ts` (números por tema ou assunto), `useDailyCards.ts` (conta da linha em Today), `sessionProgress.ts` (fila da sessão), `useCountdown.ts` (tempo por questão), `import.ts` (lê o arquivo da pessoa), `storage.ts`, `useReviews.ts`, `usePreferences.ts` e `useOwnCards.ts` (entregam às telas o que está gravado), `introduction.json` (explicação breve de cada assunto e tema) |
+| `src/cards/` | Revisão: `ready/` (um JSON por assunto), `catalog.ts` (nomes e carga), `model.ts` (formato), `schedule.ts` (intervalos), `level.ts` (nível atual por assunto), `paths.json` e `paths.ts` (ordem sugerida entre temas e situação de cada um), `session.ts` (filtrar e montar), `progress.ts` (números por tema ou assunto), `useDailyCards.ts` (conta da linha em Today), `useSavedReviews.ts` (revisões gravadas, com o que outra aba ou uma cópia importada mudou), `sessionProgress.ts` (fila da sessão), `useCountdown.ts` (tempo por questão), `import.ts` (lê o arquivo da pessoa), `storage.ts`, `useReviews.ts`, `usePreferences.ts` e `useOwnCards.ts` (entregam às telas o que está gravado), `introduction.json` (explicação breve de cada assunto e tema) |
+| `src/exercises/` | Completar o que falta: `ready/` (um JSON por assunto, com o id do assunto no nome), `catalog.ts` (carga), `model.ts` (formato, comparação da resposta, peças ou digitação, e sessão), `useExercises.ts` e `useDailyExercises.ts` (conta da linha em Today). Datas, respostas e fila são as de `src/cards/` |
 | `src/goals/` | Metas: `model.ts` (formato), `stepList.ts` (lê a lista colada), `goalsReducer.ts` (todas as mudanças), `pace.ts` (etapas do dia e previsão), `taskLink.ts` (etapa e tarefa), `calendar.ts` (dias do mês), `storage.ts`, `GoalsProvider.tsx` e `goalsContext.ts` (`useGoals`) |
 | `src/backup/` | Monta e lê o arquivo de cópia, `useBackup.ts` (exporta e importa na tela), converte os arquivos do app anterior (`legacy.ts`) e avisa a tela quando uma cópia é importada (`importEvent.ts`) |
 | `src/pwa/` e `pwa/` | `update.ts` e `useNewVersion.ts` (aviso de versão nova no app), e geração do `sw.js` no build |
 | `src/lib/` | Datas, `arrayMove`, `isOneOf` e o tipo do armazenamento (`textStorage.ts`) |
-| `src/hooks/` | `useNow` (relógio da tela) e `useOtherTab` (evento `storage`) |
+| `src/hooks/` | `useNow` (relógio da tela), `useOtherTab` (evento `storage`) e `useLoad` (baixa um pedaço do conteúdo, com nova tentativa) |
 | `src/components/`, `src/pages/` | Interface. As cores estão em `tailwind.config.ts`, e os estilos repetidos, em `sheet.ts`, `menuItem.ts` e `Button.tsx` (`variant`). As rotas estão em `src/router.tsx` |
 
 Ordem dos providers, em `src/AppProviders.tsx`: `ThemeProvider` → `TasksProvider` → `GoalsProvider` → `PomodoroProvider` → `SoundProvider` → `UndoProvider`. Os testes usam a mesma montagem por `tests/helpers/renderApp.tsx`.
@@ -39,8 +40,8 @@ Uma tela nunca lê o localStorage direto: um hook da área faz isso. `tests/unit
 | `goals` | Lista de metas, no formato abaixo |
 | `goals_backup` | Texto original de `goals` quando estava corrompido, ou as metas anteriores a um "Replace" |
 | `theme` | Texto com o tema de cores: `default`, `light`, `dark` ou `dracula`. Fica fora da cópia exportada |
-| `cardReviews` | `{ [id do cartão]: { stage, dueDate, lastDate, reviews, misses } }`. `stage` é a posição em 1, 3, 7, 15, 30 e 60 dias, e as datas são `AAAA-MM-DD` |
-| `reviewAnswers` | Um registro por resposta que mudou a data de um cartão: `{ cardId, at, correct, format, days, ms }`, por 12 meses. `days` conta desde `lastDate` e é nulo no cartão novo, e `ms` é o tempo até responder ou virar o cartão. Treino e tempo esgotado ficam de fora. Corrompida, abre vazia |
+| `cardReviews` | `{ [id do cartão ou do exercício]: { stage, dueDate, lastDate, reviews, misses } }`. `stage` é a posição em 1, 3, 7, 15, 30 e 60 dias, e as datas são `AAAA-MM-DD` |
+| `reviewAnswers` | Um registro por resposta que mudou a data de um cartão: `{ cardId, at, correct, format, days, ms }`, por 12 meses. `days` conta desde `lastDate` e é nulo no cartão novo, e `ms` é o tempo até responder ou virar o cartão. Treino e tempo esgotado ficam de fora. Um exercício usa o formato `fill-blank`, e o texto digitado não é guardado. Corrompida, abre vazia |
 | `reviewPreferences` | `{ level, format, count, timed, hidden, levels }`: últimas escolhas, assuntos escondidos e níveis trocados pela pessoa |
 | `cardReviews_backup` | Texto original de `cardReviews` quando estava corrompido |
 | `cards` | Só os cartões importados pela pessoa, no formato abaixo |
@@ -106,6 +107,10 @@ Os prontos ficam em um arquivo por assunto em `src/cards/ready/`, com um cartão
 | `hint` | texto mostrado só em "Flashcards", ou vazio |
 | `answer` | texto, só na pergunta aberta |
 | `source` | `{ title, url }` |
+
+### Exercício
+
+Fica em `src/exercises/ready/`, com um exercício por linha, e nunca é gravado no aparelho. Os campos estão na [especificação 15](specs/15-fill-in-the-blank.md#dados). `normalizeExercise()` recusa um incompleto, e `tests/unit/exercises/ready.test.ts` falha se algum for recusado. `before` e `after` levam o espaço que os separa da parte que falta. Para acrescentar um assunto, basta criar o arquivo com o id dele.
 
 ### Arquivo de cópia
 

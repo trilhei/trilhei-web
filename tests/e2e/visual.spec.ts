@@ -199,6 +199,33 @@ async function checkStudy(page: Page) {
   await check(page)
 }
 
+async function checkBlanks(page: Page) {
+  const press = (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await page.goto('/review/docker')
+  await page.getByText('Fill in the blank', { exact: true }).click()
+  await check(page)
+  // A linha mais longa e a resposta de duas peças
+  await page.evaluate(() => {
+    const record = { stage: 2, dueDate: '2026-12-23', lastDate: '2026-12-16', reviews: 2, misses: 0 }
+    localStorage.setItem('cardReviews', JSON.stringify({ 'fill-docker-run-volume': record }))
+  })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Fill in 1 blank' })).toBeVisible()
+  await check(page)
+  await page.goto('/review/blanks')
+  await page.getByRole('textbox', { name: 'Missing part' }).fill('--mount type=volume,source=dados,target=/dados')
+  await check(page)
+  await press('Check')
+  await check(page)
+  await press('I missed it')
+  await expect(page.getByRole('list', { name: 'Pieces' })).toBeVisible()
+  await press('dados:/data')
+  await press('Check')
+  await check(page)
+  await press('Show answer')
+  await check(page)
+}
+
 const CASES = [
   ...[320, 375, 1024, 1280].map((widthOf) => ({ widthOf, theme: 'default' })),
   ...['light', 'dark', 'dracula'].map((theme) => ({ widthOf: 375, theme })),
@@ -239,6 +266,18 @@ for (const { widthOf, theme } of CASES) {
     await page.goto('/')
     await check(page)
     await checkStudy(page)
+  })
+}
+
+for (const { widthOf, theme } of CASES) {
+  test(`LACUNA-04.3: em ${widthOf} px, no tema ${theme}, os exercícios cabem na tela e têm contraste`, async ({
+    page,
+  }) => {
+    await page.addInitScript((value) => localStorage.setItem('theme', JSON.stringify(value)), theme)
+    await page.setViewportSize({ width: widthOf, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.clock.install({ time: new Date(2026, 11, 23, 9, 0) })
+    await checkBlanks(page)
   })
 }
 
@@ -286,6 +325,7 @@ test('quem pede menos movimento não vê nenhuma transição nem animação', as
     '/goals/calendar',
     '/review',
     '/review/redes',
+    '/review/docker',
     '/review/path/concorrencia',
     '/cards',
   ]) {
