@@ -101,22 +101,27 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - [ ] *Dado* um valor gravado que não é `en` nem `pt`, ou que não é JSON, *quando* o app abre, *então* vale o idioma do aparelho
 - [ ] `main.tsx` baixa os textos antes da primeira tela. Por enquanto, sempre em inglês
 - [ ] As funções de `lib/dates.ts` recebem o `locale`, com inglês como padrão até a L-09, para nenhuma tela precisar mudar nesta tarefa. *Dado* 23/12/2026, *quando* a data aparece em inglês, *então* ela é "Wed, Dec 23", igual a hoje; em português, "qua, 23 de dez". Um título começa com maiúscula
-- [ ] `weekdays(locale)` devolve os dias curtos, que hoje estão escritos em três lugares
+- [ ] `weekdays(locale)` devolve os dias curtos, a partir de domingo. Hoje eles estão escritos em `dates.ts` e em mais quatro arquivos, que a L-04 (`SummaryPage`) e a L-05 (`Calendar`, `PacePicker` e `pace.ts`) trocam, cada um na ordem que já usa
+- [ ] `dateAndTime(iso, locale)` devolve só a data e a hora: "Jan 5, 9:07 AM" em inglês e "5 de jan, 09:07" em português. `formatCreatedAt` continua até a L-09
+- [ ] `src/lib/fileError.ts` tem `class FileError extends Error`, com `code: string`, para a L-07 e a L-08
+- [ ] `tests/unit/config/language.test.ts` deixa de conferir os valores em `src/language/pt/`. Ele procura palavras do formato antigo, como "foco" e "metas", que ali são texto da tela. Os nomes de campo continuam conferidos
 - [ ] `common.ts` recebe os textos usados em mais de uma área: Today, Review, Goals, Step, Steps, Your cards, Completed, In progress, Start, Pause, Paused, Resume, Off, Save, Cancel, Undo, Import, minutos, etapa feita, apagar etapa e arquivo acima de 5 MB
-- [ ] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu
+- [ ] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu. A mensagem de um `FileError` não conta, porque a tela escolhe a frase pelo `code`
 - [ ] `tests/helpers/` ganha um `render` com o idioma, usado pelos testes que montam um componente sem o app inteiro
 - [ ] A porta do Playwright vem de `E2E_PORT`, com 4181 como padrão. Hoje, com dois agentes na mesma máquina, os testes de um usariam o app do outro
 - [ ] WEB-06.3. Prova em uma cópia descartável: sem um texto em português, `npm run types` falha com o nome dele
 
 ### L-02: nomes da revisão
 
-- **Objetivo:** dar os nomes de assuntos, níveis e formatos nos dois idiomas às tarefas L-06 e L-07
+- **Objetivo:** dar os nomes de assuntos, níveis e situações nos dois idiomas às tarefas L-06 e L-07
 - **Pré-requisitos:** L-01
 - **Branch:** `feat/language-review-names`
-- **Arquivos:** `src/cards/catalog.ts`, `src/components/review/labels.ts` e os testes deles
-- **Entrega para as outras:** `topicName` e as funções de `labels.ts`, que recebem o idioma ou `t`, com inglês como padrão até a L-09
+- **Arquivos:** `src/cards/catalog.ts`, `common.ts` nos dois idiomas e `tests/unit/cards/catalog.test.ts`, que é novo
+- **Entrega para as outras:** `topicName(id: string, language: Language = 'en')` e, em `common.ts`, `levels`, `statuses`, `cards(n)` e `blanks(n)`
 
-- [ ] *Dado* o assunto `databases`, *quando* o nome dele é pedido, *então* é "Databases" em inglês e "Bancos de dados" em português. Os ids não mudam
+- [ ] *Dado* o assunto `banco`, *quando* o nome dele é pedido, *então* é "Databases" em inglês e "Bancos de dados" em português
+- [ ] `TOPICS` mantém `id` e `name`, em inglês, e ganha `namePt`. Quem já usa a lista não muda
+- [ ] `labels.ts` fica como está. A L-06 e a L-07 passam a usar os textos de `common.ts`, e a L-09 apaga de `labels.ts` o que sobrou
 
 ### L-03: tarefas
 
@@ -126,6 +131,7 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Arquivos:** `src/tasks/`, `TaskPage`, `HomePage` e, em `src/components/`, `AddTask`, `CompleteCircle`, `DueDateField`, `PriorityDot`, `PrioritySelect`, `ReviewDialog`, `SortableItem`, `SortableList`, `SubtaskList`, `TaskCard`, `TaskDescription`, `TaskSection`, `Tasks` e `TitleEditor`; `tasks.ts` nos dois idiomas; `tests/unit/tasks/`
 
 - [ ] *Dado* uma tarefa "Review: Docker" ou "Revisão: Docker", *quando* a pessoa marca outra revisão, *então* o título novo tem um prefixo só, no idioma em uso
+- [ ] `TaskPage` usa `dateAndTime`, e "Created" vai para `tasks.ts`
 - [ ] *Dado* um leitor de tela, *quando* a pessoa pega, move e solta uma tarefa ou etapa, *então* ouve o nome dela e a posição, sem código interno
 
 ### L-04: foco e resumo
@@ -145,14 +151,14 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-goals`
 - **Arquivos:** `src/goals/`, `src/components/goals/`, `GoalsPage`, `GoalPage` e `CalendarPage`; `goals.ts` nos dois idiomas; `tests/unit/goals/`
 
-- [ ] `readList` devolve o tipo do erro e os números, e a tela escreve a frase
+- [ ] Em `readList`, cada item de `errors` passa a ter `code` e os números. `listError(error, t)` escreve a frase, e o teste dela confere as mesmas frases de hoje
 
 ### L-06: revisão e trilhas
 
 - **Objetivo:** tirar das telas os 66 textos de escolher o que revisar
 - **Pré-requisitos:** L-02
 - **Branch:** `feat/language-review`
-- **Arquivos:** `src/cards/`, menos `catalog.ts` e `import.ts`; `ReviewPage`, `PathPage` e, em `src/components/review/`, `CardsLoading`, `Catalog`, `DailyBlanks`, `DailyReview`, `DueRows`, `FollowPath`, `MissingBasics`, `PathConcepts`, `Progress`, `ReviewRow`, `ReviewStart`, `Themes` e `TopicStudy`; `review.ts` nos dois idiomas; `tests/unit/cards/`, menos os testes desses dois arquivos
+- **Arquivos:** `src/cards/`, menos `catalog.ts` e `import.ts`; `ReviewPage`, `PathPage` e, em `src/components/review/`, `CardsLoading`, `Catalog`, `DailyBlanks`, `DailyReview`, `DueRows`, `FollowPath`, `MissingBasics`, `PathConcepts`, `Progress`, `ReviewRow`, `ReviewStart`, `Themes` e `TopicStudy`; `review.ts` nos dois idiomas; `tests/unit/cards/`, menos `import.test.ts` e `catalog.test.ts`
 
 - [ ] As trilhas guardam o nome nos dois idiomas, em `paths.json`. Os ids não mudam
 - [ ] *Dado* o app em português, *quando* a pessoa segue uma trilha, *então* a meta recebe o nome em português
@@ -162,9 +168,9 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Objetivo:** tirar das telas os 81 textos de responder e de importar cartões
 - **Pré-requisitos:** L-02
 - **Branch:** `feat/language-sessions`
-- **Arquivos:** `src/exercises/`, `src/cards/import.ts`, `CardsPage` e, em `src/components/review/`, `AnswerComparison`, `CardSession`, `ExerciseLine`, `ExerciseQuestion`, `ExerciseSession`, `ExerciseSpaces`, `ExerciseStudy`, `Explanations`, `ImportCards`, `NotSaved`, `Result`, `SessionCard`, `SessionEnd`, `SessionProgressBar`, `SourceLink` e `TimeBar`; `sessions.ts` nos dois idiomas; `tests/unit/exercises/` e o teste de `import.ts`
+- **Arquivos:** `src/exercises/`, `src/cards/import.ts`, `CardsPage` e, em `src/components/review/`, `AnswerComparison`, `CardSession`, `ExerciseLine`, `ExerciseQuestion`, `ExerciseSession`, `ExerciseSpaces`, `ExerciseStudy`, `Explanations`, `ImportCards`, `NotSaved`, `Result`, `SessionCard`, `SessionEnd`, `SessionProgressBar`, `SourceLink` e `TimeBar`; `sessions.ts` nos dois idiomas; `tests/unit/exercises/` e `tests/unit/cards/import.test.ts`
 
-- [ ] `readCardsFile` devolve o tipo do erro, e a tela escreve a frase
+- [ ] `readCardsFile` continua lançando o erro com a mensagem de hoje, agora como `FileError` com `code`, e `ImportCards` escreve a frase pelo `code`. O aviso de que os cartões do app não carregaram segue a mesma regra
 - [ ] *Dado* um arquivo com o assunto "Databases" ou "Bancos de dados", *quando* ele é importado, *então* os cartões entram no mesmo assunto do app
 - [ ] *Dado* um cartão sem id, já importado com um assunto em português, *quando* o mesmo arquivo é importado de novo, *então* nada se repete
 - [ ] WEB-06.5. *Dado* o app em inglês, *quando* uma sessão de cartões ou de exercícios abre, *então* o conteúdo de estudo está em português e marcado com `lang="pt-BR"`
@@ -176,16 +182,17 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-settings`
 - **Arquivos:** `src/backup/`, `src/theme/`, `src/pwa/`, `AboutPage` e, em `src/components/`, `AppBar`, `ColorPicker`, `NewVersionNotice`, `NotSavedNotice`, `PageHeader`, `SettingsMenu`, `TestSiteNotice` e `YourData`; `settings.ts` nos dois idiomas; `tests/unit/backup/`, `tests/unit/theme/` e `tests/unit/pwa/`
 
-- [ ] `readBackup` devolve o tipo do erro, e a tela escreve a frase
+- [ ] `readBackup` continua lançando o erro com a mensagem de hoje, agora como `FileError` com `code`, e `YourData` escreve a frase pelo `code`
 
 ### L-09: escolha do idioma
 
 - **Objetivo:** ligar o português
 - **Pré-requisitos:** L-03, L-04, L-05, L-06, L-07 e L-08
 - **Branch:** `feat/language-menu`
-- **Arquivos:** `src/language/`, `src/components/LanguagePicker.tsx`, `src/components/SettingsMenu.tsx`, `src/main.tsx`, `src/lib/dates.ts`, `src/cards/catalog.ts`, `src/components/review/labels.ts`, `tests/e2e/`, `docs/` e a tela que a verificação de tipos acusar
+- **Arquivos:** `src/language/`, `src/components/LanguagePicker.tsx`, `src/components/SettingsMenu.tsx`, `src/main.tsx`, `src/lib/dates.ts`, `src/cards/catalog.ts`, `src/components/review/labels.ts`, `tests/unit/lib/`, `tests/unit/config/`, `tests/e2e/`, `docs/` e a tela que a verificação de tipos acusar
 
-- [ ] Tirar o inglês como padrão das datas e dos nomes da revisão. A verificação de tipos acusa a tela que esqueceu de passar o idioma
+- [ ] Tirar o inglês como padrão das datas e de `topicName`. A verificação de tipos acusa a tela que esqueceu de passar o idioma
+- [ ] Apagar `formatCreatedAt` e os textos que sobraram em `labels.ts`. O teste do "Created" passa a conferir a mesma frase, montada com `dateAndTime`
 - [ ] A pasta `loose-texts/` está vazia e sai do repositório
 - [ ] WEB-06.1. O app abre no idioma do aparelho
 - [ ] WEB-06.2 e UC-06. *Dado* o app em português com um foco rodando, *quando* a pessoa toca em "English", *então* a tela muda sem recarregar, o tempo continua, o menu fica aberto, e a próxima abertura é em inglês

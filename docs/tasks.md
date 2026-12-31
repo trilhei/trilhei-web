@@ -12,8 +12,8 @@ O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página r
 
 1. **Uma tarefa, um agente, uma branch e um PR.** Cada agente trabalha na própria pasta, criada com `git worktree add`.
 2. **Uma tarefa começa quando todos os pré-requisitos dela estão como "Feita".** Plano é aprovado só pela pessoa.
-3. **Cada agente edita só os arquivos da ficha.** Se precisar de outro, ele para e avisa.
-4. **Até três tarefas ao mesmo tempo no app.** Mais que isso, os PRs esperam na fila da revisão.
+3. **Cada agente edita só os arquivos da tarefa.** Nas tarefas L, os da ficha. Nas que escrevem um plano e na A-01, só `docs/`. Nas outras, os que o plano aprovado disser. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
+4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01 e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
 5. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
 6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR só dessa linha.
 
@@ -25,7 +25,7 @@ As outras regras, como testes, commits e revisão, são as da [especificação 1
 
 Troque só o número da tarefa:
 
-> Faça a tarefa **L-04** de `docs/tasks.md`, no `trilhei-web`. Antes, leia o `CLAUDE.md`, os limites do app e a ficha da tarefa. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da ficha e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
+> Faça a tarefa **L-04** de `docs/tasks.md`, no `trilhei-web`. Antes, leia o `CLAUDE.md`, os limites do app e a ficha da tarefa. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
 
 ## Mapa
 
@@ -79,7 +79,7 @@ Repositório `trilhei-web`, [especificação 12, parte 3](specs/12-trilhei-web.m
 | Tarefa | O que entrega | Pré-requisitos | Branch | Situação |
 | ------ | ------------- | -------------- | ------ | -------- |
 | L-01 | A base dos dois idiomas, as datas e o que evita conflito entre as tarefas seguintes | P-01 | `feat/language-base` | A fazer |
-| L-02 | Nomes de assuntos, níveis e formatos da revisão nos dois idiomas | L-01 | `feat/language-review-names` | A fazer |
+| L-02 | Nomes de assuntos, níveis e situações da revisão nos dois idiomas | L-01 | `feat/language-review-names` | A fazer |
 | L-03 | Textos das tarefas | L-01 | `feat/language-tasks` | A fazer |
 | L-04 | Textos do foco e do resumo | L-01 | `feat/language-focus` | A fazer |
 | L-05 | Textos das metas e do calendário | L-01 | `feat/language-goals` | A fazer |
@@ -99,9 +99,9 @@ Repositório `trilhei-web`, [especificação 12, partes 4 e 5](specs/12-trilhei-
 | ------ | ------------- | -------------- | ------------- | -------- |
 | N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | A fazer |
 | N-02 | A versão nova entra na abertura seguinte, sem aviso | N-01 e L-10 | WEB-07 | A fazer |
-| N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado | N-01 e P-05 | WEB-03, critério 1 | A fazer |
+| N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o aviso de teste nem o cabeçalho `noindex` no endereço novo | N-01 e P-05 | WEB-03, critério 1 | A fazer |
 | N-04 | O app vazio mostra como trazer os dados do anterior, e a importação diz o que entrou | N-01 e L-10 | WEB-03, critérios 2 a 4 e 6 a 9 | A fazer |
-| N-05 | O repositório anterior arquivado, com o link do novo | P-07 e 30 dias de uso sem problema | WEB-04 | A fazer |
+| N-05 | No app anterior, o caminho para o novo. Depois, o repositório dele arquivado. A pessoa autoriza a mudança lá | P-07 e 30 dias de uso sem problema | WEB-04 | A fazer |
 
 ## Servidor: publicação e contrato
 
@@ -122,14 +122,14 @@ Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
 | C-01 | O plano da conta | S-05 | A pessoa aprovou o plano | A fazer |
-| C-02 | No servidor: convite, entrar, sair, sessões, exportar e excluir a conta | C-01 e P-07 | CONTA-03 e CONTA-04, na API | A fazer |
-| C-03 | No app: as telas da conta | C-02 | CONTA-03 e CONTA-04, na tela | A fazer |
+| C-02 | No servidor: convite, entrar, sair, sessões, exportar e excluir a conta | C-01 e P-07 | CONTA-03, CONTA-04 e CONTA-06, na API | A fazer |
+| C-03 | No app: as telas da conta, com a de criar a conta por convite | C-02 | CONTA-03, CONTA-04 e CONTA-06, na tela | A fazer |
 | C-04 | O plano da sincronização e da cópia diária | C-02 | A pessoa aprovou o plano | A fazer |
 | C-05 | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, na API | A fazer |
 | C-06 | No app: enviar e buscar, com e sem internet | C-03 e C-05 | CONTA-05, na tela | A fazer |
 | C-07 | A cópia diária cifrada e a execução que confere o servidor | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
 | C-08 | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta | A fazer |
-| C-09 | Convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
+| C-09 | Abrir os convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
 | C-10 | Sincronizar metas | C-08 | As metas ficam iguais em dois aparelhos | A fazer |
 | C-11 | Sincronizar cartões, revisões e respostas | C-10 | A revisão continua de onde parou no outro aparelho | A fazer |
 
