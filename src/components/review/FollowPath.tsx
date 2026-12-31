@@ -3,9 +3,9 @@ import Button from '../Button'
 import { SHEET } from '../sheet'
 import PeriodPicker from '../goals/PeriodPicker'
 import PacePicker from '../goals/PacePicker'
-import { conceptStatus } from '../../cards/paths'
+import { conceptStatus, pathName } from '../../cards/paths'
 import { SUGGESTED_PACE, endOfPeriod, normalizePace } from '../../goals/model'
-import { STATUS_NAMES } from './labels'
+import { useLanguage } from '../../language/languageContext'
 import type { Card } from '../../cards/model'
 import type { CardReviews } from '../../cards/schedule'
 import type { GoalDraft } from '../../goals/model'
@@ -23,6 +23,7 @@ type Props = {
 }
 
 export default function FollowPath({ path, cards, cardReviews, today, onSave, onCancel }: Props) {
+  const { language, t } = useLanguage()
   const concepts = path.concepts.map((concept) => ({
     ...concept,
     status: conceptStatus(concept, cards, cardReviews),
@@ -33,7 +34,7 @@ export default function FollowPath({ path, cards, cardReviews, today, onSave, on
   })
   const [pace, setPace] = useState(SUGGESTED_PACE)
   const [marked, setMarked] = useState(() => concepts.filter(({ status }) => status !== 'solid').map(({ id }) => id))
-  const [error, setError] = useState('')
+  const [missing, setMissing] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
 
   // O botão que abriu o formulário sai da tela, e sem isto o teclado voltaria para o topo da página
@@ -41,18 +42,18 @@ export default function FollowPath({ path, cards, cardReviews, today, onSave, on
 
   function toggle(id: string) {
     setMarked(marked.includes(id) ? marked.filter((other) => other !== id) : [...marked, id])
-    setError('')
+    setMissing(false)
   }
 
   function save(event: SyntheticEvent) {
     event.preventDefault()
     const chosenItems = concepts.filter(({ id }) => marked.includes(id))
     if (chosenItems.length === 0) {
-      setError('Choose at least one topic.')
+      setMissing(true)
       return
     }
     onSave({
-      name: path.name,
+      name: pathName(path, language),
       pathId: path.id,
       period,
       next: end === endOfPeriod(period, true, today),
@@ -65,14 +66,14 @@ export default function FollowPath({ path, cards, cardReviews, today, onSave, on
     <form
       ref={formRef}
       tabIndex={-1}
-      aria-label="Follow this path"
+      aria-label={t.review.followPath}
       onSubmit={save}
       className={`${SHEET} space-y-4 p-4 outline-none sm:p-5`}
     >
       <PeriodPicker period={period} end={end} today={today} onChange={setPeriod} />
 
       <fieldset className="min-w-0">
-        <legend className="mb-1 text-sm font-medium text-tinta-fraca">Topics</legend>
+        <legend className="mb-1 text-sm font-medium text-tinta-fraca">{t.review.topics}</legend>
         {concepts.map(({ id, theme, status }) => (
           <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3 py-1">
             <input
@@ -84,12 +85,12 @@ export default function FollowPath({ path, cards, cardReviews, today, onSave, on
             <span lang="pt-BR" className="min-w-0 flex-1 break-words">
               {theme}
             </span>
-            {status !== 'new' && <span className="shrink-0 text-sm text-tinta-fraca">{STATUS_NAMES[status]}</span>}
+            {status !== 'new' && <span className="shrink-0 text-sm text-tinta-fraca">{t.common.statuses[status]}</span>}
           </label>
         ))}
-        {error && (
+        {missing && (
           <p role="alert" className="mt-1 text-sm text-tomate-escuro">
-            {error}
+            {t.review.topicMissing}
           </p>
         )}
       </fieldset>
@@ -97,9 +98,9 @@ export default function FollowPath({ path, cards, cardReviews, today, onSave, on
       <PacePicker {...pace} onChange={setPace} />
 
       <div className="flex justify-end gap-2">
-        <Button onClick={onCancel}>Cancel</Button>
+        <Button onClick={onCancel}>{t.common.cancel}</Button>
         <Button type="submit" variant="primary">
-          Save
+          {t.common.save}
         </Button>
       </div>
     </form>

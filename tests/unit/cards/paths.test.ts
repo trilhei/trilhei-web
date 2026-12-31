@@ -10,6 +10,7 @@ import {
   conceptAddress,
   conceptStatus,
   pathById,
+  pathName,
 } from '@/cards/paths'
 import type { Card } from '@/cards/model'
 import type { Step } from '@/goals/model'
@@ -47,6 +48,12 @@ describe('conteúdo das trilhas', () => {
       'Transações',
       'Falhas entre serviços',
     ])
+  })
+
+  it('cada trilha tem o nome nos dois idiomas', () => {
+    expect(pathName(path!, 'en')).toBe('Concurrency in practice')
+    expect(pathName(path!, 'pt')).toBe('Concorrência na prática')
+    for (const item of PATHS) expect([item.name.trim(), item.namePt.trim()], item.id).not.toContain('')
   })
 
   it('todo conceito aponta para um tema que tem cartões', () => {

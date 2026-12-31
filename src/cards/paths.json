@@ -11,6 +11,7 @@
     {
       "id": "concorrencia",
       "name": "Concurrency in practice",
+      "namePt": "Concorrência na prática",
       "concepts": ["so-processos", "so-memoria", "so-concorrencia", "py-tarefas", "bd-transacoes", "eng-falhas"]
     }
   ]

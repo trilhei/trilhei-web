@@ -13,6 +13,7 @@ import { useCards } from '../cards/useCards'
 import { usePreferences } from '../cards/usePreferences'
 import { useReviews } from '../cards/useReviews'
 import { useNow } from '../hooks/useNow'
+import { useLanguage } from '../language/languageContext'
 import { localDay } from '../lib/dates'
 import type { Card } from '../cards/model'
 import type { Concept } from '../cards/paths'
@@ -22,6 +23,7 @@ const CATALOG = '/review'
 type Props = { storage?: Storage; load?: () => Promise<Card[]> }
 
 export default function ReviewPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
+  const { t } = useLanguage()
   const { topic } = useParams()
   const [choice] = useSearchParams()
   const { key: visit } = useLocation()
@@ -80,7 +82,7 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
     return (
       <>
         <AppBar />
-        <Title>Review cards</Title>
+        <Title>{t.review.title}</Title>
         {cards === null ? (
           <CardsLoading failed={failed} onRetry={retry} />
         ) : (
