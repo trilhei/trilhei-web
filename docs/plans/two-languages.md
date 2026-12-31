@@ -195,18 +195,18 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Branch:** `feat/language-menu`
 - **Arquivos:** `src/language/`, `src/components/LanguagePicker.tsx`, `src/components/SettingsMenu.tsx`, `src/main.tsx`, `src/lib/dates.ts`, `src/cards/catalog.ts`, `src/components/review/labels.ts`, `tests/unit/lib/`, `tests/unit/config/`, `tests/e2e/`, `docs/` e a tela que a verificação de tipos acusar
 
-- [ ] Tirar o inglês como padrão das datas e de `topicName`. A verificação de tipos acusa a tela que esqueceu de passar o idioma
-- [ ] Apagar `formatCreatedAt` e os textos que sobraram em `labels.ts`. O teste do "Created" passa a conferir a mesma frase, montada com `dateAndTime`
-- [ ] A pasta `loose-texts/` está vazia e sai do repositório
-- [ ] WEB-06.1. O app abre no idioma do aparelho
-- [ ] WEB-06.2 e UC-06. *Dado* o app em português com um foco rodando, *quando* a pessoa toca em "English", *então* a tela muda sem recarregar, o tempo continua, o menu fica aberto, e a próxima abertura é em inglês
-- [ ] WEB-06.4. *Quando* o idioma muda, *então* o `lang` da página passa a `en` ou `pt-BR`, e datas, plurais e textos para leitor de tela mudam juntos
-- [ ] WEB-06.6. *Dado* tarefas, metas e cartões escritos pela pessoa, *quando* o idioma muda, *então* o que está gravado continua igual, byte por byte
-- [ ] WEB-06.7. *Dado* o app já visitado e sem internet, *quando* a pessoa troca o idioma, *então* a tela muda
-- [ ] *Dado* que o arquivo do outro idioma não chegou, *quando* a pessoa o escolhe, *então* o idioma atual fica, a escolha não é gravada, e o menu avisa que não deu
-- [ ] *Dado* dois toques seguidos, *quando* os arquivos chegam fora de ordem, *então* vale o último toque
-- [ ] *Dado* duas abas, *quando* o idioma muda em uma, *então* a outra acompanha
-- [ ] Atualizar `product.md`, `architecture.md`, `guidelines.md` e `constitution.md` (princípio 8)
+- [x] Tirar o inglês como padrão das datas e de `topicName`. A verificação de tipos acusa a tela que esqueceu de passar o idioma
+- [x] Apagar `formatCreatedAt` e os textos que sobraram em `labels.ts`. O teste do "Created" passa a conferir a mesma frase, montada com `dateAndTime`
+- [x] A pasta `loose-texts/` está vazia e sai do repositório
+- [x] WEB-06.1. O app abre no idioma do aparelho
+- [x] WEB-06.2 e UC-06. *Dado* o app em português com um foco rodando, *quando* a pessoa toca em "English", *então* a tela muda sem recarregar, o tempo continua, o menu fica aberto, e a próxima abertura é em inglês
+- [x] WEB-06.4. *Quando* o idioma muda, *então* o `lang` da página passa a `en` ou `pt-BR`, e datas, plurais e textos para leitor de tela mudam juntos
+- [x] WEB-06.6. *Dado* tarefas, metas e cartões escritos pela pessoa, *quando* o idioma muda, *então* o que está gravado continua igual, byte por byte
+- [x] WEB-06.7. *Dado* o app já visitado e sem internet, *quando* a pessoa troca o idioma, *então* a tela muda
+- [x] *Dado* que o arquivo do outro idioma não chegou, *quando* a pessoa o escolhe, *então* o idioma atual fica, a escolha não é gravada, e o menu avisa que não deu
+- [x] *Dado* dois toques seguidos, *quando* os arquivos chegam fora de ordem, *então* vale o último toque
+- [x] *Dado* duas abas, *quando* o idioma muda em uma, *então* a outra acompanha
+- [x] Atualizar `product.md`, `architecture.md`, `guidelines.md` e `constitution.md` (princípio 8)
 
 ### L-10: testes em português e conferência final
 
