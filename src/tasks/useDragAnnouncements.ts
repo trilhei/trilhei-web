@@ -16,30 +16,35 @@ type Options = {
 // O que o leitor de tela diz ao arrastar. Sem isto, a biblioteca diz o código interno do item
 export function useDragAnnouncements({ nameOf, placeOf, destinationOf }: Options) {
   const { t } = useLanguage()
-  // Ao pegar, a biblioteca avisa logo em seguida que o item está sobre ele mesmo, e isso calaria o primeiro aviso
-  const justPickedUp = useRef(false)
+  // O último lugar dito. Ao pegar, a biblioteca avisa em seguida que o item está sobre ele mesmo, e isso calaria o
+  // primeiro aviso
+  const lastPlace = useRef<string | undefined>(undefined)
 
-  // Outra aba pode apagar o item durante o arraste
+  // O item pode sair da lista durante o arraste, por outra aba ou pela virada do dia
   const say = ({ active }: Pick<Drag, 'active'>, text: (name: string, id: string) => string) => {
     const id = String(active.id)
     const name = nameOf(id)
     return name === undefined ? undefined : text(name, id)
   }
 
+  function follow(drag: Drag) {
+    const text = say(drag, (name) => {
+      const place = destinationOf(drag)
+      return place === null ? t.tasks.staysInPlace(name) : t.tasks.movedOver(name, place)
+    })
+    if (text === lastPlace.current) return undefined
+    lastPlace.current = text
+    return text
+  }
+
   const announcements: Announcements = {
     onDragStart(drag) {
-      justPickedUp.current = true
+      lastPlace.current = say(drag, (name, id) => t.tasks.movedOver(name, placeOf(id)))
       return say(drag, (name, id) => t.tasks.pickedUp(name, placeOf(id)))
     },
-    onDragOver(drag) {
-      const first = justPickedUp.current
-      justPickedUp.current = false
-      if (first && drag.over?.id === drag.active.id) return undefined
-      return say(drag, (name) => {
-        const place = destinationOf(drag)
-        return place === null ? t.tasks.staysInPlace(name) : t.tasks.movedOver(name, place)
-      })
-    },
+    // Com o ponteiro, o lugar também muda ao passar do meio do mesmo item
+    onDragMove: (drag) => (drag.over === null ? undefined : follow(drag)),
+    onDragOver: follow,
     onDragEnd: (drag) =>
       say(drag, (name, id) => {
         const place = destinationOf(drag)

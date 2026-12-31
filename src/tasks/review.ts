@@ -6,7 +6,7 @@ import type { Texts } from '../language/en'
 import type { Task } from './model'
 
 // Os dois idiomas, porque a revisão anterior pode ter sido criada no outro
-const PREFIX = /^(Review|Revisão): /
+const PREFIX = /^((Review|Revisão): )+/
 const TOMORROW: ReviewInterval = 1
 
 // A primeira opção é a sugestão. Uma lista vazia quer dizer que a sequência acabou

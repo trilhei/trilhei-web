@@ -72,7 +72,7 @@ function Tasks({ tasks, dueCount = 0, dueBlanks = 0, progressOf, goalOf, onTaskC
   }
 
   const accessibility = useDragAnnouncements({
-    nameOf: (id) => tasks.find((task) => task.id === id)?.title,
+    nameOf: (id) => [...ofToday, ...others].find((task) => task.id === id)?.title,
     placeOf,
     destinationOf({ active, over }) {
       const id = String(active.id)

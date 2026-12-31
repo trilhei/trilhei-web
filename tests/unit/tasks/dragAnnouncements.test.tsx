@@ -1,6 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeListLayout, pressKey } from '../../helpers/dnd'
+import { readSaved } from '../../helpers/readSaved'
 import { renderApp } from '../../helpers/renderApp'
 import type { Language } from '@/language/languages'
 
@@ -25,9 +26,27 @@ async function pickUp(name: string) {
   return handle
 }
 
-function openTasks(tasks: object[] = TASKS) {
+function openTasks(tasks: object[] = TASKS, language?: Language) {
   localStorage.setItem('tasks', JSON.stringify(tasks))
-  return renderApp('/')
+  return renderApp('/', { language })
+}
+
+// Cada linha do layout de teste tem 40 px: Today, Ler, Correr, Later e Cozinhar
+async function moveMouse(clientY: number, clientX = 100) {
+  await act(async () => {
+    fireEvent.mouseMove(document, { clientX, clientY })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
+async function pickUpWithMouse(name: string, clientY: number) {
+  fireEvent.mouseDown(screen.getByRole('button', { name }), { clientX: 100, clientY, button: 0 })
+  await moveMouse(clientY - 6)
+}
+async function releaseMouse() {
+  await act(async () => {
+    fireEvent.mouseUp(document)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
 }
 
 function openSteps(language?: Language) {
@@ -87,6 +106,52 @@ describe('avisos de arrastar uma tarefa', () => {
     expect(announcement()).toBe('Dropping here keeps Cozinhar in place.')
     await pressKey(handle, 'Space')
     expect(announcement()).toBe('Cozinhar is back: Later, position 1 of 2.')
+  })
+})
+
+describe('avisos de arrastar uma tarefa com o mouse', () => {
+  it('a posição acompanha o meio da tarefa que está embaixo', async () => {
+    openTasks()
+    await pickUpWithMouse('Drag: Cozinhar', 180)
+    expect(announcement()).toBe('Picked up Cozinhar: Later, position 1 of 1.')
+    await moveMouse(115)
+    expect(announcement()).toBe('Cozinhar: Today, position 3 of 3.')
+    await moveMouse(85)
+    expect(announcement()).toBe('Cozinhar: Today, position 2 of 3.')
+    await releaseMouse()
+    expect(announcement()).toBe('Dropped Cozinhar: Today, position 2 of 3.')
+    expect(readSaved('tasks').map(({ title }) => title)).toEqual(['Ler', 'Cozinhar', 'Correr'])
+  })
+
+  it('fora das seções, diz que ela fica no lugar', async () => {
+    openTasks()
+    await pickUpWithMouse('Drag: Ler', 60)
+    await moveMouse(60, 900)
+    expect(announcement()).toBe('Dropping here keeps Ler in place.')
+    await releaseMouse()
+    expect(announcement()).toBe('Ler is back: Today, position 1 of 2.')
+  })
+})
+
+describe('avisos quando a lista muda durante o arraste', () => {
+  it('se outra aba apaga a tarefa, não diz nada novo nem o código dela', async () => {
+    openTasks()
+    const handle = await pickUp('Drag: Ler')
+    const newValue = JSON.stringify(TASKS.slice(1))
+    act(
+      () =>
+        void window.dispatchEvent(new StorageEvent('storage', { key: 'tasks', newValue, storageArea: localStorage })),
+    )
+    await pressKey(handle, 'Escape')
+    expect(announcement()).toBe('Picked up Ler: Today, position 1 of 2.')
+  })
+})
+
+describe('avisos de arrastar em português', () => {
+  it('a tarefa diz a seção', async () => {
+    openTasks(TASKS, 'pt')
+    await pickUp('Arrastar: Ler')
+    expect(announcement()).toBe('Você pegou Ler: Hoje, posição 1 de 2.')
   })
 })
 

@@ -85,6 +85,8 @@ describe('createReview', () => {
     ['português', 'Review: Docker', pt, 'Revisão: Docker'],
     ['português', 'Revisão: Docker', pt, 'Revisão: Docker'],
     ['português', 'Docker', pt, 'Revisão: Docker'],
+    ['inglês', 'Review: Revisão: Docker', en, 'Review: Docker'],
+    ['português', 'Review: Revisão: Docker', pt, 'Revisão: Docker'],
   ])('com o app em %s, a revisão de "%s" tem um prefixo só', (_, title, t, expected) => {
     expect(review(study({ title }), 1, t).title).toBe(expected)
   })
