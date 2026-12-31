@@ -63,6 +63,8 @@ test('UC-11: arrastar para Later a que vence hoje adia para amanhã, e Undo devo
   await page.mouse.up()
   await expect(page.getByRole('status').filter({ hasText: 'Moved to tomorrow' })).toBeVisible()
   await expect(itens(page, 'Later')).toHaveText([/Gamma/, /Delta/, /Alpha.*Due Dec 24/])
+  // O dnd-kit ignora cliques por 50 ms depois de soltar
+  await page.waitForTimeout(100)
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(itens(page, 'Today')).toHaveText([/Alpha.*Due today/, /Beta/])
   expect(await tarefasSalvas(page)).toEqual(antes)
