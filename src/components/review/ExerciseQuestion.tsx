@@ -120,10 +120,9 @@ export default function ExerciseQuestion({
           <AnswerComparison given={typed} right={answerText(exercise)} />
         </div>
       ) : (
-        <ExerciseLine exercise={exercise}>
-          {answered && <strong className="min-w-0 break-words">{answerText(exercise)}</strong>}
-          {asking && withPieces && <ExerciseSpaces exercise={exercise} filled={filled} />}
-          {asking && !withPieces && (
+        <ExerciseLine exercise={exercise} complete={answered}>
+          {withPieces && <ExerciseSpaces exercise={exercise} filled={filled} />}
+          {!withPieces && (
             <Input
               ref={field}
               aria-label="Missing part"
@@ -144,7 +143,7 @@ export default function ExerciseQuestion({
         </ExerciseLine>
       )}
 
-      {unfinished && (
+      {asking && unfinished && (
         <p role="alert" className="text-sm font-medium text-tomate-escuro">
           {unfinishedMessage()}
         </p>

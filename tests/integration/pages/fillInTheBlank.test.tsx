@@ -43,7 +43,7 @@ describe('LACUNA-01: completar com peças', () => {
     press('8080:80')
     press('Check')
     expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent('Correct')
-    expect(line()).toHaveTextContent('docker run -d -p 8080:80 nginx')
+    expect(line().textContent).toBe('$ docker run -d -p 8080:80 nginx')
     expect(screen.queryByText(/liga as portas/)).toBeNull()
     expect(reviewOf(PORT)).toMatchObject({ stage: 2, dueDate: '2027-01-05', misses: 0 })
     expect(answers()).toMatchObject([{ cardId: PORT, format: 'fill-blank', correct: true }])
@@ -78,6 +78,14 @@ describe('LACUNA-01: completar com peças', () => {
     expect(screen.getByText(/liga as portas/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Source/ })).toHaveAttribute('href', expect.stringContaining('https://'))
     expect(reviewOf(PORT)).toMatchObject({ stage: 0, dueDate: '2026-12-30', misses: 1 })
+  })
+
+  it('o aviso de completar some quando a pessoa pede a resposta', async () => {
+    await practice({ [PORT]: record() })
+    press('Check')
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    press('Show answer')
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('7: "Show answer" conta como erro', async () => {
