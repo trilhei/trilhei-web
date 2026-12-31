@@ -4,7 +4,9 @@ Para onde o app vai e em que ordem. O que ele faz hoje está em [`product.md`](p
 
 ## Direção
 
-**Objetivo:** ser uma ferramenta de apoio aos estudos e às tarefas do dia a dia.
+**Objetivo:** organizar as tarefas e os estudos de quem aprende por cursos e ferramentas gratuitas: dividir as metas pelos dias, focar em uma tarefa por vez e fortalecer a base com revisão e exercícios.
+
+Até onde o app vai está em [Limites do app](product.md#limites-do-app). Um item novo só entra nesta lista se couber neles.
 
 | Momento | Pergunta que o app responde | Situação |
 | ------- | --------------------------- | -------- |
@@ -16,7 +18,7 @@ Para onde o app vai e em que ordem. O que ele faz hoje está em [`product.md`](p
 
 Uma entrega por vez. Função nova espera o Trilhei estar em uso no endereço novo, fora os dois idiomas. Até lá, o app anterior só recebe correção de erro grave (decisão 64).
 
-Os números seguem a lista original, e aqui só fica o que não terminou. O que já está no ar, os itens 1 a 9, 14 a 18 e 23 a 28, está em [`product.md`](product.md). O item 10, verificação automática e `main` protegida, faz parte do 29.
+Os números seguem a lista original, e aqui só fica o que não terminou. O que já está no ar, os itens 1 a 9, 14 a 18 e 23 a 28, está em [`product.md`](product.md). Os itens 19 e 20, chuva, mar e música, saíram do plano (decisão 79). O item 10, verificação automática e `main` protegida, faz parte do 29.
 
 | Nº | Entrega | Especificação | Situação |
 | -- | ------- | ------------- | -------- |
@@ -35,12 +37,11 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 37 | Criar cartões de um texto com IA | Sem especificação | Depois da 35 (decisão 75) |
 | 38 | Perguntar à IA sobre um cartão | Sem especificação | Só se a 37 for usada |
 | 39 | Gráfico do que a pessoa ainda lembra | Sem especificação | Depois da 35. Usa o histórico de respostas |
-| 19 | Chuva e mar | [5, parte 3](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md) | Só se os ruídos forem usados |
-| 20 | Música instrumental | [5, parte 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/05-focus-sounds.md) | Só se os ruídos forem usados |
 | 22 | Aviso das metas com o app fechado | [9, parte 4](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) | Aguarda aprovação e uma mudança na constituição |
-| 40 | Ler a agenda ao planejar o dia | Sem especificação | Ideia. Precisa de permissão no Google ou no Outlook |
+| 40 | Ligar ao Outlook e ao Teams, para cuidar das tarefas e receber avisos | Sem especificação | Depois da 35 (decisão 79). Precisa da permissão da pessoa em cada serviço |
 | 41 | Conteúdo de estudo também em inglês | Sem especificação | Ideia. Por enquanto, as questões ficam só em português (decisão 69) |
 | 42 | Completar o que falta em um comando, com peças e digitando | [15](specs/15-fill-in-the-blank.md) | Aprovada em 30/12/2026. Parte 1, Git e Docker, na `main` (decisão 78) |
+| 43 | MCP, para usar o Trilhei a partir de um agente de IA | Sem especificação | Depois da 35 (decisão 79) |
 
 **Falta testar do que está no ar:** o ruído do foco com a tela do celular apagada.
 
@@ -49,7 +50,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 ## O que decide se uma ideia entra
 
 1. Qual problema ela resolve, em uma frase?
-2. Ela ajuda a escolher, a focar ou a aprender?
+2. Ela cabe nos [limites do app](product.md#limites-do-app) e ajuda a escolher, a focar ou a aprender?
 3. O que já existe não resolve?
 4. O problema aparece na rotina, e não só uma vez?
 5. Cabe sem encher a tela?

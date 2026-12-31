@@ -49,7 +49,7 @@ O [`CLAUDE.md`](../CLAUDE.md) diz como um assistente de IA trabalha aqui e segue
 
 ## Do pedido à publicação
 
-1. **Perguntas:** uma função nova é questionada antes de ser escrita, até não sobrar dúvida que mude o resultado ([como perguntar](specs/README.md#perguntas-antes-da-especificação)).
+1. **Perguntas:** a primeira é se a ideia cabe nos [limites do app](product.md#limites-do-app). Se não couber, ela para aqui, até uma decisão nova da pessoa mudar o limite. Se couber, a função nova é questionada antes de ser escrita, até não sobrar dúvida que mude o resultado ([como perguntar](specs/README.md#perguntas-antes-da-especificação)).
 2. **Especificação:** as respostas viram um texto em `docs/specs/`, com problema, histórias, critérios de aceite e o que fica de fora. Ajuste pequeno dispensa esse passo, e a regra muda direto em `docs/product.md`.
 3. **Aprovação:** nenhum código antes do aceite da pessoa.
 4. **Entrega:** uma branch e um PR por parte, com o teste escrito antes do código.

@@ -2,13 +2,54 @@
 
 ## Objetivo
 
-Ser uma ferramenta de apoio aos estudos e às tarefas do dia a dia. A pessoa entra, faz o que veio fazer e volta para a atividade ([constituição](constitution.md#simples-na-tela)).
+Organizar as tarefas e os estudos de quem aprende por cursos e ferramentas gratuitas: dividir as metas pelos dias, focar em uma tarefa por vez e fortalecer a base com revisão e exercícios. A pessoa entra, faz o que veio fazer e volta para a atividade ([constituição](constitution.md#simples-na-tela)).
 
 ## Problema
 
 Quem abre uma lista de tarefas precisa decidir sozinho por onde começar. O app responde em poucos segundos: **em que eu devo colocar minha energia agora?**
 
-Depois da escolha, muita coisa disputa a atenção. Por isso o app também cuida do foco e da revisão do que foi estudado. Esta página descreve só o que já está no ar, e o que vem está em [`roadmap.md`](roadmap.md).
+Depois da escolha, muita coisa disputa a atenção. Por isso o app também cuida do foco e da revisão do que foi estudado. As regras desta página descrevem só o que já está pronto. O que vem está em [`roadmap.md`](roadmap.md).
+
+## Limites do app
+
+Este é o único lugar que diz até onde o app vai (decisão 79). Uma ideia que passa daqui fica de fora, mesmo que seja boa. Um limite só muda com uma decisão nova da pessoa responsável, em [`decisions.md`](decisions.md).
+
+### O que o app faz
+
+| Parte | Pergunta que responde | Até onde vai |
+| ----- | --------------------- | ------------ |
+| Tarefas | O que eu faço hoje? | Lista do dia, etapas, prazo por data e repetição |
+| Metas | Quanto eu avanço em cada dia? | Etapas divididas pelos dias, no ritmo escolhido, com o calendário delas. Planejar, aqui, é isso |
+| Foco | Como eu me mantenho em uma tarefa? | Timer, pausas, avisos da sessão, três ruídos de fundo e o resumo da semana |
+| Revisão | O que eu estou esquecendo? | Cartões e exercícios que voltam na data certa |
+
+O app não dá aula. Os cursos e as anotações ficam nas ferramentas que a pessoa já usa, e entram aqui como etapas de uma meta ou como cartões importados.
+
+### O que ainda vai entrar
+
+| Item | Quando |
+| ---- | ------ |
+| Login e sincronização | Depois do app novo (decisão 65). Até lá, exportar e importar leva as tarefas de um aparelho a outro |
+| MCP, IA, Outlook e Teams | Depois da sincronização. Cada um começa por perguntas e por uma especificação própria |
+
+O endereço novo, os dois idiomas e a ida do servidor para a AWS seguem como já foram decididos. A ordem está em [`roadmap.md`](roadmap.md).
+
+### O que não entra
+
+| Item | Motivo |
+| ---- | ------ |
+| Simuladores e aulas | Já existem sites gratuitos dedicados a isso |
+| Novas trilhas prontas | A de concorrência continua como está. A trilha de outro site vira uma meta, com as etapas coladas |
+| Novos sons, como chuva, mar e música | Os três ruídos atendem ao foco, e um som gravado pede arquivo e licença |
+| Compromissos com hora marcada | Quem cuida deles é a agenda. A ligação com o Outlook não cria outra agenda aqui |
+| Minutos de estudo por dia e tempo por questão que se ajusta sozinho | O ritmo da meta já diz quanto fazer em cada dia |
+| Tela de anotações | Outros programas já resolvem bem (decisão 30) |
+| Aviso do próprio app, com ele fechado | Fica fora por enquanto. Exige servidor e Web Push, e o das metas espera aprovação na [especificação 9](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) |
+| Prazo com hora | Sem aviso com o app fechado, a hora prometeria mais do que entrega |
+| Etiquetas e projetos | Organizam mais, sem ajudar a escolher o que fazer agora |
+| Filtros na lista | Today já separa o que importa |
+| Pontos, medalhas, ranking e sequência de dias | Prendem a pessoa no app, e a atenção é da atividade (decisão 44) |
+| Ordenar por prioridade sozinho | Desfaria a ordem arrastada à mão |
 
 ## Funcionalidades e regras
 
@@ -158,15 +199,3 @@ O app é todo em inglês. O que a pessoa escreve nunca é traduzido, e as datas 
 
 - Pode ser instalado e abre sem internet depois da primeira visita.
 - A versão nova só entra quando a pessoa toca em "Update".
-
-## Fora do escopo
-
-| Item | Motivo |
-| ---- | ------ |
-| Login e sincronização | Voltam ao plano depois do app novo (decisão 65). Até lá, exportar e importar leva as tarefas de um aparelho a outro |
-| Aviso com o app fechado | Exige servidor e Web Push. Para as metas, está na [especificação 9](https://github.com/trilhei/trilhei-web/blob/eb1bf758fe38f38ea43d4d32e4d15453092988d6/docs/specs/09-goals.md) |
-| Prazo com hora | Sem aviso com o app fechado, a hora prometeria mais do que entrega |
-| Etiquetas e projetos | Organizam mais, sem ajudar a escolher o que fazer agora |
-| Filtros na lista | Today já separa o que importa |
-| Pontos, medalhas, ranking e sequência de dias | Prendem a pessoa no app, e a atenção é da atividade (decisão 44) |
-| Ordenar por prioridade sozinho | Desfaria a ordem arrastada à mão |
