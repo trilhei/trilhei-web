@@ -93,23 +93,23 @@ Cada tarefa é um PR, em uma branch criada da `main` depois que os pré-requisit
 - **Objetivo:** deixar pronta a peça que todas as outras usam, sem mudar a tela
 - **Pré-requisitos:** P-01
 - **Branch:** `feat/language-base`
-- **Arquivos:** `src/language/`, `src/main.tsx`, `src/AppProviders.tsx`, `src/lib/dates.ts`, `tests/helpers/`, `tests/unit/config/`, `tests/unit/lib/`, `playwright.config.ts` e `docs/`. Nos testes de componente que não usam o `renderApp`, só o import do `render`
+- **Arquivos:** `src/language/`, `src/main.tsx`, `src/lib/dates.ts`, `src/lib/fileError.ts`, `tests/helpers/`, `tests/unit/config/`, `tests/unit/lib/`, `tests/unit/language/`, `playwright.config.ts` e `docs/`. Nos testes de componente que não usam o `renderApp`, só o import do `render`
 - **Entrega para as outras:** `useLanguage()`, os arquivos de texto de cada área, `common.ts` preenchido, `loose-texts/` e o `render` dos testes com o idioma
 
-- [ ] Corrigir a especificação 12 com os pontos aprovados, pôr os nomes no glossário da 14 e registrar a decisão no próximo número livre
-- [ ] WEB-06.1. *Dado* um aparelho sem escolha gravada, *quando* o idioma dele é `pt-BR`, `pt-PT` ou `PT`, *então* o resultado é português; com `en-GB`, `es-ES` ou vazio, é inglês
-- [ ] *Dado* um valor gravado que não é `en` nem `pt`, ou que não é JSON, *quando* o app abre, *então* vale o idioma do aparelho
-- [ ] `main.tsx` baixa os textos antes da primeira tela. Por enquanto, sempre em inglês
-- [ ] As funções de `lib/dates.ts` recebem o `locale`, com inglês como padrão até a L-09, para nenhuma tela precisar mudar nesta tarefa. *Dado* 23/12/2026, *quando* a data aparece em inglês, *então* ela é "Wed, Dec 23", igual a hoje; em português, "qua, 23 de dez". Um título começa com maiúscula
-- [ ] `weekdays(locale)` devolve os dias curtos, a partir de domingo. Hoje eles estão escritos em `dates.ts` e em mais quatro arquivos, que a L-04 (`SummaryPage`) e a L-05 (`Calendar`, `PacePicker` e `pace.ts`) trocam, cada um na ordem que já usa
-- [ ] `dateAndTime(iso, locale)` devolve só a data e a hora: "Jan 5, 9:07 AM" em inglês e "5 de jan, 09:07" em português. `formatCreatedAt` continua até a L-09
-- [ ] `src/lib/fileError.ts` tem `class FileError extends Error`, com `code: string`, para a L-07 e a L-08
-- [ ] `tests/unit/config/language.test.ts` deixa de conferir os valores em `src/language/pt/`. Ele procura palavras do formato antigo, como "foco" e "metas", que ali são texto da tela. Os nomes de campo continuam conferidos
-- [ ] `common.ts` recebe os textos usados em mais de uma área: Today, Review, Goals, Step, Steps, Your cards, Completed, In progress, Start, Pause, Paused, Resume, Off, Save, Cancel, Undo, Import, minutos, etapa feita, apagar etapa e arquivo acima de 5 MB
-- [ ] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu. A mensagem de um `FileError` não conta, porque a tela escolhe a frase pelo `code`
-- [ ] `tests/helpers/` ganha um `render` com o idioma, usado pelos testes que montam um componente sem o app inteiro
-- [ ] A porta do Playwright vem de `E2E_PORT`, com 4181 como padrão. Hoje, com dois agentes na mesma máquina, os testes de um usariam o app do outro
-- [ ] WEB-06.3. Prova em uma cópia descartável: sem um texto em português, `npm run types` falha com o nome dele
+- [x] Corrigir a especificação 12 com os pontos aprovados, pôr os nomes no glossário da 14 e registrar a decisão no próximo número livre
+- [x] WEB-06.1. *Dado* um aparelho sem escolha gravada, *quando* o idioma dele é `pt-BR`, `pt-PT` ou `PT`, *então* o resultado é português; com `en-GB`, `es-ES` ou vazio, é inglês
+- [x] *Dado* um valor gravado que não é `en` nem `pt`, ou que não é JSON, *quando* o app abre, *então* vale o idioma do aparelho
+- [x] `main.tsx` baixa os textos antes da primeira tela. Por enquanto, sempre em inglês
+- [x] As funções de `lib/dates.ts` recebem o `locale`, com inglês como padrão até a L-09, para nenhuma tela precisar mudar nesta tarefa. *Dado* 23/12/2026, *quando* a data aparece em inglês, *então* ela é "Wed, Dec 23", igual a hoje; em português, "qua, 23 de dez". Um título começa com maiúscula
+- [x] `weekdays(locale)` devolve os dias curtos, a partir de domingo. Hoje eles estão escritos em `dates.ts` e em mais quatro arquivos, que a L-04 (`SummaryPage`) e a L-05 (`Calendar`, `PacePicker` e `pace.ts`) trocam, cada um na ordem que já usa
+- [x] `dateAndTime(iso, locale)` devolve só a data e a hora: "Jan 5, 9:07 AM" em inglês e "5 de jan, 09:07" em português. `formatCreatedAt` continua até a L-09
+- [x] `src/lib/fileError.ts` tem `class FileError extends Error`, com `code: string`, para a L-07 e a L-08
+- [x] `tests/unit/config/language.test.ts` deixa de conferir os valores em `src/language/pt/`. Ele procura palavras do formato antigo, como "foco" e "metas", que ali são texto da tela. Os nomes de campo continuam conferidos
+- [x] `common.ts` recebe os textos usados em mais de uma área: Today, Review, Goals, Step, Steps, Your cards, Completed, In progress, Start, Pause, Paused, Resume, Off, Save, Cancel, Undo, Import, minutos, etapa feita, apagar etapa e arquivo acima de 5 MB
+- [x] Teste dos textos soltos. *Dado* o código de `src/`, *quando* um arquivo fora de `src/language/` tem texto direto na tela, em `aria-label`, `title`, `placeholder` ou `alt`, ou uma frase entre aspas, *então* o teste falha com o arquivo e o texto. O que falta traduzir fica em `tests/unit/config/loose-texts/`, com um arquivo por tarefa, e cada tarefa apaga o seu. A mensagem de um `FileError` não conta, porque a tela escolhe a frase pelo `code`
+- [x] `tests/helpers/` ganha um `render` com o idioma, usado pelos testes que montam um componente sem o app inteiro
+- [x] A porta do Playwright vem de `E2E_PORT`, com 4181 como padrão. Hoje, com dois agentes na mesma máquina, os testes de um usariam o app do outro
+- [x] WEB-06.3. Prova em uma cópia descartável: sem um texto em português, `npm run types` falha com o nome dele
 
 ### L-02: nomes da revisão
 

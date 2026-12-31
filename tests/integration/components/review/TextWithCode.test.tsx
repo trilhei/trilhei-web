@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import TextWithCode from '@/components/review/TextWithCode'
+import { render } from '../../../helpers/render'
 
 const html = (text: string) => render(<TextWithCode text={text} />).container
 

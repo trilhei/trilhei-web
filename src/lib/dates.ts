@@ -2,48 +2,44 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const ENGLISH = 'en-US'
 
-export function monthAndDay(day: string) {
-  return `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`
-}
+type DateFormat = Intl.DateTimeFormatOptions
 
-const FULL_MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
+// O navegador põe um ponto depois de "qua" e "dez", e um espaço estreito antes de AM e PM. Nenhum dos dois entra na tela
+const format = (ms: number, locale: string, options: DateFormat) =>
+  new Intl.DateTimeFormat(locale, options).format(ms).replaceAll('.', '').replaceAll('\u202f', ' ')
 
-export function fullMonth(day: string) {
-  return `${FULL_MONTHS[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}`
-}
+const formatDay = (day: string, locale: string, options: DateFormat) =>
+  format(msOfDay(day), locale, { ...options, timeZone: 'UTC' })
 
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+export const monthAndDay = (day: string, locale = ENGLISH) => formatDay(day, locale, { month: 'short', day: 'numeric' })
 
-export function weekdayAndDate(day: string) {
-  return `${WEEKDAY_NAMES[new Date(msOfDay(day)).getUTCDay()]}, ${monthAndDay(day)}`
-}
+export const fullMonth = (day: string, locale = ENGLISH) => formatDay(day, locale, { month: 'long', year: 'numeric' })
 
-export function yearIfDifferent(day: string, today: string) {
+export const weekdayAndDate = (day: string, locale = ENGLISH) =>
+  `${formatDay(day, locale, { weekday: 'short' })}, ${monthAndDay(day, locale)}`
+
+// Os dias curtos, a partir de domingo. 04/01/1970 foi um domingo
+export const weekdays = (locale = ENGLISH) =>
+  [3, 4, 5, 6, 7, 8, 9].map((days) => format(days * DAY_MS, locale, { weekday: 'short', timeZone: 'UTC' }))
+
+// Em português, dias e meses são minúsculos no meio da frase
+export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+export function yearIfDifferent(day: string, today: string, locale = ENGLISH) {
   const year = day.slice(0, 4)
-  return today.startsWith(year) ? '' : `, ${year}`
+  if (today.startsWith(year)) return ''
+  return (locale.startsWith('pt') ? ' de ' : ', ') + year
 }
 
-export function formatCreatedAt(iso: string) {
-  const date = new Date(iso)
-  const hours = date.getHours()
-  const time = `${hours % 12 || 12}:${twoDigits(date.getMinutes())} ${hours < 12 ? 'AM' : 'PM'}`
-  return `Created ${monthAndDay(localDay(date.getTime()))}, ${time}`
+export function dateAndTime(iso: string, locale = ENGLISH) {
+  const ms = Date.parse(iso)
+  const time = format(ms, locale, { hour: locale === ENGLISH ? 'numeric' : '2-digit', minute: '2-digit' })
+  return `${monthAndDay(localDay(ms), locale)}, ${time}`
 }
+
+export const formatCreatedAt = (iso: string) => `Created ${dateAndTime(iso)}`
 
 export function localDay(ms: number) {
   const date = new Date(ms)

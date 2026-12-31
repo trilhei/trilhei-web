@@ -1,5 +1,5 @@
 import { like } from '../../helpers/like'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +12,7 @@ import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
 import type { Card, ReviewPreferences } from '@/cards/model'
 import type { ComponentProps } from 'react'
+import { render } from '../../helpers/render'
 
 let cards: Card[]
 beforeAll(async () => {

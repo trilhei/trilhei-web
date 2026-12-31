@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { moveWithKeyboard, fakeListLayout } from '../../helpers/dnd'
 import SortableList from '@/components/SortableList'
+import { render } from '../../helpers/render'
 
 const items = [
   { id: 'a', title: 'Primeiro' },

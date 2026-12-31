@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { moveWithKeyboard, fakeListLayout } from '../../helpers/dnd'
 import SubtaskList from '@/components/SubtaskList'
+import { render } from '../../helpers/render'
 
 const stepCount = [
   { id: 's1', title: 'Separar documentos', done: false },

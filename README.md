@@ -72,7 +72,7 @@ npm run test:e2e
 
 Os testes de ponta a ponta abrem um navegador contra o build de produção, com os mesmos cabeçalhos de segurança da Vercel. Eles rodam em três perfis: `desktop` (Chrome), `android` (Pixel 7) e `iphone` (Safari/WebKit, toque).
 
-Na primeira vez, baixe os navegadores com `npx playwright install chromium webkit`. No Linux, o WebKit ainda pede pacotes do sistema: `npx playwright install-deps webkit`, que pede a senha de administrador. O relatório de uma execução fica em `playwright-report/` (`npx playwright show-report`).
+Na primeira vez, baixe os navegadores com `npx playwright install chromium webkit`. No Linux, o WebKit ainda pede pacotes do sistema: `npx playwright install-deps webkit`, que pede a senha de administrador. Com dois agentes na mesma máquina, cada um usa a sua porta, como em `E2E_PORT=4191 npm run test:e2e`. O relatório de uma execução fica em `playwright-report/` (`npx playwright show-report`).
 
 Dentro dos testes, o código do app é importado pelo alias `@/`, que aponta para `src/`.
 

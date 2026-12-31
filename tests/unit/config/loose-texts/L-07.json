@@ -1,0 +1,115 @@
+{
+  "src/cards/import.ts": [
+    "This file has no cards the app can read."
+  ],
+  "src/components/review/AnswerComparison.tsx": [
+    "Answer",
+    "Your answer"
+  ],
+  "src/components/review/ExerciseLine.tsx": [
+    "Line to complete"
+  ],
+  "src/components/review/ExerciseQuestion.tsx": [
+    ", Fill in the blank",
+    "Answer",
+    "Check",
+    "Clear",
+    "Correct",
+    "Fill every space first",
+    "Fill the space first",
+    "I missed it",
+    "Just a typo",
+    "Missing part",
+    "Next",
+    "Not quite",
+    "Pieces",
+    "Practice: the review date stays the same.",
+    "Result",
+    "Show answer",
+    "Type the missing part first"
+  ],
+  "src/components/review/ExerciseSession.tsx": [
+    "End session"
+  ],
+  "src/components/review/ExerciseSpaces.tsx": [
+    ", empty",
+    "Space",
+    "of"
+  ],
+  "src/components/review/Explanations.tsx": [
+    "No explanation yet",
+    "Right",
+    "Why",
+    "Wrong",
+    "Your answer"
+  ],
+  "src/components/review/ImportCards.tsx": [
+    "1 already comes with the app and stays as it is.",
+    "Cancel",
+    "Cards imported, but there was no space for the review dates.",
+    "Cards imported.",
+    "Choose file",
+    "Could not load the cards of the app. Try again.",
+    "Download an example",
+    "Import",
+    "Import a file with your own cards. They join the topics of the app and follow the same review dates.",
+    "It also has the review dates of {}.",
+    "The file is larger than 5 MB.",
+    "There is not enough space in this browser. Nothing was changed.",
+    "{} already come with the app and stay as they are.",
+    "{} new, {} changed, {} repeated.",
+    "{} with an answer that has no explanation.",
+    "{} {} left out, with no question or no answer."
+  ],
+  "src/components/review/NotSaved.tsx": [
+    "Your last answer was not saved. Free up space in this browser before you go on."
+  ],
+  "src/components/review/SessionCard.tsx": [
+    ". The answer is {}",
+    "Card level",
+    "Correct",
+    "End session",
+    "False",
+    "I forgot",
+    "I knew it",
+    "Next",
+    "No level",
+    "Not quite",
+    "Practice: the review date stays the same.",
+    "Result",
+    "Show answer",
+    "Time is up",
+    "True"
+  ],
+  "src/components/review/SessionEnd.tsx": [
+    "Back to tasks",
+    "New session",
+    "No mistakes this time.",
+    "Session complete",
+    "Worth reading again",
+    "of",
+    "right the first time"
+  ],
+  "src/components/review/SessionProgressBar.tsx": [
+    "done",
+    "of"
+  ],
+  "src/components/review/SourceLink.tsx": [
+    "Source:"
+  ],
+  "src/components/review/TimeBar.tsx": [
+    "Time left",
+    "{} seconds left"
+  ],
+  "src/exercises/useExercises.ts": [
+    "Could not load the exercises."
+  ],
+  "src/pages/CardsPage.tsx": [
+    "Card deleted",
+    "Delete card: {}",
+    "Delete topic: {}",
+    "Show cards",
+    "Topic deleted",
+    "Your cards"
+  ]
+}

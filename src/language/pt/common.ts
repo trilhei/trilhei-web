@@ -1,0 +1,25 @@
+import type { Texts } from '../en'
+
+export const common: Texts['common'] = {
+  today: 'Hoje',
+  review: 'Revisão',
+  goals: 'Metas',
+  step: 'Etapa',
+  steps: 'Etapas',
+  yourCards: 'Seus cartões',
+  completed: 'Concluída',
+  inProgress: 'Em andamento',
+  start: 'Começar',
+  pause: 'Pausar',
+  paused: 'Pausada',
+  resume: 'Continuar',
+  off: 'Desligado',
+  save: 'Salvar',
+  cancel: 'Cancelar',
+  undo: 'Desfazer',
+  importFile: 'Importar',
+  minutes: (n) => `${n} min`,
+  stepDone: (name) => `Etapa feita: ${name}`,
+  deleteStep: (name) => `Apagar etapa: ${name}`,
+  fileTooLarge: 'O arquivo tem mais de 5 MB.',
+}
