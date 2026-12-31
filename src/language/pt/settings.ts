@@ -29,12 +29,34 @@ export const settings: Texts['settings'] = {
   downloaded: 'Cópia baixada.',
   importResults: {
     imported: 'Cópia importada.',
-    'without-reviews': 'Tarefas importadas, mas faltou espaço para as revisões dos cartões.',
-    'nothing-changed': 'Não há espaço para guardar uma cópia da sua lista atual. Nada mudou.',
+    'nothing-changed': 'Falta espaço neste aparelho. Nada foi alterado.',
+  },
+  leftOut: (parts) =>
+    `Não houve espaço para: ${parts.join(', ')}. O resto foi importado. Libere espaço e importe o mesmo arquivo de novo nas configurações, com "Juntar".`,
+  parts: {
+    focusSessions: 'histórico de focos',
+    goals: 'metas',
+    cards: 'seus cartões',
+    cardReviews: 'revisões',
+    reviewAnswers: 'histórico de respostas',
+    reviewPreferences: 'preferências da revisão',
   },
   backupErrors: {
     'not-a-backup': 'Este arquivo não é uma cópia do Task Manager.',
     'newer-version': 'Este arquivo é de uma versão mais nova do app.',
+  },
+
+  // O app vazio, para quem já tem dados em outro lugar
+  bringTitle: 'Já usa o app em outro endereço ou aparelho?',
+  bringHow: 'Lá, exporte seus dados nas configurações. Depois, importe o arquivo aqui.',
+  chooseFile: 'Escolher arquivo',
+  fileHasTitle: 'Este arquivo tem:',
+  fileHas: {
+    tasks,
+    goals: (n) => `${n} ${n === 1 ? 'meta' : 'metas'}`,
+    cards: (n) => `${n} ${n === 1 ? 'cartão seu' : 'cartões seus'}`,
+    cardReviews: (n) => `${n} ${n === 1 ? 'cartão revisado' : 'cartões revisados'}`,
+    focusSessions: (n) => `${n} ${n === 1 ? 'foco' : 'focos'}`,
   },
 
   // Avisos

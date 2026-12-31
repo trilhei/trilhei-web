@@ -27,13 +27,35 @@ export const settings = {
   downloaded: 'Backup downloaded.',
   importResults: {
     imported: 'Backup imported.',
-    'without-reviews': 'Tasks imported, but there was no space for the card reviews.',
-    'nothing-changed': 'Not enough space to back up your current list. Nothing was changed.',
+    'nothing-changed': 'Not enough space on this device. Nothing was changed.',
+  },
+  leftOut: (parts: string[]) =>
+    `There was no space for: ${parts.join(', ')}. The rest was imported. Free some space, then import the same file again in the settings, with Merge.`,
+  parts: {
+    focusSessions: 'focus history',
+    goals: 'goals',
+    cards: 'your own cards',
+    cardReviews: 'card reviews',
+    reviewAnswers: 'answer history',
+    reviewPreferences: 'review settings',
   },
   // Pelo `code` do FileError
   backupErrors: {
     'not-a-backup': 'This file is not a Task Manager backup.',
     'newer-version': 'This file is from a newer version of the app.',
+  },
+
+  // O app vazio, para quem já tem dados em outro lugar
+  bringTitle: 'Already using the app at another address or on another device?',
+  bringHow: 'Export your data there, in the settings. Then import the file here.',
+  chooseFile: 'Choose file',
+  fileHasTitle: 'This file has:',
+  fileHas: {
+    tasks,
+    goals: (n: number) => `${n} ${n === 1 ? 'goal' : 'goals'}`,
+    cards: (n: number) => `${n} ${n === 1 ? 'card' : 'cards'} of your own`,
+    cardReviews: (n: number) => `${n} reviewed ${n === 1 ? 'card' : 'cards'}`,
+    focusSessions: (n: number) => `${n} focus ${n === 1 ? 'session' : 'sessions'}`,
   },
 
   // Avisos

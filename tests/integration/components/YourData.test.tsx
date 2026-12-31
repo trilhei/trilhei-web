@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_PREFERENCES } from '@/cards/model'
 import { createFocus } from '@/focuses/focuses'
 import { testGoal } from '../../helpers/testGoal'
 import { renderApp } from '../../helpers/renderApp'
@@ -81,7 +82,7 @@ describe('Seus dados', () => {
     })
     await userEvent.click(buttonOf('Yes, replace all'))
     expect(titles()).toEqual(['Minha'])
-    expect(screen.getByText('Not enough space to back up your current list. Nothing was changed.')).toBeInTheDocument()
+    expect(screen.getByText('Not enough space on this device. Nothing was changed.')).toBeInTheDocument()
   })
 
   it('Cancelar não muda nada', async () => {
@@ -176,6 +177,39 @@ describe('Seus dados', () => {
     })
   })
 
+  describe('preferências da revisão', () => {
+    const chosen = (extra: object) => ({ ...DEFAULT_PREFERENCES, ...extra })
+    const mine = chosen({ level: 'advanced', count: 30, hidden: ['git'], levels: { a: 'advanced' } })
+    const theirs = chosen({ format: 'true-false', hidden: ['docker'], levels: { a: 'beginner', b: 'beginner' } })
+    const withPreferences = () =>
+      file(backupOf({ tasks: fromFile, focusSessions: [], reviewPreferences: theirs, nowIso: NOW }))
+
+    it('Merge mantém as do aparelho e soma os assuntos escondidos e os níveis', async () => {
+      localStorage.setItem('reviewPreferences', JSON.stringify(mine))
+      await choose(withPreferences())
+      await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
+      expect(readSaved('reviewPreferences')).toEqual({
+        ...mine,
+        hidden: ['git', 'docker'],
+        levels: { a: 'advanced', b: 'beginner' },
+      })
+    })
+
+    it('Merge em um aparelho sem nenhuma usa as do arquivo', async () => {
+      await choose(withPreferences())
+      await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
+      expect(readSaved('reviewPreferences')).toEqual(theirs)
+    })
+
+    it('Replace usa as do arquivo', async () => {
+      localStorage.setItem('reviewPreferences', JSON.stringify(mine))
+      await choose(withPreferences())
+      await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
+      await userEvent.click(buttonOf('Yes, replace all'))
+      expect(readSaved('reviewPreferences')).toEqual(theirs)
+    })
+  })
+
   describe('revisão de cartões', () => {
     const record = (lastDate: string, stage: number) => ({
       stage,
@@ -252,7 +286,7 @@ describe('Seus dados', () => {
         return original.call(this, key, value)
       })
       await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
-      expect(screen.getByText('Tasks imported, but there was no space for the card reviews.')).toBeInTheDocument()
+      expect(screen.getByText(/^There was no space for: card reviews\. The rest was imported\./)).toBeInTheDocument()
     })
   })
 })
