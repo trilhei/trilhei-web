@@ -54,7 +54,7 @@ describe('PomodoroTimer', () => {
       screen
         .getAllByRole('button')
         .map((botao) => botao.textContent)
-        .filter((nome) => nome !== 'Skip to break')
+        .filter((name) => name !== 'Skip to break')
     expect(botoes()).toEqual(['Start'])
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(botoes()).toEqual(['Pause', 'Restart'])
@@ -70,15 +70,15 @@ describe('PomodoroTimer', () => {
 
   it('mostra um traço por minuto, e cada minuto que passa apaga um', () => {
     const { container } = renderComTimer(PomodoroTimer, task)
-    const tracos = (status) => container.querySelectorAll(`[data-traco="${status}"]`).length
-    expect([tracos('passado'), tracos('remaining')]).toEqual([0, 25])
+    const tracos = (status) => container.querySelectorAll(`[data-tick="${status}"]`).length
+    expect([tracos('past'), tracos('remaining')]).toEqual([0, 25])
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     act(() => vi.advanceTimersByTime(MIN - 1_000))
-    expect([tracos('passado'), tracos('remaining')]).toEqual([0, 25])
+    expect([tracos('past'), tracos('remaining')]).toEqual([0, 25])
     act(() => vi.advanceTimersByTime(1_000))
-    expect([tracos('passado'), tracos('remaining')]).toEqual([1, 24])
+    expect([tracos('past'), tracos('remaining')]).toEqual([1, 24])
     act(() => vi.advanceTimersByTime(6 * MIN))
-    expect([tracos('passado'), tracos('remaining')]).toEqual([7, 18])
+    expect([tracos('past'), tracos('remaining')]).toEqual([7, 18])
   })
 
   it('Pausar congela o tempo', () => {
@@ -129,7 +129,7 @@ describe('PomodoroTimer', () => {
       expect(alerts.notify).toHaveBeenCalledTimes(1)
       expect(alerts.notify).toHaveBeenCalledWith(
         {
-          titulo: 'Focus complete!',
+          title: 'Focus complete!',
           body: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
         },
         expect.any(Number),
@@ -144,7 +144,7 @@ describe('PomodoroTimer', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Start' }))
       act(() => vi.advanceTimersByTime(5 * MIN + 1_000))
       expect(alerts.notify).toHaveBeenLastCalledWith(
-        { titulo: 'Break is over!', body: 'Time to focus again for 25 minutes.' },
+        { title: 'Break is over!', body: 'Time to focus again for 25 minutes.' },
         expect.any(Number),
       )
     })
@@ -214,9 +214,9 @@ describe('PomodoroTimer', () => {
   })
 
   it('tarefa concluída tem os botões desativados e explica o motivo', () => {
-    renderComTimer(PomodoroTimer, { ...task, iscompleted: true })
-    for (const nome of ['Start', 'Skip to break']) {
-      expect(screen.getByRole('button', { name: nome })).toBeDisabled()
+    renderComTimer(PomodoroTimer, { ...task, completed: true })
+    for (const name of ['Start', 'Skip to break']) {
+      expect(screen.getByRole('button', { name: name })).toBeDisabled()
     }
     expect(screen.getByText('Task completed. Reopen it in the list to use the timer.')).toBeInTheDocument()
   })

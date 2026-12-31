@@ -8,15 +8,15 @@ import type { CardReviews } from '../../cards/schedule'
 import type { Goal } from '../../goals/model'
 import type { Path } from '../../cards/paths'
 
-type Props = { path: Path; cartoes: Card[]; revisoes: CardReviews; goal: Goal | undefined }
+type Props = { path: Path; cards: Card[]; cardReviews: CardReviews; goal: Goal | undefined }
 
-export default function PathConcepts({ path, cartoes, revisoes, goal }: Props) {
-  const suggested = suggestedConcept(path, { cartoes, revisoes, goal })
+export default function PathConcepts({ path, cards, cardReviews, goal }: Props) {
+  const suggested = suggestedConcept(path, { cards, cardReviews, goal })
 
   return (
     <ol aria-label="Topics in this path" className={`${SHEET} divide-y divide-apagado overflow-hidden`}>
-      {path.conceitos.map((concept, index) => {
-        const status = STATUS_NAMES[conceptStatus(concept, cartoes, revisoes)]
+      {path.concepts.map((concept, index) => {
+        const status = STATUS_NAMES[conceptStatus(concept, cards, cardReviews)]
         return (
           <li key={concept.id}>
             <Link
@@ -26,9 +26,9 @@ export default function PathConcepts({ path, cartoes, revisoes, goal }: Props) {
               <span className="w-5 shrink-0 text-center tabular-nums text-tinta-fraca">{index + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="block break-words font-semibold leading-tight">
-                  <span lang="pt-BR">{concept.tema}</span>
+                  <span lang="pt-BR">{concept.theme}</span>
                 </span>
-                <span className="block text-sm text-tinta-fraca">{topicName(concept.assunto)}</span>
+                <span className="block text-sm text-tinta-fraca">{topicName(concept.topic)}</span>
                 {concept === suggested && <span className="block text-sm font-medium">Suggested next</span>}
               </span>
               {status && <span className="shrink-0 text-sm text-tinta-fraca">{status}</span>}

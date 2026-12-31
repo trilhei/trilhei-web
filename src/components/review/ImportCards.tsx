@@ -15,8 +15,8 @@ type FilePreview = CardsFile & { total: ReturnType<typeof compare> }
 
 type PreviewProps = { preview: FilePreview }
 
-function Preview({ preview: { total, revisoes, incomplete, withoutReason } }: PreviewProps) {
-  const dates = Object.keys(revisoes).length
+function Preview({ preview: { total, cardReviews, incomplete, withoutReason } }: PreviewProps) {
+  const dates = Object.keys(cardReviews).length
   const sentences = [
     `${total.newItems} new, ${total.changed} changed, ${total.same} repeated.`,
     total.inApp > 0 &&
@@ -44,9 +44,9 @@ export default function ImportCards({ storage, loadReadyCards, onImport }: Impor
   const [preview, setPreview] = useState<FilePreview | null>(null)
   const [message, setMessage] = useState('')
 
-  function clear(texto = '') {
+  function clear(text = '') {
     setPreview(null)
-    setMessage(texto)
+    setMessage(text)
   }
 
   async function readFile(file: File): Promise<FilePreview> {
@@ -58,8 +58,8 @@ export default function ImportCards({ storage, loadReadyCards, onImport }: Impor
     const readyIds = new Set(readyCards.map(({ id }) => id))
     return {
       ...cardsFile,
-      total: compare({ currentItems: loadCards(storage), newItems: cardsFile.cartoes, readyCards }),
-      cartoes: cardsFile.cartoes.filter(({ id }) => !readyIds.has(id)),
+      total: compare({ currentItems: loadCards(storage), newItems: cardsFile.cards, readyCards }),
+      cards: cardsFile.cards.filter(({ id }) => !readyIds.has(id)),
     }
   }
 
@@ -78,11 +78,11 @@ export default function ImportCards({ storage, loadReadyCards, onImport }: Impor
   }
 
   function importBackup(preview: FilePreview) {
-    if (!saveCards(storage, mergeCards(loadCards(storage), preview.cartoes))) {
+    if (!saveCards(storage, mergeCards(loadCards(storage), preview.cards))) {
       clear('There is not enough space in this browser. Nothing was changed.')
       return
     }
-    const withDates = addReviews(storage, preview.revisoes)
+    const withDates = addReviews(storage, preview.cardReviews)
     clear(withDates ? 'Cards imported.' : 'Cards imported, but there was no space for the review dates.')
     onImport()
   }

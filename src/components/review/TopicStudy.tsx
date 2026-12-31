@@ -19,11 +19,11 @@ import type { SessionItem } from '../../cards/session'
 
 type Props = {
   storage: Storage
-  cartoes: Card[]
-  assunto: string | null
+  cards: Card[]
+  topic: string | null
   initialTheme?: string | null
   backTo: string
-  preferencias: ReviewPreferences
+  preferences: ReviewPreferences
   today: string
   addressOfBasic: (base: Concept) => string
   onPreferencesChange: (part: Partial<ReviewPreferences>) => void
@@ -32,49 +32,49 @@ type Props = {
 
 export default function TopicStudy({
   storage,
-  cartoes,
-  assunto,
+  cards,
+  topic,
   initialTheme = null,
   backTo,
-  preferencias,
+  preferences,
   today,
   addressOfBasic,
   onPreferencesChange,
   onHide,
 }: Props) {
-  const [tema, setTheme] = useState(initialTheme)
-  const [session, setSession] = useState<{ items: SessionItem[]; formato: CardFormat } | null>(null)
+  const [theme, setTheme] = useState(initialTheme)
+  const [session, setSession] = useState<{ items: SessionItem[]; format: CardFormat } | null>(null)
 
   function begin(choice: SessionCards) {
-    const revisoes = loadReviews(storage)
+    const cardReviews = loadReviews(storage)
     const { items } = buildSession({
       ...choice,
-      quantidade: preferencias.quantidade,
-      revisoes,
-      priority: preferencias.nivel === null ? priorityByLevel(cartoes, revisoes, preferencias.niveis) : () => 0,
+      count: preferences.count,
+      cardReviews,
+      priority: preferences.level === null ? priorityByLevel(cards, cardReviews, preferences.levels) : () => 0,
       today: localDay(Date.now()),
       draw: Math.random,
     })
-    setSession({ items, formato: choice.formato })
+    setSession({ items, format: choice.format })
   }
 
-  const renderBasics = (revisoes: CardReviews) => (
+  const renderBasics = (cardReviews: CardReviews) => (
     <MissingBasics
-      basics={assunto === null || tema === null ? [] : missingBasics({ assunto, tema }, cartoes, revisoes)}
+      basics={topic === null || theme === null ? [] : missingBasics({ topic, theme }, cards, cardReviews)}
       addressOfBasic={addressOfBasic}
     />
   )
 
   function start() {
-    const revisoes = loadReviews(storage)
+    const cardReviews = loadReviews(storage)
     return (
       <ReviewStart
-        cartoes={cartoes}
-        revisoes={revisoes}
-        basics={renderBasics(revisoes)}
-        assunto={assunto}
-        tema={tema}
-        preferencias={preferencias}
+        cards={cards}
+        cardReviews={cardReviews}
+        basics={renderBasics(cardReviews)}
+        topic={topic}
+        theme={theme}
+        preferences={preferences}
         today={today}
         onPreferencesChange={onPreferencesChange}
         onThemeChange={setTheme}
@@ -86,7 +86,7 @@ export default function TopicStudy({
 
   return (
     <>
-      <PageHeader backTo={backTo}>{assunto === null ? 'All topics' : topicName(assunto)}</PageHeader>
+      <PageHeader backTo={backTo}>{topic === null ? 'All topics' : topicName(topic)}</PageHeader>
       <ReviewFocus />
       {session === null ? (
         start()
@@ -94,7 +94,7 @@ export default function TopicStudy({
         <CardSession
           {...session}
           storage={storage}
-          preferencias={preferencias}
+          preferences={preferences}
           renderBasics={renderBasics}
           onPreferencesChange={onPreferencesChange}
           onNew={() => setSession(null)}

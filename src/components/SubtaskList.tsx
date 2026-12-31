@@ -17,18 +17,18 @@ type Props = {
 }
 
 export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMove }: Props) {
-  const [titulo, setTitle] = useState('')
+  const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const doneItems = subtasks.filter((sub) => sub.done).length
   const current = subtasks.find((sub) => !sub.done)
 
   function handleSubmit(event: SyntheticEvent) {
     event.preventDefault()
-    if (titulo.trim() === '') {
+    if (title.trim() === '') {
       setError('Enter a step.')
       return
     }
-    onAdd(titulo.trim())
+    onAdd(title.trim())
     setTitle('')
     setError('')
   }
@@ -104,7 +104,7 @@ export default function SubtaskList({ subtasks, onAdd, onToggle, onRemove, onMov
           placeholder="New step"
           aria-label="New step"
           maxLength={LIMITS.subtask}
-          value={titulo}
+          value={title}
           onChange={(event) => {
             setTitle(event.target.value)
             if (error) setError('')

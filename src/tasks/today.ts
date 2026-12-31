@@ -3,7 +3,7 @@ import { isDueByToday } from './dueDate'
 import type { Task } from './model'
 
 export function completedBefore(task: Task, today: string) {
-  return task.iscompleted && (!task.completedAt || localDay(Date.parse(task.completedAt)) < today)
+  return task.completed && (!task.completedAt || localDay(Date.parse(task.completedAt)) < today)
 }
 
 export function isInToday(task: Task, today: string) {
@@ -12,7 +12,7 @@ export function isInToday(task: Task, today: string) {
 }
 
 export function todayProgress(ofToday: Task[]) {
-  const doneItems = ofToday.filter((task) => task.iscompleted).length
+  const doneItems = ofToday.filter((task) => task.completed).length
   return doneItems === ofToday.length ? 'All done for today' : `${doneItems} of ${ofToday.length} done`
 }
 
@@ -33,8 +33,8 @@ export function completedByDay(tasks: Task[], today: string) {
 }
 
 export function todayBadge(task: Task, today: string) {
-  if (!task.todaySince || task.iscompleted || isDueByToday(task, today)) return null
-  const dias = daysBetween(task.todaySince, today)
-  if (dias <= 0) return null
-  return dias === 1 ? 'From yesterday' : `From ${dias} days ago`
+  if (!task.todaySince || task.completed || isDueByToday(task, today)) return null
+  const days = daysBetween(task.todaySince, today)
+  if (days <= 0) return null
+  return days === 1 ? 'From yesterday' : `From ${days} days ago`
 }

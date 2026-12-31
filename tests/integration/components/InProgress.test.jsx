@@ -120,11 +120,11 @@ describe('painel In progress', () => {
 
     fireEvent.click(botao('Complete step'))
     expect(noPainel().getByText('Steps completed')).toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('tasks'))[0]).toMatchObject({ iscompleted: false })
+    expect(JSON.parse(localStorage.getItem('tasks'))[0]).toMatchObject({ completed: false })
     fireEvent.click(botao('Complete task'))
     expect(painel()).toBeNull()
     expect(JSON.parse(localStorage.getItem('tasks'))[0]).toMatchObject({
-      iscompleted: true,
+      completed: true,
       subtasks: [{ done: true }, { done: true }],
     })
   })

@@ -9,9 +9,9 @@ self.addEventListener('install', (evento) => {
 
 self.addEventListener('activate', (evento) => {
   const clear = async () => {
-    const nomes = await caches.keys()
+    const names = await caches.keys()
     await Promise.all(
-      nomes.filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE).map((nome) => caches.delete(nome)),
+      names.filter((name) => name.startsWith(PREFIXO) && name !== CACHE).map((name) => caches.delete(name)),
     )
     await self.clients.claim()
   }

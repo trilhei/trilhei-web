@@ -7,8 +7,8 @@ const due = () => screen.getByLabelText('Due date')
 const repeticao = () => screen.queryByLabelText('Repeat')
 const change = (field, value) => fireEvent.change(field, { target: { value } })
 
-function adicionar(titulo) {
-  change(screen.getByLabelText('Task title'), titulo)
+function adicionar(title) {
+  change(screen.getByLabelText('Task title'), title)
   fireEvent.submit(screen.getByLabelText('Task title').closest('form'))
 }
 
@@ -26,16 +26,16 @@ describe('formulário da tarefa nova', () => {
     expect(screen.getByText('Due today')).toBeInTheDocument()
     expect(repeticao()).toHaveDisplayValue('Every day')
     adicionar('Read')
-    expect(saved()).toMatchObject([{ title: 'Read', dueDate: '2026-12-23', repeat: 'diaria' }])
+    expect(saved()).toMatchObject([{ title: 'Read', dueDate: '2026-12-23', repeat: 'daily' }])
     expect(screen.getByRole('region', { name: 'Today' })).toHaveTextContent('Read')
   })
 
   it('usa os valores escolhidos e depois volta aos padrões', () => {
     change(due(), '2027-01-08')
     expect(screen.getByText('Due Jan 8, 2027')).toBeInTheDocument()
-    change(repeticao(), 'mensal')
+    change(repeticao(), 'monthly')
     adicionar('Split the bills')
-    expect(saved()).toMatchObject([{ dueDate: '2027-01-08', repeat: 'mensal', repeatDay: 8 }])
+    expect(saved()).toMatchObject([{ dueDate: '2027-01-08', repeat: 'monthly', repeatDay: 8 }])
     expect(due()).toHaveValue('2026-12-23')
     expect(repeticao()).toHaveDisplayValue('Every day')
   })
@@ -101,7 +101,7 @@ describe('rotina diária', () => {
     expect(saved()).toHaveLength(1)
     expect(screen.getByRole('region', { name: 'Today' })).toHaveTextContent('Overdue')
     fireEvent.click(screen.getByRole('button', { name: 'Done: Duolingo' }))
-    expect(saved().map(({ dueDate, iscompleted }) => [dueDate, iscompleted])).toEqual([
+    expect(saved().map(({ dueDate, completed }) => [dueDate, completed])).toEqual([
       ['2026-12-20', true],
       ['2026-12-24', false],
     ])

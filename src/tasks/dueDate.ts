@@ -3,10 +3,10 @@ import { yearIfDifferent, dayOf, monthAndDay, msOfDay, addDays } from '../lib/da
 import type { Task } from './model'
 
 export const REPETITIONS = {
-  diaria: 'Every day',
-  uteis: 'Weekdays',
-  semanal: 'Every week',
-  mensal: 'Every month',
+  daily: 'Every day',
+  weekdays: 'Weekdays',
+  weekly: 'Every week',
+  monthly: 'Every month',
 }
 
 export type Repetition = keyof typeof REPETITIONS
@@ -18,8 +18,8 @@ const weekdayOf = (day: string) => new Date(msOfDay(day)).getUTCDay()
 // The day the routine happens. Postponing only changes the due date, and the next one goes back to this day
 export function routineDay(repeat: Repetition | null, dueDate: string | null) {
   return {
-    repeatDay: repeat === 'mensal' && dueDate !== null ? dayOfMonth(dueDate) : null,
-    repeatWeekday: repeat === 'semanal' && dueDate !== null ? weekdayOf(dueDate) : null,
+    repeatDay: repeat === 'monthly' && dueDate !== null ? dayOfMonth(dueDate) : null,
+    repeatWeekday: repeat === 'weekly' && dueDate !== null ? weekdayOf(dueDate) : null,
   }
 }
 
@@ -31,10 +31,10 @@ export function dueText(day: string, today: string) {
   return day === today ? 'Due today' : `Due ${monthAndDay(day)}${yearIfDifferent(day, today)}`
 }
 
-export function dueBadge(task: Pick<Task, 'dueDate' | 'iscompleted'>, today: string) {
-  if (!task.dueDate || task.iscompleted) return null
-  if (task.dueDate < today) return { texto: 'Overdue', urgent: true }
-  return { texto: dueText(task.dueDate, today), urgent: task.dueDate === today }
+export function dueBadge(task: Pick<Task, 'dueDate' | 'completed'>, today: string) {
+  if (!task.dueDate || task.completed) return null
+  if (task.dueDate < today) return { text: 'Overdue', urgent: true }
+  return { text: dueText(task.dueDate, today), urgent: task.dueDate === today }
 }
 
 function nextWeekday(day: string): string {
@@ -44,11 +44,11 @@ function nextWeekday(day: string): string {
 }
 
 function nextMonth(reference: string, wantedDay: number) {
-  const ano = Number(reference.slice(0, 4))
-  const mes = Number(reference.slice(5, 7))
+  const year = Number(reference.slice(0, 4))
+  const month = Number(reference.slice(5, 7))
   const inMonth = (offset: number) => {
-    const last = new Date(Date.UTC(ano, mes + offset, 0)).getUTCDate()
-    return dayOf(Date.UTC(ano, mes - 1 + offset, Math.min(wantedDay, last)))
+    const last = new Date(Date.UTC(year, month + offset, 0)).getUTCDate()
+    return dayOf(Date.UTC(year, month - 1 + offset, Math.min(wantedDay, last)))
   }
   return inMonth(0) > reference ? inMonth(0) : inMonth(1)
 }
@@ -59,15 +59,15 @@ export function nextDate({ dueDate, repeat, repeatDay, repeatWeekday }: Routine,
   if (dueDate === null) return null
   const reference = dueDate > today ? dueDate : today
   switch (repeat) {
-    case 'diaria':
+    case 'daily':
       return addDays(reference, 1)
-    case 'uteis':
+    case 'weekdays':
       return nextWeekday(reference)
-    case 'semanal': {
+    case 'weekly': {
       const missingItems = (repeatWeekday ?? weekdayOf(dueDate)) - weekdayOf(reference)
       return addDays(reference, missingItems > 0 ? missingItems : missingItems + 7)
     }
-    case 'mensal':
+    case 'monthly':
       return nextMonth(reference, repeatDay ?? dayOfMonth(dueDate))
     default:
       return null

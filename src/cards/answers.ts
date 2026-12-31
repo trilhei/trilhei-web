@@ -4,31 +4,31 @@ import { FORMATS } from './model'
 import type { CardFormat } from './model'
 import type { CardReview } from './schedule'
 
-export type Answer = { certo: boolean; formato: CardFormat; today: string; now: number; ms: number }
+export type Answer = { correct: boolean; format: CardFormat; today: string; now: number; ms: number }
 
 export type AnswerRecord = {
-  cartao: string
-  em: string
-  certo: boolean
-  formato: CardFormat
-  dias: number | null
+  cardId: string
+  at: string
+  correct: boolean
+  format: CardFormat
+  days: number | null
   ms: number
 }
 
 const isWholeNumber = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0
 
 export function createAnswer(
-  cartao: string,
+  cardId: string,
   record: CardReview | undefined,
-  { certo, formato, today, now, ms }: Answer,
+  { correct, format, today, now, ms }: Answer,
 ): AnswerRecord {
   return {
-    cartao,
-    em: new Date(now).toISOString(),
-    certo,
-    formato,
+    cardId,
+    at: new Date(now).toISOString(),
+    correct,
+    format,
     // The device clock may have gone back since the last review
-    dias: record === undefined ? null : Math.max(0, daysBetween(record.ultima, today)),
+    days: record === undefined ? null : Math.max(0, daysBetween(record.lastDate, today)),
     ms: Math.round(ms),
   }
 }
@@ -38,13 +38,13 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 function isAnswer(raw: unknown): raw is AnswerRecord {
   return (
     isObject(raw) &&
-    typeof raw.cartao === 'string' &&
-    raw.cartao !== '' &&
-    typeof raw.em === 'string' &&
-    !Number.isNaN(Date.parse(raw.em)) &&
-    typeof raw.certo === 'boolean' &&
-    isOneOf(FORMATS, raw.formato) &&
-    (raw.dias === null || isWholeNumber(raw.dias)) &&
+    typeof raw.cardId === 'string' &&
+    raw.cardId !== '' &&
+    typeof raw.at === 'string' &&
+    !Number.isNaN(Date.parse(raw.at)) &&
+    typeof raw.correct === 'boolean' &&
+    isOneOf(FORMATS, raw.format) &&
+    (raw.days === null || isWholeNumber(raw.days)) &&
     isWholeNumber(raw.ms)
   )
 }
@@ -53,15 +53,15 @@ export function normalizeAnswers(raw: unknown): AnswerRecord[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter(isAnswer)
-    .map(({ cartao, em, certo, formato, dias, ms }) => ({ cartao, em, certo, formato, dias, ms }))
+    .map(({ cardId, at, correct, format, days, ms }) => ({ cardId, at, correct, format, days, ms }))
 }
 
-const keyOf = ({ cartao, em }: AnswerRecord) => `${cartao} ${em}`
+const keyOf = ({ cardId, at }: AnswerRecord) => `${cardId} ${at}`
 
 export function mergeAnswers(currentItems: AnswerRecord[], newItems: AnswerRecord[]) {
-  const byKey = new Map(currentItems.map((resposta) => [keyOf(resposta), resposta]))
-  for (const resposta of newItems) {
-    if (!byKey.has(keyOf(resposta))) byKey.set(keyOf(resposta), resposta)
+  const byKey = new Map(currentItems.map((answer) => [keyOf(answer), answer]))
+  for (const answer of newItems) {
+    if (!byKey.has(keyOf(answer))) byKey.set(keyOf(answer), answer)
   }
   return byKey.size === currentItems.length ? currentItems : [...byKey.values()]
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { arrastarComMouse, cartao, comTarefas, tarefasSalvas } from './helpers'
+import { arrastarComMouse, card, comTarefas, tarefasSalvas } from './helpers'
 
 const conta = { id: 'luz', title: 'Pagar conta de luz', description: 'Vence dia 20\nPelo app do banco' }
 const description = (page) => page.getByRole('textbox', { name: 'Description', exact: true })
@@ -8,7 +8,7 @@ const salva = async (page) => (await tarefasSalvas(page))[0]
 test.describe('página de detalhes', () => {
   test('o título abre /task/<id> com título e descrição completa, e "Back" retorna à lista', async ({ page }) => {
     await comTarefas(page, [conta])
-    await cartao(page, 'Pagar conta de luz').getByRole('link').click()
+    await card(page, 'Pagar conta de luz').getByRole('link').click()
     await expect(page).toHaveURL('/task/luz')
     await expect(page.getByRole('heading', { name: 'Pagar conta de luz' })).toBeVisible()
     await expect(description(page)).toHaveValue(conta.description)
@@ -22,7 +22,7 @@ test.describe('página de detalhes', () => {
     await page.goto('/task/luz')
     await page.getByText('High', { exact: true }).click()
     await page.getByRole('button', { name: 'Increase estimated pomodoros' }).click()
-    await expect.poll(async () => (await salva(page)).priority).toBe('alta')
+    await expect.poll(async () => (await salva(page)).priority).toBe('high')
     await expect.poll(async () => (await salva(page)).pomodorosEstimated).toBe(2)
 
     await page.reload()
@@ -39,8 +39,8 @@ test.describe('página de detalhes', () => {
     await page.getByRole('button', { name: 'Add step' }).click()
     await expect(page.getByText('Enter a step.')).toBeVisible()
 
-    for (const passo of ['Pegar o boleto', 'Abrir o app', 'Pagar']) {
-      await page.getByLabel('New step').fill(passo)
+    for (const stage of ['Pegar o boleto', 'Abrir o app', 'Pagar']) {
+      await page.getByLabel('New step').fill(stage)
       await page.getByLabel('New step').press('Enter')
     }
     await expect(page.getByText('Now: Pegar o boleto')).toBeVisible()
@@ -152,7 +152,7 @@ test.describe('editar tarefa', () => {
     await page.reload()
     await expect(description(page)).toHaveValue('Luz dia 20\nÁgua dia 25')
     await page.getByRole('button', { name: 'Back', exact: true }).click()
-    await expect(cartao(page, 'Pagar luz e água')).toBeVisible()
+    await expect(card(page, 'Pagar luz e água')).toBeVisible()
   })
 
   test('o bloco da descrição cresce e encolhe com o texto, sem barra de rolagem', async ({ page }) => {
@@ -188,11 +188,11 @@ test.describe('editar tarefa', () => {
   test('voltar pelo navegador no meio da digitação não perde a descrição', async ({ page }) => {
     await comTarefas(page, [{ id: 'luz', title: 'Pagar conta de luz' }])
     await page.goto('/')
-    await cartao(page, 'Pagar conta de luz').getByRole('link').click()
+    await card(page, 'Pagar conta de luz').getByRole('link').click()
     await description(page).pressSequentially('Pelo app do banco')
     await page.goBack()
-    await expect(cartao(page, 'Pagar conta de luz')).toBeVisible()
-    await cartao(page, 'Pagar conta de luz').getByRole('link').click()
+    await expect(card(page, 'Pagar conta de luz')).toBeVisible()
+    await card(page, 'Pagar conta de luz').getByRole('link').click()
     await expect(description(page)).toHaveValue('Pelo app do banco')
   })
 })

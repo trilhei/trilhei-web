@@ -7,24 +7,24 @@ const congelar = (value) => {
   if (typeof value === 'object' && value !== null) Object.values(Object.freeze(value)).forEach(congelar)
   return value
 }
-const step = (id, feitaEm = null) => ({ id, titulo: id.toUpperCase(), feitaEm })
-const metas = () =>
+const step = (id, doneDate = null) => ({ id, title: id.toUpperCase(), doneDate })
+const goals = () =>
   congelar([
     normalizeGoal({
       id: 'm',
-      nome: 'React',
-      periodo: 'ano',
-      fimDoPeriodo: '2026-12-31',
-      criadaEm: '2026-12-01T12:00:00.000Z',
-      ritmo: { porDia: 1, dias: [1, 2, 3, 4, 5] },
-      ultimoDia: '2026-12-29',
-      modulos: [
-        { id: 'x', nome: 'X', etapas: [step('a', '2026-12-28'), step('b')] },
-        { id: 'y', nome: 'Y', etapas: [step('c')] },
+      name: 'React',
+      period: 'year',
+      endDate: '2026-12-31',
+      createdAt: '2026-12-01T12:00:00.000Z',
+      pace: { perDay: 1, days: [1, 2, 3, 4, 5] },
+      lastDate: '2026-12-29',
+      modules: [
+        { id: 'x', name: 'X', steps: [step('a', '2026-12-28'), step('b')] },
+        { id: 'y', name: 'Y', steps: [step('c')] },
       ],
     }),
   ])
-const change = (action, state = metas()) => goalsReducer(state, { id: 'm', ...action })[0]
+const change = (action, state = goals()) => goalsReducer(state, { id: 'm', ...action })[0]
 const order = (goal) =>
   stepsOf(goal)
     .map(({ id }) => id)
@@ -32,95 +32,93 @@ const order = (goal) =>
 
 describe('goalsReducer', () => {
   it('renomear, mover e excluir etapas mantém o conceito das que ficam', () => {
-    const etapas = ['a', 'b', 'c'].map((id) => ({ ...step(id), conceitoId: `de-${id}` }))
-    let state = congelar([
-      normalizeGoal({ id: 'm', nome: 'T', trilhaId: 't', modulos: [{ id: 'x', nome: '', etapas }] }),
-    ])
+    const steps = ['a', 'b', 'c'].map((id) => ({ ...step(id), conceptId: `de-${id}` }))
+    let state = congelar([normalizeGoal({ id: 'm', name: 'T', pathId: 't', modules: [{ id: 'x', name: '', steps }] })])
     for (const action of [
-      { type: 'renameStep', stepId: 'a', titulo: 'Outro' },
+      { type: 'renameStep', stepId: 'a', title: 'Outro' },
       { type: 'moveStep', moduleId: 'x', from: 0, to: 2 },
       { type: 'removeStep', stepId: 'b' },
-      { type: 'rename', nome: 'Outra' },
+      { type: 'rename', name: 'Outra' },
     ])
       state = congelar(goalsReducer(state, { id: 'm', ...action }))
-    expect(state[0].trilhaId).toBe('t')
-    expect(stepsOf(state[0]).map(({ titulo, conceitoId }) => [titulo, conceitoId])).toEqual([
+    expect(state[0].pathId).toBe('t')
+    expect(stepsOf(state[0]).map(({ title, conceptId }) => [title, conceptId])).toEqual([
       ['C', 'de-c'],
       ['Outro', 'de-a'],
     ])
   })
 
   it('renomeia, troca o período, pausa, conclui e reabre, sem alterar o estado anterior', () => {
-    expect(change({ type: 'rename', nome: ' Vue ' }).nome).toBe('Vue')
-    expect(change({ type: 'rename', nome: ' ' }).nome).toBe('React')
-    expect(change({ type: 'setPeriod', periodo: 'mes', next: true, today: '2026-12-29' })).toMatchObject({
-      periodo: 'mes',
-      fimDoPeriodo: '2027-01-31',
+    expect(change({ type: 'rename', name: ' Vue ' }).name).toBe('Vue')
+    expect(change({ type: 'rename', name: ' ' }).name).toBe('React')
+    expect(change({ type: 'setPeriod', period: 'month', next: true, today: '2026-12-29' })).toMatchObject({
+      period: 'month',
+      endDate: '2027-01-31',
     })
-    expect(change({ type: 'pause', pausada: true }).pausada).toBe(true)
+    expect(change({ type: 'pause', paused: true }).paused).toBe(true)
     const completed = change({ type: 'complete', now: 'X' })
-    expect(completed.concluidaEm).toBe('X')
-    expect(change({ type: 'reopen' }, congelar([completed])).concluidaEm).toBeNull()
+    expect(completed.completedAt).toBe('X')
+    expect(change({ type: 'reopen' }, congelar([completed])).completedAt).toBeNull()
   })
 
   it('trocar o ritmo zera o último dia, para valer no mesmo dia', () => {
-    expect(change({ type: 'setPace', ritmo: { porDia: 2, dias: [0] } })).toMatchObject({
-      ritmo: { porDia: 2, dias: [0] },
-      ultimoDia: null,
+    expect(change({ type: 'setPace', pace: { perDay: 2, days: [0] } })).toMatchObject({
+      pace: { perDay: 2, days: [0] },
+      lastDate: null,
     })
-    expect(change({ type: 'setPace', ritmo: null }).ritmo).toBeNull()
+    expect(change({ type: 'setPace', pace: null }).pace).toBeNull()
   })
 
   it('acrescentar etapas só zera o último dia quando não havia nada pendente', () => {
-    const modulos = [{ id: 'z', nome: 'Z', etapas: [step('d')] }]
-    const comPendente = change({ type: 'append', modulos })
-    expect([order(comPendente), comPendente.ultimoDia]).toEqual(['abcd', '2026-12-29'])
-    const allDone = congelar([{ ...metas()[0], modulos: [{ id: 'x', nome: 'X', etapas: [step('a', '2026-12-28')] }] }])
-    expect(change({ type: 'append', modulos }, allDone).ultimoDia).toBeNull()
+    const modules = [{ id: 'z', name: 'Z', steps: [step('d')] }]
+    const comPendente = change({ type: 'append', modules })
+    expect([order(comPendente), comPendente.lastDate]).toEqual(['abcd', '2026-12-29'])
+    const allDone = congelar([{ ...goals()[0], modules: [{ id: 'x', name: 'X', steps: [step('a', '2026-12-28')] }] }])
+    expect(change({ type: 'append', modules }, allDone).lastDate).toBeNull()
   })
 
   it('etapas sem nome de módulo entram no último módulo', () => {
-    const goal = change({ type: 'append', modulos: [{ id: 'z', nome: '', etapas: [step('d')] }] })
-    expect(goal.modulos.map((m) => m.etapas.length)).toEqual([2, 2])
+    const goal = change({ type: 'append', modules: [{ id: 'z', name: '', steps: [step('d')] }] })
+    expect(goal.modules.map((m) => m.steps.length)).toEqual([2, 2])
   })
 
   it('renomeia, move e remove etapas e módulos', () => {
-    expect(stepsOf(change({ type: 'renameStep', stepId: 'b', titulo: ' new ' }))[1].titulo).toBe('new')
-    expect(stepsOf(change({ type: 'renameStep', stepId: 'b', titulo: '' }))[1].titulo).toBe('B')
+    expect(stepsOf(change({ type: 'renameStep', stepId: 'b', title: ' new ' }))[1].title).toBe('new')
+    expect(stepsOf(change({ type: 'renameStep', stepId: 'b', title: '' }))[1].title).toBe('B')
     expect(order(change({ type: 'moveStep', moduleId: 'x', from: 0, to: 1 }))).toBe('bac')
     expect(order(change({ type: 'removeStep', stepId: 'a' }))).toBe('bc')
-    expect(change({ type: 'renameModule', moduleId: 'x', nome: 'Novo' }).modulos[0].nome).toBe('Novo')
+    expect(change({ type: 'renameModule', moduleId: 'x', name: 'Novo' }).modules[0].name).toBe('Novo')
     expect(order(change({ type: 'moveModule', from: 1, to: 0 }))).toBe('cab')
     expect(order(change({ type: 'removeModule', moduleId: 'x' }))).toBe('c')
   })
 
   it('marcar e desmarcar uma etapa guarda o dia, e a última não conclui a meta', () => {
-    expect(stepsOf(change({ type: 'markStep', stepId: 'b', day: '2026-12-29' }))[1].feitaEm).toBe('2026-12-29')
-    expect(stepsOf(change({ type: 'markStep', stepId: 'a', day: null }))[0].feitaEm).toBeNull()
-    const ultima = [
+    expect(stepsOf(change({ type: 'markStep', stepId: 'b', day: '2026-12-29' }))[1].doneDate).toBe('2026-12-29')
+    expect(stepsOf(change({ type: 'markStep', stepId: 'a', day: null }))[0].doneDate).toBeNull()
+    const lastDate = [
       { type: 'markStep', stepId: 'b', day: '2026-12-29' },
       { type: 'markStep', stepId: 'c', day: '2026-12-29' },
-    ].reduce((state, action) => goalsReducer(state, { id: 'm', ...action }), metas())
-    expect(ultima[0].concluidaEm).toBeNull()
+    ].reduce((state, action) => goalsReducer(state, { id: 'm', ...action }), goals())
+    expect(lastDate[0].completedAt).toBeNull()
   })
 
   it('excluir e devolver mantém a posição, e devolver duas vezes não repete', () => {
-    const [goal] = metas()
-    const vazio = goalsReducer(metas(), { type: 'remove', id: 'm' })
+    const [goal] = goals()
+    const vazio = goalsReducer(goals(), { type: 'remove', id: 'm' })
     expect(vazio).toEqual([])
     const devolvida = goalsReducer(vazio, { type: 'restore', goal, index: 0 })
     expect(goalsReducer(devolvida, { type: 'restore', goal, index: 0 })).toEqual([goal])
   })
 
   it('importar junta só as metas novas, ou substitui', () => {
-    const nova = { ...metas()[0], id: 'n' }
-    const alterada = { ...metas()[0], nome: 'Outra' }
+    const nova = { ...goals()[0], id: 'n' }
+    const alterada = { ...goals()[0], name: 'Outra' }
     expect(
-      goalsReducer(metas(), { type: 'import', metas: [alterada, nova], mode: 'merge' }).map(
-        ({ nome, id }) => id + nome,
+      goalsReducer(goals(), { type: 'import', goals: [alterada, nova], mode: 'merge' }).map(
+        ({ name, id }) => id + name,
       ),
     ).toEqual(['mReact', 'nReact'])
-    expect(goalsReducer(metas(), { type: 'import', metas: [nova], mode: 'replace' })).toEqual([nova])
+    expect(goalsReducer(goals(), { type: 'import', goals: [nova], mode: 'replace' })).toEqual([nova])
   })
 })
 
@@ -128,17 +126,17 @@ describe('storage das metas', () => {
   it('metas corrompidas abrem vazias, guardam o original e não tocam nas tarefas', () => {
     localStorage.clear()
     localStorage.setItem('tasks', '[{"id":"t"}]')
-    localStorage.setItem('metas', '{quebrado')
-    expect(loadGoals(localStorage)).toEqual({ metas: [], corrupted: true })
-    expect(localStorage.getItem('metas_backup')).toBe('{quebrado')
+    localStorage.setItem('goals', '{quebrado')
+    expect(loadGoals(localStorage)).toEqual({ goals: [], corrupted: true })
+    expect(localStorage.getItem('goals_backup')).toBe('{quebrado')
     expect(localStorage.getItem('tasks')).toBe('[{"id":"t"}]')
   })
 
   it('o que foi salvo volta igual, e falta de espaço devolve falso', () => {
     localStorage.clear()
-    expect(loadGoals(localStorage)).toEqual({ metas: [], corrupted: false })
-    expect(saveGoals(localStorage, metas())).toBe(true)
-    expect(loadGoals(localStorage).metas).toEqual(metas())
+    expect(loadGoals(localStorage)).toEqual({ goals: [], corrupted: false })
+    expect(saveGoals(localStorage, goals())).toBe(true)
+    expect(loadGoals(localStorage).goals).toEqual(goals())
     vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(
       saveGoals(

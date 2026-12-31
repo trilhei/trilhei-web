@@ -3,50 +3,50 @@ import { createAnswer, mergeAnswers, normalizeAnswers } from '@/cards/answers'
 
 const TODAY = '2027-03-10'
 const AGORA = Date.parse('2027-03-10T12:30:00.000Z')
-const record = (ultima) => ({ passo: 4, proxima: TODAY, ultima, vezes: 5, erros: 1 })
-const resposta = (extra) => ({
-  cartao: 'a',
-  em: '2027-03-10T12:30:00.000Z',
-  certo: true,
-  formato: 'alternativas',
-  dias: 30,
+const record = (lastDate) => ({ stage: 4, dueDate: TODAY, lastDate, reviews: 5, misses: 1 })
+const answer = (extra) => ({
+  cardId: 'a',
+  at: '2027-03-10T12:30:00.000Z',
+  correct: true,
+  format: 'multiple-choice',
+  days: 30,
   ms: 11240,
   ...extra,
 })
 const create = (previous) =>
-  createAnswer('a', previous, { certo: true, formato: 'alternativas', today: TODAY, now: AGORA, ms: 11240.4 })
+  createAnswer('a', previous, { correct: true, format: 'multiple-choice', today: TODAY, now: AGORA, ms: 11240.4 })
 
-describe('respostas', () => {
+describe('reviewAnswers', () => {
   it('guarda o que aconteceu e há quantos dias o cartão foi visto', () => {
-    expect(create(record('2027-02-08'))).toEqual(resposta())
+    expect(create(record('2027-02-08'))).toEqual(answer())
   })
 
   it('no cartão novo não há dias, e com o relógio atrasado eles não ficam negativos', () => {
-    expect(create(undefined).dias).toBeNull()
-    expect(create(record('2027-03-20')).dias).toBe(0)
+    expect(create(undefined).days).toBeNull()
+    expect(create(record('2027-03-20')).days).toBe(0)
   })
 
   it('juntar não repete o mesmo cartão no mesmo instante, e devolve a mesma lista se nada mudou', () => {
-    const list = [resposta()]
-    expect(mergeAnswers(list, [resposta()])).toBe(list)
-    const other = resposta({ cartao: 'b' })
-    const later = resposta({ em: '2027-03-11T12:30:00.000Z' })
-    expect(mergeAnswers(list, [other, later, other])).toEqual([resposta(), other, later])
+    const list = [answer()]
+    expect(mergeAnswers(list, [answer()])).toBe(list)
+    const other = answer({ cardId: 'b' })
+    const later = answer({ at: '2027-03-11T12:30:00.000Z' })
+    expect(mergeAnswers(list, [other, later, other])).toEqual([answer(), other, later])
   })
 
   it('normalizar descarta só os registros inválidos e os campos a mais', () => {
-    const nova = resposta({ dias: null })
+    const nova = answer({ days: null })
     const invalidas = [
       null,
       3,
-      resposta({ cartao: '' }),
-      resposta({ em: 'ontem' }),
-      resposta({ certo: 'sim' }),
-      resposta({ formato: 'prova' }),
-      resposta({ dias: -1 }),
-      resposta({ ms: '9' }),
+      answer({ cardId: '' }),
+      answer({ at: 'ontem' }),
+      answer({ correct: 'sim' }),
+      answer({ format: 'prova' }),
+      answer({ days: -1 }),
+      answer({ ms: '9' }),
     ]
-    expect(normalizeAnswers([resposta({ extra: 1 }), ...invalidas, nova])).toEqual([resposta(), nova])
+    expect(normalizeAnswers([answer({ extra: 1 }), ...invalidas, nova])).toEqual([answer(), nova])
     expect(normalizeAnswers({})).toEqual([])
   })
 })

@@ -39,11 +39,11 @@ function Details({ task }: { task: Task }) {
     moveSubtask,
   } = useTasks()
   const { remove: removeTask } = useActionsWithUndo()
-  const { metas } = useGoals()
+  const { goals } = useGoals()
   const [editing, setEditing] = useState(false)
 
-  const concept = conceptById(stepOfTask(metas, task.stepId)?.conceitoId ?? '')
-  const study = (chosen: Concept) => navigate(conceptAddress(chosen, goalOfStep(metas, task.stepId)?.trilhaId))
+  const concept = conceptById(stepOfTask(goals, task.stepId)?.conceptId ?? '')
+  const study = (chosen: Concept) => navigate(conceptAddress(chosen, goalOfStep(goals, task.stepId)?.pathId))
 
   function remove() {
     navigate('/')

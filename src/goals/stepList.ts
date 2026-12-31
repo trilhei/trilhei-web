@@ -1,38 +1,38 @@
 import { GOAL_LIMITS } from './model'
 
-type ReadModule = { nome: string; etapas: string[] }
+type ReadModule = { name: string; steps: string[] }
 
 const MODULE = /^#+\s*/
 const BULLET = /^(?:[-*•]\s+|\d+[.)]\s+)?(?:\[[ xX]?\]\s+)?/
 
-export function readList(texto: string, alreadyThere = 0) {
-  const modulos: ReadModule[] = []
-  const erros: string[] = []
-  let etapas = 0
+export function readList(text: string, alreadyThere = 0) {
+  const modules: ReadModule[] = []
+  const errors: string[] = []
+  let steps = 0
 
-  texto.split('\n').forEach((rawLine, index) => {
+  text.split('\n').forEach((rawLine, index) => {
     const row = rawLine.trim()
     const isModule = MODULE.test(row)
     const content = row.replace(isModule ? MODULE : BULLET, '').trim()
     if (content === '') return
-    if (content.length > GOAL_LIMITS.titulo) {
-      erros.push(`Line ${index + 1} is longer than ${GOAL_LIMITS.titulo} characters.`)
+    if (content.length > GOAL_LIMITS.title) {
+      errors.push(`Line ${index + 1} is longer than ${GOAL_LIMITS.title} characters.`)
       return
     }
     if (isModule) {
-      modulos.push({ nome: content, etapas: [] })
+      modules.push({ name: content, steps: [] })
       return
     }
-    const open = modulos.at(-1)
-    if (open === undefined) modulos.push({ nome: '', etapas: [content] })
-    else open.etapas.push(content)
-    etapas += 1
+    const open = modules.at(-1)
+    if (open === undefined) modules.push({ name: '', steps: [content] })
+    else open.steps.push(content)
+    steps += 1
   })
 
-  const total = etapas + alreadyThere
-  if (total > GOAL_LIMITS.etapas) {
+  const total = steps + alreadyThere
+  if (total > GOAL_LIMITS.steps) {
     const who = alreadyThere > 0 ? 'The goal would have' : 'The list has'
-    erros.push(`${who} ${total} steps. The limit is ${GOAL_LIMITS.etapas}.`)
+    errors.push(`${who} ${total} steps. The limit is ${GOAL_LIMITS.steps}.`)
   }
-  return { modulos, etapas, erros }
+  return { modules, steps, errors }
 }

@@ -1,24 +1,24 @@
 import { isOneOf } from '../lib/isOneOf'
 
-export const LEVELS = ['iniciante', 'intermediario', 'avancado'] as const
-export const FORMATS = ['flashcards', 'alternativas', 'verdadeiro-falso'] as const
+export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
+export const FORMATS = ['flashcards', 'multiple-choice', 'true-false'] as const
 
 export type CardLevel = (typeof LEVELS)[number]
 export type CardFormat = (typeof FORMATS)[number]
 
-export type CardOption = { texto: string; certa: boolean; motivo: string; afirmacao: string }
+export type CardOption = { text: string; correct: boolean; reason: string; statement: string }
 
 export type Card = {
   id: string
-  assunto: string
-  tema: string
-  nivel: CardLevel | null
-  tipo: 'alternativas' | 'aberta'
-  pergunta: string
-  dica: string
-  alternativas: CardOption[]
-  resposta: string
-  fonte: { titulo: string; url: string } | null
+  topic: string
+  theme: string
+  level: CardLevel | null
+  type: 'options' | 'open'
+  question: string
+  hint: string
+  options: CardOption[]
+  answer: string
+  source: { title: string; url: string } | null
 }
 
 // Zero means every card of the choice
@@ -28,66 +28,66 @@ export const COUNTS = [10, 20, 30, 0] as const
 export type CardLevels = Record<string, CardLevel>
 
 export type ReviewPreferences = {
-  nivel: CardLevel | null
-  formato: CardFormat
-  quantidade: (typeof COUNTS)[number]
-  tempo: boolean
-  escondidos: string[]
-  niveis: CardLevels
+  level: CardLevel | null
+  format: CardFormat
+  count: (typeof COUNTS)[number]
+  timed: boolean
+  hidden: string[]
+  levels: CardLevels
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const texto = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 function normalizeOptions(raw: unknown): CardOption[] {
   if (!Array.isArray(raw)) return []
-  const alternativas = raw
+  const options = raw
     .filter(isObject)
     .map((item) => ({
-      texto: texto(item.texto),
-      certa: item.certa === true,
-      motivo: texto(item.motivo),
-      afirmacao: texto(item.afirmacao),
+      text: text(item.text),
+      correct: item.correct === true,
+      reason: text(item.reason),
+      statement: text(item.statement),
     }))
-    .filter((option) => option.texto !== '')
-  const rightOnes = alternativas.filter(({ certa }) => certa).length
-  return rightOnes === 1 && alternativas.length > 1 ? alternativas : []
+    .filter((option) => option.text !== '')
+  const rightOnes = options.filter(({ correct }) => correct).length
+  return rightOnes === 1 && options.length > 1 ? options : []
 }
 
-function normalizeSource(raw: unknown): Card['fonte'] {
+function normalizeSource(raw: unknown): Card['source'] {
   if (!isObject(raw)) return null
-  const fonte = { titulo: texto(raw.titulo), url: texto(raw.url) }
-  return fonte.titulo !== '' && fonte.url.startsWith('https://') ? fonte : null
+  const source = { title: text(raw.title), url: text(raw.url) }
+  return source.title !== '' && source.url.startsWith('https://') ? source : null
 }
 
 export function normalizeCard(raw: unknown): Card | null {
   if (!isObject(raw)) return null
-  const id = texto(raw.id)
-  const assunto = texto(raw.assunto)
-  const pergunta = texto(raw.pergunta)
-  const resposta = texto(raw.resposta)
-  const alternativas = normalizeOptions(raw.alternativas)
-  if (id === '' || assunto === '' || pergunta === '' || (resposta === '' && alternativas.length === 0)) return null
+  const id = text(raw.id)
+  const topic = text(raw.topic)
+  const question = text(raw.question)
+  const answer = text(raw.answer)
+  const options = normalizeOptions(raw.options)
+  if (id === '' || topic === '' || question === '' || (answer === '' && options.length === 0)) return null
 
   return {
     id,
-    assunto,
-    tema: texto(raw.tema) || 'Geral',
-    nivel: isOneOf(LEVELS, raw.nivel) ? raw.nivel : null,
-    tipo: alternativas.length > 0 ? 'alternativas' : 'aberta',
-    pergunta,
-    dica: texto(raw.dica),
-    alternativas,
-    resposta,
-    fonte: normalizeSource(raw.fonte),
+    topic,
+    theme: text(raw.theme) || 'Geral',
+    level: isOneOf(LEVELS, raw.level) ? raw.level : null,
+    type: options.length > 0 ? 'options' : 'open',
+    question,
+    hint: text(raw.hint),
+    options,
+    answer,
+    source: normalizeSource(raw.source),
   }
 }
 
 // A card with the same id changes its text in place. The progress is kept apart, by id
 export function mergeCards(currentItems: Card[], newItems: Card[]) {
-  const byId = new Map(currentItems.map((cartao) => [cartao.id, cartao]))
-  for (const cartao of newItems) byId.set(cartao.id, cartao)
+  const byId = new Map(currentItems.map((card) => [card.id, card]))
+  for (const card of newItems) byId.set(card.id, card)
   return [...byId.values()]
 }

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { arrastarComMouse, cartao, comTarefas } from './helpers'
+import { arrastarComMouse, card, comTarefas } from './helpers'
 
 test.describe('rotas', () => {
   test('abrir /task/<id> direto na barra de endereço carrega a tarefa (sem 404)', async ({ page }) => {
     await comTarefas(page, [{ id: 'abc', title: 'Tarefa direta' }])
-    const resposta = await page.goto('/task/abc')
-    expect(resposta.status()).toBe(200)
+    const answer = await page.goto('/task/abc')
+    expect(answer.status()).toBe(200)
     await expect(page.getByRole('heading', { name: 'Tarefa direta' })).toBeVisible()
   })
 
@@ -18,7 +18,7 @@ test.describe('rotas', () => {
 
   test('a URL dos detalhes leva só o id: título e descrição não vazam para o endereço', async ({ page }) => {
     await comTarefas(page, [{ id: 'x1', title: 'Consulta médica', description: 'Dr. Fulano às 14h' }])
-    await cartao(page, 'Consulta médica').getByRole('link').click()
+    await card(page, 'Consulta médica').getByRole('link').click()
     await expect(page).toHaveURL('/task/x1')
     expect(page.url()).not.toMatch(/Consulta|Fulano|title|description/)
   })
@@ -26,8 +26,8 @@ test.describe('rotas', () => {
 
 test.describe('segurança', () => {
   test('o servidor envia CSP e os demais cabeçalhos de segurança', async ({ page }) => {
-    const resposta = await page.goto('/')
-    const h = resposta.headers()
+    const answer = await page.goto('/')
+    const h = answer.headers()
     expect(h['content-security-policy']).toContain("script-src 'self'")
     expect(h['content-security-policy']).toContain("frame-ancestors 'none'")
     expect(h['content-security-policy']).not.toContain('unsafe-inline')
@@ -57,7 +57,7 @@ test.describe('segurança', () => {
       page.getByRole('button', { name: 'Drag: C' }),
       page.getByRole('button', { name: 'Drag: A' }),
     )
-    await cartao(page, 'B').getByRole('link').click()
+    await card(page, 'B').getByRole('link').click()
     await expect(page.getByRole('heading', { name: 'B' })).toBeVisible()
 
     expect(await page.evaluate(() => window.__violacoes)).toEqual([])

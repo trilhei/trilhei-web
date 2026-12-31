@@ -34,8 +34,8 @@ export function weekdayAndDate(day: string) {
 }
 
 export function yearIfDifferent(day: string, today: string) {
-  const ano = day.slice(0, 4)
-  return today.startsWith(ano) ? '' : `, ${ano}`
+  const year = day.slice(0, 4)
+  return today.startsWith(year) ? '' : `, ${year}`
 }
 
 export function formatCreatedAt(iso: string) {
@@ -66,8 +66,8 @@ export function daysBetween(from: string, until: string) {
   return Math.round((msOfDay(until) - msOfDay(from)) / DAY_MS)
 }
 
-export function daysPending(task: { iscompleted: boolean; createdAt: string }, nowMs: number) {
-  if (task.iscompleted) return null
+export function daysPending(task: { completed: boolean; createdAt: string }, nowMs: number) {
+  if (task.completed) return null
   const passed = nowMs - Date.parse(task.createdAt)
   if (passed < DAY_MS) return null
   return Math.floor(passed / DAY_MS)
@@ -76,8 +76,8 @@ export function daysPending(task: { iscompleted: boolean; createdAt: string }, n
 const MONTHS_KEPT = 12
 
 // For the histories, where each record has the instant in `em`
-export function discardOld<T extends { em: string }>(records: readonly T[], now: number) {
+export function discardOld<T extends { at: string }>(records: readonly T[], now: number) {
   const limit = new Date(now)
   limit.setMonth(limit.getMonth() - MONTHS_KEPT)
-  return records.filter(({ em }) => Date.parse(em) > limit.getTime())
+  return records.filter(({ at }) => Date.parse(at) > limit.getTime())
 }

@@ -6,33 +6,33 @@ import { loadReadyCards } from '@/cards/catalog'
 import { DEFAULT_PREFERENCES } from '@/cards/storage'
 import ReviewPage from '@/pages/ReviewPage'
 
-let cartoes
+let cards
 let readyCards
 beforeAll(async () => {
-  readyCards = (await loadReadyCards()).filter(({ assunto }) => assunto === 'redes').slice(0, 2)
+  readyCards = (await loadReadyCards()).filter(({ topic }) => topic === 'redes').slice(0, 2)
 })
 beforeEach(() => {
-  cartoes = readyCards
+  cards = readyCards
   localStorage.clear()
   vi.useFakeTimers()
 })
 afterEach(() => vi.useRealTimers())
 
-const load = async () => cartoes
+const load = async () => cards
 const read = (key) => JSON.parse(localStorage.getItem(key))
 const clicar = (name) => fireEvent.click(screen.getByRole('button', { name }))
 const passar = (seconds) => act(() => vi.advanceTimersByTime(seconds * 1000))
 const limit = () => within(screen.getByRole('group', { name: 'Time limit' }))
 const resultado = () => screen.getByRole('status', { name: 'Result' })
 
-async function abrir(preferencias) {
-  localStorage.setItem('revisao_preferencias', JSON.stringify({ ...DEFAULT_PREFERENCES, ...preferencias }))
+async function abrir(preferences) {
+  localStorage.setItem('reviewPreferences', JSON.stringify({ ...DEFAULT_PREFERENCES, ...preferences }))
   await act(async () => {
     render(
       <AppProviders>
         <MemoryRouter initialEntries={['/review/redes']}>
           <Routes>
-            <Route path="/review/:assunto?" element={<ReviewPage load={load} />} />
+            <Route path="/review/:topic?" element={<ReviewPage load={load} />} />
           </Routes>
         </MemoryRouter>
       </AppProviders>,
@@ -40,14 +40,14 @@ async function abrir(preferencias) {
   })
 }
 
-async function begin(preferencias) {
-  await abrir({ tempo: true, ...preferencias })
+async function begin(preferences) {
+  await abrir({ timed: true, ...preferences })
   clicar('Start')
 }
 
 describe('tempo por questão', () => {
   it('começa desligado, sem relógio na sessão', async () => {
-    await abrir({ tempo: undefined })
+    await abrir({ timed: undefined })
     expect(limit().getByRole('radio', { name: 'Off' })).toBeChecked()
     clicar('Start')
     expect(screen.queryByText('30 s')).toBeNull()
@@ -56,59 +56,56 @@ describe('tempo por questão', () => {
   })
 
   it('a pessoa liga, vê quantos segundos terá, e o app lembra', async () => {
-    await abrir({ formato: 'verdadeiro-falso' })
+    await abrir({ format: 'true-false' })
     expect(screen.queryByText('15 seconds per card')).toBeNull()
     fireEvent.click(limit().getByRole('radio', { name: 'On' }))
     expect(screen.getByText('15 seconds per card')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Multiple choice' }))
     expect(screen.getByText('30 seconds per card')).toBeInTheDocument()
-    expect(read('revisao_preferencias').tempo).toBe(true)
+    expect(read('reviewPreferences').timed).toBe(true)
   })
 
   it.each([
-    ['verdadeiro-falso', 15],
-    ['alternativas', 30],
-  ])(
-    'em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo',
-    async (formato, seconds) => {
-      await begin({ formato })
-      expect(screen.getByText(`${seconds} s`)).toBeInTheDocument()
-      passar(seconds - 1)
-      expect(read('revisoes')).toBeNull()
-      passar(1)
-      expect(resultado()).toHaveTextContent('Time is up')
-      expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
-      expect(screen.queryByText('Your answer')).toBeNull()
-      expect(read('revisoes')).toBeNull()
-      passar(60)
-      expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
-    },
-  )
+    ['true-false', 15],
+    ['multiple-choice', 30],
+  ])('em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo', async (format, seconds) => {
+    await begin({ format })
+    expect(screen.getByText(`${seconds} s`)).toBeInTheDocument()
+    passar(seconds - 1)
+    expect(read('cardReviews')).toBeNull()
+    passar(1)
+    expect(resultado()).toHaveTextContent('Time is up')
+    expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
+    expect(screen.queryByText('Your answer')).toBeNull()
+    expect(read('cardReviews')).toBeNull()
+    passar(60)
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
+  })
 
   it.each([
-    ['verdadeiro-falso', 15],
-    ['alternativas', 30],
-  ])('em %s, o cartão vencido mantém o passo, volta amanhã e se repete na sessão', async (formato, seconds) => {
+    ['true-false', 15],
+    ['multiple-choice', 30],
+  ])('em %s, o cartão vencido mantém o passo, volta amanhã e se repete na sessão', async (format, seconds) => {
     vi.setSystemTime(new Date(2027, 2, 10, 9, 0))
-    const vencido = { passo: 4, proxima: '2027-03-10', ultima: '2027-02-08', vezes: 6, erros: 1 }
-    cartoes = cartoes.slice(0, 1)
-    const { id, alternativas } = cartoes[0]
-    localStorage.setItem('revisoes', JSON.stringify({ [id]: vencido }))
-    await begin({ formato })
+    const vencido = { stage: 4, dueDate: '2027-03-10', lastDate: '2027-02-08', reviews: 6, misses: 1 }
+    cards = cards.slice(0, 1)
+    const { id, options } = cards[0]
+    localStorage.setItem('cardReviews', JSON.stringify({ [id]: vencido }))
+    await begin({ format })
     passar(seconds)
-    const adiado = { [id]: { ...vencido, proxima: '2027-03-11', ultima: '2027-03-10' } }
-    expect(read('revisoes')).toEqual(adiado)
+    const adiado = { [id]: { ...vencido, dueDate: '2027-03-11', lastDate: '2027-03-10' } }
+    expect(read('cardReviews')).toEqual(adiado)
 
     clicar('Next')
     expect(screen.getByText('0 of 1 done')).toBeInTheDocument()
-    const certa = alternativas.find((option) => option.certa).texto.replaceAll('`', '')
-    if (formato === 'alternativas') clicar(certa)
+    const correct = options.find((option) => option.correct).text.replaceAll('`', '')
+    if (format === 'multiple-choice') clicar(correct)
     else {
-      const trueOne = alternativas.find((option) => option.certa).afirmacao.replaceAll('`', '')
+      const trueOne = options.find((option) => option.correct).statement.replaceAll('`', '')
       clicar(screen.getByRole('heading', { level: 2 }).textContent === trueOne ? 'True' : 'False')
     }
     expect(resultado()).toHaveTextContent('Correct')
-    expect(read('revisoes')).toEqual(adiado)
+    expect(read('cardReviews')).toEqual(adiado)
 
     clicar('Next')
     expect(screen.getByText('0 of 1 right the first time')).toBeInTheDocument()
@@ -116,7 +113,7 @@ describe('tempo por questão', () => {
   })
 
   it('um toque que chega junto com o fim do tempo não vale como resposta', async () => {
-    await begin({ formato: 'verdadeiro-falso' })
+    await begin({ format: 'true-false' })
     const verdadeiro = screen.getByRole('button', { name: 'True' })
     // Sem esperar a tela mudar entre o fim do tempo e o toque
     act(() => {
@@ -124,21 +121,21 @@ describe('tempo por questão', () => {
       verdadeiro.click()
     })
     expect(resultado()).toHaveTextContent('Time is up')
-    expect(read('revisoes')).toBeNull()
+    expect(read('cardReviews')).toBeNull()
   })
 
   it('em flashcards, o fim do tempo vira o cartão e espera a pessoa', async () => {
-    await begin({ formato: 'flashcards' })
+    await begin({ format: 'flashcards' })
     passar(30)
     expect(screen.getByText('Time is up')).toBeInTheDocument()
-    expect(read('revisoes')).toBeNull()
+    expect(read('cardReviews')).toBeNull()
     clicar('I knew it')
-    expect(Object.values(read('revisoes'))).toMatchObject([{ passo: 1, erros: 0 }])
+    expect(Object.values(read('cardReviews'))).toMatchObject([{ stage: 1, misses: 0 }])
     expect(screen.getByText('30 s')).toBeInTheDocument()
   })
 
   it('responder para o tempo, e o próximo cartão começa do zero', async () => {
-    await begin({ formato: 'verdadeiro-falso' })
+    await begin({ format: 'true-false' })
     passar(5)
     clicar('True')
     const before = resultado().textContent
@@ -150,7 +147,7 @@ describe('tempo por questão', () => {
   })
 
   it('avisa o leitor de tela uma vez, aos 5 segundos', async () => {
-    await begin({ formato: 'verdadeiro-falso' })
+    await begin({ format: 'true-false' })
     const notice = screen.getByRole('status', { name: 'Time left' })
     passar(9)
     expect(notice).toBeEmptyDOMElement()

@@ -7,7 +7,7 @@ const tarefaAntiga = {
   id: 'abc',
   title: 'Comprar pão',
   description: 'Na padaria da esquina',
-  iscompleted: true,
+  completed: true,
 }
 
 describe('normalizeTask', () => {
@@ -16,14 +16,14 @@ describe('normalizeTask', () => {
     expect(t.id).toBe('abc')
     expect(t.title).toBe('Comprar pão')
     expect(t.description).toBe('Na padaria da esquina')
-    expect(t.iscompleted).toBe(true)
+    expect(t.completed).toBe(true)
   })
 
   it('preenche os campos novos com os defaults do PRD', () => {
-    const t = normalizeTask({ id: 'x', title: 'A', description: '', iscompleted: false }, NOW)
+    const t = normalizeTask({ id: 'x', title: 'A', description: '', completed: false }, NOW)
     expect(t.createdAt).toBe(NOW)
     expect(t.completedAt).toBeNull()
-    expect(t.priority).toBe('media')
+    expect(t.priority).toBe('medium')
     expect(t.subtasks).toEqual([])
     expect(t.pomodorosEstimated).toBe(1)
     expect(t.pomodorosDone).toBe(0)
@@ -34,14 +34,14 @@ describe('normalizeTask', () => {
       ...tarefaAntiga,
       createdAt: '2026-12-01T08:00:00.000Z',
       completedAt: '2026-12-02T09:00:00.000Z',
-      priority: 'alta',
+      priority: 'high',
       subtasks: [{ id: 's1', title: 'Passo', done: true }],
       pomodorosEstimated: 4,
       pomodorosDone: 2,
       focusMinutes: 10,
       todaySince: '2026-12-02',
       dueDate: '2026-12-31',
-      repeat: 'mensal',
+      repeat: 'monthly',
       repeatDay: 31,
       repeatWeekday: null,
       nextId: 'outra',
@@ -66,15 +66,15 @@ describe('normalizeTask', () => {
     expect(original).toEqual(tarefaAntiga)
   })
 
-  it.each(['urgente', '', null, 3])('troca a prioridade inválida %j por "media"', (priority) => {
-    expect(normalizeTask({ ...tarefaAntiga, priority }, NOW).priority).toBe('media')
+  it.each(['urgente', '', null, 3])('troca a prioridade inválida %j por "medium"', (priority) => {
+    expect(normalizeTask({ ...tarefaAntiga, priority }, NOW).priority).toBe('medium')
   })
 
   it('descarta subtarefas que não são objeto com title em texto e completa as válidas', () => {
     const t = normalizeTask(
       {
         ...tarefaAntiga,
-        subtasks: [null, 'texto', { title: 42 }, { title: 'Ligar' }, { id: 's2', title: 'Ir', done: 1 }],
+        subtasks: [null, 'text', { title: 42 }, { title: 'Ligar' }, { id: 's2', title: 'Ir', done: 1 }],
       },
       NOW,
     )
@@ -95,7 +95,7 @@ describe('normalizeTask', () => {
   })
 
   it('zera completedAt quando a tarefa não está concluída', () => {
-    const t = normalizeTask({ ...tarefaAntiga, iscompleted: false, completedAt: NOW }, NOW)
+    const t = normalizeTask({ ...tarefaAntiga, completed: false, completedAt: NOW }, NOW)
     expect(t.completedAt).toBeNull()
   })
 
@@ -116,7 +116,7 @@ describe('normalizeTask', () => {
     expect(t.id).not.toBe('')
   })
 
-  it.each([null, undefined, 'texto', 7, ['a']])('devolve null para item que não é objeto (%j)', (raw) => {
+  it.each([null, undefined, 'text', 7, ['a']])('devolve null para item que não é objeto (%j)', (raw) => {
     expect(normalizeTask(raw, NOW)).toBeNull()
   })
 
@@ -130,7 +130,7 @@ describe('normalizeTasks', () => {
   it('normaliza cada item e descarta os que não são objeto', () => {
     const list = normalizeTasks([tarefaAntiga, null, 'x', { id: 'b', title: 'B' }], NOW)
     expect(list.map((t) => t.id)).toEqual(['abc', 'b'])
-    expect(list[1].priority).toBe('media')
+    expect(list[1].priority).toBe('medium')
   })
 
   it('devolve lista vazia quando a entrada não é lista', () => {
@@ -144,10 +144,10 @@ describe('createTask', () => {
       id: 'id-1',
       title: 'Estudar',
       description: 'React',
-      iscompleted: false,
+      completed: false,
       createdAt: NOW,
       completedAt: null,
-      priority: 'media',
+      priority: 'medium',
       subtasks: [],
       pomodorosEstimated: 1,
       pomodorosDone: 0,
@@ -173,7 +173,7 @@ describe('createSubtask', () => {
 
 describe('constantes', () => {
   it('expõe as prioridades e os limites do PRD', () => {
-    expect(PRIORITIES).toEqual(['alta', 'media', 'baixa'])
-    expect(LIMITS).toEqual({ titulo: 200, description: 2000, subtask: 200, pomodorosMin: 1, pomodorosMax: 20 })
+    expect(PRIORITIES).toEqual(['high', 'medium', 'low'])
+    expect(LIMITS).toEqual({ title: 200, description: 2000, subtask: 200, pomodorosMin: 1, pomodorosMax: 20 })
   })
 })

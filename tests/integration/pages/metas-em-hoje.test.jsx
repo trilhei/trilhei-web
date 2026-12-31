@@ -7,13 +7,13 @@ import { alertasFalsos } from '../../helpers/alertas'
 const DIA = 24 * 60 * 60 * 1000
 const alerts = alertasFalsos()
 const read = (key) => JSON.parse(localStorage.getItem(key))
-const write = (metas) => localStorage.setItem('metas', JSON.stringify(metas))
+const write = (goals) => localStorage.setItem('goals', JSON.stringify(goals))
 const abrir = (path = '/') => renderApp(path, { alerts })
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 const section = (name) => screen.queryByRole('region', { name })
-const titulos = (nome) =>
-  section(nome)
-    ? within(section(nome))
+const titulos = (name) =>
+  section(name)
+    ? within(section(name))
         .getAllByRole('link')
         .map((link) => link.querySelector('span').textContent)
     : []
@@ -36,7 +36,7 @@ describe('etapa do dia em Today', () => {
     expect(titulos('Today')).toEqual(['JSX'])
     expect(within(section('Today')).getByRole('link')).toHaveTextContent('React course')
     expect(read('tasks').map(({ id }) => id)).toEqual(['step-a'])
-    expect(read('metas')[0].ultimoDia).toBe('2026-12-29')
+    expect(read('goals')[0].lastDate).toBe('2026-12-29')
   })
 
   it('sem concluir, amanhã continua uma. Concluída, amanhã vem a próxima, sem recarregar', () => {
@@ -44,7 +44,7 @@ describe('etapa do dia em Today', () => {
     passar(DIA)
     expect(titulos('Today')).toEqual(['JSX'])
     fireEvent.click(screen.getByRole('button', { name: 'Done: JSX' }))
-    expect(read('metas')[0].modulos[0].etapas[0].feitaEm).toBe('2026-12-30')
+    expect(read('goals')[0].modules[0].steps[0].doneDate).toBe('2026-12-30')
     expect(titulos('Today')).toEqual(['JSX'])
     passar(DIA)
     expect(titulos('Today')).toEqual(['Props'])
@@ -71,7 +71,7 @@ describe('etapa do dia em Today', () => {
 
   it('a outra aba com a mesma etapa não a duplica', () => {
     abrir()
-    for (const key of ['tasks', 'metas']) {
+    for (const key of ['tasks', 'goals']) {
       const newValue = localStorage.getItem(key)
       act(() => {
         window.dispatchEvent(new StorageEvent('storage', { key: key, newValue, storageArea: localStorage }))
@@ -80,17 +80,17 @@ describe('etapa do dia em Today', () => {
     expect(titulos('Today')).toEqual(['JSX'])
     act(() => {
       window.dispatchEvent(
-        new StorageEvent('storage', { key: 'metas', newValue: '{"a":1}', storageArea: localStorage }),
+        new StorageEvent('storage', { key: 'goals', newValue: '{"a":1}', storageArea: localStorage }),
       )
     })
-    expect(read('metas')).toHaveLength(1)
+    expect(read('goals')).toHaveLength(1)
   })
 
   it('se as metas não couberem no navegador, mostra o mesmo aviso das tarefas', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const original = Storage.prototype.setItem
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
-      if (key === 'metas') throw new Error('QuotaExceeded')
+      if (key === 'goals') throw new Error('QuotaExceeded')
       return original.call(this, key, value)
     })
     abrir()
@@ -98,11 +98,11 @@ describe('etapa do dia em Today', () => {
   })
 
   it('metas corrompidas não mudam as tarefas, e a tela das metas avisa', () => {
-    localStorage.setItem('metas', '{quebrado')
+    localStorage.setItem('goals', '{quebrado')
     localStorage.setItem('tasks', JSON.stringify([{ id: 't', title: 'Read' }]))
     abrir('/goals')
     expect(screen.getByText(/Your goals could not be opened/)).toBeInTheDocument()
-    expect(localStorage.getItem('metas_backup')).toBe('{quebrado')
+    expect(localStorage.getItem('goals_backup')).toBe('{quebrado')
     expect(read('tasks').map(({ title }) => title)).toEqual(['Read'])
   })
 })

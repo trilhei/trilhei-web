@@ -17,7 +17,7 @@ test('escolher um tema muda as cores na hora e vale ao recarregar', async ({ pag
 })
 
 test('no tema escuro, os campos ficam na cor do cartão, sem o cinza do navegador', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('tema', '"escuro"'))
+  await page.addInitScript(() => localStorage.setItem('theme', '"dark"'))
   await page.goto('/')
   expect(await page.getByLabel('Task title').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
     'rgba(0, 0, 0, 0)',
@@ -31,12 +31,12 @@ test('pelo teclado, as setas trocam o tema', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('radio', { name: 'Gray' })).toBeFocused()
   await page.keyboard.press('ArrowRight')
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
 test('o tema salvo já vale antes de o app carregar, sem piscar nas cores padrão', async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('tema', '"escuro"'))
+  await page.evaluate(() => localStorage.setItem('theme', '"dark"'))
   // Sem o pacote principal, só o script do começo da página pode ter aplicado o tema
   await page.context().route('**/assets/index-*.js', (rota) => rota.abort())
   await page.evaluate(async () => {

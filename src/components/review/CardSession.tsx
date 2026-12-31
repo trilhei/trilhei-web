@@ -13,9 +13,9 @@ import type { CardReviews } from '../../cards/schedule'
 type Props = {
   storage: Storage
   items: SessionItem[]
-  formato: CardFormat
-  preferencias: ReviewPreferences
-  renderBasics?: (revisoes: CardReviews) => ReactNode
+  format: CardFormat
+  preferences: ReviewPreferences
+  renderBasics?: (cardReviews: CardReviews) => ReactNode
   onPreferencesChange: (part: Partial<ReviewPreferences>) => void
   onNew: () => void
   onEnd: () => void
@@ -24,8 +24,8 @@ type Props = {
 export default function CardSession({
   storage,
   items,
-  formato,
-  preferencias,
+  format,
+  preferences,
   renderBasics,
   onPreferencesChange,
   onNew,
@@ -36,21 +36,21 @@ export default function CardSession({
   const item = session.queue[0]
   const answeredTurn = useRef<number | null>(null)
 
-  function complete(certo: boolean, save: (id: string, now: number) => boolean) {
+  function complete(correct: boolean, save: (id: string, now: number) => boolean) {
     // Time can run out at the same instant as the tap, before the screen changes, and only the first one counts
     if (item === undefined || answeredTurn.current === session.turn) return
     answeredTurn.current = session.turn
-    const { id } = item.cartao
+    const { id } = item.card
     if (!Object.hasOwn(session.firstOnes, id)) setDidNotSave(!save(id, Date.now()))
     setSession((current) => {
-      const answered = answerItem(current, certo)
+      const answered = answerItem(current, correct)
       // On a flashcard the explanation was read before the person said if they knew it
-      return formato === 'flashcards' ? advance(answered) : answered
+      return format === 'flashcards' ? advance(answered) : answered
     })
   }
 
-  const answer = (certo: boolean, ms: number) =>
-    complete(certo, (id, now) => recordAnswer(storage, id, { certo, formato, today: localDay(now), now, ms }))
+  const answer = (correct: boolean, ms: number) =>
+    complete(correct, (id, now) => recordAnswer(storage, id, { correct, format, today: localDay(now), now, ms }))
 
   // For the session, the card still has to be answered right. For the review, it is not a mistake
   const runOut = () => complete(false, (id, now) => recordTimeOut(storage, id, localDay(now)))
@@ -71,15 +71,13 @@ export default function CardSession({
           key={session.turn}
           item={item}
           session={session}
-          formato={formato}
-          seconds={preferencias.tempo ? secondsPerCard(formato) : null}
-          nivel={levelOf(item.cartao, preferencias.niveis)}
+          format={format}
+          seconds={preferences.timed ? secondsPerCard(format) : null}
+          level={levelOf(item.card, preferences.levels)}
           onAnswer={answer}
           onTimeOut={runOut}
           onAdvance={() => setSession(advance(session))}
-          onLevelChange={(nivel) =>
-            onPreferencesChange({ niveis: { ...preferencias.niveis, [item.cartao.id]: nivel } })
-          }
+          onLevelChange={(level) => onPreferencesChange({ levels: { ...preferences.levels, [item.card.id]: level } })}
           onEnd={onEnd}
         />
       )}

@@ -42,7 +42,7 @@ const esperarExibir = (page, howMany = 1) => expect.poll(async () => (await noti
 const notificacoes = (page) =>
   page.evaluate(async () => {
     const record = await navigator.serviceWorker.ready
-    return (await record.getNotifications()).map(({ title, body }) => ({ titulo: title, body: body }))
+    return (await record.getNotifications()).map(({ title, body }) => ({ title: title, body: body }))
   })
 
 test.describe('avisos do Pomodoro', () => {
@@ -66,7 +66,7 @@ test.describe('avisos do Pomodoro', () => {
       .poll(() => notificacoes(page))
       .toEqual([
         {
-          titulo: 'Focus complete!',
+          title: 'Focus complete!',
           body: 'Time for a short break: 5 minutes. Stretch or walk a little. Leave the feeds for later.',
         },
       ])
@@ -84,7 +84,7 @@ test.describe('avisos do Pomodoro', () => {
 
     await expect
       .poll(() => notificacoes(page))
-      .toEqual([{ titulo: 'Break is over!', body: 'Time to focus again for 25 minutes.' }])
+      .toEqual([{ title: 'Break is over!', body: 'Time to focus again for 25 minutes.' }])
   })
 
   test('tocar na notificação a fecha e traz o app aberto para a frente, sem abrir outra janela', async ({
@@ -107,7 +107,7 @@ test.describe('avisos do Pomodoro', () => {
       }
       const [notification] = await self.registration.getNotifications()
       self.dispatchEvent(new NotificationEvent('notificationclick', { notification }))
-      await new Promise((pronto) => setTimeout(pronto, 300))
+      await new Promise((ready) => setTimeout(ready, 300))
       return urls
     })
     expect(focadas).toEqual(['/task/luz'])

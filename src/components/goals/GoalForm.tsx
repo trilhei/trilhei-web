@@ -3,7 +3,7 @@ import Button from '../Button'
 import Input from '../Input'
 import { SHEET } from '../sheet'
 import { readList } from '../../goals/stepList'
-import { GOAL_LIMITS, SUGGESTED_PACE, fimDoPeriodo, normalizePace } from '../../goals/model'
+import { GOAL_LIMITS, SUGGESTED_PACE, endOfPeriod, normalizePace } from '../../goals/model'
 import StepsField from './StepsField'
 import PeriodPicker from './PeriodPicker'
 import PacePicker from './PacePicker'
@@ -12,7 +12,7 @@ import type { Goal } from '../../goals/model'
 import type { GoalDraft, GoalPeriod, Pace } from '../../goals/model'
 import type { SyntheticEvent } from 'react'
 
-const NO_PACE = { ...SUGGESTED_PACE, porDia: 0 }
+const NO_PACE = { ...SUGGESTED_PACE, perDay: 0 }
 
 const samePace = (a: Pace | null, b: Pace | null) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -23,34 +23,34 @@ type Props = { today: string; onCancel: () => void } & (
 
 export default function GoalForm({ today, onCancel, ...mode }: Props) {
   const { goal } = mode
-  const [nome, setName] = useState(goal?.nome ?? '')
-  const [{ periodo, end }, setPeriod] = useState<{ periodo: GoalPeriod; end: string }>({
-    periodo: goal?.periodo ?? 'mes',
-    end: goal?.fimDoPeriodo ?? fimDoPeriodo('mes', false, today),
+  const [name, setName] = useState(goal?.name ?? '')
+  const [{ period, end }, setPeriod] = useState<{ period: GoalPeriod; end: string }>({
+    period: goal?.period ?? 'month',
+    end: goal?.endDate ?? endOfPeriod('month', false, today),
   })
-  const [ritmo, setPace] = useState(goal === undefined ? SUGGESTED_PACE : (goal.ritmo ?? NO_PACE))
-  const [texto, setText] = useState('')
+  const [pace, setPace] = useState(goal === undefined ? SUGGESTED_PACE : (goal.pace ?? NO_PACE))
+  const [text, setText] = useState('')
   const [error, setError] = useState('')
-  const list = readList(texto)
+  const list = readList(text)
 
   function save(event: SyntheticEvent) {
     event.preventDefault()
-    if (nome.trim() === '') {
+    if (name.trim() === '') {
       setError('Enter a goal name.')
       return
     }
-    if (list.erros.length > 0) return
-    const next = end === fimDoPeriodo(periodo, true, today)
-    const chosen = normalizePace(ritmo)
+    if (list.errors.length > 0) return
+    const next = end === endOfPeriod(period, true, today)
+    const chosen = normalizePace(pace)
     if (mode.goal === undefined) {
-      mode.onSave({ nome, periodo, next, modulos: list.modulos, ritmo: list.etapas > 0 ? chosen : null })
+      mode.onSave({ name, period, next, modules: list.modules, pace: list.steps > 0 ? chosen : null })
       return
     }
-    const periodChanged = periodo !== mode.goal.periodo || end !== mode.goal.fimDoPeriodo
+    const periodChanged = period !== mode.goal.period || end !== mode.goal.endDate
     mode.onSave({
-      nome,
-      periodo: periodChanged ? { periodo, next } : undefined,
-      ritmo: samePace(chosen, mode.goal.ritmo) ? undefined : chosen,
+      name,
+      period: periodChanged ? { period, next } : undefined,
+      pace: samePace(chosen, mode.goal.pace) ? undefined : chosen,
     })
   }
 
@@ -62,9 +62,9 @@ export default function GoalForm({ today, onCancel, ...mode }: Props) {
           <Input
             type="text"
             autoFocus
-            maxLength={GOAL_LIMITS.nome}
+            maxLength={GOAL_LIMITS.name}
             className="mt-1 text-base font-normal"
-            value={nome}
+            value={name}
             onChange={(event) => {
               setName(event.target.value)
               if (error) setError('')
@@ -78,10 +78,10 @@ export default function GoalForm({ today, onCancel, ...mode }: Props) {
         )}
       </div>
 
-      <PeriodPicker periodo={periodo} end={end} today={today} onChange={setPeriod} />
+      <PeriodPicker period={period} end={end} today={today} onChange={setPeriod} />
 
-      {goal === undefined && <StepsField label="Steps" value={texto} list={list} onChange={setText} />}
-      {(goal !== undefined || list.etapas > 0) && <PacePicker {...ritmo} onChange={setPace} />}
+      {goal === undefined && <StepsField label="Steps" value={text} list={list} onChange={setText} />}
+      {(goal !== undefined || list.steps > 0) && <PacePicker {...pace} onChange={setPace} />}
 
       <div className="flex justify-end gap-2">
         <Button onClick={onCancel}>Cancel</Button>

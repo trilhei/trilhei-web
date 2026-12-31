@@ -11,7 +11,7 @@ function sorteioFixo(semente = 7) {
   }
 }
 
-const gerar = (tipo) => generateNoise(tipo, { rate: TAXA, seconds: 4, random: sorteioFixo() })
+const gerar = (type) => generateNoise(type, { rate: TAXA, seconds: 4, random: sorteioFixo() })
 const rms = (samples) => Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length)
 
 // Potência média perto de uma frequência, pelo algoritmo de Goertzel em janelas curtas
@@ -35,33 +35,33 @@ function potencia(samples, frequency) {
 }
 
 function quedaPorOitava(samples) {
-  const media = (centro) => [0.9, 0.95, 1, 1.05, 1.1].reduce((sum, f) => sum + potencia(samples, centro * f), 0)
-  return (10 * Math.log10(media(4_000) / media(250))) / 4
+  const medium = (centro) => [0.9, 0.95, 1, 1.05, 1.1].reduce((sum, f) => sum + potencia(samples, centro * f), 0)
+  return (10 * Math.log10(medium(4_000) / medium(250))) / 4
 }
 
 describe('generateNoise', () => {
   it.each([
-    ['branco', 0],
-    ['rosa', -3],
-    ['marrom', -6],
-  ])('o ruído %s muda %i dB por oitava', (tipo, esperado) => {
-    expect(Math.abs(quedaPorOitava(gerar(tipo)) - esperado)).toBeLessThan(0.7)
+    ['white', 0],
+    ['pink', -3],
+    ['brown', -6],
+  ])('o ruído %s muda %i dB por oitava', (type, esperado) => {
+    expect(Math.abs(quedaPorOitava(gerar(type)) - esperado)).toBeLessThan(0.7)
   })
 
-  it.each(NOISE_TYPES)('o ruído %s tem a duração pedida e nunca estoura', (tipo) => {
-    const samples = gerar(tipo)
+  it.each(NOISE_TYPES)('o ruído %s tem a duração pedida e nunca estoura', (type) => {
+    const samples = gerar(type)
     expect(samples).toHaveLength(4 * TAXA)
     expect(samples.every((v) => Math.abs(v) <= 0.95)).toBe(true)
   })
 
   it('os três têm volume parecido, para a troca não assustar', () => {
-    const volumes = NOISE_TYPES.map((tipo) => rms(gerar(tipo)))
+    const volumes = NOISE_TYPES.map((type) => rms(gerar(type)))
     expect(Math.max(...volumes) / Math.min(...volumes)).toBeLessThan(1.3)
     expect(Math.min(...volumes)).toBeGreaterThan(0.1)
   })
 
-  it.each(['rosa', 'marrom'])('o fim do ruído %s emenda no começo sem estalo', (tipo) => {
-    const samples = gerar(tipo)
+  it.each(['pink', 'brown'])('o fim do ruído %s emenda no começo sem estalo', (type) => {
+    const samples = gerar(type)
     const passos = samples.slice(1).map((v, i) => Math.abs(v - samples[i]))
     const maiorPasso = passos.reduce((a, b) => Math.max(a, b), 0)
     expect(Math.abs(samples[0] - samples.at(-1))).toBeLessThanOrEqual(maiorPasso)

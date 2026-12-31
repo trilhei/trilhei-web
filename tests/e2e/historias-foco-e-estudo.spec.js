@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
-  cartao,
+  card,
   comTarefas,
   exportarCopia,
   importarCopia,
@@ -13,7 +13,7 @@ import {
 const QUARTA = new Date(2026, 11, 30, 9, 0)
 const TODAY = '2026-12-30'
 const MIN = 60_000
-const record = (data) => ({ passo: 1, proxima: TODAY, ultima: '2026-12-27', vezes: 1, erros: 0, ...data })
+const record = (data) => ({ stage: 1, dueDate: TODAY, lastDate: '2026-12-27', reviews: 1, misses: 0, ...data })
 const botao = (page, name) => page.getByRole('button', { name, exact: true })
 const study = (extra) => ({
   id: 'a',
@@ -23,7 +23,7 @@ const study = (extra) => ({
   todaySince: TODAY,
   ...extra,
 })
-const pergunta = (page) => page.getByRole('group', { name: 'Review it again?' })
+const question = (page) => page.getByRole('group', { name: 'Review it again?' })
 
 // Guarda a frequência de cada tom que sai pelos avisos
 const ouvirTons = () => {
@@ -46,13 +46,13 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
   }) => {
     await salvarNoNavegador(page, {
       tasks: [{ id: 'a', title: 'Read', todaySince: TODAY }],
-      cartoes: ['x', 'y', 'z'].map((id) => ({
+      cards: ['x', 'y', 'z'].map((id) => ({
         id,
-        assunto: 'Cooking',
-        pergunta: `Question ${id}`,
-        resposta: `Answer ${id}`,
+        topic: 'Cooking',
+        question: `Question ${id}`,
+        answer: `Answer ${id}`,
       })),
-      revisoes: { x: record(), y: record(), z: record() },
+      cardReviews: { x: record(), y: record(), z: record() },
     })
     await page.goto('/')
     await expect(page.getByText('0 of 1 done')).toBeVisible()
@@ -73,7 +73,7 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
   })
 
   test('5: a linha aparece logo depois de importar uma cópia', async ({ page }) => {
-    await salvarNoNavegador(page, { revisoes: { [CARTAO]: record() } })
+    await salvarNoNavegador(page, { cardReviews: { [CARTAO]: record() } })
     const copy = await exportarCopia(page)
     await page.evaluate(() => localStorage.clear())
     await importarCopia(page, copy)
@@ -86,11 +86,11 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
     const baixados = []
     page.on('request', (request) => /assets\/(redes|git|docker)-/.test(request.url()) && baixados.push(request.url()))
     await page.addInitScript(() => Object.defineProperty(navigator, 'serviceWorker', { value: undefined }))
-    await salvarNoNavegador(page, { revisoes: { [CARTAO]: record({ proxima: '2027-01-05' }) } })
+    await salvarNoNavegador(page, { cardReviews: { [CARTAO]: record({ dueDate: '2027-01-05' }) } })
     await page.goto('/')
     await page.waitForLoadState('networkidle')
     expect(baixados).toEqual([])
-    await salvarNoNavegador(page, { revisoes: { [CARTAO]: record() } })
+    await salvarNoNavegador(page, { cardReviews: { [CARTAO]: record() } })
     await page.goto('/')
     await expect(page.getByRole('link', { name: 'Review 1 card' })).toBeVisible()
     expect(baixados.length).toBeGreaterThan(0)
@@ -98,13 +98,13 @@ test.describe('CARTAO-07: cartões do dia junto das tarefas', () => {
 })
 
 test('CARTAO-06: o tema com mais erros vem sugerido, e tocar nele o escolhe', async ({ page }) => {
-  const cartoes = [
+  const cards = [
     ['a', 'Pasta'],
     ['b', 'Sauce'],
-  ].map(([id, tema]) => ({ id, assunto: 'Cooking', tema, pergunta: id, resposta: 'R' }))
+  ].map(([id, theme]) => ({ id, topic: 'Cooking', theme, question: id, answer: 'R' }))
   await salvarNoNavegador(page, {
-    cartoes,
-    revisoes: { a: record({ vezes: 4, erros: 1 }), b: record({ vezes: 4, erros: 3 }) },
+    cards,
+    cardReviews: { a: record({ reviews: 4, misses: 1 }), b: record({ reviews: 4, misses: 3 }) },
   })
   await page.goto('/review/Cooking')
   await page.getByText('Your progress').click()
@@ -186,8 +186,8 @@ test.describe('MENSAGEM-01 e LEMBRAR-01: mensagens da sessão', () => {
 test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
   test('1 a 8: cada sugestão aceita cria a revisão seguinte, até 60 dias', async ({ page }) => {
     await comTarefas(page, [study()])
-    await cartao(page, 'Networks').getByRole('button', { name: /^Done/ }).click()
-    for (const [nome, day] of [
+    await card(page, 'Networks').getByRole('button', { name: /^Done/ }).click()
+    for (const [name, day] of [
       ['Tomorrow', '2026-12-31'],
       ['In 3 days', '2027-01-03'],
       ['In 7 days', '2027-01-10'],
@@ -195,8 +195,8 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
       ['In 30 days', '2027-02-24'],
       ['In 60 days', '2027-04-25'],
     ]) {
-      await expect(pergunta(page).getByRole('button').first()).toHaveText(nome)
-      await botao(page, nome).click()
+      await expect(question(page).getByRole('button').first()).toHaveText(name)
+      await botao(page, name).click()
       expect((await tarefasSalvas(page)).at(-1)).toMatchObject({
         title: 'Review: Networks',
         description: 'Chapter 2',
@@ -211,13 +211,13 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
         .filter({ hasText: 'Due today' })
       await onScreen.getByRole('button', { name: /^Done/ }).click()
     }
-    await expect(pergunta(page)).toHaveCount(0)
+    await expect(question(page)).toHaveCount(0)
     expect(await tarefasSalvas(page)).toHaveLength(7)
   })
 
   test('9 e 10: Undo tira a revisão, e um toque fora fecha a pergunta sem criar nada', async ({ page }) => {
     await comTarefas(page, [study()])
-    const complete = () => cartao(page, 'Networks').getByRole('button', { name: /^Done/ }).click()
+    const complete = () => card(page, 'Networks').getByRole('button', { name: /^Done/ }).click()
     await complete()
     await botao(page, 'Tomorrow').click()
     await expect(page.getByText('Review set for tomorrow')).toBeVisible()
@@ -225,9 +225,9 @@ test.describe('REVISAR-01: revisão espaçada sem cartões', () => {
     expect(await tarefasSalvas(page)).toHaveLength(1)
     await complete()
     await complete()
-    await expect(pergunta(page)).toBeVisible()
+    await expect(question(page)).toBeVisible()
     await page.getByLabel('Task title').click()
-    await expect(pergunta(page)).toHaveCount(0)
+    await expect(question(page)).toHaveCount(0)
     expect(await tarefasSalvas(page)).toHaveLength(1)
   })
 

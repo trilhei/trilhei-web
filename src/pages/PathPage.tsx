@@ -17,19 +17,19 @@ import type { Card } from '../cards/model'
 import type { CardReviews } from '../cards/schedule'
 import type { Path } from '../cards/paths'
 
-function Content({ path, cartoes, revisoes }: { path: Path; cartoes: Card[]; revisoes: CardReviews }) {
-  const { metas, create } = useGoals()
+function Content({ path, cards, cardReviews }: { path: Path; cards: Card[]; cardReviews: CardReviews }) {
+  const { goals, create } = useGoals()
   const navigate = useNavigate()
   const today = localDay(useNow())
   const [choosing, setChoosing] = useState(false)
-  const goal = goalOfPath(metas, path.id)
+  const goal = goalOfPath(goals, path.id)
 
   if (choosing && goal === undefined) {
     return (
       <FollowPath
         path={path}
-        cartoes={cartoes}
-        revisoes={revisoes}
+        cards={cards}
+        cardReviews={cardReviews}
         today={today}
         onSave={(data) => navigate(`/goals/${create(data)}`)}
         onCancel={() => setChoosing(false)}
@@ -40,7 +40,7 @@ function Content({ path, cartoes, revisoes }: { path: Path; cartoes: Card[]; rev
   return (
     <>
       <p className="px-1 text-tinta-fraca">Follow the order, or open any topic.</p>
-      <PathConcepts path={path} cartoes={cartoes} revisoes={revisoes} goal={goal} />
+      <PathConcepts path={path} cards={cards} cardReviews={cardReviews} goal={goal} />
       {goal === undefined ? (
         <Button variant="primary" className="w-full" onClick={() => setChoosing(true)}>
           Follow this path
@@ -57,20 +57,20 @@ function Content({ path, cartoes, revisoes }: { path: Path; cartoes: Card[]; rev
 type Props = { storage?: Storage; load?: () => Promise<Card[]> }
 
 export default function PathPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
-  const { trilhaId } = useParams()
-  const { cartoes, failed, retry } = useCards(load, storage)
-  const path = pathById(trilhaId)
+  const { pathId } = useParams()
+  const { cards, failed, retry } = useCards(load, storage)
+  const path = pathById(pathId)
 
   if (path === undefined) return <Navigate to="/review" replace />
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        <PageHeader backTo="/review">{path.nome}</PageHeader>
-        {cartoes === null ? (
+        <PageHeader backTo="/review">{path.name}</PageHeader>
+        {cards === null ? (
           <CardsLoading failed={failed} onRetry={retry} />
         ) : (
-          <Content path={path} cartoes={cartoes} revisoes={loadReviews(storage)} />
+          <Content path={path} cards={cards} cardReviews={loadReviews(storage)} />
         )}
       </div>
     </div>

@@ -5,12 +5,12 @@ import type { CardReviews, ReviewStatus } from './schedule'
 // Math.random in the app, and a fixed sequence in the tests
 export type Random = () => number
 
-export type SessionItem = { cartao: Card; practice: boolean; order: number[]; shown: number | null }
+export type SessionItem = { card: Card; practice: boolean; order: number[]; shown: number | null }
 
 const MIN_TO_BALANCE = 10
 
 // Reading four options, or remembering without them, takes longer than judging a sentence
-export const secondsPerCard = (formato: CardFormat) => (formato === 'verdadeiro-falso' ? 15 : 30)
+export const secondsPerCard = (format: CardFormat) => (format === 'true-false' ? 15 : 30)
 
 const integerUpTo = (limit: number, draw: Random) => Math.floor(draw() * limit)
 
@@ -26,43 +26,43 @@ function shuffle<T>(list: T[], draw: Random) {
   return copy
 }
 
-export const levelOf = (cartao: Card, niveis: CardLevels): CardLevel | null => niveis[cartao.id] ?? cartao.nivel
+export const levelOf = (card: Card, levels: CardLevels): CardLevel | null => levels[card.id] ?? card.level
 
-type CardFilter = Pick<ReviewPreferences, 'nivel' | 'escondidos' | 'niveis'> & {
-  assunto: string | null
-  tema: string | null
+type CardFilter = Pick<ReviewPreferences, 'level' | 'hidden' | 'levels'> & {
+  topic: string | null
+  theme: string | null
 }
 
-export function filterCards(cartoes: Card[], { assunto, tema, nivel, escondidos, niveis }: CardFilter) {
-  return cartoes.filter(
-    (cartao: Card) =>
-      !escondidos.includes(cartao.assunto) &&
-      (assunto === null || cartao.assunto === assunto) &&
-      (tema === null || cartao.tema === tema) &&
-      (nivel === null || levelOf(cartao, niveis) === nivel),
+export function filterCards(cards: Card[], { topic, theme, level, hidden, levels }: CardFilter) {
+  return cards.filter(
+    (card: Card) =>
+      !hidden.includes(card.topic) &&
+      (topic === null || card.topic === topic) &&
+      (theme === null || card.theme === theme) &&
+      (level === null || levelOf(card, levels) === level),
   )
 }
 
 // The options with their place in the card, in the order drawn for the session
-export const inOrder = ({ alternativas }: Pick<Card, 'alternativas'>, order: number[]) =>
+export const inOrder = ({ options }: Pick<Card, 'options'>, order: number[]) =>
   order.flatMap((index) => {
-    const option = alternativas[index]
+    const option = options[index]
     return option === undefined ? [] : [{ option, index }]
   })
 
-const hasStatement = (certa: boolean) => (option: CardOption) => option.certa === certa && option.afirmacao !== ''
+const hasStatement = (correct: boolean) => (option: CardOption) => option.correct === correct && option.statement !== ''
 
 // True or false needs a sentence written for it. An option alone is not a statement
-export function fitsFormat(formato: CardFormat, { tipo, alternativas }: Pick<Card, 'tipo' | 'alternativas'>) {
-  if (formato === 'flashcards') return true
-  if (formato === 'verdadeiro-falso') return [true, false].every((certa) => alternativas.some(hasStatement(certa)))
-  return tipo === 'alternativas'
+export function fitsFormat(format: CardFormat, { type, options }: Pick<Card, 'type' | 'options'>) {
+  if (format === 'flashcards') return true
+  if (format === 'true-false') return [true, false].every((correct) => options.some(hasStatement(correct)))
+  return type === 'options'
 }
 
-type DueFilter = { revisoes: CardReviews; escondidos: string[]; today: string }
+type DueFilter = { cardReviews: CardReviews; hidden: string[]; today: string }
 
-export function dailyCards(cartoes: Card[], { revisoes, escondidos, today }: DueFilter) {
-  return cartoes.filter(({ id, assunto }) => !escondidos.includes(assunto) && status(revisoes[id], today) === 'due')
+export function dailyCards(cards: Card[], { cardReviews, hidden, today }: DueFilter) {
+  return cards.filter(({ id, topic }) => !hidden.includes(topic) && status(cardReviews[id], today) === 'due')
 }
 
 // Tells, for each position of the session, if the statement shown will be the true one
@@ -77,53 +77,48 @@ function drawTrueOnes(total: number, draw: Random) {
   )
 }
 
-function shownStatement({ alternativas }: Card, trueOne: boolean, draw: Random) {
+function shownStatement({ options }: Card, trueOne: boolean, draw: Random) {
   const fits = hasStatement(trueOne)
-  const indexes = alternativas.flatMap((option, i) => (fits(option) ? [i] : []))
+  const indexes = options.flatMap((option, i) => (fits(option) ? [i] : []))
   return indexes[integerUpTo(indexes.length, draw)] ?? null
 }
 
 type SessionChoice = {
-  cartoes: Card[]
-  revisoes: CardReviews
-  formato: CardFormat
-  quantidade: number
+  cards: Card[]
+  cardReviews: CardReviews
+  format: CardFormat
+  count: number
   today: string
   draw: Random
-  priority?: (cartao: Card) => number
+  priority?: (card: Card) => number
 }
 
-export function buildSession({
-  cartoes,
-  revisoes,
-  formato,
-  quantidade,
-  today,
-  draw,
-  priority = () => 0,
-}: SessionChoice): { leftOut: number; items: SessionItem[] } {
-  const usable = cartoes.filter((cartao) => fitsFormat(formato, cartao))
-  const group = (nome: ReviewStatus) =>
+export function buildSession({ cards, cardReviews, format, count, today, draw, priority = () => 0 }: SessionChoice): {
+  leftOut: number
+  items: SessionItem[]
+} {
+  const usable = cards.filter((card) => fitsFormat(format, card))
+  const group = (name: ReviewStatus) =>
     shuffle(
-      usable.filter(({ id }) => status(revisoes[id], today) === nome),
+      usable.filter(({ id }) => status(cardReviews[id], today) === name),
       draw,
     )
   // Sorting keeps the draw among cards of the same priority. Due cards do not wait for a level
   const byPriority = (list: Card[]) => list.toSorted((a, b) => priority(a) - priority(b))
   const sorted = [...group('due'), ...byPriority(group('new')), ...byPriority(group('practice'))]
-  const chosenItems = quantidade === 0 ? sorted : sorted.slice(0, quantidade)
-  const trueOnes = formato === 'verdadeiro-falso' ? drawTrueOnes(chosenItems.length, draw) : []
+  const chosenItems = count === 0 ? sorted : sorted.slice(0, count)
+  const trueOnes = format === 'true-false' ? drawTrueOnes(chosenItems.length, draw) : []
 
   return {
-    leftOut: cartoes.length - usable.length,
-    items: chosenItems.map((cartao, i) => ({
-      cartao,
-      practice: status(revisoes[cartao.id], today) === 'practice',
+    leftOut: cards.length - usable.length,
+    items: chosenItems.map((card, i) => ({
+      card,
+      practice: status(cardReviews[card.id], today) === 'practice',
       order: shuffle(
-        cartao.alternativas.map((_, index) => index),
+        card.options.map((_, index) => index),
         draw,
       ),
-      shown: formato === 'verdadeiro-falso' ? shownStatement(cartao, trueOnes[i] ?? false, draw) : null,
+      shown: format === 'true-false' ? shownStatement(card, trueOnes[i] ?? false, draw) : null,
     })),
   }
 }

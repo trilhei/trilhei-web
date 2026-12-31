@@ -5,7 +5,7 @@ import { renderApp } from '../../helpers/renderApp'
 const save = (list) => localStorage.setItem('tasks', JSON.stringify(list))
 const saved = () => JSON.parse(localStorage.getItem('tasks'))
 const section = (name) => within(screen.getByRole('region', { name }))
-const card = (titulo) => within(screen.getByText(titulo).closest('li'))
+const card = (title) => within(screen.getByText(title).closest('li'))
 
 describe('due', () => {
   beforeEach(() => {
@@ -20,8 +20,8 @@ describe('due', () => {
     renderApp('/task/a')
     expect(screen.queryByLabelText('Repeat')).toBeNull()
     fireEvent.change(screen.getByLabelText('Due date'), { target: { value: '2026-12-30' } })
-    fireEvent.change(screen.getByLabelText('Repeat'), { target: { value: 'semanal' } })
-    expect(saved()[0]).toMatchObject({ dueDate: '2026-12-30', repeat: 'semanal' })
+    fireEvent.change(screen.getByLabelText('Repeat'), { target: { value: 'weekly' } })
+    expect(saved()[0]).toMatchObject({ dueDate: '2026-12-30', repeat: 'weekly' })
     fireEvent.click(screen.getByRole('button', { name: 'Remove due date' }))
     expect(saved()[0]).toMatchObject({ dueDate: null, repeat: null })
   })
@@ -53,7 +53,7 @@ describe('due', () => {
   })
 
   it('concluir uma semanal cria a próxima em Depois, e reabrir a remove', () => {
-    save([{ id: 'a', title: 'Regar', dueDate: '2026-12-23', repeat: 'semanal' }])
+    save([{ id: 'a', title: 'Regar', dueDate: '2026-12-23', repeat: 'weekly' }])
     renderApp('/')
     fireEvent.click(screen.getByRole('button', { name: 'Done: Regar' }))
     expect(section('Later').getByText('Due Dec 30')).toBeInTheDocument()
@@ -64,10 +64,10 @@ describe('due', () => {
 
   it('concluídas de dias anteriores só montam os cards ao abrir, em grupos por dia', async () => {
     save([
-      { id: 'v', title: 'Velha', iscompleted: true, completedAt: new Date(2026, 11, 20, 9).toISOString() },
-      { id: 'o', title: 'De ontem', iscompleted: true, completedAt: new Date(2026, 11, 22, 9).toISOString() },
-      { id: 'l', title: 'Sem data', iscompleted: true },
-      { id: 'h', title: 'De agora', iscompleted: true, completedAt: new Date(2026, 11, 23, 8).toISOString() },
+      { id: 'v', title: 'Velha', completed: true, completedAt: new Date(2026, 11, 20, 9).toISOString() },
+      { id: 'o', title: 'De ontem', completed: true, completedAt: new Date(2026, 11, 22, 9).toISOString() },
+      { id: 'l', title: 'Sem data', completed: true },
+      { id: 'h', title: 'De agora', completed: true, completedAt: new Date(2026, 11, 23, 8).toISOString() },
     ])
     renderApp('/')
     expect(screen.getByText('De agora')).toBeInTheDocument()
@@ -81,6 +81,6 @@ describe('due', () => {
     expect(section('Sun, Dec 20').getByText('Velha')).toBeInTheDocument()
     expect(section('Earlier').getByText('Sem data')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Done: De ontem' }))
-    expect(saved()[1].iscompleted).toBe(false)
+    expect(saved()[1].completed).toBe(false)
   })
 })

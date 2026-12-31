@@ -29,13 +29,13 @@ describe('histórico de focos', () => {
     passar(25 * MIN + 1_000)
     clicar('Start')
     passar(5 * MIN + 1_000)
-    expect(read('focos')).toEqual([
+    expect(read('focusSessions')).toEqual([
       {
         id: `a:${INICIO + 25 * MIN}`,
         taskId: 'a',
         title: 'Tarefa A',
-        em: new Date(INICIO + 25 * MIN).toISOString(),
-        minutos: 25,
+        at: new Date(INICIO + 25 * MIN).toISOString(),
+        minutes: 25,
       },
     ])
   })
@@ -45,7 +45,7 @@ describe('histórico de focos', () => {
     clicar('Start')
     passar(10 * MIN)
     clicar('Skip to break')
-    expect(read('focos')).toHaveLength(1)
+    expect(read('focusSessions')).toHaveLength(1)
     expect(read('tasks')[0].pomodorosDone).toBe(1)
   })
 
@@ -53,13 +53,13 @@ describe('histórico de focos', () => {
     renderApp('/task/a', { alerts })
     clicar('Start')
     localStorage.setItem(
-      'focos',
+      'focusSessions',
       JSON.stringify([
-        { id: `a:${INICIO + 25 * MIN}`, taskId: 'a', title: 'Tarefa A', em: '2026-12-23T12:25:00.000Z' },
+        { id: `a:${INICIO + 25 * MIN}`, taskId: 'a', title: 'Tarefa A', at: '2026-12-23T12:25:00.000Z' },
       ]),
     )
     passar(25 * MIN + 1_000)
-    expect(read('focos')).toHaveLength(1)
+    expect(read('focusSessions')).toHaveLength(1)
     expect(read('tasks')[0].pomodorosDone).toBe(0)
   })
 
@@ -77,6 +77,6 @@ describe('histórico de focos', () => {
     clicar('Skip to break')
     await act(async () => clicar('Delete task'))
     expect(read('tasks')).toEqual([])
-    expect(read('focos')).toHaveLength(1)
+    expect(read('focusSessions')).toHaveLength(1)
   })
 })

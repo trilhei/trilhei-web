@@ -8,34 +8,34 @@ import ReviewFocus from './ReviewFocus'
 import CardSession from './CardSession'
 import type { Card, ReviewPreferences } from '../../cards/model'
 
-type BuildProps = { storage: Storage; cartoes: Card[]; preferencias: ReviewPreferences }
+type BuildProps = { storage: Storage; cards: Card[]; preferences: ReviewPreferences }
 
-function build({ storage, cartoes, preferencias }: BuildProps) {
+function build({ storage, cards, preferences }: BuildProps) {
   const today = localDay(Date.now())
-  const revisoes = loadReviews(storage)
-  const ofDay = dailyCards(cartoes, { revisoes, escondidos: preferencias.escondidos, today })
+  const cardReviews = loadReviews(storage)
+  const ofDay = dailyCards(cards, { cardReviews, hidden: preferences.hidden, today })
   // Every card works as a flashcard. Without this change, the ones that do not fit the format would never leave the daily list
-  const formato = ofDay.some((cartao) => fitsFormat(preferencias.formato, cartao)) ? preferencias.formato : 'flashcards'
-  const { quantidade } = preferencias
-  return { ...buildSession({ cartoes: ofDay, revisoes, formato, quantidade, today, draw: Math.random }), formato }
+  const format = ofDay.some((card) => fitsFormat(preferences.format, card)) ? preferences.format : 'flashcards'
+  const { count } = preferences
+  return { ...buildSession({ cards: ofDay, cardReviews, format, count, today, draw: Math.random }), format }
 }
 
 type DailyReviewProps = {
   storage: Storage
-  cartoes: Card[]
-  preferencias: ReviewPreferences
+  cards: Card[]
+  preferences: ReviewPreferences
   onPreferencesChange: (part: Partial<ReviewPreferences>) => void
 }
 
-export default function DailyReview({ storage, cartoes, preferencias, onPreferencesChange }: DailyReviewProps) {
+export default function DailyReview({ storage, cards, preferences, onPreferencesChange }: DailyReviewProps) {
   const navigate = useNavigate()
-  const [{ items, formato, number }, setSession] = useState(() => ({
-    ...build({ storage, cartoes, preferencias }),
+  const [{ items, format, number }, setSession] = useState(() => ({
+    ...build({ storage, cards, preferences }),
     number: 0,
   }))
 
   function follow() {
-    setSession({ ...build({ storage, cartoes, preferencias }), number: number + 1 })
+    setSession({ ...build({ storage, cards, preferences }), number: number + 1 })
   }
 
   if (items.length === 0) return <Navigate to="/review" replace />
@@ -47,8 +47,8 @@ export default function DailyReview({ storage, cartoes, preferencias, onPreferen
         key={number}
         storage={storage}
         items={items}
-        formato={formato}
-        preferencias={preferencias}
+        format={format}
+        preferences={preferences}
         onPreferencesChange={onPreferencesChange}
         onNew={follow}
         onEnd={() => navigate('/')}

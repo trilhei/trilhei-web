@@ -21,45 +21,45 @@ const CATALOG = '/review'
 type Props = { storage?: Storage; load?: () => Promise<Card[]> }
 
 export default function ReviewPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
-  const { assunto } = useParams()
+  const { topic } = useParams()
   const [choice] = useSearchParams()
   const { key: visit } = useLocation()
   const navigate = useNavigate()
   const today = localDay(useNow())
-  const { cartoes, failed, retry } = useCards(load, storage)
-  const [preferencias, setPreferences] = useState(() => loadPreferences(storage))
-  const { escondidos } = preferencias
+  const { cards, failed, retry } = useCards(load, storage)
+  const [preferences, setPreferences] = useState(() => loadPreferences(storage))
+  const { hidden } = preferences
 
   function changePreferences(change: Partial<ReviewPreferences>) {
-    const newItems = { ...preferencias, ...change }
+    const newItems = { ...preferences, ...change }
     setPreferences(newItems)
     savePreferences(storage, newItems)
   }
 
-  function study(assunto: string, cartoes: Card[]) {
-    if (assunto === DAILY_REVIEW) {
+  function study(topic: string, cards: Card[]) {
+    if (topic === DAILY_REVIEW) {
       return (
         <DailyReview
           storage={storage}
-          cartoes={cartoes}
-          preferencias={preferencias}
+          cards={cards}
+          preferences={preferences}
           onPreferencesChange={changePreferences}
         />
       )
     }
-    const everyTopic = assunto === ALL_TOPICS
+    const everyTopic = topic === ALL_TOPICS
     const concept = conceptById(choice.get('concept') ?? '')
-    const ofTopic = concept?.assunto === assunto ? concept : undefined
+    const ofTopic = concept?.topic === topic ? concept : undefined
     const path = pathById(choice.get('path'))
     // Hiding tidies the catalog. Whoever comes from a path chose to study this concept
-    const isHidden = escondidos.includes(assunto)
+    const isHidden = hidden.includes(topic)
     const available = !isHidden || (ofTopic !== undefined && path !== undefined)
-    const exists = everyTopic || (available && cartoes.some((cartao) => cartao.assunto === assunto))
+    const exists = everyTopic || (available && cards.some((card) => card.topic === topic))
     // A hidden topic only opens through a path, so its basics lead to the path they are in
     const addressOfBasic = (base: Concept) =>
-      conceptAddress(base, (path ?? (escondidos.includes(base.assunto) ? pathOfConcept(base) : undefined))?.id)
+      conceptAddress(base, (path ?? (hidden.includes(base.topic) ? pathOfConcept(base) : undefined))?.id)
     function hide() {
-      changePreferences({ escondidos: [...escondidos, assunto] })
+      changePreferences({ hidden: [...hidden, topic] })
       navigate(CATALOG)
     }
     if (!exists) return <Navigate to={CATALOG} replace />
@@ -67,13 +67,11 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
       <TopicStudy
         key={visit}
         storage={storage}
-        cartoes={cartoes}
-        assunto={everyTopic ? null : assunto}
-        initialTheme={ofTopic?.tema ?? null}
+        cards={cards}
+        topic={everyTopic ? null : topic}
+        initialTheme={ofTopic?.theme ?? null}
         backTo={path === undefined ? CATALOG : pathAddress(path)}
-        preferencias={
-          isHidden ? { ...preferencias, escondidos: escondidos.filter((id) => id !== assunto) } : preferencias
-        }
+        preferences={isHidden ? { ...preferences, hidden: hidden.filter((id) => id !== topic) } : preferences}
         today={today}
         addressOfBasic={addressOfBasic}
         onPreferencesChange={changePreferences}
@@ -87,15 +85,15 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
       <>
         <AppBar />
         <Title>Review cards</Title>
-        {cartoes === null ? (
+        {cards === null ? (
           <CardsLoading failed={failed} onRetry={retry} />
         ) : (
           <Catalog
-            cartoes={cartoes}
-            revisoes={loadReviews(storage)}
-            escondidos={escondidos}
+            cards={cards}
+            cardReviews={loadReviews(storage)}
+            hidden={hidden}
             today={today}
-            onShow={(id) => changePreferences({ escondidos: escondidos.filter((other) => other !== id) })}
+            onShow={(id) => changePreferences({ hidden: hidden.filter((other) => other !== id) })}
           />
         )}
       </>
@@ -105,7 +103,7 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
-        {assunto !== undefined && cartoes !== null ? study(assunto, cartoes) : catalog()}
+        {topic !== undefined && cards !== null ? study(topic, cards) : catalog()}
       </div>
     </div>
   )

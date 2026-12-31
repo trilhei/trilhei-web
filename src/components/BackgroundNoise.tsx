@@ -5,11 +5,11 @@ import InlineOptions from './InlineOptions'
 import type { InlineOption } from './InlineOptions'
 import type { FocusSound } from '../sounds/preference'
 
-const OPTIONS: InlineOption<FocusSound['tipo']>[] = [
-  { value: 'nenhum', label: 'Off' },
-  { value: 'rosa', label: 'Pink' },
-  { value: 'branco', label: 'White' },
-  { value: 'marrom', label: 'Brown' },
+const OPTIONS: InlineOption<FocusSound['type']>[] = [
+  { value: 'none', label: 'Off' },
+  { value: 'pink', label: 'Pink' },
+  { value: 'white', label: 'White' },
+  { value: 'brown', label: 'Brown' },
 ]
 
 export default function BackgroundNoise() {
@@ -19,7 +19,7 @@ export default function BackgroundNoise() {
     <fieldset className="mt-4 min-w-0 border-t border-apagado pt-4 text-sm">
       <legend className="float-left mb-2 w-full text-tinta-fraca">Background noise</legend>
       <div className="clear-both">
-        <InlineOptions nome="som" options={OPTIONS} value={sound.tipo} onChange={(tipo) => changeSound({ tipo })} />
+        <InlineOptions name="sound" options={OPTIONS} value={sound.type} onChange={(type) => changeSound({ type })} />
       </div>
       {hasSound(sound) && (
         <label className="mt-1 flex min-h-11 items-center gap-3">

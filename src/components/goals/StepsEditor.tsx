@@ -14,13 +14,13 @@ import type { SyntheticEvent } from 'react'
 
 const ICON = `${ICON_BUTTON} disabled:opacity-30 disabled:hover:bg-transparent`
 
-type NameFieldProps = { label: string; value: string; onSave: (nome: string) => void; className?: string }
+type NameFieldProps = { label: string; value: string; onSave: (name: string) => void; className?: string }
 
 function NameField({ label, value, onSave, className = '' }: NameFieldProps) {
-  const [texto, setText] = useState(value)
+  const [text, setText] = useState(value)
 
   function leave() {
-    const newItem = texto.trim()
+    const newItem = text.trim()
     setText(newItem === '' ? value : newItem)
     if (newItem !== '' && newItem !== value) onSave(newItem)
   }
@@ -29,8 +29,8 @@ function NameField({ label, value, onSave, className = '' }: NameFieldProps) {
     <Input
       type="text"
       aria-label={`${label}: ${value}`}
-      maxLength={GOAL_LIMITS.titulo}
-      value={texto}
+      maxLength={GOAL_LIMITS.title}
+      value={text}
       className={className}
       onChange={(event) => setText(event.target.value)}
       onBlur={leave}
@@ -43,19 +43,19 @@ type NewStepsProps = { goal: Goal }
 
 function NewSteps({ goal }: NewStepsProps) {
   const { append } = useGoals()
-  const [texto, setText] = useState('')
-  const list = readList(texto, stepsOf(goal).length)
+  const [text, setText] = useState('')
+  const list = readList(text, stepsOf(goal).length)
 
   function save(event: SyntheticEvent) {
     event.preventDefault()
-    if (list.erros.length > 0 || list.modulos.length === 0) return
-    append(goal.id, list.modulos)
+    if (list.errors.length > 0 || list.modules.length === 0) return
+    append(goal.id, list.modules)
     setText('')
   }
 
   return (
     <form onSubmit={save} className={`${SHEET} space-y-3 p-4 sm:p-5`}>
-      <StepsField label="New steps" value={texto} list={list} onChange={setText} />
+      <StepsField label="New steps" value={text} list={list} onChange={setText} />
       <Button type="submit" variant="primary" className="w-full">
         Add steps
       </Button>
@@ -68,27 +68,27 @@ type StepsEditorProps = { goal: Goal }
 export default function StepsEditor({ goal }: StepsEditorProps) {
   const { renameModule, moveModule, removeModule, renameStep, moveStep, removeStep, setModules } = useGoals()
   const { offerUndo } = useActionsWithUndo()
-  const withUndo = (texto: string, remove: () => void) => {
-    offerUndo(texto, () => setModules(goal.id, goal.modulos))
+  const withUndo = (text: string, remove: () => void) => {
+    offerUndo(text, () => setModules(goal.id, goal.modules))
     remove()
   }
 
   return (
     <>
-      {goal.modulos.map((module, index) => (
-        <section key={module.id} aria-label={module.nome || 'Steps'} className={`${SHEET} space-y-2 p-3`}>
-          {module.nome !== '' && (
+      {goal.modules.map((module, index) => (
+        <section key={module.id} aria-label={module.name || 'Steps'} className={`${SHEET} space-y-2 p-3`}>
+          {module.name !== '' && (
             <div className="flex items-center">
               <NameField
-                key={module.nome}
+                key={module.name}
                 label="Module"
-                value={module.nome}
+                value={module.name}
                 className="font-semibold"
-                onSave={(nome) => renameModule(goal.id, module.id, nome)}
+                onSave={(name) => renameModule(goal.id, module.id, name)}
               />
               <button
                 type="button"
-                aria-label={`Move up: ${module.nome}`}
+                aria-label={`Move up: ${module.name}`}
                 disabled={index === 0}
                 className={ICON}
                 onClick={() => moveModule(goal.id, index, index - 1)}
@@ -97,8 +97,8 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Move down: ${module.nome}`}
-                disabled={index === goal.modulos.length - 1}
+                aria-label={`Move down: ${module.name}`}
+                disabled={index === goal.modules.length - 1}
                 className={ICON}
                 onClick={() => moveModule(goal.id, index, index + 1)}
               >
@@ -106,7 +106,7 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Delete module: ${module.nome}`}
+                aria-label={`Delete module: ${module.name}`}
                 className={ICON}
                 onClick={() => withUndo('Module deleted', () => removeModule(goal.id, module.id))}
               >
@@ -115,21 +115,21 @@ export default function StepsEditor({ goal }: StepsEditorProps) {
             </div>
           )}
           <SortableList
-            items={module.etapas}
-            getLabel={({ titulo }) => titulo}
+            items={module.steps}
+            getLabel={({ title }) => title}
             onMove={(from, to) => moveStep(goal.id, module.id, from, to)}
             className="space-y-1"
             renderItem={(step) => (
               <>
                 <NameField
-                  key={step.titulo}
+                  key={step.title}
                   label="Step"
-                  value={step.titulo}
-                  onSave={(titulo) => renameStep(goal.id, step.id, titulo)}
+                  value={step.title}
+                  onSave={(title) => renameStep(goal.id, step.id, title)}
                 />
                 <button
                   type="button"
-                  aria-label={`Delete step: ${step.titulo}`}
+                  aria-label={`Delete step: ${step.title}`}
                   className={ICON}
                   onClick={() => withUndo('Step deleted', () => removeStep(goal.id, step.id))}
                 >

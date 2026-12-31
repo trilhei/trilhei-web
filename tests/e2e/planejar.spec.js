@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, levarAte, pegar, tarefasSalvas } from './helpers'
+import { card, comTarefas, levarAte, pegar, tarefasSalvas } from './helpers'
 
 const MANHA = new Date(2026, 11, 23, 9, 0)
 const TODAY = '2026-12-23'
@@ -7,7 +7,7 @@ const section = (page, name) => page.getByRole('region', { name, exact: true })
 const items = (page, name) => section(page, name).getByRole('listitem')
 
 const list = [
-  { id: 'a', title: 'Alpha', dueDate: TODAY, repeat: 'semanal' },
+  { id: 'a', title: 'Alpha', dueDate: TODAY, repeat: 'weekly' },
   { id: 'b', title: 'Beta', todaySince: TODAY },
   { id: 'c', title: 'Gamma', dueDate: '2026-12-30' },
   { id: 'd', title: 'Delta' },
@@ -22,7 +22,7 @@ test('UC-11: arrastar de Later para o topo de Today, com o mesmo prazo, e reenco
   page,
 }) => {
   await pegar(page, 'Gamma')
-  await levarAte(page, cartao(page, 'Alpha'), 0.2)
+  await levarAte(page, card(page, 'Alpha'), 0.2)
   await page.mouse.up()
   await expect(items(page, 'Today')).toHaveText([/Gamma/, /Alpha/, /Beta/])
   await page.reload()
@@ -33,8 +33,8 @@ test('UC-11: arrastar de Later para o topo de Today, com o mesmo prazo, e reenco
 
 test('o card acompanha o ponteiro até a outra seção', async ({ page }) => {
   await pegar(page, 'Delta')
-  await levarAte(page, cartao(page, 'Alpha'))
-  const target = await cartao(page, 'Alpha').boundingBox()
+  await levarAte(page, card(page, 'Alpha'))
+  const target = await card(page, 'Alpha').boundingBox()
   const copy = page.locator('[aria-hidden="true"][inert]').filter({ hasText: 'Delta' })
   await expect
     .poll(async () => {
@@ -49,11 +49,11 @@ test('o card acompanha o ponteiro até a outra seção', async ({ page }) => {
 
 test('soltar entre duas tarefas ou depois da última respeita a posição', async ({ page }) => {
   await pegar(page, 'Delta')
-  await levarAte(page, cartao(page, 'Alpha'), 0.85)
+  await levarAte(page, card(page, 'Alpha'), 0.85)
   await page.mouse.up()
   await expect(items(page, 'Today')).toHaveText([/Alpha/, /Delta/, /Beta/])
   await pegar(page, 'Gamma')
-  await levarAte(page, cartao(page, 'Beta'), 0.9)
+  await levarAte(page, card(page, 'Beta'), 0.9)
   await page.mouse.up()
   await expect(items(page, 'Today')).toHaveText([/Alpha/, /Delta/, /Beta/, /Gamma/])
 })
@@ -63,7 +63,7 @@ test('UC-11: arrastar para Later a que vence hoje adia para amanhã, e Undo devo
 }) => {
   const before = await tarefasSalvas(page)
   await pegar(page, 'Alpha')
-  await levarAte(page, cartao(page, 'Delta'), 0.9)
+  await levarAte(page, card(page, 'Delta'), 0.9)
   await page.mouse.up()
   await expect(page.getByRole('status').filter({ hasText: 'Moved to tomorrow' })).toBeVisible()
   await expect(items(page, 'Later')).toHaveText([/Gamma/, /Delta/, /Alpha.*Due Dec 24/])
@@ -93,7 +93,7 @@ test('a seção vazia aparece como destino durante o arraste', async ({ page }) 
 test('Esc ou soltar fora das seções mantém tudo como estava', async ({ page }) => {
   const before = await tarefasSalvas(page)
   await pegar(page, 'Alpha')
-  await levarAte(page, cartao(page, 'Delta'))
+  await levarAte(page, card(page, 'Delta'))
   await page.keyboard.press('Escape')
   await page.mouse.up()
   await pegar(page, 'Delta')
@@ -119,10 +119,10 @@ test('pelo teclado: Espaço, setas e Espaço levam a tarefa para a outra seção
 })
 
 test('uma concluída não muda de seção', async ({ page }) => {
-  await cartao(page, 'Beta').getByRole('button', { name: 'Done: Beta' }).click()
+  await card(page, 'Beta').getByRole('button', { name: 'Done: Beta' }).click()
   const before = await tarefasSalvas(page)
   await pegar(page, 'Beta')
-  await levarAte(page, cartao(page, 'Delta'))
+  await levarAte(page, card(page, 'Delta'))
   await page.mouse.up()
   await expect(items(page, 'Today')).toHaveText([/Alpha/, /Beta/])
   expect(await tarefasSalvas(page)).toEqual(before)
@@ -130,7 +130,7 @@ test('uma concluída não muda de seção', async ({ page }) => {
 
 test('se outra aba muda a lista durante o arraste, a tarefa certa é movida', async ({ page, context }) => {
   await pegar(page, 'Gamma')
-  await levarAte(page, cartao(page, 'Alpha'), 0.2)
+  await levarAte(page, card(page, 'Alpha'), 0.2)
   const other = await context.newPage()
   await other.goto('/')
   await other.evaluate(() => {
@@ -140,7 +140,7 @@ test('se outra aba muda a lista durante o arraste, a tarefa certa é movida', as
       JSON.stringify([{ ...d, id: 'z', title: 'Zeta' }, b, c, d, { ...a, title: 'Alpha 2' }]),
     )
   })
-  await expect(cartao(page, 'Zeta')).toBeVisible()
+  await expect(card(page, 'Zeta')).toBeVisible()
   await page.mouse.up()
   await expect(items(page, 'Today').filter({ hasText: 'Gamma' })).toHaveCount(1)
   expect((await tarefasSalvas(page)).map(({ title }) => title).sort()).toEqual([

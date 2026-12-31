@@ -9,17 +9,19 @@ import type { TextStorage } from '../lib/textStorage'
 import type { Card } from './model'
 
 const read = (storage: TextStorage) => ({
-  revisoes: loadReviews(storage),
-  escondidos: loadPreferences(storage).escondidos,
+  cardReviews: loadReviews(storage),
+  hidden: loadPreferences(storage).hidden,
 })
 
 // Cards are only downloaded when something is due, and after the task list is on the screen
 export function useDailyCards(today: string, storage: Storage = window.localStorage) {
   const [data, setData] = useState(() => read(storage))
-  const [cartoes, setCards] = useState<Card[]>([])
-  const hasDue = Object.values(data.revisoes).some((record) => status(record, today) === 'due')
+  const [cards, setCards] = useState<Card[]>([])
+  const hasDue = Object.values(data.cardReviews).some((record) => status(record, today) === 'due')
 
-  useOtherTab(storage, 'revisoes', (value) => setData((current) => ({ ...current, revisoes: normalizeReviews(value) })))
+  useOtherTab(storage, 'cardReviews', (value) =>
+    setData((current) => ({ ...current, cardReviews: normalizeReviews(value) })),
+  )
   useEffect(() => onImported(() => setData(read(storage))), [storage])
 
   // Depends on `data` because an imported backup can also bring the person's cards
@@ -35,5 +37,5 @@ export function useDailyCards(today: string, storage: Storage = window.localStor
     }
   }, [hasDue, data, storage])
 
-  return dailyCards(cartoes, { ...data, today }).length
+  return dailyCards(cards, { ...data, today }).length
 }

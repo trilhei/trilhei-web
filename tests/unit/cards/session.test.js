@@ -4,78 +4,78 @@ import { dailyCards, filterCards, buildSession } from '@/cards/session'
 const TODAY = '2026-12-29'
 const aberta = (id, extra) => ({
   id,
-  assunto: 'git',
-  tema: 'Merge',
-  nivel: 'iniciante',
-  tipo: 'aberta',
-  alternativas: [],
+  topic: 'git',
+  theme: 'Merge',
+  level: 'beginner',
+  type: 'open',
+  options: [],
   ...extra,
 })
 const fechada = (id, extra) => ({
   ...aberta(id, extra),
-  tipo: 'alternativas',
-  alternativas: [0, 1, 2, 3].map((n) => ({
-    texto: `${id}${n}`,
-    certa: n === 0,
-    motivo: 'm',
-    afirmacao: n < 2 ? `Afirmo ${n}.` : '',
+  type: 'options',
+  options: [0, 1, 2, 3].map((n) => ({
+    text: `${id}${n}`,
+    correct: n === 0,
+    reason: 'm',
+    statement: n < 2 ? `Afirmo ${n}.` : '',
   })),
 })
 const withoutStatements = (id) => {
-  const cartao = fechada(id)
-  return { ...cartao, alternativas: cartao.alternativas.map((option) => ({ ...option, afirmacao: '' })) }
+  const card = fechada(id)
+  return { ...card, options: card.options.map((option) => ({ ...option, statement: '' })) }
 }
 const list = (n, create = fechada) => Array.from({ length: n }, (_, i) => create(`c${i}`))
-const TUDO = { assunto: null, tema: null, nivel: null, escondidos: [], niveis: {} }
-const ids = (cartoes) => cartoes.map(({ id }) => id)
+const TUDO = { topic: null, theme: null, level: null, hidden: [], levels: {} }
+const ids = (cards) => cards.map(({ id }) => id)
 const build = (extra) =>
-  buildSession({ revisoes: {}, formato: 'flashcards', quantidade: 0, today: TODAY, draw: Math.random, ...extra })
-const record = (proxima) => ({ passo: 1, proxima, ultima: '2026-12-01', vezes: 1, erros: 0 })
+  buildSession({ cardReviews: {}, format: 'flashcards', count: 0, today: TODAY, draw: Math.random, ...extra })
+const record = (dueDate) => ({ stage: 1, dueDate, lastDate: '2026-12-01', reviews: 1, misses: 0 })
 
 describe('filterCards', () => {
-  const cartoes = [
+  const cards = [
     aberta('a'),
-    aberta('b', { tema: 'Rebase', nivel: 'avancado' }),
-    aberta('c', { assunto: 'redes', nivel: 'avancado' }),
-    aberta('d', { assunto: 'redes', nivel: null }),
+    aberta('b', { theme: 'Rebase', level: 'advanced' }),
+    aberta('c', { topic: 'redes', level: 'advanced' }),
+    aberta('d', { topic: 'redes', level: null }),
   ]
 
   it.each([
     [{}, ['a', 'b', 'c', 'd']],
-    [{ assunto: 'git' }, ['a', 'b']],
-    [{ assunto: 'git', tema: 'Rebase' }, ['b']],
-    [{ nivel: 'avancado' }, ['b', 'c']],
-    [{ assunto: 'redes', nivel: 'avancado' }, ['c']],
-    [{ escondidos: ['git'] }, ['c', 'd']],
+    [{ topic: 'git' }, ['a', 'b']],
+    [{ topic: 'git', theme: 'Rebase' }, ['b']],
+    [{ level: 'advanced' }, ['b', 'c']],
+    [{ topic: 'redes', level: 'advanced' }, ['c']],
+    [{ hidden: ['git'] }, ['c', 'd']],
   ])('com %j traz %j', (choice, esperado) => {
-    expect(ids(filterCards(cartoes, { ...TUDO, ...choice }))).toEqual(esperado)
+    expect(ids(filterCards(cards, { ...TUDO, ...choice }))).toEqual(esperado)
   })
 
   it('o nível trocado pela pessoa vale mais que o do arquivo', () => {
-    const niveis = { a: 'avancado', b: 'iniciante' }
-    expect(ids(filterCards(cartoes, { ...TUDO, nivel: 'avancado', niveis }))).toEqual(['a', 'c'])
+    const levels = { a: 'advanced', b: 'beginner' }
+    expect(ids(filterCards(cards, { ...TUDO, level: 'advanced', levels }))).toEqual(['a', 'c'])
   })
 })
 
 describe('dailyCards', () => {
   it('traz só os vencidos de assuntos à vista, e ignora o progresso de cartão que não existe mais', () => {
-    const cartoes = [aberta('a'), aberta('b'), aberta('c'), aberta('d', { assunto: 'redes' }), aberta('e')]
-    const revisoes = {
+    const cards = [aberta('a'), aberta('b'), aberta('c'), aberta('d', { topic: 'redes' }), aberta('e')]
+    const cardReviews = {
       a: record(TODAY),
       b: record('2026-12-01'),
       c: record('2026-12-30'),
       d: record(TODAY),
       excluido: record(TODAY),
     }
-    expect(ids(dailyCards(cartoes, { revisoes, escondidos: ['redes'], today: TODAY }))).toEqual(['a', 'b'])
+    expect(ids(dailyCards(cards, { cardReviews, hidden: ['redes'], today: TODAY }))).toEqual(['a', 'b'])
   })
 })
 
 describe('buildSession', () => {
   it('traz os vencidos, depois os novos e depois os de treino', () => {
-    const revisoes = { c0: record('2027-02-01'), c1: record(TODAY), c2: record('2026-12-02') }
-    const { items } = build({ cartoes: list(5), revisoes })
-    const order = items.map(({ cartao }) => cartao.id)
+    const cardReviews = { c0: record('2027-02-01'), c1: record(TODAY), c2: record('2026-12-02') }
+    const { items } = build({ cards: list(5), cardReviews })
+    const order = items.map(({ card }) => card.id)
     expect(order.slice(0, 2).sort()).toEqual(['c1', 'c2'])
     expect(order.slice(2, 4).sort()).toEqual(['c3', 'c4'])
     expect(order[4]).toBe('c0')
@@ -83,23 +83,23 @@ describe('buildSession', () => {
   })
 
   it('respeita a quantidade, e 9 cartões com quantidade 10 dão 9', () => {
-    expect(build({ cartoes: list(30), quantidade: 10 }).items).toHaveLength(10)
-    expect(build({ cartoes: list(9), quantidade: 10 }).items).toHaveLength(9)
-    expect(build({ cartoes: list(30), quantidade: 0 }).items).toHaveLength(30)
+    expect(build({ cards: list(30), count: 10 }).items).toHaveLength(10)
+    expect(build({ cards: list(9), count: 10 }).items).toHaveLength(9)
+    expect(build({ cards: list(30), count: 0 }).items).toHaveLength(30)
   })
 
   it('sorteia a ordem dentro do grupo sem mudar a lista recebida', () => {
-    const cartoes = list(20)
-    const copy = [...cartoes]
-    const ordens = new Set(Array.from({ length: 20 }, () => ids(build({ cartoes }).items.map((i) => i.cartao)).join()))
+    const cards = list(20)
+    const copy = [...cards]
+    const ordens = new Set(Array.from({ length: 20 }, () => ids(build({ cards }).items.map((i) => i.card)).join()))
     expect(ordens.size).toBeGreaterThan(1)
-    expect(cartoes).toEqual(copy)
+    expect(cards).toEqual(copy)
   })
 
   it.each([10, 11, 13, 20, 30])('verdadeiro ou falso com %i cartões tem de 40%% a 60%% de verdadeiras', (n) => {
     const partes = Array.from({ length: 200 }, () => {
-      const { items } = build({ cartoes: list(n), formato: 'verdadeiro-falso' })
-      return items.filter(({ cartao, shown }) => cartao.alternativas[shown].certa).length / n
+      const { items } = build({ cards: list(n), format: 'true-false' })
+      return items.filter(({ card, shown }) => card.options[shown].correct).length / n
     })
     expect(Math.min(...partes)).toBeGreaterThanOrEqual(0.4)
     expect(Math.max(...partes)).toBeLessThanOrEqual(0.6)
@@ -108,8 +108,8 @@ describe('buildSession', () => {
   it('com menos de 10 cartões, a parte de verdadeiras varia livremente', () => {
     const contagens = new Set(
       Array.from({ length: 300 }, () => {
-        const { items } = build({ cartoes: list(3), formato: 'verdadeiro-falso' })
-        return items.filter(({ cartao, shown }) => cartao.alternativas[shown].certa).length
+        const { items } = build({ cards: list(3), format: 'true-false' })
+        return items.filter(({ card, shown }) => card.options[shown].correct).length
       }),
     )
     expect([...contagens].sort()).toEqual([0, 1, 2, 3])
@@ -118,7 +118,7 @@ describe('buildSession', () => {
   it('verdadeiro ou falso só mostra as alternativas que têm uma afirmação escrita', () => {
     const seen = new Set(
       Array.from({ length: 200 }, () =>
-        build({ cartoes: list(10), formato: 'verdadeiro-falso' }).items.map((i) => i.shown),
+        build({ cards: list(10), format: 'true-false' }).items.map((i) => i.shown),
       ).flat(),
     )
     expect([...seen].sort()).toEqual([0, 1])
@@ -126,39 +126,36 @@ describe('buildSession', () => {
 
   it('em múltipla escolha, a certa aparece nas quatro posições', () => {
     const posicoes = new Set(
-      Array.from({ length: 200 }, () => build({ cartoes: list(1), formato: 'alternativas' }).items[0].order.indexOf(0)),
+      Array.from({ length: 200 }, () => build({ cards: list(1), format: 'multiple-choice' }).items[0].order.indexOf(0)),
     )
     expect([...posicoes].sort()).toEqual([0, 1, 2, 3])
   })
 
-  it.each(['alternativas', 'verdadeiro-falso'])(
-    'perguntas abertas ficam fora de %s, e a sessão diz quantas',
-    (formato) => {
-      const cartoes = [fechada('x'), aberta('y'), aberta('z')]
-      const { items, leftOut } = build({ cartoes, formato })
-      expect(items.map(({ cartao }) => cartao.id)).toEqual(['x'])
-      expect(leftOut).toBe(2)
-      expect(build({ cartoes }).leftOut).toBe(0)
-    },
-  )
+  it.each(['multiple-choice', 'true-false'])('perguntas abertas ficam fora de %s, e a sessão diz quantas', (format) => {
+    const cards = [fechada('x'), aberta('y'), aberta('z')]
+    const { items, leftOut } = build({ cards, format })
+    expect(items.map(({ card }) => card.id)).toEqual(['x'])
+    expect(leftOut).toBe(2)
+    expect(build({ cards }).leftOut).toBe(0)
+  })
 
   it('sem uma afirmação verdadeira e uma falsa, o cartão fica fora só de verdadeiro ou falso', () => {
     const soVerdadeira = fechada('z')
-    soVerdadeira.alternativas[1].afirmacao = ''
-    const cartoes = [fechada('x'), withoutStatements('y'), soVerdadeira]
-    const { items, leftOut } = build({ cartoes, formato: 'verdadeiro-falso' })
-    expect(items.map(({ cartao }) => cartao.id)).toEqual(['x'])
+    soVerdadeira.options[1].statement = ''
+    const cards = [fechada('x'), withoutStatements('y'), soVerdadeira]
+    const { items, leftOut } = build({ cards, format: 'true-false' })
+    expect(items.map(({ card }) => card.id)).toEqual(['x'])
     expect(leftOut).toBe(2)
-    expect(build({ cartoes, formato: 'alternativas' }).items).toHaveLength(3)
+    expect(build({ cards, format: 'multiple-choice' }).items).toHaveLength(3)
   })
 })
 
 describe('prioridade na sessão', () => {
   it('os vencidos vêm antes, e os novos e os de treino seguem a prioridade', () => {
-    const cartoes = list(6)
-    const revisoes = { c0: record('2027-02-01'), c1: record('2027-02-01'), c5: record(TODAY) }
+    const cards = list(6)
+    const cardReviews = { c0: record('2027-02-01'), c1: record('2027-02-01'), c5: record(TODAY) }
     const priority = ({ id }) => ({ c0: 2, c1: 0, c2: 1, c3: 0, c4: 2, c5: 3 })[id]
-    const { items } = build({ cartoes, revisoes, priority })
-    expect(items.map(({ cartao }) => cartao.id)).toEqual(['c5', 'c3', 'c2', 'c4', 'c1', 'c0'])
+    const { items } = build({ cards, cardReviews, priority })
+    expect(items.map(({ card }) => card.id)).toEqual(['c5', 'c3', 'c2', 'c4', 'c1', 'c0'])
   })
 })

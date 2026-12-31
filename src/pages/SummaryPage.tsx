@@ -16,10 +16,10 @@ const arrow = `${ICON_BUTTON} disabled:opacity-30 disabled:hover:bg-transparent`
 
 const passed = ({ deleted, review, estimated, doneCount }: WeekRow) => !deleted && !review && doneCount > estimated
 
-function status({ deleted, vezes }: WeekRow) {
+function status({ deleted, times }: WeekRow) {
   if (deleted) return 'Deleted'
-  if (vezes === 0) return 'Not completed'
-  return vezes === 1 ? 'Completed' : `${vezes} times`
+  if (times === 0) return 'Not completed'
+  return times === 1 ? 'Completed' : `${times} times`
 }
 
 export default function SummaryPage({ storage = window.localStorage }: { storage?: Storage }) {
@@ -27,13 +27,13 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
   const today = localDay(useNow())
   const [offset, setOffset] = useState(0)
 
-  const dias = weekDays(today, offset)
-  const focos = loadFocuses(storage)
-  const minutos = minutesPerDay(focos, dias)
-  const total = minutos.reduce((sum, n) => sum + n, 0)
-  const largest = Math.max(...minutos, 1)
-  const rows = weekRows(tasks, focos, dias)
-  const completedItems = rows.reduce((sum, { vezes }) => sum + vezes, 0)
+  const days = weekDays(today, offset)
+  const focusSessions = loadFocuses(storage)
+  const minutes = minutesPerDay(focusSessions, days)
+  const total = minutes.reduce((sum, n) => sum + n, 0)
+  const largest = Math.max(...minutes, 1)
+  const rows = weekRows(tasks, focusSessions, days)
+  const completedItems = rows.reduce((sum, { times }) => sum + times, 0)
 
   return (
     <div className="min-h-screen px-4 py-5 sm:px-6">
@@ -47,7 +47,7 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
               <ChevronLeftIcon aria-hidden="true" />
             </button>
             <h2 aria-live="polite" className="font-semibold">
-              {monthAndDay(dias[0] ?? today)} to {monthAndDay(dias[6] ?? today)}
+              {monthAndDay(days[0] ?? today)} to {monthAndDay(days[6] ?? today)}
             </h2>
             <button
               type="button"
@@ -77,21 +77,21 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
                 </div>
               </dl>
               <ul aria-label="Focus time per day" className="space-y-2">
-                {dias
-                  .map((day, index) => ({ day, nome: NAMES[index], minutos: minutos[index] ?? 0 }))
-                  .map(({ day, nome, minutos }) => (
+                {days
+                  .map((day, index) => ({ day, name: NAMES[index], minutes: minutes[index] ?? 0 }))
+                  .map(({ day, name, minutes }) => (
                     <li
                       key={day}
                       className={`flex items-center gap-3 text-sm ${day === today ? 'font-semibold' : 'text-tinta-fraca'}`}
                     >
-                      <span className="w-8">{nome}</span>
+                      <span className="w-8">{name}</span>
                       <span aria-hidden="true" className="h-3 flex-1">
                         <span
                           className="block h-3 rounded-r bg-tomate"
-                          style={{ width: `${(minutos / largest) * 100}%` }}
+                          style={{ width: `${(minutes / largest) * 100}%` }}
                         />
                       </span>
-                      <span className="w-20 text-right tabular-nums">{formatMinutes(minutos)}</span>
+                      <span className="w-20 text-right tabular-nums">{formatMinutes(minutes)}</span>
                     </li>
                   ))}
               </ul>
@@ -115,8 +115,8 @@ export default function SummaryPage({ storage = window.localStorage }: { storage
                       </span>
                     </p>
                   </div>
-                  {row.minutos > 0 && (
-                    <span className="shrink-0 font-medium tabular-nums">{formatMinutes(row.minutos)}</span>
+                  {row.minutes > 0 && (
+                    <span className="shrink-0 font-medium tabular-nums">{formatMinutes(row.minutes)}</span>
                   )}
                 </li>
               ))}

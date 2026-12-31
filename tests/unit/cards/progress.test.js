@@ -2,54 +2,56 @@ import { describe, expect, it } from 'vitest'
 import { progressBy } from '@/cards/progress'
 
 const TODAY = '2026-12-29'
-const cartao = (id, tema, assunto = 'redes') => ({ id, tema, assunto })
-const record = (passo, proxima, extra) => ({ passo, proxima, ultima: '2026-12-20', vezes: 1, erros: 0, ...extra })
-const temas = (items) => items.map(({ nome }) => nome)
+const card = (id, theme, topic = 'redes') => ({ id, theme, topic })
+const record = (stage, dueDate, extra) => ({ stage, dueDate, lastDate: '2026-12-20', reviews: 1, misses: 0, ...extra })
+const themes = (items) => items.map(({ name }) => name)
 
 describe('progressBy', () => {
   it('traz os cartões para hoje, a próxima data e a taxa de acerto', () => {
-    const cartoes = ['a', 'b', 'c', 'd'].map((id) => cartao(id, 'DNS'))
-    const revisoes = {
-      a: record(1, TODAY, { vezes: 3, erros: 1 }),
+    const cards = ['a', 'b', 'c', 'd'].map((id) => card(id, 'DNS'))
+    const cardReviews = {
+      a: record(1, TODAY, { reviews: 3, misses: 1 }),
       b: record(2, '2027-01-08'),
-      c: record(2, '2027-01-04', { vezes: 4, erros: 1 }),
+      c: record(2, '2027-01-04', { reviews: 4, misses: 1 }),
     }
-    expect(progressBy('tema', cartoes, revisoes, TODAY)).toMatchObject([
-      { nome: 'DNS', forToday: 1, proxima: '2027-01-04', accuracy: 0.75 },
+    expect(progressBy('theme', cards, cardReviews, TODAY)).toMatchObject([
+      { name: 'DNS', forToday: 1, dueDate: '2027-01-04', accuracy: 0.75 },
     ])
   })
 
   it('sem nenhuma resposta não há data nem taxa', () => {
-    expect(progressBy('tema', [cartao('a', 'DNS')], {}, TODAY)).toEqual([
-      { nome: 'DNS', forToday: 0, proxima: null, accuracy: null, newItems: 1, learning: 0, settling: 0, mastered: 0 },
+    expect(progressBy('theme', [card('a', 'DNS')], {}, TODAY)).toEqual([
+      { name: 'DNS', forToday: 0, dueDate: null, accuracy: null, newItems: 1, learning: 0, settling: 0, mastered: 0 },
     ])
   })
 
   it('separa em novos, aprendendo até 3 dias, firmando de 7 a 15 e dominados a partir de 30', () => {
-    const cartoes = Array.from({ length: 7 }, (_, i) => cartao(`c${i}`, 'DNS'))
-    const revisoes = Object.fromEntries([0, 1, 2, 3, 4, 5].map((passo) => [`c${passo}`, record(passo, '2027-02-01')]))
-    expect(progressBy('tema', cartoes, revisoes, TODAY)).toMatchObject([
+    const cards = Array.from({ length: 7 }, (_, i) => card(`c${i}`, 'DNS'))
+    const cardReviews = Object.fromEntries(
+      [0, 1, 2, 3, 4, 5].map((stage) => [`c${stage}`, record(stage, '2027-02-01')]),
+    )
+    expect(progressBy('theme', cards, cardReviews, TODAY)).toMatchObject([
       { newItems: 1, learning: 2, settling: 2, mastered: 2 },
     ])
   })
 
   it('sugere primeiro o tema com mais vencidos e, no empate, o de menor acerto', () => {
-    const cartoes = [cartao('a', 'IP'), cartao('b', 'DNS'), cartao('c', 'TCP'), cartao('d', 'TCP'), cartao('e', 'HTTP')]
-    const revisoes = {
-      a: record(1, TODAY, { vezes: 4, erros: 1 }),
-      b: record(1, TODAY, { vezes: 4, erros: 2 }),
+    const cards = [card('a', 'IP'), card('b', 'DNS'), card('c', 'TCP'), card('d', 'TCP'), card('e', 'HTTP')]
+    const cardReviews = {
+      a: record(1, TODAY, { reviews: 4, misses: 1 }),
+      b: record(1, TODAY, { reviews: 4, misses: 2 }),
       c: record(1, TODAY),
       d: record(1, TODAY),
-      e: record(0, '2026-12-30', { erros: 1 }),
+      e: record(0, '2026-12-30', { misses: 1 }),
     }
-    expect(temas(progressBy('tema', cartoes, revisoes, TODAY))).toEqual(['TCP', 'DNS', 'IP', 'HTTP'])
+    expect(themes(progressBy('theme', cards, cardReviews, TODAY))).toEqual(['TCP', 'DNS', 'IP', 'HTTP'])
   })
 
   it('também agrupa por assunto', () => {
-    const cartoes = [cartao('a', 'IP'), cartao('b', 'Merge', 'git'), cartao('c', 'Rebase', 'git')]
-    expect(progressBy('assunto', cartoes, { b: record(1, TODAY) }, TODAY)).toMatchObject([
-      { nome: 'git', forToday: 1, newItems: 1 },
-      { nome: 'redes', forToday: 0, newItems: 1 },
+    const cards = [card('a', 'IP'), card('b', 'Merge', 'git'), card('c', 'Rebase', 'git')]
+    expect(progressBy('topic', cards, { b: record(1, TODAY) }, TODAY)).toMatchObject([
+      { name: 'git', forToday: 1, newItems: 1 },
+      { name: 'redes', forToday: 0, newItems: 1 },
     ])
   })
 })

@@ -75,6 +75,6 @@ test.describe('reordenar a lista', () => {
     await comTarefas(page, tres)
     await page.getByRole('button', { name: /^Done: Segunda/ }).click()
     expect(await ordemSalva(page)).toEqual(['Primeira', 'Segunda', 'Terceira'])
-    expect((await tarefasSalvas(page))[1].iscompleted).toBe(true)
+    expect((await tarefasSalvas(page))[1].completed).toBe(true)
   })
 })

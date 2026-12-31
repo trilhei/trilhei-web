@@ -5,13 +5,13 @@ import { alertasFalsos } from '../../helpers/alertas'
 import { renderApp } from '../../helpers/renderApp'
 
 const TODAY = '2026-12-29'
-const record = (proxima = TODAY) => ({ passo: 1, proxima, ultima: '2026-12-26', vezes: 1, erros: 0 })
+const record = (dueDate = TODAY) => ({ stage: 1, dueDate, lastDate: '2026-12-26', reviews: 1, misses: 0 })
 const pessoal = (id, extra) => ({
   id,
-  assunto: 'Culinaria',
-  tema: 'Massas',
-  pergunta: `Pergunta ${id}`,
-  resposta: `Resposta ${id}`,
+  topic: 'Culinaria',
+  theme: 'Massas',
+  question: `Pergunta ${id}`,
+  answer: `Resposta ${id}`,
   ...extra,
 })
 const save = (data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
@@ -22,15 +22,15 @@ const esperar = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 const abrir = (path = '/') => renderApp(path, { alerts: alertasFalsos() })
 
 async function importBackup(data) {
-  const copy = createBackup({ tasks: [], focos: [], ...data, nowIso: new Date().toISOString() })
+  const copy = createBackup({ tasks: [], focusSessions: [], ...data, nowIso: new Date().toISOString() })
   fireEvent.click(botao('Settings'))
   fireEvent.change(screen.getByLabelText('Import'), { target: { files: [new File([copy], 'copia.json')] } })
   fireEvent.click(await screen.findByRole('button', { name: 'Merge' }))
   expect(await screen.findByText('Backup imported.')).toBeInTheDocument()
 }
 
-async function lembrar(vezes) {
-  for (let i = 0; i < vezes; i += 1) {
+async function lembrar(reviews) {
+  for (let i = 0; i < reviews; i += 1) {
     fireEvent.click(await screen.findByRole('button', { name: 'Show answer' }))
     fireEvent.click(botao('I knew it'))
   }
@@ -47,8 +47,8 @@ describe('linha da revisão em Today', () => {
   it('com 3 vencidos mostra "Review 3 cards", abre a sessão com eles e some ao terminar', async () => {
     save({
       tasks: [{ id: 'a', title: 'Ler', todaySince: TODAY }],
-      cartoes: ['a', 'b', 'c', 'd'].map((id) => pessoal(id)),
-      revisoes: { a: record(), b: record(), c: record('2026-12-01'), d: record('2026-12-30') },
+      cards: ['a', 'b', 'c', 'd'].map((id) => pessoal(id)),
+      cardReviews: { a: record(), b: record(), c: record('2026-12-01'), d: record('2026-12-30') },
     })
     const { router } = abrir()
     const today = screen.getByRole('region', { name: 'Today' })
@@ -65,8 +65,8 @@ describe('linha da revisão em Today', () => {
   it('fica fora da contagem de tarefas, e um cartão só vem no singular', async () => {
     save({
       tasks: [{ id: 'a', title: 'Ler', todaySince: TODAY }],
-      cartoes: [pessoal('a')],
-      revisoes: { a: record() },
+      cards: [pessoal('a')],
+      cardReviews: { a: record() },
     })
     abrir()
     expect(await row('Review 1 card')).toBeInTheDocument()
@@ -77,10 +77,10 @@ describe('linha da revisão em Today', () => {
     ['sem nenhuma tarefa', []],
     [
       'só com tarefas de outros dias concluídas',
-      [{ id: 'a', title: 'Ler', iscompleted: true, completedAt: '2026-12-20T12:00:00.000Z' }],
+      [{ id: 'a', title: 'Ler', completed: true, completedAt: '2026-12-20T12:00:00.000Z' }],
     ],
   ])('aparece em Today %s', async (_caso, tasks) => {
-    save({ tasks, cartoes: [pessoal('a')], revisoes: { a: record() } })
+    save({ tasks, cards: [pessoal('a')], cardReviews: { a: record() } })
     abrir()
     await row('Review 1 card')
     expect(
@@ -91,39 +91,39 @@ describe('linha da revisão em Today', () => {
 
   it('não conta assunto escondido nem cartão que não existe mais', async () => {
     save({
-      cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })],
-      revisoes: { a: record(), b: record(), sumiu: record() },
-      revisao_preferencias: { escondidos: ['Outro'] },
+      cards: [pessoal('a'), pessoal('b', { topic: 'Outro' })],
+      cardReviews: { a: record(), b: record(), sumiu: record() },
+      reviewPreferences: { hidden: ['Outro'] },
     })
     abrir()
     expect(await row('Review 1 card')).toBeInTheDocument()
   })
 
   it('uma revisão feita em outra aba atualiza a linha', async () => {
-    save({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
+    save({ cards: [pessoal('a'), pessoal('b')], cardReviews: { a: record(), b: record() } })
     abrir()
     await row('Review 2 cards')
     const newValue = JSON.stringify({ a: record(), b: record('2027-01-05') })
     act(() =>
-      window.dispatchEvent(new StorageEvent('storage', { key: 'revisoes', newValue, storageArea: localStorage })),
+      window.dispatchEvent(new StorageEvent('storage', { key: 'cardReviews', newValue, storageArea: localStorage })),
     )
     expect(await row('Review 1 card')).toBeInTheDocument()
   })
 
   it('aparece logo depois de importar uma cópia, mesmo sem nenhuma tarefa nova', async () => {
     abrir()
-    await importBackup({ cartoes: [pessoal('a'), pessoal('b')], revisoes: { a: record(), b: record() } })
+    await importBackup({ cards: [pessoal('a'), pessoal('b')], cardReviews: { a: record(), b: record() } })
     expect(await row('Review 2 cards')).toBeInTheDocument()
   })
 
   it('ao importar, soma os cartões novos da cópia e tira os do assunto que ela esconde', async () => {
-    save({ cartoes: [pessoal('a'), pessoal('b', { assunto: 'Outro' })], revisoes: { a: record(), b: record() } })
+    save({ cards: [pessoal('a'), pessoal('b', { topic: 'Outro' })], cardReviews: { a: record(), b: record() } })
     abrir()
     await row('Review 2 cards')
     await importBackup({
-      cartoes: [pessoal('c'), pessoal('d')],
-      revisoes: { c: record(), d: record() },
-      preferencias: { escondidos: ['Outro'], niveis: {} },
+      cards: [pessoal('c'), pessoal('d')],
+      cardReviews: { c: record(), d: record() },
+      reviewPreferences: { hidden: ['Outro'], levels: {} },
     })
     expect(await row('Review 3 cards')).toBeInTheDocument()
   })
@@ -132,7 +132,7 @@ describe('linha da revisão em Today', () => {
 describe('sessão do dia', () => {
   it('respeita a quantidade escolhida, e "New session" segue com os que faltam', async () => {
     const ids = Array.from({ length: 12 }, (_, i) => `c${i}`)
-    save({ cartoes: ids.map((id) => pessoal(id)), revisoes: Object.fromEntries(ids.map((id) => [id, record()])) })
+    save({ cards: ids.map((id) => pessoal(id)), cardReviews: Object.fromEntries(ids.map((id) => [id, record()])) })
     const { router } = abrir('/review/today')
     expect(await screen.findByText('0 of 10 done')).toBeInTheDocument()
     await lembrar(10)
@@ -145,36 +145,36 @@ describe('sessão do dia', () => {
 
   it('com só perguntas abertas, usa Flashcards mesmo com outro formato escolhido', async () => {
     save({
-      cartoes: [pessoal('a')],
-      revisoes: { a: record() },
-      revisao_preferencias: { formato: 'alternativas', nivel: 'avancado' },
+      cards: [pessoal('a')],
+      cardReviews: { a: record() },
+      reviewPreferences: { format: 'multiple-choice', level: 'advanced' },
     })
     abrir('/review/today')
     await lembrar(1)
-    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: TODAY })
+    expect(read('cardReviews').a).toMatchObject({ stage: 2, lastDate: TODAY })
   })
 
   it('um cartão importado sem frases de True or false é revisado como flashcard', async () => {
-    const alternativas = [
-      { texto: 'Sim', certa: true },
-      { texto: 'Não', certa: false },
+    const options = [
+      { text: 'Sim', correct: true },
+      { text: 'Não', correct: false },
     ]
     save({
-      cartoes: [{ ...pessoal('a'), alternativas }],
-      revisoes: { a: record() },
-      revisao_preferencias: { formato: 'verdadeiro-falso' },
+      cards: [{ ...pessoal('a'), options }],
+      cardReviews: { a: record() },
+      reviewPreferences: { format: 'true-false' },
     })
     abrir('/review/today')
     await lembrar(1)
-    expect(read('revisoes').a).toMatchObject({ passo: 2, ultima: TODAY })
+    expect(read('cardReviews').a).toMatchObject({ stage: 2, lastDate: TODAY })
   })
 
   it('sem vencidos, vai para o catálogo, e "End session" volta para as tarefas', async () => {
-    save({ cartoes: [pessoal('a')], revisoes: { a: record('2027-01-05') } })
+    save({ cards: [pessoal('a')], cardReviews: { a: record('2027-01-05') } })
     const empty = abrir('/review/today')
     await waitFor(() => expect(empty.router.state.location.pathname).toBe('/review'))
     empty.unmount()
-    save({ revisoes: { a: record() } })
+    save({ cardReviews: { a: record() } })
     const { router } = abrir('/review/today')
     fireEvent.click(await screen.findByRole('button', { name: 'End session' }))
     expect(router.state.location.pathname).toBe('/')
@@ -182,17 +182,17 @@ describe('sessão do dia', () => {
 })
 
 describe('foco na revisão', () => {
-  const foco = () => within(screen.getByRole('region', { name: 'Focus timer' }))
+  const focus = () => within(screen.getByRole('region', { name: 'Focus timer' }))
 
   it('soma os minutos no resumo da semana como "Review"', async () => {
     const { router } = abrir('/review/redes')
     await screen.findByRole('button', { name: 'Start' })
-    fireEvent.click(foco().getByRole('button', { name: 'Focus for 25 min' }))
+    fireEvent.click(focus().getByRole('button', { name: 'Focus for 25 min' }))
     await esperar(60_000)
-    expect(foco().getByRole('timer')).toHaveTextContent('24:00')
+    expect(focus().getByRole('timer')).toHaveTextContent('24:00')
     await esperar(24 * 60_000 + 500)
-    expect(foco().getByText('Ready for a short break')).toBeInTheDocument()
-    expect(read('focos')).toMatchObject([{ taskId: 'review', title: 'Review', minutos: 25 }])
+    expect(focus().getByText('Ready for a short break')).toBeInTheDocument()
+    expect(read('focusSessions')).toMatchObject([{ taskId: 'review', title: 'Review', minutes: 25 }])
     await act(() => router.navigate('/summary'))
     expect(screen.getByRole('list', { name: 'What you did' })).toHaveTextContent('ReviewDid 125 min')
   })
@@ -200,7 +200,7 @@ describe('foco na revisão', () => {
   it('continua no painel da tela de tarefas, sem tarefa para concluir, e "End focus" encerra', async () => {
     const { router } = abrir('/review/redes')
     await screen.findByRole('button', { name: 'Start' })
-    fireEvent.click(foco().getByRole('button', { name: 'Focus for 25 min' }))
+    fireEvent.click(focus().getByRole('button', { name: 'Focus for 25 min' }))
     await act(() => router.navigate('/'))
     const painel = within(screen.getByRole('complementary', { name: 'In progress' }))
     expect(painel.getByRole('link', { name: 'Review' })).toHaveAttribute('href', '/review')
@@ -208,6 +208,6 @@ describe('foco na revisão', () => {
     fireEvent.click(painel.getByRole('button', { name: 'Pause' }))
     fireEvent.click(painel.getByRole('button', { name: 'End focus' }))
     expect(screen.queryByRole('complementary', { name: 'In progress' })).toBeNull()
-    expect(read('focos')).toBeNull()
+    expect(read('focusSessions')).toBeNull()
   })
 })

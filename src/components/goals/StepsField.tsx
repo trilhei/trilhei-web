@@ -4,12 +4,12 @@ import type { readList } from '../../goals/stepList'
 
 const VISIBLE_ERRORS = 3
 
-type Props = { label: string; value: string; list: ReturnType<typeof readList>; onChange: (texto: string) => void }
+type Props = { label: string; value: string; list: ReturnType<typeof readList>; onChange: (text: string) => void }
 
 export default function StepsField({ label, value, list, onChange }: Props) {
   const id = useId()
-  const modulos = list.modulos.filter(({ nome }) => nome !== '').length
-  const preview = [modulos > 0 && count(modulos, 'module'), count(list.etapas, 'step')].filter(Boolean).join(', ')
+  const modules = list.modules.filter(({ name }) => name !== '').length
+  const preview = [modules > 0 && count(modules, 'module'), count(list.steps, 'step')].filter(Boolean).join(', ')
 
   return (
     <div>
@@ -26,8 +26,8 @@ export default function StepsField({ label, value, list, onChange }: Props) {
       />
       <p className="mt-1 text-sm text-tinta-fraca">One step per line. Start a line with # to name a module.</p>
       <div aria-live="polite" className="text-sm">
-        {list.etapas + modulos > 0 && <p className="mt-1 font-medium">{preview}</p>}
-        {list.erros.slice(0, VISIBLE_ERRORS).map((error) => (
+        {list.steps + modules > 0 && <p className="mt-1 font-medium">{preview}</p>}
+        {list.errors.slice(0, VISIBLE_ERRORS).map((error) => (
           <p key={error} className="mt-1 text-tomate-escuro">
             {error}
           </p>

@@ -15,39 +15,38 @@ const TIPOS = {
 
 async function servirBuild() {
   let sufixo = ''
-  const servidor = createServer(async (request, resposta) => {
+  const servidor = createServer(async (request, answer) => {
     const path = new URL(request.url, 'http://x').pathname
     const file = extname(path) ? path : '/index.html'
     const content = await readFile(join('dist', file)).catch(() => null)
-    resposta.writeHead(content ? 200 : 404, {
+    answer.writeHead(content ? 200 : 404, {
       'Content-Type': TIPOS[extname(file)] ?? 'text/plain',
       'Cache-Control': 'no-cache',
     })
-    if (file === '/sw.js')
-      resposta.end(content.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
-    else if (file === '/index.html') resposta.end(content.toString().replace('</title>', `${sufixo}</title>`))
-    else resposta.end(content ?? '')
+    if (file === '/sw.js') answer.end(content.toString().replace(/`\$\{PREFIXO\}(\w+)`/, `\`\${PREFIXO}$1${sufixo}\``))
+    else if (file === '/index.html') answer.end(content.toString().replace('</title>', `${sufixo}</title>`))
+    else answer.end(content ?? '')
   })
-  await new Promise((pronto) => servidor.listen(0, 'localhost', pronto))
+  await new Promise((ready) => servidor.listen(0, 'localhost', ready))
   return {
     url: `http://localhost:${servidor.address().port}`,
     publicar: (newItem) => (sufixo = newItem),
     fechar: () =>
-      new Promise((pronto) => {
-        servidor.close(pronto)
+      new Promise((ready) => {
+        servidor.close(ready)
         servidor.closeAllConnections()
       }),
   }
 }
 
-const pronto = (page) => page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+const ready = (page) => page.waitForFunction(() => navigator.serviceWorker.controller !== null)
 
 test('depois da primeira visita, abre sem internet com as tarefas salvas, até direto nos detalhes', async ({
   page,
   context,
 }) => {
   await page.goto('/')
-  await pronto(page)
+  await ready(page)
   await page.getByLabel('Task title').fill('Sem sinal')
   await page.getByRole('button', { name: 'Add' }).click()
   await context.setOffline(true)
@@ -72,7 +71,7 @@ test('versão nova: avisa, espera a pessoa e só então troca, sem perder tarefa
   const site = await servirBuild()
   try {
     await page.goto(site.url)
-    await pronto(page)
+    await ready(page)
     await expect(page.getByText('A new version of the app is available.')).toHaveCount(0)
     await page.getByLabel('Task title').fill('Fica aqui')
     await page.getByRole('button', { name: 'Add' }).click()

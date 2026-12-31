@@ -9,8 +9,8 @@ const TODAY = '2026-12-30'
 const INVITATION = 'What do you remember? Name three things without looking'
 const SUGESTAO = 'Stretch or walk a little. Leave the feeds for later.'
 const botao = (name) => screen.getByRole('button', { name })
-const pergunta = () => screen.queryByRole('group', { name: 'Review it again?' })
-const choose = (name) => fireEvent.click(within(pergunta()).getByRole('button', { name }))
+const question = () => screen.queryByRole('group', { name: 'Review it again?' })
+const choose = (name) => fireEvent.click(within(question()).getByRole('button', { name }))
 const lerTasks = () => JSON.parse(localStorage.getItem('tasks'))
 const passar = (ms) => act(() => vi.advanceTimersByTime(ms))
 
@@ -62,12 +62,12 @@ describe('Review it again?', () => {
     abrir('/', [redes()])
     fireEvent.click(botao('Done: Redes'))
     expect(
-      within(pergunta())
+      within(question())
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['Tomorrow', 'In 3 days', 'No review'])
     choose('Tomorrow')
-    expect(pergunta()).toBeNull()
+    expect(question()).toBeNull()
     expect(screen.getByText('Review set for tomorrow')).toBeInTheDocument()
     expect(lerTasks()[1]).toMatchObject({
       title: 'Review: Redes',
@@ -85,9 +85,9 @@ describe('Review it again?', () => {
   it('em sequência, cria revisões para 1, 3, 7, 15, 30 e 60 dias e então para', () => {
     abrir('/', [redes()])
     fireEvent.click(botao('Done: Redes'))
-    for (const nome of ['Tomorrow', 'In 3 days', 'In 7 days', 'In 15 days', 'In 30 days', 'In 60 days']) {
-      expect(within(pergunta()).getAllByRole('button')[0]).toHaveTextContent(nome)
-      choose(nome)
+    for (const name of ['Tomorrow', 'In 3 days', 'In 7 days', 'In 15 days', 'In 30 days', 'In 60 days']) {
+      expect(within(question()).getAllByRole('button')[0]).toHaveTextContent(name)
+      choose(name)
       const { id, dueDate } = lerTasks().at(-1)
       vi.setSystemTime(new Date(`${dueDate}T09:00:00`))
       passar(60_000)
@@ -95,7 +95,7 @@ describe('Review it again?', () => {
         within(document.querySelector(`[href="/task/${id}"]`).closest('li')).getByRole('button', { name: /^Done:/ }),
       )
     }
-    expect(pergunta()).toBeNull()
+    expect(question()).toBeNull()
     expect(lerTasks().map(({ reviewDays }) => reviewDays)).toEqual([null, 1, 3, 7, 15, 30, 60])
     expect(
       new Set(
@@ -110,7 +110,7 @@ describe('Review it again?', () => {
     abrir('/', [redes({ title: 'Review: Redes', reviewDays: 7 })])
     fireEvent.click(botao('Done: Review: Redes'))
     expect(
-      within(pergunta())
+      within(question())
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['In 15 days', 'Tomorrow', 'In 30 days', 'No review'])
@@ -126,7 +126,7 @@ describe('Review it again?', () => {
     passar(7_900)
     fireEvent.click(botao('Undo'))
     expect(lerTasks()).toHaveLength(1)
-    expect(lerTasks()[0].iscompleted).toBe(true)
+    expect(lerTasks()[0].completed).toBe(true)
     fireEvent.click(botao('Done: Redes'))
     fireEvent.click(botao('Done: Redes'))
     choose('Tomorrow')
@@ -139,12 +139,12 @@ describe('Review it again?', () => {
     abrir('/', [redes(), redes({ id: 'b', title: 'Banco' })])
     fireEvent.click(botao('Done: Redes'))
     passar(60_000)
-    expect(pergunta()).not.toBeNull()
+    expect(question()).not.toBeNull()
     fireEvent.click(screen.getByRole('heading', { level: 1 }))
-    expect(pergunta()).toBeNull()
+    expect(question()).toBeNull()
     fireEvent.click(botao('Done: Banco'))
     choose('No review')
-    expect(pergunta()).toBeNull()
+    expect(question()).toBeNull()
     expect(lerTasks()).toHaveLength(2)
   })
 
@@ -155,7 +155,7 @@ describe('Review it again?', () => {
     choose('Tomorrow')
     expect(lerTasks().at(-1).title).toBe('Review: Banco')
     fireEvent.click(botao('Done: Louça'))
-    expect(pergunta()).toBeNull()
+    expect(question()).toBeNull()
   })
 
   it('reabrir a tarefa mantém a revisão criada', () => {
@@ -163,8 +163,8 @@ describe('Review it again?', () => {
     fireEvent.click(botao('Done: Redes'))
     choose('Tomorrow')
     fireEvent.click(botao('Done: Redes'))
-    expect(pergunta()).toBeNull()
-    expect(lerTasks().map(({ title, iscompleted }) => [title, iscompleted])).toEqual([
+    expect(question()).toBeNull()
+    expect(lerTasks().map(({ title, completed }) => [title, completed])).toEqual([
       ['Redes', false],
       ['Review: Redes', false],
     ])
@@ -173,24 +173,24 @@ describe('Review it again?', () => {
   it('também pergunta quando a conclusão vem do painel do foco', () => {
     abrir('/', [redes()], {
       pomodoro: {
-        ativa: 'a',
-        porTarefa: {
-          a: { periodo: 'foco', rodando: false, fimEm: null, restanteMs: 60_000, focosConcluidos: 0, minutos: 25 },
+        active: 'a',
+        byTask: {
+          a: { period: 'focus', running: false, endsAt: null, remainingMs: 60_000, completedFocuses: 0, minutes: 25 },
         },
       },
     })
     fireEvent.click(botao('Complete task'))
-    expect(pergunta()).not.toBeNull()
+    expect(question()).not.toBeNull()
   })
 
   it('também pergunta quando a etapa é marcada na tela da meta', () => {
     const goal = metaDeTeste()
-    const step = goal.modulos[0].etapas[0]
-    const task = redes({ id: stepTaskId(step.id), title: step.titulo, stepId: step.id })
-    abrir(`/goals/${goal.id}`, [task], { metas: [goal] })
-    fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${step.titulo}` }))
+    const step = goal.modules[0].steps[0]
+    const task = redes({ id: stepTaskId(step.id), title: step.title, stepId: step.id })
+    abrir(`/goals/${goal.id}`, [task], { goals: [goal] })
+    fireEvent.click(screen.getByRole('checkbox', { name: `Step done: ${step.title}` }))
     choose('Tomorrow')
-    expect(lerTasks().find(({ title }) => title === `Review: ${step.titulo}`)).toMatchObject({
+    expect(lerTasks().find(({ title }) => title === `Review: ${step.title}`)).toMatchObject({
       stepId: null,
       reviewDays: 1,
     })

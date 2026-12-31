@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { cartao, comTarefas, tarefasSalvas } from './helpers'
+import { card, comTarefas, tarefasSalvas } from './helpers'
 
 const section = (page, name) => page.getByRole('region', { name, exact: true })
-const complete = (dentro, titulo) => dentro.getByRole('button', { name: `Done: ${titulo}` }).click()
+const complete = (dentro, title) => dentro.getByRole('button', { name: `Done: ${title}` }).click()
 
 async function abrirNoDia(page, ...data) {
   await page.clock.setFixedTime(new Date(...data))
@@ -34,8 +34,8 @@ test('UC-08: na manhã seguinte, o que ficou aberto está em Today, e o que foi 
 }) => {
   await page.clock.install({ time: new Date(2026, 11, 22, 9, 0) })
   await page.goto('/')
-  for (const titulo of ['Read', 'Duolingo', 'Walk']) {
-    await page.getByLabel('Task title').fill(titulo)
+  for (const title of ['Read', 'Duolingo', 'Walk']) {
+    await page.getByLabel('Task title').fill(title)
     await page.keyboard.press('Enter')
   }
   await complete(page, 'Read')
@@ -84,13 +84,13 @@ test('tocar no prazo do formulário abre o calendário, e limpar a data tira a r
 test('excluir a tarefa aberta encerra a rotina, e as tarefas antigas mantêm o que tinham', async ({ page }) => {
   await comTarefas(page, [
     { id: 'v', title: 'Old one' },
-    { id: 'd', title: 'Daily', dueDate: '2026-12-01', repeat: 'diaria' },
+    { id: 'd', title: 'Daily', dueDate: '2026-12-01', repeat: 'daily' },
   ])
   expect(await tarefasSalvas(page)).toMatchObject([
     { dueDate: null, repeat: null },
-    { dueDate: '2026-12-01', repeat: 'diaria' },
+    { dueDate: '2026-12-01', repeat: 'daily' },
   ])
-  await cartao(page, 'Daily').getByRole('link').click()
+  await card(page, 'Daily').getByRole('link').click()
   await page.getByRole('button', { name: 'Delete task' }).click()
   await page.reload()
   expect((await tarefasSalvas(page)).map(({ title }) => title)).toEqual(['Old one'])

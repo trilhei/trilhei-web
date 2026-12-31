@@ -15,15 +15,15 @@ describe('AppBar', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(['Tasks', 'Goals', 'Review', 'Summary'])
-    for (const [nome, path] of [
+    for (const [name, path] of [
       ['Goals', '/goals'],
       ['Review', '/review'],
       ['Summary', '/summary'],
       ['Tasks', '/'],
     ]) {
-      await userEvent.click(barra().getByRole('link', { name: nome }))
+      await userEvent.click(barra().getByRole('link', { name: name }))
       expect(router.state.location.pathname).toBe(path)
-      expect(barra().getByRole('link', { current: 'page' })).toHaveTextContent(nome)
+      expect(barra().getByRole('link', { current: 'page' })).toHaveTextContent(name)
     }
   })
 

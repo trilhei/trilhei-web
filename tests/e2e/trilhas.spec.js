@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
-import { cartao, exportarCopia, importarCopia, lerDoNavegador } from './helpers'
+import { card, exportarCopia, importarCopia, lerDoNavegador } from './helpers'
 
 const follow = async (page, ...desmarcados) => {
   await page.goto('/review/path/concorrencia')
   await page.getByRole('button', { name: 'Follow this path' }).click()
-  for (const nome of desmarcados) await page.getByRole('checkbox', { name: nome }).uncheck()
+  for (const name of desmarcados) await page.getByRole('checkbox', { name: name }).uncheck()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Concurrency in practice' })).toBeVisible()
 }
-const concept = (page, nome) => page.getByRole('listitem').filter({ hasText: nome })
+const concept = (page, name) => page.getByRole('listitem').filter({ hasText: name })
 
 test('TRILHA-01: estudar fora da ordem firma o conceito e mantém a sugestão no começo', async ({ page }) => {
   await page.goto('/review')
@@ -30,7 +30,7 @@ test('TRILHA-01: estudar fora da ordem firma o conceito e mantém a sugestão no
   await expect(page).toHaveURL(/\/review\/path\/concorrencia$/)
   await expect(concept(page, 'Falhas entre serviços')).toContainText('Solid')
   await expect(concept(page, 'Processos e threads')).toContainText('Suggested next')
-  expect(Object.keys(await lerDoNavegador(page, 'revisoes'))).toHaveLength(6)
+  expect(Object.keys(await lerDoNavegador(page, 'cardReviews'))).toHaveLength(6)
 })
 
 test('a trilha abre pelo teclado, e um endereço errado volta para Review', async ({ page }) => {
@@ -50,8 +50,8 @@ test('TRILHA-02: seguir a trilha leva a etapa para Today, dela ao estudo, e a su
 
   await page.goto('/')
   await expect(page.getByRole('region', { name: 'Today' }).getByRole('listitem')).toHaveCount(1)
-  await expect(cartao(page, 'Concorrência')).toContainText('Concurrency in practice')
-  await cartao(page, 'Concorrência').getByRole('link').click()
+  await expect(card(page, 'Concorrência')).toContainText('Concurrency in practice')
+  await card(page, 'Concorrência').getByRole('link').click()
   await page.getByRole('button', { name: 'Study this topic' }).click()
   await expect(page.getByRole('radio', { name: 'Concorrência' })).toBeChecked()
   await page.getByRole('button', { name: 'Back', exact: true }).click()
@@ -68,12 +68,12 @@ test('TRILHA-02: seguir a trilha leva a etapa para Today, dela ao estudo, e a su
 test('a cópia leva a trilha seguida para um navegador limpo', async ({ page, browser, baseURL }) => {
   await follow(page, 'Memória')
   const copy = await exportarCopia(page)
-  const metas = await lerDoNavegador(page, 'metas')
+  const goals = await lerDoNavegador(page, 'goals')
 
   const other = await browser.newContext({ baseURL })
   const clean = await other.newPage()
   await importarCopia(clean, copy)
-  expect(await lerDoNavegador(clean, 'metas')).toEqual(metas)
+  expect(await lerDoNavegador(clean, 'goals')).toEqual(goals)
   await clean.goto('/review/path/concorrencia')
   await expect(clean.getByRole('button', { name: 'Open goal' })).toBeVisible()
   await other.close()

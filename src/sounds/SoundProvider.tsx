@@ -19,10 +19,10 @@ type Props = ProviderProps & { player?: Player | undefined }
 export function SoundProvider({ storage = window.localStorage, player = defaultPlayer(), children }: Props) {
   const { timers, listenToNotices } = useTimers()
   const [sound, setSound] = useState(() => loadSound(storage))
-  const state = timers.ativa === null ? null : timerOf(timers, timers.ativa)
-  const focused = state !== null && state.rodando && state.periodo === 'foco'
-  const ruido = focused && hasSound(sound) ? sound.tipo : null
-  const playing = ruido !== null
+  const state = timers.active === null ? null : timerOf(timers, timers.active)
+  const focused = state !== null && state.running && state.period === 'focus'
+  const noise = focused && hasSound(sound) ? sound.type : null
+  const playing = noise !== null
 
   const changeSound = useCallback(
     (part: Partial<FocusSound>) => {
@@ -33,16 +33,16 @@ export function SoundProvider({ storage = window.localStorage, player = defaultP
     [sound, storage],
   )
 
-  useOtherTab(storage, 'som', (value) => setSound(normalizeSound(value)))
+  useOtherTab(storage, 'sound', (value) => setSound(normalizeSound(value)))
 
   useEffect(() => player.changeVolume(sound.volume), [player, sound.volume])
 
   useEffect(() => listenToNotices(() => player.lower()), [player, listenToNotices])
 
   useEffect(() => {
-    if (ruido === null) player.stop()
-    else player.play(ruido)
-  }, [player, ruido])
+    if (noise === null) player.stop()
+    else player.play(noise)
+  }, [player, noise])
 
   useEffect(() => () => player.stop(), [player])
 

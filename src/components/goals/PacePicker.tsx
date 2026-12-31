@@ -1,7 +1,7 @@
 import InlineOptions from '../InlineOptions'
 import type { Pace } from '../../goals/model'
 
-const DAYS: [day: number, nome: string][] = [
+const DAYS: [day: number, name: string][] = [
   [1, 'Mon'],
   [2, 'Tue'],
   [3, 'Wed'],
@@ -17,38 +17,38 @@ const COUNTS = [
   { value: 3, label: 3, description: '3 steps' },
 ]
 
-type Props = { porDia: number; dias: number[]; onChange: (ritmo: Pace) => void }
+type Props = { perDay: number; days: number[]; onChange: (pace: Pace) => void }
 
-export default function PacePicker({ porDia, dias, onChange }: Props) {
+export default function PacePicker({ perDay, days, onChange }: Props) {
   const changeDay = (day: number) =>
-    onChange({ porDia, dias: dias.includes(day) ? dias.filter((other) => other !== day) : [...dias, day] })
+    onChange({ perDay, days: days.includes(day) ? days.filter((other) => other !== day) : [...days, day] })
 
   return (
     <div className="space-y-3 text-sm">
       <fieldset className="min-w-0">
         <legend className="mb-1 font-medium text-tinta-fraca">Steps per day</legend>
         <InlineOptions
-          nome="porDia"
+          name="perDay"
           options={COUNTS}
-          value={porDia}
-          onChange={(newItem) => onChange({ porDia: newItem, dias })}
+          value={perDay}
+          onChange={(newItem) => onChange({ perDay: newItem, days })}
         />
       </fieldset>
-      {porDia > 0 && (
+      {perDay > 0 && (
         <fieldset className="min-w-0">
           <legend className="mb-1 font-medium text-tinta-fraca">Days</legend>
           <div className="grid grid-cols-7 gap-0.5 rounded-xl bg-fundo p-1">
-            {DAYS.map(([day, nome]) => (
+            {DAYS.map(([day, name]) => (
               <label key={day} className="relative cursor-pointer">
                 <input
                   type="checkbox"
-                  aria-label={nome}
-                  checked={dias.includes(day)}
+                  aria-label={name}
+                  checked={days.includes(day)}
                   onChange={() => changeDay(day)}
                   className="peer sr-only"
                 />
                 <span className="flex min-h-10 items-center justify-center rounded-lg font-medium transition-colors hover:bg-apagado peer-checked:bg-destaque peer-checked:text-sobre peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-tinta">
-                  {nome}
+                  {name}
                 </span>
               </label>
             ))}
@@ -56,7 +56,7 @@ export default function PacePicker({ porDia, dias, onChange }: Props) {
         </fieldset>
       )}
       <p aria-live="polite" className="text-tinta-fraca">
-        {porDia > 0 && dias.length > 0
+        {perDay > 0 && days.length > 0
           ? 'The next step goes to Today on these days.'
           : 'Steps will not go to Today by themselves.'}
       </p>

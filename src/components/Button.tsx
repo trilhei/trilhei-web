@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
 const VARIANTS = {
-  foco: 'bg-tomate text-sobre hover:bg-tomate-escuro',
+  focus: 'bg-tomate text-sobre hover:bg-tomate-escuro',
   primary: 'bg-destaque text-sobre hover:bg-destaque-forte',
   secondary: 'bg-fundo text-tinta hover:bg-apagado',
   subtle: 'text-tinta-fraca hover:bg-fundo hover:text-tinta',

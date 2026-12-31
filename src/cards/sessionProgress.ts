@@ -8,35 +8,35 @@ export type SessionProgress = {
   // The first answer of each card, by card id
   firstOnes: Record<string, boolean>
   missed: Card[]
-  resposta: boolean | null
+  answer: boolean | null
   turn: number
 }
 
 export function start(items: SessionItem[]): SessionProgress {
-  return { queue: items, total: items.length, doneCount: 0, firstOnes: {}, missed: [], resposta: null, turn: 0 }
+  return { queue: items, total: items.length, doneCount: 0, firstOnes: {}, missed: [], answer: null, turn: 0 }
 }
 
-export function answerItem(state: SessionProgress, certo: boolean): SessionProgress {
+export function answerItem(state: SessionProgress, correct: boolean): SessionProgress {
   const [first] = state.queue
-  if (state.resposta !== null || first === undefined) return state
-  const { cartao } = first
-  if (Object.hasOwn(state.firstOnes, cartao.id)) return { ...state, resposta: certo }
+  if (state.answer !== null || first === undefined) return state
+  const { card } = first
+  if (Object.hasOwn(state.firstOnes, card.id)) return { ...state, answer: correct }
   return {
     ...state,
-    resposta: certo,
-    firstOnes: { ...state.firstOnes, [cartao.id]: certo },
-    missed: certo ? state.missed : [...state.missed, cartao],
+    answer: correct,
+    firstOnes: { ...state.firstOnes, [card.id]: correct },
+    missed: correct ? state.missed : [...state.missed, card],
   }
 }
 
 export function advance(state: SessionProgress): SessionProgress {
   const [current, ...rest] = state.queue
-  if (state.resposta === null || current === undefined) return state
+  if (state.answer === null || current === undefined) return state
   return {
     ...state,
-    queue: state.resposta ? rest : [...rest, current],
-    doneCount: state.doneCount + (state.resposta ? 1 : 0),
-    resposta: null,
+    queue: state.answer ? rest : [...rest, current],
+    doneCount: state.doneCount + (state.answer ? 1 : 0),
+    answer: null,
     turn: state.turn + 1,
   }
 }

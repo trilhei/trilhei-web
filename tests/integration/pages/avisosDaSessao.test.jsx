@@ -14,7 +14,7 @@ const skip = (ms) => {
 function abrir(alerts = alertasFalsos()) {
   const player = { play: vi.fn(), stop: vi.fn(), changeVolume: vi.fn(), wake: vi.fn(), lower: vi.fn() }
   const app = renderApp('/task/a', { alerts, player })
-  return { ...app, alerts, player, tocados: () => alerts.play.mock.calls.map(([tipo]) => tipo) }
+  return { ...app, alerts, player, tocados: () => alerts.play.mock.calls.map(([type]) => type) }
 }
 
 beforeEach(() => {
@@ -29,13 +29,13 @@ describe('avisos da sessão', () => {
   it('um foco de 5 minutos toca o início, a reta final aos 4 e o fim aos 5', () => {
     const { alerts, tocados } = abrir()
     fireEvent.click(botao('Start'))
-    expect(tocados()).toEqual(['foco'])
+    expect(tocados()).toEqual(['focus'])
     passar(4 * MIN - 1_000)
-    expect(tocados()).toEqual(['foco'])
+    expect(tocados()).toEqual(['focus'])
     passar(1_250)
-    expect(tocados()).toEqual(['foco', 'stretch'])
+    expect(tocados()).toEqual(['focus', 'stretch'])
     passar(MIN)
-    expect(tocados()).toEqual(['foco', 'stretch'])
+    expect(tocados()).toEqual(['focus', 'stretch'])
     expect(alerts.notify).toHaveBeenCalledTimes(1)
   })
 
@@ -54,7 +54,7 @@ describe('avisos da sessão', () => {
     fireEvent.click(botao('Pause'))
     fireEvent.click(botao('Resume'))
     passar(20_000)
-    expect(tocados()).toEqual(['foco', 'stretch'])
+    expect(tocados()).toEqual(['focus', 'stretch'])
   })
 
   it('se o aparelho dormiu e a hora passou, a reta final fica de fora', () => {
@@ -62,7 +62,7 @@ describe('avisos da sessão', () => {
     fireEvent.click(botao('Start'))
     passar(MIN)
     skip(3 * MIN + 45_000)
-    expect(tocados()).toEqual(['foco'])
+    expect(tocados()).toEqual(['focus'])
   })
 
   it('recarregar a página na reta final não repete o aviso', () => {
@@ -76,7 +76,7 @@ describe('avisos da sessão', () => {
   })
 
   it('o ruído baixa em cada aviso, inclusive no do começo', () => {
-    localStorage.setItem('som', JSON.stringify({ tipo: 'rosa', volume: 40 }))
+    localStorage.setItem('sound', JSON.stringify({ type: 'pink', volume: 40 }))
     const { player } = abrir()
     fireEvent.click(botao('Start'))
     expect(player.lower).toHaveBeenCalledTimes(1)

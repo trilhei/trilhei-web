@@ -20,13 +20,13 @@ describe('loadTasks', () => {
   })
 
   it('normaliza a lista no formato antigo', () => {
-    const antiga = [{ id: 'a', title: 'Ler', description: '', iscompleted: false }]
+    const antiga = [{ id: 'a', title: 'Ler', description: '', completed: false }]
     const storage = criarStorageFalso({ tasks: JSON.stringify(antiga) })
     const [task] = loadTasks(storage, NOW)
     expect(task.id).toBe('a')
     expect(task.title).toBe('Ler')
     expect(task.createdAt).toBe(NOW)
-    expect(task.priority).toBe('media')
+    expect(task.priority).toBe('medium')
   })
 
   it('copia o texto original para tasks_backup quando o JSON é inválido', () => {

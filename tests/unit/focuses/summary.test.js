@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { weekDays, formatMinutes, weekRows, minutesPerDay } from '@/focuses/summary'
 
 const SEMANA = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']
-const em = (...partes) => new Date(...partes).toISOString()
+const at = (...partes) => new Date(...partes).toISOString()
 
 describe('weekDays', () => {
   it.each([['2026-12-21'], ['2026-12-23'], ['2026-12-27']])('%s cai na semana de segunda a domingo', (day) => {
@@ -18,14 +18,14 @@ describe('weekDays', () => {
 
 describe('minutesPerDay', () => {
   it('soma os minutos no dia do aparelho e ignora o que é de outra semana', () => {
-    const focos = [
-      { em: em(2026, 11, 21, 0, 1), minutos: 10 },
-      { em: em(2026, 11, 27, 23, 59), minutos: 25 },
-      { em: em(2026, 11, 27, 12), minutos: 5 },
-      { em: em(2026, 11, 20, 23, 59), minutos: 30 },
-      { em: em(2026, 11, 28, 0, 0), minutos: 30 },
+    const focusSessions = [
+      { at: at(2026, 11, 21, 0, 1), minutes: 10 },
+      { at: at(2026, 11, 27, 23, 59), minutes: 25 },
+      { at: at(2026, 11, 27, 12), minutes: 5 },
+      { at: at(2026, 11, 20, 23, 59), minutes: 30 },
+      { at: at(2026, 11, 28, 0, 0), minutes: 30 },
     ]
-    expect(minutesPerDay(focos, SEMANA)).toEqual([10, 0, 0, 0, 0, 0, 30])
+    expect(minutesPerDay(focusSessions, SEMANA)).toEqual([10, 0, 0, 0, 0, 0, 30])
   })
 })
 
@@ -33,35 +33,35 @@ describe('weekRows', () => {
   const t = (id, title, day, extra) => ({
     id,
     title,
-    iscompleted: day !== null,
-    completedAt: day && em(2026, 11, day, 10),
+    completed: day !== null,
+    completedAt: day && at(2026, 11, day, 10),
     pomodorosEstimated: 1,
     pomodorosDone: 1,
     ...extra,
   })
-  const f = (taskId, title, day, minutos = 10) => ({
+  const f = (taskId, title, day, minutes = 10) => ({
     id: `${taskId}:${day}`,
     taskId,
     title,
-    em: em(2026, 11, day, 9),
-    minutos,
+    at: at(2026, 11, day, 9),
+    minutes,
   })
 
   it('reúne a rotina de mesmo título: "Duolingo, 5 vezes, 50 min"', () => {
-    const dias = [21, 22, 23, 24, 25]
-    const tasks = dias.map((day) => t(`d${day}`, 'Duolingo', day))
-    const focos = dias.map((day) => f(`d${day}`, 'Duolingo', day))
-    expect(weekRows(tasks, focos, SEMANA)).toEqual([
-      { title: 'Duolingo', vezes: 5, minutos: 50, review: false, deleted: false, estimated: 5, doneCount: 5 },
+    const days = [21, 22, 23, 24, 25]
+    const tasks = days.map((day) => t(`d${day}`, 'Duolingo', day))
+    const focusSessions = days.map((day) => f(`d${day}`, 'Duolingo', day))
+    expect(weekRows(tasks, focusSessions, SEMANA)).toEqual([
+      { title: 'Duolingo', times: 5, minutes: 50, review: false, deleted: false, estimated: 5, doneCount: 5 },
     ])
   })
 
   it('o foco da revisão tem linha própria, sem aparecer como tarefa excluída', () => {
     const tasks = [t('a', 'Review', 22)]
-    const focos = [f('review', 'Review', 22, 25), f('review', 'Review', 23, 25), f('a', 'Review', 22, 10)]
-    expect(weekRows(tasks, focos, SEMANA)).toMatchObject([
-      { title: 'Review', review: true, deleted: false, minutos: 50, doneCount: 2, vezes: 0 },
-      { title: 'Review', review: false, deleted: false, minutos: 10, vezes: 1 },
+    const focusSessions = [f('review', 'Review', 22, 25), f('review', 'Review', 23, 25), f('a', 'Review', 22, 10)]
+    expect(weekRows(tasks, focusSessions, SEMANA)).toMatchObject([
+      { title: 'Review', review: true, deleted: false, minutes: 50, doneCount: 2, times: 0 },
+      { title: 'Review', review: false, deleted: false, minutes: 10, times: 1 },
     ])
   })
 
@@ -71,19 +71,19 @@ describe('weekRows', () => {
       t('b', 'Aberta com foco', null, { pomodorosEstimated: 2 }),
       t('c', 'Aberta sem foco', null),
       t('d', 'Semana passada', 20),
-      { ...t('e', 'Sem data', null), iscompleted: true },
+      { ...t('e', 'Sem data', null), completed: true },
     ]
     expect(weekRows(tasks, [f('b', 'Aberta com foco', 23, 25), f('d', 'Semana passada', 20)], SEMANA)).toEqual([
-      { title: 'Aberta com foco', vezes: 0, minutos: 25, review: false, deleted: false, estimated: 2, doneCount: 1 },
-      { title: 'Sem timer', vezes: 1, minutos: 0, review: false, deleted: false, estimated: 1, doneCount: 0 },
+      { title: 'Aberta com foco', times: 0, minutes: 25, review: false, deleted: false, estimated: 2, doneCount: 1 },
+      { title: 'Sem timer', times: 1, minutes: 0, review: false, deleted: false, estimated: 1, doneCount: 0 },
     ])
   })
 
   it('mantém os focos de tarefas excluídas, sozinhas ou junto de outra de mesmo título', () => {
-    const focos = [f('x', 'Excluída', 21, 30), f('y', 'Ler', 22), f('z', 'Ler', 23)]
-    expect(weekRows([t('z', 'Ler', 23)], focos, SEMANA)).toEqual([
-      { title: 'Excluída', vezes: 0, minutos: 30, review: false, deleted: true, estimated: 0, doneCount: 1 },
-      { title: 'Ler', vezes: 1, minutos: 20, review: false, deleted: false, estimated: 1, doneCount: 2 },
+    const focusSessions = [f('x', 'Excluída', 21, 30), f('y', 'Ler', 22), f('z', 'Ler', 23)]
+    expect(weekRows([t('z', 'Ler', 23)], focusSessions, SEMANA)).toEqual([
+      { title: 'Excluída', times: 0, minutes: 30, review: false, deleted: true, estimated: 0, doneCount: 1 },
+      { title: 'Ler', times: 1, minutes: 20, review: false, deleted: false, estimated: 1, doneCount: 2 },
     ])
   })
 
@@ -97,6 +97,6 @@ it.each([
   [10, '10 min'],
   [60, '1 h'],
   [75, '1 h 15 min'],
-])('%i minutos viram "%s"', (total, texto) => {
-  expect(formatMinutes(total)).toBe(texto)
+])('%i minutos viram "%s"', (total, text) => {
+  expect(formatMinutes(total)).toBe(text)
 })

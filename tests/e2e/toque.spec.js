@@ -30,16 +30,16 @@ test.describe('reordenar com o dedo (celular)', () => {
 
   test('segurar e arrastar muda a ordem das etapas de uma meta', async ({ page }) => {
     await page.evaluate(() => {
-      const etapas = ['One', 'Two', 'Three'].map((titulo) => ({ id: titulo, titulo, feitaEm: null }))
+      const steps = ['One', 'Two', 'Three'].map((title) => ({ id: title, title, doneDate: null }))
       const goal = {
         id: 'm',
-        nome: 'Course',
-        periodo: 'ano',
-        fimDoPeriodo: '2099-12-31',
-        ritmo: null,
-        modulos: [{ id: 'x', nome: '', etapas }],
+        name: 'Course',
+        period: 'year',
+        endDate: '2099-12-31',
+        pace: null,
+        modules: [{ id: 'x', name: '', steps }],
       }
-      localStorage.setItem('metas', JSON.stringify([goal]))
+      localStorage.setItem('goals', JSON.stringify([goal]))
     })
     await page.goto('/goals/m')
     await page.getByRole('button', { name: 'Edit steps' }).tap()
@@ -49,7 +49,7 @@ test.describe('reordenar com o dedo (celular)', () => {
       page.getByRole('button', { name: 'Drag: One' }),
     )
     const order = () =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas.map(({ id }) => id))
+      page.evaluate(() => JSON.parse(localStorage.getItem('goals'))[0].modules[0].steps.map(({ id }) => id))
     await expect.poll(order).toEqual(['Three', 'One', 'Two'])
   })
 
@@ -114,15 +114,15 @@ test.describe('revisar com o dedo (celular)', () => {
     await expect(page.getByRole('radio', { name: 'Processos e threads' })).toBeChecked()
   })
 
-  for (const formato of ['flashcards', 'alternativas', 'verdadeiro-falso']) {
-    test(`CU-01: uma sessão inteira só com toque, em ${formato}`, async ({ page }) => {
-      const total = await prepararRevisao(page, { tema: 'DNS', formato })
+  for (const format of ['flashcards', 'multiple-choice', 'true-false']) {
+    test(`CU-01: uma sessão inteira só com toque, em ${format}`, async ({ page }) => {
+      const total = await prepararRevisao(page, { theme: 'DNS', format })
       await page.getByRole('button', { name: 'Start' }).tap()
       for (let doneCount = 0; doneCount < total; doneCount += 1) {
         await expect(page.getByText(`${doneCount} of ${total} done`)).toBeVisible()
-        if (formato === 'flashcards') await page.getByRole('button', { name: 'Show answer' }).tap()
-        await (await respostaCerta(page, formato)).tap()
-        if (formato !== 'flashcards') await page.getByRole('button', { name: 'Next' }).tap()
+        if (format === 'flashcards') await page.getByRole('button', { name: 'Show answer' }).tap()
+        await (await respostaCerta(page, format)).tap()
+        if (format !== 'flashcards') await page.getByRole('button', { name: 'Next' }).tap()
       }
       await expect(page.getByText(`${total} of ${total} right the first time`)).toBeVisible()
     })

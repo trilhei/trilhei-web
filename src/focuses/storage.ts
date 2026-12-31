@@ -3,7 +3,7 @@ import { mergeFocuses, normalizeFocuses } from './focuses'
 import type { TextStorage } from '../lib/textStorage'
 import type { FocusSession } from './focuses'
 
-const KEY = 'focos'
+const KEY = 'focusSessions'
 
 export function loadFocuses(storage: TextStorage) {
   try {
@@ -13,9 +13,9 @@ export function loadFocuses(storage: TextStorage) {
   }
 }
 
-function saveFocuses(storage: TextStorage, focos: FocusSession[]) {
+function saveFocuses(storage: TextStorage, focusSessions: FocusSession[]) {
   try {
-    storage.setItem(KEY, JSON.stringify(focos))
+    storage.setItem(KEY, JSON.stringify(focusSessions))
     return true
   } catch (error) {
     console.error('Could not save the focus history.', error)
@@ -29,9 +29,9 @@ export function addFocuses(storage: TextStorage, newItems: FocusSession[]) {
   return merged === currentItems || saveFocuses(storage, merged)
 }
 
-export function recordFocus(storage: TextStorage, foco: FocusSession) {
-  if (loadFocuses(storage).some(({ id }) => id === foco.id)) return false
-  addFocuses(storage, [foco])
+export function recordFocus(storage: TextStorage, focus: FocusSession) {
+  if (loadFocuses(storage).some(({ id }) => id === focus.id)) return false
+  addFocuses(storage, [focus])
   return true
 }
 

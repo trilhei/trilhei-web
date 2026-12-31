@@ -10,22 +10,22 @@ const UTEIS = [1, 2, 3, 4, 5]
 const TERCA = '2026-12-29'
 const SABADO = '2027-01-02'
 
-function goal(total, { doneItems = {}, porDia = 1, dias = UTEIS, ...rest } = {}) {
+function goal(total, { doneItems = {}, perDay = 1, days = UTEIS, ...rest } = {}) {
   return normalizeGoal({
     id: 'm',
-    nome: 'Curso',
-    periodo: 'ano',
-    fimDoPeriodo: '2027-12-31',
-    criadaEm: '2026-12-01T12:00:00.000Z',
-    ritmo: { porDia, dias },
-    modulos: [
+    name: 'Curso',
+    period: 'year',
+    endDate: '2027-12-31',
+    createdAt: '2026-12-01T12:00:00.000Z',
+    pace: { perDay, days },
+    modules: [
       {
         id: 'x',
-        nome: '',
-        etapas: Array.from({ length: total }, (_, i) => ({
+        name: '',
+        steps: Array.from({ length: total }, (_, i) => ({
           id: `e${i + 1}`,
-          titulo: `E${i + 1}`,
-          feitaEm: doneItems[`e${i + 1}`] ?? null,
+          title: `E${i + 1}`,
+          doneDate: doneItems[`e${i + 1}`] ?? null,
         })),
       },
     ],
@@ -37,16 +37,16 @@ const task = (step, extra = {}) =>
     { id: stepTaskId(step), title: step, stepId: step, todaySince: '2026-12-28', ...extra },
     '2026-12-28T12:00:00.000Z',
   )
-const ids = (etapas) => etapas.map(({ id }) => id)
+const ids = (steps) => steps.map(({ id }) => id)
 
 describe('dailySteps', () => {
   it('1 por dia: traz a próxima, e 3 dias sem concluir continuam com uma só', () => {
     expect(ids(dailySteps(goal(6), [], TERCA))).toEqual(['e1'])
-    expect(ids(dailySteps(goal(6, { ultimoDia: '2026-12-25' }), [task('e1')], TERCA))).toEqual(['e1'])
+    expect(ids(dailySteps(goal(6, { lastDate: '2026-12-25' }), [task('e1')], TERCA))).toEqual(['e1'])
   })
 
   it('2 por dia, com uma aberta de ontem: a aberta e mais uma', () => {
-    expect(ids(dailySteps(goal(6, { porDia: 2 }), [task('e1')], TERCA))).toEqual(['e1', 'e2'])
+    expect(ids(dailySteps(goal(6, { perDay: 2 }), [task('e1')], TERCA))).toEqual(['e1', 'e2'])
   })
 
   it('a que já está em Today ocupa a vaga antes da que foi para Later', () => {
@@ -57,7 +57,7 @@ describe('dailySteps', () => {
 
   it('o que já foi feito hoje conta no limite do dia', () => {
     expect(dailySteps(goal(6, { doneItems: { e1: TERCA } }), [], TERCA)).toEqual([])
-    expect(ids(dailySteps(goal(6, { doneItems: { e1: TERCA }, porDia: 3 }), [], TERCA))).toEqual(['e2', 'e3'])
+    expect(ids(dailySteps(goal(6, { doneItems: { e1: TERCA }, perDay: 3 }), [], TERCA))).toEqual(['e2', 'e3'])
   })
 
   it('uma etapa reaberta volta a ser a próxima', () => {
@@ -67,11 +67,11 @@ describe('dailySteps', () => {
 
   it.each([
     ['fora do ritmo', goal(6), SABADO],
-    ['dia já atendido', goal(6, { ultimoDia: TERCA }), TERCA],
-    ['relógio que voltou', goal(6, { ultimoDia: '2026-12-30' }), TERCA],
-    ['em pausa', goal(6, { pausada: true }), TERCA],
-    ['concluída', goal(6, { concluidaEm: '2026-12-28T12:00:00.000Z' }), TERCA],
-    ['sem ritmo', goal(6, { ritmo: null }), TERCA],
+    ['dia já atendido', goal(6, { lastDate: TERCA }), TERCA],
+    ['relógio que voltou', goal(6, { lastDate: '2026-12-30' }), TERCA],
+    ['em pausa', goal(6, { paused: true }), TERCA],
+    ['concluída', goal(6, { completedAt: '2026-12-28T12:00:00.000Z' }), TERCA],
+    ['sem ritmo', goal(6, { pace: null }), TERCA],
   ])('%s: nada', (_, m, today) => {
     expect(dailySteps(m, [], today)).toEqual([])
   })
@@ -108,10 +108,10 @@ describe('previsão', () => {
 
   it('em pausa, concluída, sem ritmo ou sem etapas, não há previsão', () => {
     for (const m of [
-      goal(3, { pausada: true }),
-      goal(3, { ritmo: null }),
+      goal(3, { paused: true }),
+      goal(3, { pace: null }),
       goal(0),
-      goal(3, { concluidaEm: '2026-12-28T12:00:00.000Z' }),
+      goal(3, { completedAt: '2026-12-28T12:00:00.000Z' }),
     ]) {
       expect(forecast(m, TERCA).size).toBe(0)
       expect(paceSummary(m, TERCA)).toBeNull()
@@ -119,29 +119,29 @@ describe('previsão', () => {
   })
 
   it('o ritmo é escrito em inglês, com singular e plural', () => {
-    expect(paceText({ porDia: 1, dias: UTEIS })).toBe('1 step a day, Mon to Fri')
-    expect(paceText({ porDia: 2, dias: [0, 1, 2, 3, 4, 5, 6] })).toBe('2 steps a day, every day')
-    expect(paceText({ porDia: 1, dias: [0, 1, 6] })).toBe('1 step a day, Mon, Sat, Sun')
+    expect(paceText({ perDay: 1, days: UTEIS })).toBe('1 step a day, Mon to Fri')
+    expect(paceText({ perDay: 2, days: [0, 1, 2, 3, 4, 5, 6] })).toBe('2 steps a day, every day')
+    expect(paceText({ perDay: 1, days: [0, 1, 6] })).toBe('1 step a day, Mon, Sat, Sun')
     expect(paceText(null)).toBe('No daily pace')
   })
 })
 
 describe('ligação entre etapa e tarefa', () => {
   it('concluir a tarefa marca a etapa no dia, e reabrir limpa', () => {
-    const done = task('e1', { iscompleted: true, completedAt: new Date(2026, 11, 28, 23, 30).toISOString() })
+    const done = task('e1', { completed: true, completedAt: new Date(2026, 11, 28, 23, 30).toISOString() })
     const [later] = followTasks([goal(2)], [done])
-    expect(later.modulos[0].etapas[0].feitaEm).toBe('2026-12-28')
-    expect(followTasks([later], [task('e1')])[0].modulos[0].etapas[0].feitaEm).toBeNull()
+    expect(later.modules[0].steps[0].doneDate).toBe('2026-12-28')
+    expect(followTasks([later], [task('e1')])[0].modules[0].steps[0].doneDate).toBeNull()
   })
 
   it('excluir a tarefa concluída mantém a etapa, e sem mudança a referência é a mesma', () => {
-    const metas = [goal(2, { doneItems: { e1: '2026-12-28' } })]
-    expect(followTasks(metas, [])).toBe(metas)
-    expect(followTasks(metas, [task('e2')])).toBe(metas)
+    const goals = [goal(2, { doneItems: { e1: '2026-12-28' } })]
+    expect(followTasks(goals, [])).toBe(goals)
+    expect(followTasks(goals, [task('e2')])).toBe(goals)
   })
 
   it('acha a meta pela etapa, e uma tarefa sem meta fica sem nome', () => {
-    expect(goalOfStep([goal(2)], 'e2').nome).toBe('Curso')
+    expect(goalOfStep([goal(2)], 'e2').name).toBe('Curso')
     expect(goalOfStep([goal(2)], null)).toBeUndefined()
     expect(goalOfStep([goal(2)], 'sumiu')).toBeUndefined()
   })
@@ -150,7 +150,7 @@ describe('ligação entre etapa e tarefa', () => {
 describe('placeSteps', () => {
   const action = {
     type: 'placeSteps',
-    etapas: [{ id: 'e1', titulo: 'JSX' }],
+    steps: [{ id: 'e1', title: 'JSX' }],
     today: TERCA,
     now: '2026-12-29T12:00:00.000Z',
   }
@@ -178,9 +178,9 @@ describe('placeSteps', () => {
 
   it('tarefa antiga abre com stepId nulo, e a próxima de uma rotina não herda a etapa', () => {
     expect(normalizeTask({ id: 'a', title: 'A' }, action.now).stepId).toBeNull()
-    const rotina = task('e1', { dueDate: TERCA, repeat: 'diaria' })
-    const [, proxima] = tasksReducer([rotina], { type: 'toggle', id: rotina.id, now: action.now, nextId: 'n' })
-    expect(proxima).toMatchObject({ id: 'n', stepId: null })
+    const rotina = task('e1', { dueDate: TERCA, repeat: 'daily' })
+    const [, dueDate] = tasksReducer([rotina], { type: 'toggle', id: rotina.id, now: action.now, nextId: 'n' })
+    expect(dueDate).toMatchObject({ id: 'n', stepId: null })
   })
 })
 
@@ -188,26 +188,26 @@ describe('buildMonth', () => {
   it('começa na segunda, e fevereiro de 2027 ocupa quatro semanas exatas', () => {
     const weeks = buildMonth([], '2027-02', TERCA)
     expect(weeks).toHaveLength(4)
-    expect(weeks.every((semana) => semana.length === 7)).toBe(true)
+    expect(weeks.every((week) => week.length === 7)).toBe(true)
     expect([weeks[0][0].day, weeks[3][6].day]).toEqual(['2027-02-01', '2027-02-28'])
     expect(buildMonth([], '2026-12', TERCA)[0][0]).toMatchObject({ day: '2026-11-30', ofMonth: false })
   })
 
   it('põe a feita no dia em que foi feita e a prevista no dia calculado, com a meta de cada uma', () => {
-    const dias = buildMonth([goal(3, { doneItems: { e1: '2026-12-26' } })], '2026-12', TERCA).flat()
-    const em = (day) => dias.find((d) => d.day === day)
-    expect(em('2026-12-26').doneItems).toEqual([{ id: 'e1', titulo: 'E1', goal: 'Curso' }])
-    expect(em(TERCA).planned).toEqual([{ id: 'e2', titulo: 'E2', goal: 'Curso' }])
-    expect(em('2026-12-30').planned.map(({ id }) => id)).toEqual(['e3'])
+    const days = buildMonth([goal(3, { doneItems: { e1: '2026-12-26' } })], '2026-12', TERCA).flat()
+    const at = (day) => days.find((d) => d.day === day)
+    expect(at('2026-12-26').doneItems).toEqual([{ id: 'e1', title: 'E1', goal: 'Curso' }])
+    expect(at(TERCA).planned).toEqual([{ id: 'e2', title: 'E2', goal: 'Curso' }])
+    expect(at('2026-12-30').planned.map(({ id }) => id)).toEqual(['e3'])
   })
 
   it('uma etapa atrasada empurra as previstas, e trocar o ritmo não muda as feitas', () => {
-    const em = (m, today, day) =>
+    const at = (m, today, day) =>
       buildMonth([m], '2026-12', today)
         .flat()
         .find((d) => d.day === day)
-    expect(em(goal(2), '2026-12-30', TERCA).planned).toEqual([])
-    expect(em(goal(2), '2026-12-30', '2026-12-30').planned.map(({ id }) => id)).toEqual(['e1'])
-    expect(em(goal(2, { doneItems: { e1: '2026-12-27' }, dias: [3] }), TERCA, '2026-12-27').doneItems).toHaveLength(1)
+    expect(at(goal(2), '2026-12-30', TERCA).planned).toEqual([])
+    expect(at(goal(2), '2026-12-30', '2026-12-30').planned.map(({ id }) => id)).toEqual(['e1'])
+    expect(at(goal(2, { doneItems: { e1: '2026-12-27' }, days: [3] }), TERCA, '2026-12-27').doneItems).toHaveLength(1)
   })
 })

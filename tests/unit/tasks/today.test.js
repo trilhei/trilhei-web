@@ -53,7 +53,7 @@ describe('isInToday', () => {
   it('concluída fica em Hoje só no dia em que foi concluída', () => {
     const done = task({
       todaySince: '2026-12-22',
-      iscompleted: true,
+      completed: true,
       completedAt: new Date(2026, 11, 23, 22, 0).toISOString(),
     })
     expect(isInToday(done, '2026-12-23')).toBe(true)
@@ -71,25 +71,25 @@ describe('todayBadge', () => {
   })
 
   it('concluída não tem selo', () => {
-    expect(todayBadge(task({ todaySince: '2026-12-20', iscompleted: true }), '2026-12-23')).toBeNull()
+    expect(todayBadge(task({ todaySince: '2026-12-20', completed: true }), '2026-12-23')).toBeNull()
   })
 })
 
 describe('progresso de hoje', () => {
-  const list = (doneItems, total) => Array.from({ length: total }, (_, i) => task({ iscompleted: i < doneItems }))
+  const list = (doneItems, total) => Array.from({ length: total }, (_, i) => task({ completed: i < doneItems }))
 
   it.each([
     [0, 1, '0 of 1 done'],
     [2, 5, '2 of 5 done'],
     [5, 5, 'All done for today'],
-  ])('%i de %i vira "%s"', (doneItems, total, texto) => {
-    expect(todayProgress(list(doneItems, total))).toBe(texto)
+  ])('%i de %i vira "%s"', (doneItems, total, text) => {
+    expect(todayProgress(list(doneItems, total))).toBe(text)
   })
 })
 
 describe('concluídas por dia', () => {
   const done = (id, ...data) =>
-    task({ id, iscompleted: true, completedAt: data.length ? new Date(...data).toISOString() : null })
+    task({ id, completed: true, completedAt: data.length ? new Date(...data).toISOString() : null })
 
   it('agrupa do dia mais recente ao mais antigo, com as sem data no fim', () => {
     const groups = completedByDay(
@@ -98,14 +98,14 @@ describe('concluídas por dia', () => {
         done('seg', 2026, 11, 21, 9),
         done('ontem1', 2026, 11, 22, 0, 5),
         done('ontem2', 2026, 11, 22, 23, 50),
-        done('ano', 2025, 11, 31, 9),
+        done('year', 2025, 11, 31, 9),
       ],
       '2026-12-23',
     )
     expect(groups.map(({ label, items }) => [label, items.map(({ id }) => id)])).toEqual([
       ['Yesterday', ['ontem2', 'ontem1']],
       ['Mon, Dec 21', ['seg']],
-      ['Wed, Dec 31, 2025', ['ano']],
+      ['Wed, Dec 31, 2025', ['year']],
       ['Earlier', ['sem']],
     ])
   })

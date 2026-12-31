@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../helpers/renderApp'
 
 const TODAY = '2026-12-29'
-const record = (extra) => ({ passo: 1, proxima: TODAY, ultima: '2026-12-26', vezes: 4, erros: 1, ...extra })
-const pessoal = (id, tema, assunto = 'Culinaria') => ({ id, assunto, tema, pergunta: `Pergunta ${id}`, resposta: 'R' })
+const record = (extra) => ({ stage: 1, dueDate: TODAY, lastDate: '2026-12-26', reviews: 4, misses: 1, ...extra })
+const pessoal = (id, theme, topic = 'Culinaria') => ({ id, topic, theme, question: `Pergunta ${id}`, answer: 'R' })
 const save = (data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)))
 const rows = () => within(screen.getByRole('list', { name: 'Your progress' })).getAllByRole('listitem')
 
@@ -19,8 +19,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 11, 29, 9, 0))
   localStorage.clear()
   save({
-    cartoes: [pessoal('a', 'Massas'), pessoal('b', 'Molhos'), pessoal('c', 'Molhos'), pessoal('d', 'Doces')],
-    revisoes: { a: record(), b: record({ erros: 2 }), c: record({ passo: 4, proxima: '2027-01-28', erros: 2 }) },
+    cards: [pessoal('a', 'Massas'), pessoal('b', 'Molhos'), pessoal('c', 'Molhos'), pessoal('d', 'Doces')],
+    cardReviews: { a: record(), b: record({ misses: 2 }), c: record({ stage: 4, dueDate: '2027-01-28', misses: 2 }) },
   })
 })
 afterEach(() => vi.useRealTimers())

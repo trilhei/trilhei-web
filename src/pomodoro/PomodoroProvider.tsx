@@ -58,10 +58,10 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
   const minutesOf = useCallback((id: string) => itemOf(id)?.focusMinutes ?? DEFAULT_FOCUS, [itemOf])
 
   const countFocus = useCallback(
-    (id: string, instant: number, minutos: FocusMinutes) => {
-      const foco = createFocus({ taskId: id, title: itemOf(id)?.title ?? '', instant, minutos })
+    (id: string, instant: number, minutes: FocusMinutes) => {
+      const focus = createFocus({ taskId: id, title: itemOf(id)?.title ?? '', instant, minutes })
       withLock(() => {
-        if (recordFocus(storage, foco)) incrementPomodoro(id)
+        if (recordFocus(storage, focus)) incrementPomodoro(id)
       })
     },
     [storage, itemOf, incrementPomodoro],
@@ -79,14 +79,14 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
 
   const checkLastStretch = useCallback(
     (instant: number, notify: boolean) => {
-      const { ativa } = timersRef.current
-      if (ativa === null) return
-      const state = timerOf(timersRef.current, ativa)
-      if (stretchNotified.current === state.fimEm || !inLastStretch(state, instant)) return
-      stretchNotified.current = state.fimEm
+      const { active } = timersRef.current
+      if (active === null) return
+      const state = timerOf(timersRef.current, active)
+      if (stretchNotified.current === state.endsAt || !inLastStretch(state, instant)) return
+      stretchNotified.current = state.endsAt
       if (!notify) return
       announce()
-      notices.play('stretch', state.fimEm)
+      notices.play('stretch', state.endsAt)
     },
     [notices, announce],
   )
@@ -99,11 +99,11 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
       const { timers: newItem, event } = advanceTimers(timersRef.current, instant)
       if (event === null) return
       applyTimers(newItem)
-      if (event.focusCompleted) countFocus(event.id, event.fimEm, event.minutos)
+      if (event.focusCompleted) countFocus(event.id, event.endsAt, event.minutes)
       if (!notify) return
       announce()
-      const { focosConcluidos } = timerOf(newItem, event.id)
-      notices.notify(noticeMessage(event.ended, event.next, minutesOf(event.id), focosConcluidos), event.fimEm)
+      const { completedFocuses } = timerOf(newItem, event.id)
+      notices.notify(noticeMessage(event.ended, event.next, minutesOf(event.id), completedFocuses), event.endsAt)
     },
     [notices, announce, checkLastStretch, applyTimers, countFocus, minutesOf],
   )
@@ -114,7 +114,7 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
   }, [check])
 
   useEffect(() => {
-    const openItems = tasks.filter((task) => !task.iscompleted).map((task) => task.id)
+    const openItems = tasks.filter((task) => !task.completed).map((task) => task.id)
     const newItem = keepOnly(timersRef.current, [...openItems, REVIEW.id])
     if (newItem !== timersRef.current) applyTimers(newItem)
   }, [tasks, applyTimers])
@@ -127,14 +127,14 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
     clearOldFocuses(storage, Date.now())
   }, [storage])
 
-  const activeState = timers.ativa === null ? null : timerOf(timers, timers.ativa)
-  const rodando = activeState?.rodando ?? false
+  const activeState = timers.active === null ? null : timerOf(timers, timers.active)
+  const running = activeState?.running ?? false
 
   useEffect(() => {
-    if (!rodando) return undefined
+    if (!running) return undefined
     const id = setInterval(() => checkRef.current({ notify: true }), TICK_MS)
     return () => clearInterval(id)
-  }, [rodando])
+  }, [running])
 
   useEffect(() => {
     saveTimers(storage, timers)
@@ -146,17 +146,17 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
     applyTimers(normalizeTimers(value, instant))
   })
 
-  const titulo = activeState?.rodando ? tabTitle(remaining(activeState, now), activeState.periodo) : null
+  const title = activeState?.running ? tabTitle(remaining(activeState, now), activeState.period) : null
 
   useEffect(() => {
-    if (titulo !== null) {
+    if (title !== null) {
       originalTitle.current ??= document.title
-      document.title = titulo
+      document.title = title
     } else if (originalTitle.current !== null) {
       document.title = originalTitle.current
       originalTitle.current = null
     }
-  }, [titulo])
+  }, [title])
 
   useEffect(
     () => () => {
@@ -179,16 +179,16 @@ export function PomodoroProvider({ storage = window.localStorage, alerts, childr
         const state = timerOf(timersRef.current, id, minutesOf(id))
         if (notStarted(state)) {
           announce()
-          notices.play(state.periodo === 'foco' ? 'foco' : 'rest')
+          notices.play(state.period === 'focus' ? 'focus' : 'rest')
         }
         atInstant((current, instant) => startTimer(current, id, instant, minutesOf(id)))
       },
       pause: (id) => atInstant((current, instant) => changeTimer(current, id, (state) => pause(state, instant))),
       reset: (id) => applyTimers(resetTimer(timersRef.current, id)),
       skip: (id) => {
-        const { timers: newItem, focusCompleted, minutos } = skipTimer(timersRef.current, id, minutesOf(id))
+        const { timers: newItem, focusCompleted, minutes } = skipTimer(timersRef.current, id, minutesOf(id))
         applyTimers(newItem)
-        if (focusCompleted) countFocus(id, Date.now(), minutos)
+        if (focusCompleted) countFocus(id, Date.now(), minutes)
       },
       keep: (id) => keepTimer(timersRef.current, id, Date.now()),
       restore: (id, kept) => applyTimers(restoreTimer(timersRef.current, id, kept)),

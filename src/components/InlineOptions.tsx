@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export type InlineOption<T> = { value: T; label: ReactNode; description?: string; disabled?: boolean }
 
 export type InlineOptionsProps<T> = {
-  nome: string
+  name: string
   options: InlineOption<T>[]
   value: T | null
   onChange: (value: T) => void
@@ -11,7 +11,7 @@ export type InlineOptionsProps<T> = {
 }
 
 export default function InlineOptions<T extends string | number>({
-  nome,
+  name,
   options,
   value,
   onChange,
@@ -26,7 +26,7 @@ export default function InlineOptions<T extends string | number>({
         >
           <input
             type="radio"
-            name={nome}
+            name={name}
             value={option.value}
             aria-label={option.description}
             checked={value === option.value}

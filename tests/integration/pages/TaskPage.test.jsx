@@ -72,7 +72,7 @@ describe('TaskPage', () => {
   it('mudar a prioridade grava no storage', async () => {
     renderApp('/task/a1')
     await userEvent.click(screen.getByRole('radio', { name: 'High' }))
-    expect(salva().priority).toBe('alta')
+    expect(salva().priority).toBe('high')
   })
 
   it('aumentar a estimativa grava no storage', () => {
@@ -82,25 +82,25 @@ describe('TaskPage', () => {
   })
 
   describe('tarefa de uma etapa da trilha', () => {
-    const etapaDaTrilha = { id: 'e1', titulo: 'Transações', conceitoId: 'bd-transacoes' }
+    const etapaDaTrilha = { id: 'e1', title: 'Transações', conceptId: 'bd-transacoes' }
     const goal = (extra = {}, step = {}) =>
       metaDeTeste({
-        trilhaId: 'concorrencia',
-        ritmo: null,
-        modulos: [{ id: 'x', nome: '', etapas: [{ ...etapaDaTrilha, ...step }] }],
+        pathId: 'concorrencia',
+        pace: null,
+        modules: [{ id: 'x', name: '', steps: [{ ...etapaDaTrilha, ...step }] }],
         ...extra,
       })
-    const keep = (metas, extra = {}) => {
-      localStorage.setItem('metas', JSON.stringify(metas))
+    const keep = (goals, extra = {}) => {
+      localStorage.setItem('goals', JSON.stringify(goals))
       localStorage.setItem('tasks', JSON.stringify([{ id: 'step-e1', stepId: 'e1', title: 'Transações', ...extra }]))
     }
     const study = () => screen.queryByRole('button', { name: 'Study this topic' })
 
     it.each([
       ['com os nomes originais', [goal()], {}],
-      ['com o título da tarefa e o da etapa mudados', [goal({}, { titulo: 'Outro nome' })], { title: 'Mais um' }],
-    ])('%s, abre o tema certo e volta para a trilha', async (_, metas, extra) => {
-      keep(metas, extra)
+      ['com o título da tarefa e o da etapa mudados', [goal({}, { title: 'Outro nome' })], { title: 'Mais um' }],
+    ])('%s, abre o tema certo e volta para a trilha', async (_, goals, extra) => {
+      keep(goals, extra)
       const { router } = renderApp('/task/step-e1')
       await userEvent.click(study())
       expect(router.state.location.pathname + router.state.location.search).toBe(
@@ -113,11 +113,11 @@ describe('TaskPage', () => {
 
     it.each([
       ['tarefa comum', [goal()], { id: 'step-e1', stepId: null }],
-      ['etapa sem conceito', [goal({}, { conceitoId: null })], {}],
-      ['conceito que saiu do app', [goal({}, { conceitoId: 'saiu' })], {}],
+      ['etapa sem conceito', [goal({}, { conceptId: null })], {}],
+      ['conceito que saiu do app', [goal({}, { conceptId: 'saiu' })], {}],
       ['meta excluída', [], {}],
-    ])('%s não mostra o botão', (_, metas, extra) => {
-      keep(metas, extra)
+    ])('%s não mostra o botão', (_, goals, extra) => {
+      keep(goals, extra)
       renderApp('/task/step-e1')
       expect(screen.getByRole('heading', { name: 'Transações' })).toBeInTheDocument()
       expect(study()).toBeNull()
@@ -135,8 +135,8 @@ describe('TaskPage', () => {
       expect(screen.getByText('6 of 6 right the first time')).toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: 'Back' }))
       expect(await screen.findByRole('link', { name: /Transações/ })).toHaveTextContent('Solid')
-      expect(salva().iscompleted).toBe(false)
-      expect(JSON.parse(localStorage.getItem('metas'))[0].modulos[0].etapas[0].feitaEm).toBeNull()
+      expect(salva().completed).toBe(false)
+      expect(JSON.parse(localStorage.getItem('goals'))[0].modules[0].steps[0].doneDate).toBeNull()
     })
   })
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect } from '@playwright/test'
 
 const REDES = JSON.parse(readFileSync(new URL('../../src/cards/ready/redes.json', import.meta.url), 'utf8'))
-const semCrases = (texto) => texto.replaceAll('`', '')
+const semCrases = (text) => text.replaceAll('`', '')
 
 export async function comTarefas(page, tasks) {
   await page.goto('/')
@@ -12,10 +12,10 @@ export async function comTarefas(page, tasks) {
 
 export const tarefasSalvas = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tasks')))
 
-export const cartao = (page, titulo) => page.getByRole('listitem').filter({ hasText: titulo })
+export const card = (page, title) => page.getByRole('listitem').filter({ hasText: title })
 
-export async function remove(page, titulo) {
-  await cartao(page, titulo).getByRole('link').click()
+export async function remove(page, title) {
+  await card(page, title).getByRole('link').click()
   await page.getByRole('button', { name: 'Delete task' }).click()
 }
 
@@ -32,8 +32,8 @@ export async function arrastarComMouse(page, alca, destination) {
   await page.mouse.up()
 }
 
-export async function pegar(page, titulo) {
-  const alca = page.getByRole('button', { name: `Drag: ${titulo}` })
+export async function pegar(page, title) {
+  const alca = page.getByRole('button', { name: `Drag: ${title}` })
   await alca.scrollIntoViewIfNeeded()
   const { x, y, width, height } = await alca.boundingBox()
   await page.mouse.move(x + width / 2, y + height / 2)
@@ -55,13 +55,13 @@ export async function arrastarComToque(page, alca, destination, { segurarMs = 35
   const end = { x: para.x + para.width / 2, y: para.y + para.height / 2 }
   const target = await alca.elementHandle()
 
-  const play = (tipo, dot) =>
+  const play = (type, dot) =>
     page.evaluate(
-      ({ el, tipo, x, y }) => {
+      ({ el, type, x, y }) => {
         // O Safari do Linux não deixa criar um Touch, então as listas entram prontas no evento
         const touch = { identifier: 1, target: el, clientX: x, clientY: y }
-        const ativos = tipo === 'touchend' ? [] : [touch]
-        const touchEvent = new TouchEvent(tipo, { bubbles: true, cancelable: true })
+        const ativos = type === 'touchend' ? [] : [touch]
+        const touchEvent = new TouchEvent(type, { bubbles: true, cancelable: true })
         for (const [list, value] of Object.entries({
           touches: ativos,
           targetTouches: ativos,
@@ -71,7 +71,7 @@ export async function arrastarComToque(page, alca, destination, { segurarMs = 35
         }
         el.dispatchEvent(touchEvent)
       },
-      { el: target, tipo, ...dot },
+      { el: target, type, ...dot },
     )
 
   await play('touchstart', start)
@@ -86,30 +86,28 @@ export async function arrastarComToque(page, alca, destination, { segurarMs = 35
   await play('touchend', end)
 }
 
-export async function prepararRevisao(page, { tema = '', formato }) {
+export async function prepararRevisao(page, { theme = '', format }) {
   await page.goto('/review')
-  await page.evaluate((value) => localStorage.setItem('revisao_preferencias', JSON.stringify(value)), { formato })
+  await page.evaluate((value) => localStorage.setItem('reviewPreferences', JSON.stringify(value)), { format })
   await page.goto('/review/redes')
   await page
     .getByRole('group', { name: 'Theme' })
-    .getByText(tema || 'All themes', { exact: true })
+    .getByText(theme || 'All themes', { exact: true })
     .click()
-  return REDES.filter((cartao) => tema === '' || cartao.tema === tema).length
+  return REDES.filter((card) => theme === '' || card.theme === theme).length
 }
 
 export async function cartaoDaTela(page) {
   const onScreen = await page.getByRole('heading', { level: 2 }).textContent()
-  const igual = (texto) => texto !== undefined && semCrases(texto) === onScreen
-  return REDES.find(
-    ({ pergunta, alternativas }) => igual(pergunta) || alternativas.some(({ afirmacao }) => igual(afirmacao)),
-  )
+  const igual = (text) => text !== undefined && semCrases(text) === onScreen
+  return REDES.find(({ question, options }) => igual(question) || options.some(({ statement }) => igual(statement)))
 }
 
-export async function respostaCerta(page, formato) {
-  if (formato === 'flashcards') return page.getByRole('button', { name: 'I knew it' })
-  const { texto, afirmacao } = (await cartaoDaTela(page)).alternativas.find(({ certa }) => certa)
-  if (formato === 'alternativas') return page.getByRole('button', { name: semCrases(texto), exact: true })
-  const trueOne = (await page.getByRole('heading', { level: 2 }).textContent()) === semCrases(afirmacao)
+export async function respostaCerta(page, format) {
+  if (format === 'flashcards') return page.getByRole('button', { name: 'I knew it' })
+  const { text, statement } = (await cartaoDaTela(page)).options.find(({ correct }) => correct)
+  if (format === 'multiple-choice') return page.getByRole('button', { name: semCrases(text), exact: true })
+  const trueOne = (await page.getByRole('heading', { level: 2 }).textContent()) === semCrases(statement)
   return page.getByRole('button', { name: trueOne ? 'True' : 'False', exact: true })
 }
 
@@ -120,7 +118,7 @@ export async function salvarNoNavegador(page, data) {
   }, data)
 }
 
-export const lerDoNavegador = (page, key) => page.evaluate((nome) => JSON.parse(localStorage.getItem(nome)), key)
+export const lerDoNavegador = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), key)
 
 export async function exportarCopia(page) {
   await page.goto('/')

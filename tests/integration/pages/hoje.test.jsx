@@ -4,14 +4,14 @@ import { moverPeloTeclado, simularLayoutDeLista } from '../../helpers/dnd'
 import { renderApp } from '../../helpers/renderApp'
 
 const section = (name) => screen.queryByRole('region', { name })
-const titulos = (nome) =>
-  section(nome)
-    ? within(section(nome))
+const titulos = (name) =>
+  section(name)
+    ? within(section(name))
         .queryAllByRole('listitem')
         .map((li) => li.querySelector('.font-medium').textContent)
     : []
-const card = (titulo) => screen.getByText(titulo).closest('li')
-const action = (titulo, name) => fireEvent.click(within(card(titulo)).getByRole('button', { name }))
+const card = (title) => screen.getByText(title).closest('li')
+const action = (title, name) => fireEvent.click(within(card(title)).getByRole('button', { name }))
 const save = (list) => localStorage.setItem('tasks', JSON.stringify(list))
 const saved = () => JSON.parse(localStorage.getItem('tasks'))
 const t = (title, extra) => ({ id: title, title, ...extra })
@@ -83,13 +83,13 @@ describe('seção Hoje', () => {
   })
 
   it('com tudo concluído, não convida a escolher', () => {
-    save([t('A', { iscompleted: true })])
+    save([t('A', { completed: true })])
     renderApp('/')
     expect(section('Today')).toBeNull()
   })
 
   it('tarefa concluída não oferece "Do today"', () => {
-    save([t('A', { iscompleted: true, completedAt: new Date(2026, 11, 23, 8).toISOString() }), t('B')])
+    save([t('A', { completed: true, completedAt: new Date(2026, 11, 23, 8).toISOString() }), t('B')])
     renderApp('/')
     expect(within(card('A')).queryByRole('button', { name: 'Do today' })).toBeNull()
   })

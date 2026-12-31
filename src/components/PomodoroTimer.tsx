@@ -11,18 +11,18 @@ import type { Task } from '../tasks/model'
 
 const onTouchScreen = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 
-type Props = { task: Task; onMinutesChange: (minutos: FocusMinutes) => void }
+type Props = { task: Task; onMinutesChange: (minutes: FocusMinutes) => void }
 
 export default function PomodoroTimer({ task, onMinutesChange }: Props) {
-  const { state, restanteMs, start, pause, reset, skip, backToFocus } = usePomodoro(task)
-  const completed = task.iscompleted
-  const focused = state.periodo === 'foco'
+  const { state, remainingMs, start, pause, reset, skip, backToFocus } = usePomodoro(task)
+  const completed = task.completed
+  const focused = state.period === 'focus'
   const stopped = notStarted(state)
 
   return (
     <section aria-label="Focus timer">
       <p role="timer" className="text-6xl font-semibold leading-none tabular-nums tracking-tight">
-        {formatMmSs(restanteMs)}
+        {formatMmSs(remainingMs)}
       </p>
       <div className="mb-5 mt-2 flex items-baseline justify-between gap-3 text-sm text-tinta-fraca">
         <p>{timerStatus(state)}</p>
@@ -31,9 +31,9 @@ export default function PomodoroTimer({ task, onMinutesChange }: Props) {
         </p>
       </div>
 
-      <Ticks durationMs={durationOf(state)} restanteMs={restanteMs} tom={focused ? 'foco' : 'rest'} />
+      <Ticks durationMs={durationOf(state)} remainingMs={remainingMs} tone={focused ? 'focus' : 'rest'} />
 
-      {focused && stopped && !completed && <FocusLength minutos={task.focusMinutes} onChange={onMinutesChange} />}
+      {focused && stopped && !completed && <FocusLength minutes={task.focusMinutes} onChange={onMinutesChange} />}
 
       <p className="mt-4 break-words">Now: {currentStep(task)}</p>
       {!completed && (
@@ -43,13 +43,13 @@ export default function PomodoroTimer({ task, onMinutesChange }: Props) {
       )}
 
       <div className="mt-4 flex gap-2">
-        {state.rodando ? (
+        {state.running ? (
           <Button variant="primary" className="min-h-12 flex-1" onClick={pause}>
             Pause
           </Button>
         ) : (
           <Button
-            variant={focused ? 'foco' : 'primary'}
+            variant={focused ? 'focus' : 'primary'}
             className="min-h-12 flex-1"
             disabled={completed}
             onClick={start}

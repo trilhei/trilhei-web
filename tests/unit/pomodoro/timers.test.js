@@ -19,17 +19,17 @@ const AGORA = 1_000_000_000
 describe('startTimer', () => {
   it('inicia a tarefa e a marca como ativa', () => {
     const timers = startTimer(emptyTimers(), 'a', AGORA)
-    expect(timers.ativa).toBe('a')
-    expect(timerOf(timers, 'a')).toMatchObject({ rodando: true, fimEm: AGORA + 25 * MIN })
+    expect(timers.active).toBe('a')
+    expect(timerOf(timers, 'a')).toMatchObject({ running: true, endsAt: AGORA + 25 * MIN })
   })
 
   it('iniciar B pausa A exatamente onde ela estava', () => {
     const comA = startTimer(emptyTimers(), 'a', AGORA)
     const timers = startTimer(comA, 'b', AGORA + 10 * MIN)
-    expect(timers.ativa).toBe('b')
-    expect(timerOf(timers, 'a')).toMatchObject({ rodando: false, fimEm: null, restanteMs: 15 * MIN })
-    expect(timerOf(timers, 'b').rodando).toBe(true)
-    expect(timerOf(comA, 'a').rodando).toBe(true)
+    expect(timers.active).toBe('b')
+    expect(timerOf(timers, 'a')).toMatchObject({ running: false, endsAt: null, remainingMs: 15 * MIN })
+    expect(timerOf(timers, 'b').running).toBe(true)
+    expect(timerOf(comA, 'a').running).toBe(true)
   })
 })
 
@@ -43,28 +43,28 @@ describe('timerOf', () => {
 describe('duração por tarefa', () => {
   it('o foco usa os minutos da tarefa e conta com eles, mesmo que a tarefa mude no meio', () => {
     const timers = startTimer(emptyTimers(), 'a', AGORA, 10)
-    expect(timerOf(timers, 'a', 30)).toMatchObject({ rodando: true, fimEm: AGORA + 10 * MIN })
+    expect(timerOf(timers, 'a', 30)).toMatchObject({ running: true, endsAt: AGORA + 10 * MIN })
     expect(advanceTimers(timers, AGORA + 9 * MIN).event).toBeNull()
-    expect(advanceTimers(timers, AGORA + 10 * MIN).event).toMatchObject({ focusCompleted: true, minutos: 10 })
+    expect(advanceTimers(timers, AGORA + 10 * MIN).event).toMatchObject({ focusCompleted: true, minutes: 10 })
   })
 
   it('pular informa os minutos do foco pulado', () => {
-    expect(skipTimer(emptyTimers(), 'a', 10)).toMatchObject({ focusCompleted: true, minutos: 10 })
+    expect(skipTimer(emptyTimers(), 'a', 10)).toMatchObject({ focusCompleted: true, minutes: 10 })
   })
 })
 
 describe('resetTimer', () => {
   it('zera o tempo e tira a tarefa de "em andamento"', () => {
     const timers = resetTimer(startTimer(emptyTimers(), 'a', AGORA), 'a')
-    expect(timers.ativa).toBeNull()
-    expect(timerOf(timers, 'a')).toMatchObject({ rodando: false, restanteMs: 25 * MIN })
+    expect(timers.active).toBeNull()
+    expect(timerOf(timers, 'a')).toMatchObject({ running: false, remainingMs: 25 * MIN })
   })
 
   it('reiniciar A não mexe em B, que está ativa', () => {
     const comB = startTimer(startTimer(emptyTimers(), 'a', AGORA), 'b', AGORA + MIN)
     const timers = resetTimer(comB, 'a')
-    expect(timers.ativa).toBe('b')
-    expect(timerOf(timers, 'b').rodando).toBe(true)
+    expect(timers.active).toBe('b')
+    expect(timerOf(timers, 'b').running).toBe(true)
   })
 })
 
@@ -72,14 +72,14 @@ describe('skipTimer', () => {
   it('conta o foco e deixa a pausa da tarefa em andamento', () => {
     const r = skipTimer(startTimer(emptyTimers(), 'a', AGORA), 'a')
     expect(r.focusCompleted).toBe(true)
-    expect(r.timers.ativa).toBe('a')
-    expect(timerOf(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false })
+    expect(r.timers.active).toBe('a')
+    expect(timerOf(r.timers, 'a')).toMatchObject({ period: 'shortBreak', running: false })
   })
 
   it('pular em B não tira A do posto enquanto A roda', () => {
     const { timers } = skipTimer(startTimer(emptyTimers(), 'a', AGORA), 'b')
-    expect(timers.ativa).toBe('a')
-    expect(timerOf(timers, 'a').rodando).toBe(true)
+    expect(timers.active).toBe('a')
+    expect(timerOf(timers, 'a').running).toBe(true)
   })
 })
 
@@ -96,13 +96,13 @@ describe('advanceTimers', () => {
     const r = advanceTimers(timers, AGORA + 8 * 60 * MIN)
     expect(r.event).toEqual({
       id: 'a',
-      ended: 'foco',
-      next: 'pausaCurta',
-      fimEm: AGORA + 25 * MIN,
-      minutos: 25,
+      ended: 'focus',
+      next: 'shortBreak',
+      endsAt: AGORA + 25 * MIN,
+      minutes: 25,
       focusCompleted: true,
     })
-    expect(timerOf(r.timers, 'a')).toMatchObject({ periodo: 'pausaCurta', rodando: false, restanteMs: 5 * MIN })
+    expect(timerOf(r.timers, 'a')).toMatchObject({ period: 'shortBreak', running: false, remainingMs: 5 * MIN })
     expect(advanceTimers(r.timers, AGORA + 9 * 60 * MIN).event).toBeNull()
   })
 })
@@ -111,8 +111,8 @@ describe('keepOnly', () => {
   it('remove timers de tarefas que saíram e limpa a ativa', () => {
     const timers = startTimer(startTimer(emptyTimers(), 'a', AGORA), 'b', AGORA)
     const r = keepOnly(timers, ['a'])
-    expect(r.ativa).toBeNull()
-    expect(Object.keys(r.porTarefa)).toEqual(['a'])
+    expect(r.active).toBeNull()
+    expect(Object.keys(r.byTask)).toEqual(['a'])
   })
 
   it('sem nada a remover devolve o mesmo objeto', () => {
@@ -131,53 +131,53 @@ describe('normalizeTimers', () => {
     expect(ida(paused)).toEqual(paused)
   })
 
-  it.each([null, 7, 'x', [], {}, { porTarefa: [] }])('valor inválido (%j) vira vazio', (value) => {
+  it.each([null, 7, 'x', [], {}, { byTask: [] }])('valor inválido (%j) vira vazio', (value) => {
     expect(normalizeTimers(value, AGORA)).toEqual(emptyTimers())
   })
 
   it('descarta só os timers estragados', () => {
-    const bom = { ...initialState(), restanteMs: 3 * MIN }
+    const bom = { ...initialState(), remainingMs: 3 * MIN }
     const r = ida({
-      ativa: 'ruim',
-      porTarefa: {
+      active: 'ruim',
+      byTask: {
         bom,
-        ruim: { ...bom, periodo: 'almoço' },
-        herdado: { ...bom, periodo: 'toString' },
-        texto: { ...bom, restanteMs: '3' },
-        semFim: { ...bom, rodando: true, fimEm: null },
-        contagem: { ...bom, focosConcluidos: -1 },
+        ruim: { ...bom, period: 'almoço' },
+        herdado: { ...bom, period: 'toString' },
+        text: { ...bom, remainingMs: '3' },
+        semFim: { ...bom, running: true, endsAt: null },
+        contagem: { ...bom, completedFocuses: -1 },
       },
     })
-    expect(r).toEqual({ ativa: null, porTarefa: { bom } })
+    expect(r).toEqual({ active: null, byTask: { bom } })
   })
 
   it('relógio do aparelho atrasado não deixa o período maior que a duração dele', () => {
     const timers = startTimer(emptyTimers(), 'a', AGORA + 60 * MIN)
-    expect(timerOf(ida(timers), 'a').fimEm).toBe(AGORA + 25 * MIN)
+    expect(timerOf(ida(timers), 'a').endsAt).toBe(AGORA + 25 * MIN)
   })
 
   it('timer salvo antes da duração por tarefa vale 25 minutos, e valor fora das opções também', () => {
-    const { minutos, ...antigo } = { ...initialState(), restanteMs: 20 * MIN }
-    expect(minutos).toBe(25)
-    for (const a of [antigo, { ...antigo, minutos: 7 }]) {
-      expect(timerOf(ida({ ativa: null, porTarefa: { a } }), 'a')).toEqual({ ...antigo, minutos: 25 })
+    const { minutes, ...antigo } = { ...initialState(), remainingMs: 20 * MIN }
+    expect(minutes).toBe(25)
+    for (const a of [antigo, { ...antigo, minutes: 7 }]) {
+      expect(timerOf(ida({ active: null, byTask: { a } }), 'a')).toEqual({ ...antigo, minutes: 25 })
     }
   })
 
   it('um foco de 10 minutos é limitado a 10', () => {
-    const r = ida({ ativa: null, porTarefa: { a: { ...initialState(10), restanteMs: 25 * MIN } } })
-    expect(timerOf(r, 'a').restanteMs).toBe(10 * MIN)
+    const r = ida({ active: null, byTask: { a: { ...initialState(10), remainingMs: 25 * MIN } } })
+    expect(timerOf(r, 'a').remainingMs).toBe(10 * MIN)
   })
 
   it('restante acima da duração é limitado', () => {
-    const r = ida({ ativa: null, porTarefa: { a: { ...initialState(), restanteMs: 99 * MIN } } })
-    expect(timerOf(r, 'a').restanteMs).toBe(25 * MIN)
+    const r = ida({ active: null, byTask: { a: { ...initialState(), remainingMs: 99 * MIN } } })
+    expect(timerOf(r, 'a').remainingMs).toBe(25 * MIN)
   })
 
   it('só a tarefa ativa pode estar rodando', () => {
-    const rodando = { ...initialState(), rodando: true, fimEm: AGORA + 5 * MIN }
-    const r = ida({ ativa: 'a', porTarefa: { a: rodando, b: rodando } })
-    expect(timerOf(r, 'a').rodando).toBe(true)
-    expect(timerOf(r, 'b')).toMatchObject({ rodando: false, restanteMs: 5 * MIN })
+    const running = { ...initialState(), running: true, endsAt: AGORA + 5 * MIN }
+    const r = ida({ active: 'a', byTask: { a: running, b: running } })
+    expect(timerOf(r, 'a').running).toBe(true)
+    expect(timerOf(r, 'b')).toMatchObject({ running: false, remainingMs: 5 * MIN })
   })
 })

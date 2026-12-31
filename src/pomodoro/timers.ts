@@ -12,88 +12,88 @@ import {
 } from './pomodoro'
 import type { FocusMinutes, TimerPeriod, TimerState } from './pomodoro'
 
-export type Timers = { ativa: string | null; porTarefa: Record<string, TimerState> }
+export type Timers = { active: string | null; byTask: Record<string, TimerState> }
 
-export type KeptTimer = { state: TimerState; ativa: boolean }
+export type KeptTimer = { state: TimerState; active: boolean }
 
 export type FinishedPeriod = {
   id: string
   ended: TimerPeriod
   next: TimerPeriod
-  fimEm: number
-  minutos: FocusMinutes
+  endsAt: number
+  minutes: FocusMinutes
   focusCompleted: boolean
 }
 
 export function emptyTimers(): Timers {
-  return { ativa: null, porTarefa: {} }
+  return { active: null, byTask: {} }
 }
 
-export function timerOf(timers: Timers, id: string, minutos?: FocusMinutes) {
-  const state = Object.hasOwn(timers.porTarefa, id) ? timers.porTarefa[id] : undefined
-  if (state === undefined) return initialState(minutos)
-  return minutos === undefined ? state : withMinutes(state, minutos)
+export function timerOf(timers: Timers, id: string, minutes?: FocusMinutes) {
+  const state = Object.hasOwn(timers.byTask, id) ? timers.byTask[id] : undefined
+  if (state === undefined) return initialState(minutes)
+  return minutes === undefined ? state : withMinutes(state, minutes)
 }
 
 export function changeTimer(
   timers: Timers,
   id: string,
   change: (state: TimerState) => TimerState,
-  minutos?: FocusMinutes,
+  minutes?: FocusMinutes,
 ): Timers {
-  return { ...timers, porTarefa: { ...timers.porTarefa, [id]: change(timerOf(timers, id, minutos)) } }
+  return { ...timers, byTask: { ...timers.byTask, [id]: change(timerOf(timers, id, minutes)) } }
 }
 
-export function startTimer(timers: Timers, id: string, now: number, minutos?: FocusMinutes): Timers {
+export function startTimer(timers: Timers, id: string, now: number, minutes?: FocusMinutes): Timers {
   const paused = Object.fromEntries(
-    Object.entries(timers.porTarefa).map(([other, state]) => [other, other === id ? state : pause(state, now)]),
+    Object.entries(timers.byTask).map(([other, state]) => [other, other === id ? state : pause(state, now)]),
   )
-  const withPaused = { ...timers, porTarefa: paused }
-  return { ...changeTimer(withPaused, id, (state: TimerState) => start(state, now), minutos), ativa: id }
+  const withPaused = { ...timers, byTask: paused }
+  return { ...changeTimer(withPaused, id, (state: TimerState) => start(state, now), minutes), active: id }
 }
 
 export function resetTimer(timers: Timers, id: string) {
-  return { ...changeTimer(timers, id, reset), ativa: timers.ativa === id ? null : timers.ativa }
+  return { ...changeTimer(timers, id, reset), active: timers.active === id ? null : timers.active }
 }
 
 export function keepTimer(timers: Timers, id: string, now: number): KeptTimer | null {
-  if (!Object.hasOwn(timers.porTarefa, id)) return null
-  return { state: pause(timerOf(timers, id), now), ativa: timers.ativa === id }
+  if (!Object.hasOwn(timers.byTask, id)) return null
+  return { state: pause(timerOf(timers, id), now), active: timers.active === id }
 }
 
 export function restoreTimer(timers: Timers, id: string, kept: KeptTimer | null): Timers {
   if (kept === null) return timers
   return {
     ...changeTimer(timers, id, () => kept.state),
-    ativa: timers.ativa ?? (kept.ativa ? id : null),
+    active: timers.active ?? (kept.active ? id : null),
   }
 }
 
-export function skipTimer(timers: Timers, id: string, minutos?: FocusMinutes) {
-  const previous = timerOf(timers, id, minutos)
+export function skipTimer(timers: Timers, id: string, minutes?: FocusMinutes) {
+  const previous = timerOf(timers, id, minutes)
   const { state, focusCompleted } = skip(previous)
-  const otherRunning = timers.ativa !== null && timers.ativa !== id && timerOf(timers, timers.ativa).rodando
+  const otherRunning = timers.active !== null && timers.active !== id && timerOf(timers, timers.active).running
   return {
-    timers: { ...changeTimer(timers, id, () => state), ativa: otherRunning ? timers.ativa : id },
+    timers: { ...changeTimer(timers, id, () => state), active: otherRunning ? timers.active : id },
     focusCompleted,
-    minutos: previous.minutos,
+    minutes: previous.minutes,
   }
 }
 
 export function advanceTimers(timers: Timers, now: number): { timers: Timers; event: FinishedPeriod | null } {
-  const { ativa } = timers
-  if (ativa === null) return { timers, event: null }
-  const previous = timerOf(timers, ativa)
+  const { active } = timers
+  if (active === null) return { timers, event: null }
+  const previous = timerOf(timers, active)
   const { state, focusCompleted } = advance(previous, now)
-  if (state === previous || !previous.rodando || previous.fimEm === null) return { timers, event: null }
+  if (state === previous || !previous.running || previous.endsAt === null) return { timers, event: null }
   return {
-    timers: changeTimer(timers, ativa, () => state),
+    timers: changeTimer(timers, active, () => state),
     event: {
-      id: ativa,
-      ended: previous.periodo,
-      next: state.periodo,
-      fimEm: previous.fimEm,
-      minutos: previous.minutos,
+      id: active,
+      ended: previous.period,
+      next: state.period,
+      endsAt: previous.endsAt,
+      minutes: previous.minutes,
       focusCompleted,
     },
   }
@@ -101,52 +101,52 @@ export function advanceTimers(timers: Timers, now: number): { timers: Timers; ev
 
 export function keepOnly(timers: Timers, ids: string[]): Timers {
   const allowed = new Set(ids)
-  const entries = Object.entries(timers.porTarefa)
+  const entries = Object.entries(timers.byTask)
   const keptEntries = entries.filter(([id]) => allowed.has(id))
   if (keptEntries.length === entries.length) return timers
   return {
-    ativa: timers.ativa !== null && allowed.has(timers.ativa) ? timers.ativa : null,
-    porTarefa: Object.fromEntries(keptEntries),
+    active: timers.active !== null && allowed.has(timers.active) ? timers.active : null,
+    byTask: Object.fromEntries(keptEntries),
   }
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const ehPeriodo = (value: unknown): value is TimerPeriod =>
-  value === 'foco' || (typeof value === 'string' && Object.hasOwn(BREAKS, value))
+const isPeriod = (value: unknown): value is TimerPeriod =>
+  value === 'focus' || (typeof value === 'string' && Object.hasOwn(BREAKS, value))
 
-const ehFinito = (value: unknown): value is number => Number.isFinite(value)
+const isFiniteNumber = (value: unknown): value is number => Number.isFinite(value)
 
-const ehInteiro = (value: unknown): value is number => Number.isInteger(value)
+const isInteger = (value: unknown): value is number => Number.isInteger(value)
 
 function normalizeState(raw: unknown, now: number): TimerState | null {
-  if (!isObject(raw) || !ehPeriodo(raw.periodo)) return null
-  if (!ehFinito(raw.restanteMs) || raw.restanteMs < 0) return null
-  if (!ehInteiro(raw.focosConcluidos) || raw.focosConcluidos < 0) return null
-  const rodando = raw.rodando === true
-  const fimEm = rodando && ehFinito(raw.fimEm) ? raw.fimEm : null
-  if (rodando && fimEm === null) return null
-  const minutos = focusMinutesOf(raw.minutos)
-  const duration = durationOf({ periodo: raw.periodo, minutos })
+  if (!isObject(raw) || !isPeriod(raw.period)) return null
+  if (!isFiniteNumber(raw.remainingMs) || raw.remainingMs < 0) return null
+  if (!isInteger(raw.completedFocuses) || raw.completedFocuses < 0) return null
+  const running = raw.running === true
+  const endsAt = running && isFiniteNumber(raw.endsAt) ? raw.endsAt : null
+  if (running && endsAt === null) return null
+  const minutes = focusMinutesOf(raw.minutes)
+  const duration = durationOf({ period: raw.period, minutes })
   return {
-    periodo: raw.periodo,
-    rodando,
-    fimEm: fimEm === null ? null : Math.min(fimEm, now + duration),
-    restanteMs: Math.min(raw.restanteMs, duration),
-    focosConcluidos: raw.focosConcluidos,
-    minutos,
+    period: raw.period,
+    running,
+    endsAt: endsAt === null ? null : Math.min(endsAt, now + duration),
+    remainingMs: Math.min(raw.remainingMs, duration),
+    completedFocuses: raw.completedFocuses,
+    minutes,
   }
 }
 
 export function normalizeTimers(raw: unknown, now: number): Timers {
-  if (!isObject(raw) || !isObject(raw.porTarefa)) return emptyTimers()
-  const porTarefa = Object.fromEntries(
-    Object.entries(raw.porTarefa).flatMap(([id, value]) => {
+  if (!isObject(raw) || !isObject(raw.byTask)) return emptyTimers()
+  const byTask = Object.fromEntries(
+    Object.entries(raw.byTask).flatMap(([id, value]) => {
       const state = normalizeState(value, now)
-      return state === null ? [] : [[id, id === raw.ativa ? state : pause(state, now)] as const]
+      return state === null ? [] : [[id, id === raw.active ? state : pause(state, now)] as const]
     }),
   )
-  const ativa = typeof raw.ativa === 'string' && Object.hasOwn(porTarefa, raw.ativa) ? raw.ativa : null
-  return { ativa, porTarefa }
+  const active = typeof raw.active === 'string' && Object.hasOwn(byTask, raw.active) ? raw.active : null
+  return { active, byTask }
 }

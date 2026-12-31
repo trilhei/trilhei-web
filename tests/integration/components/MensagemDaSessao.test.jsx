@@ -56,7 +56,7 @@ describe('mensagem da sessão', () => {
   })
 
   it('tarefa concluída não mostra mensagem', () => {
-    abrir({ iscompleted: true })
+    abrir({ completed: true })
     expect(screen.queryByText('Keep your phone out of reach')).toBeNull()
   })
 })

@@ -8,11 +8,11 @@ const TEXT = 'col-start-1 row-start-1 whitespace-pre-wrap break-words text-base'
 type Props = { description: string; onChange: (description: string) => void }
 
 export default function TaskDescription({ description, onChange }: Props) {
-  const [edit, setEdit] = useState<{ before: string; texto: string } | null>(null)
-  const texto = edit?.texto ?? description
+  const [edit, setEdit] = useState<{ before: string; text: string } | null>(null)
+  const text = edit?.text ?? description
 
   function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
-    setEdit({ before: edit?.before ?? description, texto: event.target.value })
+    setEdit({ before: edit?.before ?? description, text: event.target.value })
     onChange(event.target.value)
   }
 
@@ -25,14 +25,14 @@ export default function TaskDescription({ description, onChange }: Props) {
   return (
     <label className={`${SHEET} grid cursor-text p-4 focus-within:ring-2 focus-within:ring-tinta sm:px-5`}>
       <span aria-hidden="true" className={`${TEXT} invisible min-w-0`}>
-        {`${texto} `}
+        {`${text} `}
       </span>
       <textarea
         aria-label="Description"
         placeholder="Add a description"
         rows={1}
         maxLength={LIMITS.description}
-        value={texto}
+        value={text}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onBlur={() => setEdit(null)}

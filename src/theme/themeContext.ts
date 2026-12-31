@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { ThemeId } from './theme'
 
-export type ThemeValue = { tema: ThemeId; changeTheme: (tema: ThemeId) => void }
+export type ThemeValue = { theme: ThemeId; changeTheme: (theme: ThemeId) => void }
 
 export const ThemeContext = createContext<ThemeValue | null>(null)
 

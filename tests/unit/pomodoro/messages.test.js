@@ -11,12 +11,12 @@ describe('breakSuggestion', () => {
 })
 
 describe('sessionMessage', () => {
-  const foco = { periodo: 'foco', focosConcluidos: 0 }
-  const pausa = { periodo: 'pausaCurta', focosConcluidos: 2 }
+  const focus = { period: 'focus', completedFocuses: 0 }
+  const pausa = { period: 'shortBreak', completedFocuses: 2 }
 
   it('no foco, pede para afastar o celular, ou para virá-lo se o app está nele', () => {
-    expect(sessionMessage(foco, { touch: false })).toBe('Keep your phone out of reach')
-    expect(sessionMessage(foco, { touch: true })).toBe('Put your phone face down')
+    expect(sessionMessage(focus, { touch: false })).toBe('Keep your phone out of reach')
+    expect(sessionMessage(focus, { touch: true })).toBe('Put your phone face down')
   })
 
   it('na pausa, traz a sugestão daquela pausa em qualquer aparelho', () => {
@@ -25,11 +25,11 @@ describe('sessionMessage', () => {
   })
 
   it('na tarefa de estudo, convida a lembrar até a pausa começar', () => {
-    const pronta = { ...pausa, rodando: false, restanteMs: 5 * 60_000, minutos: 25 }
+    const pronta = { ...pausa, running: false, remainingMs: 5 * 60_000, minutes: 25 }
     const invitation = 'What do you remember? Name three things without looking'
     expect(sessionMessage(pronta, { study: true })).toBe(invitation)
-    expect(sessionMessage({ ...pronta, rodando: true }, { study: true })).toBe(breakSuggestion(2))
-    expect(sessionMessage({ ...pronta, restanteMs: 60_000 }, { study: true })).toBe(breakSuggestion(2))
+    expect(sessionMessage({ ...pronta, running: true }, { study: true })).toBe(breakSuggestion(2))
+    expect(sessionMessage({ ...pronta, remainingMs: 60_000 }, { study: true })).toBe(breakSuggestion(2))
     expect(sessionMessage(pronta, { study: false })).toBe(breakSuggestion(2))
   })
 })

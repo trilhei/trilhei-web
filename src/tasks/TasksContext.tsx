@@ -24,13 +24,13 @@ export type TasksValue = {
   completedStudy: string | null
   closeCompletedStudy: () => void
   toggleTask: (id: string) => void
-  addReview: (id: string, dias: ReviewInterval) => string
+  addReview: (id: string, days: ReviewInterval) => string
   removeTask: (id: string) => void
   restoreTask: (task: Task, index: number) => void
   importTasks: (tasks: Task[], mode: ImportMode) => void
   setTitle: (id: string, title: string) => void
   setDescription: (id: string, description: string) => void
-  placeSteps: (etapas: StepToPlace[]) => void
+  placeSteps: (steps: StepToPlace[]) => void
   planTask: (id: string, section: DaySection, neighbors?: Neighbors) => void
   unplanTask: (task: Pick<Task, 'id' | 'todaySince' | 'dueDate'>, index: number) => void
   setDue: (id: string, day: string | null) => void
@@ -70,7 +70,7 @@ export function TasksProvider({ storage = window.localStorage, children }: Provi
   const closeCompletedStudy = useCallback(() => setCompletedStudy(null), [])
 
   const placeSteps = useCallback(
-    (etapas: StepToPlace[]) => dispatch({ type: 'placeSteps', etapas, today: localDay(Date.now()), now: nowIso() }),
+    (steps: StepToPlace[]) => dispatch({ type: 'placeSteps', steps, today: localDay(Date.now()), now: nowIso() }),
     [],
   )
 
@@ -85,12 +85,12 @@ export function TasksProvider({ storage = window.localStorage, children }: Provi
       closeCompletedStudy,
       toggleTask(id) {
         const task = tasks.find((other) => other.id === id)
-        setCompletedStudy(task?.study && !task.iscompleted ? id : null)
+        setCompletedStudy(task?.study && !task.completed ? id : null)
         dispatch({ type: 'toggle', id, now: nowIso(), nextId: v4() })
       },
-      addReview(id, dias) {
+      addReview(id, days) {
         const newId = v4()
-        dispatch({ type: 'addReview', id, dias, newId, today: localDay(Date.now()), now: nowIso() })
+        dispatch({ type: 'addReview', id, days, newId, today: localDay(Date.now()), now: nowIso() })
         return newId
       },
       removeTask: (id) => dispatch({ type: 'remove', id }),

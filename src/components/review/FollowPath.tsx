@@ -4,7 +4,7 @@ import { SHEET } from '../sheet'
 import PeriodPicker from '../goals/PeriodPicker'
 import PacePicker from '../goals/PacePicker'
 import { conceptStatus } from '../../cards/paths'
-import { SUGGESTED_PACE, fimDoPeriodo, normalizePace } from '../../goals/model'
+import { SUGGESTED_PACE, endOfPeriod, normalizePace } from '../../goals/model'
 import { STATUS_NAMES } from './labels'
 import type { Card } from '../../cards/model'
 import type { CardReviews } from '../../cards/schedule'
@@ -15,24 +15,24 @@ import type { SyntheticEvent } from 'react'
 
 type Props = {
   path: Path
-  cartoes: Card[]
-  revisoes: CardReviews
+  cards: Card[]
+  cardReviews: CardReviews
   today: string
   onSave: (goal: GoalDraft) => void
   onCancel: () => void
 }
 
-export default function FollowPath({ path, cartoes, revisoes, today, onSave, onCancel }: Props) {
-  const conceitos = path.conceitos.map((concept) => ({
+export default function FollowPath({ path, cards, cardReviews, today, onSave, onCancel }: Props) {
+  const concepts = path.concepts.map((concept) => ({
     ...concept,
-    status: conceptStatus(concept, cartoes, revisoes),
+    status: conceptStatus(concept, cards, cardReviews),
   }))
-  const [{ periodo, end }, setPeriod] = useState<{ periodo: GoalPeriod; end: string }>({
-    periodo: 'mes',
-    end: fimDoPeriodo('mes', false, today),
+  const [{ period, end }, setPeriod] = useState<{ period: GoalPeriod; end: string }>({
+    period: 'month',
+    end: endOfPeriod('month', false, today),
   })
-  const [ritmo, setPace] = useState(SUGGESTED_PACE)
-  const [marked, setMarked] = useState(() => conceitos.filter(({ status }) => status !== 'solid').map(({ id }) => id))
+  const [pace, setPace] = useState(SUGGESTED_PACE)
+  const [marked, setMarked] = useState(() => concepts.filter(({ status }) => status !== 'solid').map(({ id }) => id))
   const [error, setError] = useState('')
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -46,18 +46,18 @@ export default function FollowPath({ path, cartoes, revisoes, today, onSave, onC
 
   function save(event: SyntheticEvent) {
     event.preventDefault()
-    const chosenItems = conceitos.filter(({ id }) => marked.includes(id))
+    const chosenItems = concepts.filter(({ id }) => marked.includes(id))
     if (chosenItems.length === 0) {
       setError('Choose at least one topic.')
       return
     }
     onSave({
-      nome: path.nome,
-      trilhaId: path.id,
-      periodo,
-      next: end === fimDoPeriodo(periodo, true, today),
-      ritmo: normalizePace(ritmo),
-      modulos: [{ nome: '', etapas: chosenItems.map(({ id, tema }) => ({ titulo: tema, conceitoId: id })) }],
+      name: path.name,
+      pathId: path.id,
+      period,
+      next: end === endOfPeriod(period, true, today),
+      pace: normalizePace(pace),
+      modules: [{ name: '', steps: chosenItems.map(({ id, theme }) => ({ title: theme, conceptId: id })) }],
     })
   }
 
@@ -69,11 +69,11 @@ export default function FollowPath({ path, cartoes, revisoes, today, onSave, onC
       onSubmit={save}
       className={`${SHEET} space-y-4 p-4 outline-none sm:p-5`}
     >
-      <PeriodPicker periodo={periodo} end={end} today={today} onChange={setPeriod} />
+      <PeriodPicker period={period} end={end} today={today} onChange={setPeriod} />
 
       <fieldset className="min-w-0">
         <legend className="mb-1 text-sm font-medium text-tinta-fraca">Topics</legend>
-        {conceitos.map(({ id, tema, status }) => (
+        {concepts.map(({ id, theme, status }) => (
           <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3 py-1">
             <input
               type="checkbox"
@@ -82,7 +82,7 @@ export default function FollowPath({ path, cartoes, revisoes, today, onSave, onC
               onChange={() => toggle(id)}
             />
             <span lang="pt-BR" className="min-w-0 flex-1 break-words">
-              {tema}
+              {theme}
             </span>
             {status !== 'new' && <span className="shrink-0 text-sm text-tinta-fraca">{STATUS_NAMES[status]}</span>}
           </label>
@@ -94,7 +94,7 @@ export default function FollowPath({ path, cartoes, revisoes, today, onSave, onC
         )}
       </fieldset>
 
-      <PacePicker {...ritmo} onChange={setPace} />
+      <PacePicker {...pace} onChange={setPace} />
 
       <div className="flex justify-end gap-2">
         <Button onClick={onCancel}>Cancel</Button>

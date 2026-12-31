@@ -1,8 +1,8 @@
 type Tone = { frequency: number; delay: number; duration: number; volume: number }
 
-export type AlertSound = 'foco' | 'rest' | 'stretch' | 'end'
+export type AlertSound = 'focus' | 'rest' | 'stretch' | 'end'
 
-type Message = { titulo: string; body: string }
+type Message = { title: string; body: string }
 
 // `renotify` exists in Chrome and is not in the TypeScript definitions
 type NotificationWithRenotify = NotificationOptions & { renotify?: boolean }
@@ -10,17 +10,17 @@ type NotificationWithRenotify = NotificationOptions & { renotify?: boolean }
 const LOW_TONE = 523
 const HIGH_TONE = 784
 
-const tom = (frequency: number, delay: number, duration = 0.2, volume = 0.3): Tone => ({
+const tone = (frequency: number, delay: number, duration = 0.2, volume = 0.3): Tone => ({
   frequency,
   delay,
   duration,
   volume,
 })
 const NOTES: Record<AlertSound, Tone[]> = {
-  foco: [tom(LOW_TONE, 0), tom(HIGH_TONE, 0.22, 0.35)],
-  rest: [tom(HIGH_TONE, 0), tom(LOW_TONE, 0.22, 0.35)],
-  stretch: [tom(LOW_TONE, 0, 0.8, 0.15)],
-  end: [tom(880, 0), tom(880, 0.35), tom(880, 0.7)],
+  focus: [tone(LOW_TONE, 0), tone(HIGH_TONE, 0.22, 0.35)],
+  rest: [tone(HIGH_TONE, 0), tone(LOW_TONE, 0.22, 0.35)],
+  stretch: [tone(LOW_TONE, 0, 0.8, 0.15)],
+  end: [tone(880, 0), tone(880, 0.35), tone(880, 0.7)],
 }
 const TOLERANCE_MS = 2_000
 // A hidden tab can reach the same notice up to 1 minute late
@@ -51,9 +51,9 @@ export function createAlerts(win: AlertWindow) {
     return ctx.state === 'running' ? null : ctx.resume()
   }
 
-  function sound(ctx: AudioContext, tipo: AlertSound) {
+  function sound(ctx: AudioContext, type: AlertSound) {
     try {
-      for (const { frequency, delay, duration, volume } of NOTES[tipo]) {
+      for (const { frequency, delay, duration, volume } of NOTES[type]) {
         const start = ctx.currentTime + delay
         const oscillator = ctx.createOscillator()
         const gain = ctx.createGain()
@@ -81,14 +81,14 @@ export function createAlerts(win: AlertWindow) {
   }
 
   // With the app in two tabs, the first one to reach the instant of the notice takes it
-  function inOneTab(nome: string, instant: number | null | undefined, task: () => void) {
+  function inOneTab(name: string, instant: number | null | undefined, task: () => void) {
     const { locks } = win.navigator
     if (instant == null || locks === undefined) {
       task()
       return
     }
     locks
-      .request(`aviso:${nome}:${instant}`, { ifAvailable: true }, (lock) => {
+      .request(`aviso:${name}:${instant}`, { ifAvailable: true }, (lock) => {
         if (lock === null) return undefined
         task()
         return new Promise((release) => setTimeout(release, KEEP_TURN_MS))
@@ -96,17 +96,17 @@ export function createAlerts(win: AlertWindow) {
       .catch(() => {})
   }
 
-  const play = (tipo: AlertSound, instant?: number | null) =>
-    withAudio((ctx) => inOneTab(tipo, instant, () => sound(ctx, tipo)))
+  const play = (type: AlertSound, instant?: number | null) =>
+    withAudio((ctx) => inOneTab(type, instant, () => sound(ctx, type)))
 
-  function sendNotification({ titulo, body }: Message) {
+  function sendNotification({ title, body }: Message) {
     const NotificationClass = win.Notification
     if (typeof NotificationClass !== 'function' || NotificationClass.permission !== 'granted') return
     const options: NotificationWithRenotify = { body: body, tag: 'pomodoro', renotify: true, icon: '/icone-192.png' }
 
     function shared() {
       try {
-        new NotificationClass(titulo, options)
+        new NotificationClass(title, options)
       } catch {
         return
       }
@@ -120,7 +120,7 @@ export function createAlerts(win: AlertWindow) {
     }
     container
       .getRegistration()
-      .then((record) => (record?.active ? record.showNotification(titulo, options) : shared()))
+      .then((record) => (record?.active ? record.showNotification(title, options) : shared()))
       .catch(shared)
   }
 

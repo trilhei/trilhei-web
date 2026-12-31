@@ -6,14 +6,14 @@ const esperar = () => vi.advanceTimersByTimeAsync(0)
 function filaDeTravas() {
   const queue = []
   let ocupada = false
-  function proxima() {
+  function dueDate() {
     if (ocupada || queue.length === 0) return
     const { task, complete } = queue.shift()
     ocupada = true
     Promise.resolve(task()).then(() => {
       ocupada = false
       complete()
-      proxima()
+      dueDate()
     })
   }
   return {
@@ -27,7 +27,7 @@ function filaDeTravas() {
           queue.splice(i, 1)
           falhar(new DOMException('cancelado', 'AbortError'))
         })
-        queueMicrotask(proxima)
+        queueMicrotask(dueDate)
       }),
   }
 }
@@ -49,9 +49,9 @@ function janelaFalsa({ locks, state = 'running' } = {}) {
       return { length: size, copyToChannel: vi.fn() }
     }
     createBufferSource() {
-      const fonte = { connect: vi.fn((destination) => destination), start: vi.fn(), stop: vi.fn(), loop: false }
-      this.fontes.push(fonte)
-      return fonte
+      const source = { connect: vi.fn((destination) => destination), start: vi.fn(), stop: vi.fn(), loop: false }
+      this.fontes.push(source)
+      return source
     }
     createGain() {
       const gain = {
@@ -79,7 +79,7 @@ describe('createPlayer', () => {
   it('toca o ruído em repetição e para quando pedem', async () => {
     const { win, contextos } = janelaFalsa()
     const player = createPlayer(win)
-    player.play('rosa')
+    player.play('pink')
     expect(playing(contextos[0])).toHaveLength(1)
     expect(playing(contextos[0])[0].loop).toBe(true)
     player.stop()
@@ -89,11 +89,11 @@ describe('createPlayer', () => {
   it('pedir o mesmo ruído de novo não reinicia, e outro ruído troca', () => {
     const { win, contextos } = janelaFalsa()
     const player = createPlayer(win)
-    player.play('rosa')
+    player.play('pink')
     const [primeira] = playing(contextos[0])
-    player.play('rosa')
+    player.play('pink')
     expect(playing(contextos[0])).toEqual([primeira])
-    player.play('branco')
+    player.play('white')
     expect(playing(contextos[0])).toHaveLength(1)
     expect(playing(contextos[0])[0]).not.toBe(primeira)
     expect(contextos).toHaveLength(1)
@@ -103,11 +103,11 @@ describe('createPlayer', () => {
     const { win, contextos } = janelaFalsa()
     const player = createPlayer(win)
     player.changeVolume(100)
-    player.play('rosa')
-    const [fonte] = playing(contextos[0])
+    player.play('pink')
+    const [source] = playing(contextos[0])
     player.changeVolume(0)
     expect(contextos[0].ganhos[0].gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, expect.any(Number))
-    expect(playing(contextos[0])).toEqual([fonte])
+    expect(playing(contextos[0])).toEqual([source])
   })
 
   it('acorda o áudio bloqueado pelo navegador só enquanto há som pedido', async () => {
@@ -115,7 +115,7 @@ describe('createPlayer', () => {
     const player = createPlayer(win)
     player.wake()
     expect(contextos).toHaveLength(0)
-    player.play('rosa')
+    player.play('pink')
     contextos[0].state = 'interrupted'
     contextos[0].resume.mockClear()
     player.wake()
@@ -130,9 +130,9 @@ describe('createPlayer', () => {
   it('depois de parar, desliga o áudio para poupar bateria, a menos que volte a tocar', async () => {
     const { win, contextos } = janelaFalsa()
     const player = createPlayer(win)
-    player.play('rosa')
+    player.play('pink')
     player.stop()
-    player.play('rosa')
+    player.play('pink')
     await vi.advanceTimersByTimeAsync(2_000)
     expect(contextos[0].suspend).not.toHaveBeenCalled()
     player.stop()
@@ -146,9 +146,9 @@ describe('createPlayer', () => {
     const b = janelaFalsa({ locks })
     const abaA = createPlayer(a.win)
     const abaB = createPlayer(b.win)
-    abaA.play('rosa')
+    abaA.play('pink')
     await esperar()
-    abaB.play('rosa')
+    abaB.play('pink')
     await esperar()
     expect(playing(a.contextos[0])).toHaveLength(1)
     expect(playing(b.contextos[0])).toHaveLength(0)
@@ -163,9 +163,9 @@ describe('createPlayer', () => {
     const b = janelaFalsa({ locks })
     const abaA = createPlayer(a.win)
     const abaB = createPlayer(b.win)
-    abaA.play('rosa')
+    abaA.play('pink')
     await esperar()
-    abaB.play('rosa')
+    abaB.play('pink')
     abaB.stop()
     abaA.stop()
     await esperar()
@@ -175,9 +175,9 @@ describe('createPlayer', () => {
   it('tocar, parar e tocar em seguida deixa um som só', async () => {
     const { win, contextos } = janelaFalsa({ locks: filaDeTravas() })
     const player = createPlayer(win)
-    player.play('rosa')
+    player.play('pink')
     player.stop()
-    player.play('rosa')
+    player.play('pink')
     await esperar()
     expect(playing(contextos[0])).toHaveLength(1)
   })
@@ -195,7 +195,7 @@ describe('createPlayer', () => {
     for (const player of [semAudio, comErro]) {
       expect(() => {
         player.changeVolume(50)
-        player.play('rosa')
+        player.play('pink')
         player.wake()
         player.stop()
       }).not.toThrow()
@@ -209,7 +209,7 @@ describe('createPlayer', () => {
     it('baixa o ruído e devolve o volume depois do aviso', () => {
       const { win, contextos } = janelaFalsa()
       const player = createPlayer(win)
-      player.play('rosa')
+      player.play('pink')
       player.lower()
       const [[baixo, comeco], [normal, end]] = quedas(contextos[0])
       expect([baixo, normal]).toEqual([0.2, 1])
@@ -222,7 +222,7 @@ describe('createPlayer', () => {
       const player = createPlayer(win)
       player.lower()
       expect(contextos).toHaveLength(0)
-      player.play('rosa')
+      player.play('pink')
       expect(quedas(contextos[0]).map(([value]) => value)).toEqual([0.2, 1])
     })
 
@@ -231,7 +231,7 @@ describe('createPlayer', () => {
       const player = createPlayer(win)
       player.lower()
       vi.advanceTimersByTime(5_000)
-      player.play('rosa')
+      player.play('pink')
       expect(quedas(contextos[0])).toEqual([])
     })
   })
