@@ -62,7 +62,11 @@ export async function arrastarComToque(page, alca, destino, { segurarMs = 350 } 
         const toque = { identifier: 1, target: el, clientX: x, clientY: y }
         const ativos = tipo === 'touchend' ? [] : [toque]
         const evento = new TouchEvent(tipo, { bubbles: true, cancelable: true })
-        for (const [lista, value] of Object.entries({ touches: ativos, targetTouches: ativos, changedTouches: [toque] })) {
+        for (const [lista, value] of Object.entries({
+          touches: ativos,
+          targetTouches: ativos,
+          changedTouches: [toque],
+        })) {
           Object.defineProperty(evento, lista, { value })
         }
         el.dispatchEvent(evento)
