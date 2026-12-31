@@ -1,8 +1,11 @@
+import { useLanguage } from '../../language/languageContext'
+
 const LAST_STRETCH = 5
 
 type Props = { remaining: number; seconds: number }
 
 export default function TimeBar({ remaining, seconds }: Props) {
+  const { t } = useLanguage()
   const almostOver = remaining <= LAST_STRETCH
   return (
     <div className="flex items-center gap-3">
@@ -18,8 +21,8 @@ export default function TimeBar({ remaining, seconds }: Props) {
       >
         {remaining} s
       </span>
-      <span role="status" aria-label="Time left" className="sr-only">
-        {almostOver && remaining > 0 && `${LAST_STRETCH} seconds left`}
+      <span role="status" aria-label={t.sessions.timeLeft} className="sr-only">
+        {almostOver && remaining > 0 && t.sessions.secondsLeft(LAST_STRETCH)}
       </span>
     </div>
   )

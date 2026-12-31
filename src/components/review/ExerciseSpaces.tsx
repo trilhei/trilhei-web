@@ -1,15 +1,15 @@
+import { useLanguage } from '../../language/languageContext'
 import type { Exercise } from '../../exercises/model'
 
 type Props = { exercise: Exercise; filled: string[] }
 
 export default function ExerciseSpaces({ exercise: { pieces }, filled }: Props) {
+  const { t } = useLanguage()
   return pieces.map((_, index) => {
     const piece = filled[index]
     return piece === undefined ? (
       <span key={index} className="inline-block h-9 w-20 rounded-lg border-2 border-dashed border-borda">
-        <span className="sr-only">
-          Space {index + 1} of {pieces.length}, empty
-        </span>
+        <span className="sr-only">{t.sessions.emptySpace(index + 1, pieces.length)}</span>
       </span>
     ) : (
       <span

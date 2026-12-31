@@ -4,7 +4,8 @@ import Button from '../Button'
 import { SHEET } from '../sheet'
 import { MAX_BYTES } from '../../backup/backup'
 import { compare, readCardsFile } from '../../cards/import'
-import { countCards } from './labels'
+import { useLanguage } from '../../language/languageContext'
+import { FileError } from '../../lib/fileError'
 import type { Card } from '../../cards/model'
 import type { CardsFile } from '../../cards/import'
 import type { ImportResult } from '../../cards/useOwnCards'
@@ -15,16 +16,14 @@ type FilePreview = CardsFile & { total: ReturnType<typeof compare> }
 type PreviewProps = { preview: FilePreview }
 
 function Preview({ preview: { total, cardReviews, incomplete, withoutReason } }: PreviewProps) {
+  const { t } = useLanguage()
   const dates = Object.keys(cardReviews).length
   const sentences = [
-    `${total.newItems} new, ${total.changed} changed, ${total.same} repeated.`,
-    total.inApp > 0 &&
-      (total.inApp === 1
-        ? '1 already comes with the app and stays as it is.'
-        : `${total.inApp} already come with the app and stay as they are.`),
-    incomplete > 0 && `${incomplete} ${incomplete === 1 ? 'was' : 'were'} left out, with no question or no answer.`,
-    withoutReason > 0 && `${countCards(withoutReason)} with an answer that has no explanation.`,
-    dates > 0 && `It also has the review dates of ${countCards(dates)}.`,
+    t.sessions.fileTotal(total),
+    total.inApp > 0 && t.sessions.alreadyInApp(total.inApp),
+    incomplete > 0 && t.sessions.leftOut(incomplete),
+    withoutReason > 0 && t.sessions.withoutReason(withoutReason),
+    dates > 0 && t.sessions.withReviewDates(dates),
   ].filter((sentence) => typeof sentence === 'string')
   return (
     <ul className="space-y-1">
@@ -37,12 +36,6 @@ function Preview({ preview: { total, cardReviews, incomplete, withoutReason } }:
   )
 }
 
-const RESULTS: Record<ImportResult, string> = {
-  saved: 'Cards imported.',
-  'dates-not-saved': 'Cards imported, but there was no space for the review dates.',
-  'nothing-saved': 'There is not enough space in this browser. Nothing was changed.',
-}
-
 type ImportCardsProps = {
   readCards: () => Card[]
   loadReadyCards: () => Promise<Card[]>
@@ -51,18 +44,25 @@ type ImportCardsProps = {
 
 export default function ImportCards({ readCards, loadReadyCards, onImport }: ImportCardsProps) {
   const [preview, setPreview] = useState<FilePreview | null>(null)
-  const [message, setMessage] = useState('')
+  // O código do resultado ou do erro. A frase sai no idioma da tela
+  const [message, setMessage] = useState<string | null>(null)
+  const { t } = useLanguage()
+  const messages: Record<string, string> & Record<ImportResult, string> = {
+    ...t.sessions.importResults,
+    ...t.sessions.importErrors,
+    'too-large': t.common.fileTooLarge,
+  }
 
-  function clear(text = '') {
+  function clear(code: string | null = null) {
     setPreview(null)
-    setMessage(text)
+    setMessage(code)
   }
 
   async function readFile(file: File): Promise<FilePreview> {
-    if (file.size > MAX_BYTES) throw new Error('The file is larger than 5 MB.')
+    if (file.size > MAX_BYTES) throw new FileError('too-large', 'The file is larger than 5 MB.')
     const cardsFile = readCardsFile(await file.text())
     const readyCards = await loadReadyCards().catch(() => {
-      throw new Error('Could not load the cards of the app. Try again.')
+      throw new FileError('app-cards-failed', 'Could not load the cards of the app. Try again.')
     })
     const readyIds = new Set(readyCards.map(({ id }) => id))
     return {
@@ -80,7 +80,9 @@ export default function ImportCards({ readCards, loadReadyCards, onImport }: Imp
     try {
       setPreview(await readFile(file))
     } catch (error) {
-      setMessage((error as Error).message)
+      // O navegador também falha ao ler, como em um arquivo apagado depois da escolha
+      if (!(error instanceof FileError)) console.error('Could not read the cards file.', error)
+      setMessage(error instanceof FileError ? error.code : 'no-cards')
     }
     // Sem isto, escolher o mesmo arquivo de novo não avisa a tela
     field.value = ''
@@ -88,11 +90,11 @@ export default function ImportCards({ readCards, loadReadyCards, onImport }: Imp
 
   return (
     <div className={`${SHEET} space-y-3 p-4 text-sm sm:p-5`}>
-      <p>Import a file with your own cards. They join the topics of the app and follow the same review dates.</p>
+      <p>{t.sessions.aboutImport}</p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-destaque px-4 font-medium text-sobre transition-colors hover:bg-destaque-forte focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tinta">
           <UploadIcon className="h-4 w-4" aria-hidden="true" />
-          Choose file
+          {t.sessions.chooseFile}
           <input type="file" accept=".json,application/json" className="sr-only" onChange={choose} />
         </label>
         <a
@@ -100,20 +102,20 @@ export default function ImportCards({ readCards, loadReadyCards, onImport }: Imp
           download
           className="inline-flex min-h-10 items-center rounded-xl px-3 font-medium text-tinta-fraca transition-colors hover:bg-fundo hover:text-tinta focus-visible:outline focus-visible:outline-2 focus-visible:outline-tinta"
         >
-          Download an example
+          {t.sessions.downloadExample}
         </a>
       </div>
       <div aria-live="polite" className="empty:hidden">
         {preview && <Preview preview={preview} />}
-        {message && <p>{message}</p>}
+        {message && <p>{messages[message]}</p>}
       </div>
       {preview && (
         <div className="flex gap-2">
-          <Button variant="primary" onClick={() => clear(RESULTS[onImport(preview)])}>
-            Import
+          <Button variant="primary" onClick={() => clear(onImport(preview))}>
+            {t.common.importFile}
           </Button>
           <Button variant="subtle" onClick={() => clear()}>
-            Cancel
+            {t.common.cancel}
           </Button>
         </div>
       )}

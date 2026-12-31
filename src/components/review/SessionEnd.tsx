@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../Button'
 import { SHEET } from '../sheet'
+import { useLanguage } from '../../language/languageContext'
 import TextWithCode from './TextWithCode'
 import type { ReactNode } from 'react'
 
@@ -10,6 +11,7 @@ export type ReadAgain = { id: string; question: string; answer: string; reason: 
 type SessionEndProps = { total: number; missed: ReadAgain[]; basics?: ReactNode; onNew: () => void }
 
 export default function SessionEnd({ total, missed, basics, onNew }: SessionEndProps) {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -19,20 +21,18 @@ export default function SessionEnd({ total, missed, basics, onNew }: SessionEndP
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       <div>
         <h2 ref={title} tabIndex={-1} className="text-lg font-semibold outline-none">
-          Session complete
+          {t.sessions.complete}
         </h2>
-        <p className="text-tinta-fraca">
-          {total - missed.length} of {total} right the first time
-        </p>
+        <p className="text-tinta-fraca">{t.sessions.rightFirstTime(total - missed.length, total)}</p>
         {basics}
       </div>
 
       {missed.length === 0 ? (
-        <p>No mistakes this time.</p>
+        <p>{t.sessions.noMistakes}</p>
       ) : (
         <div>
           <h3 id="read-again" className="font-semibold">
-            Worth reading again
+            {t.sessions.readAgain}
           </h3>
           <ul aria-labelledby="read-again" lang="pt-BR" className="divide-y divide-apagado text-sm">
             {missed.map(({ id, question, answer, reason }) => (
@@ -55,9 +55,11 @@ export default function SessionEnd({ total, missed, basics, onNew }: SessionEndP
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Button onClick={() => navigate('/')}>Back to tasks</Button>
-        <Button variant="primary" onClick={onNew}>
-          New session
+        <Button className="py-2" onClick={() => navigate('/')}>
+          {t.sessions.backToTasks}
+        </Button>
+        <Button variant="primary" className="py-2" onClick={onNew}>
+          {t.sessions.newSession}
         </Button>
       </div>
     </div>
