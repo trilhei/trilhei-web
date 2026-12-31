@@ -50,6 +50,7 @@ flowchart LR
   P01 --> C01["C-01 Plano da conta"] --> C02["C-02a a C-02e Conta no servidor"]
   C02 --> C04["C-04 Plano da sincronização"]
   C02 & S --> C2F(["C-02f Publicar"]) --> C03["C-03 Telas da conta"]
+  L10 --> C03
   C03 & C04 & P07 --> C["C-05 a C-08 Sincronização"]
   C --> G["C-09 Convidados"] & M["C-10 e C-11 Metas e cartões"]
 ```
@@ -133,13 +134,13 @@ Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas
 | C-02c | No servidor: senha por link e a conta da pessoa responsável | C-02b | CONTA-03, critério 8, e CONTA-06, critério 5, na API | A fazer |
 | C-02d | No servidor: autenticador | C-02c | CONTA-03, critérios 2, 9 e 10, na API | A fazer |
 | C-02e | No servidor: exportar, excluir e a conferência da conta | C-02d | CONTA-04, critérios 1 a 3, na API | A fazer |
-| C-02f | A conta publicada no ambiente de teste. A pessoa faz, com um agente guiando | C-02e e S-05 | A pessoa responsável entra pelo endereço de teste | A fazer |
+| C-02f | A conta publicada no ambiente de teste. A pessoa faz, com um agente guiando | C-02e e S-05 | Uma conta inventada entra pelo endereço de teste, e em produção a conta continua desligada | A fazer |
 | C-03 | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02f e L-10 | CONTA-03, critérios 1 a 11, CONTA-04 e CONTA-06, na tela | A fazer |
 | C-04 | O plano da sincronização e da cópia diária | C-02e | A pessoa aprovou o plano | A fazer |
 | C-05 | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, na API | A fazer |
 | C-06 | No app: enviar e buscar, com e sem internet | C-03, C-05 e P-07 | CONTA-05 e CONTA-03, critérios 12 a 15, na tela | A fazer |
-| C-07 | A cópia diária cifrada e a execução que confere o servidor | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
-| C-08 | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta | A fazer |
+| C-07 | A cópia diária cifrada e a execução que confere o servidor e apaga o que venceu | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
+| C-08 | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta. Só então a conta é [ligada em produção](plans/account.md#ligar-em-produção) | A fazer |
 | C-09 | Abrir os convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
 | C-10 | Sincronizar metas | C-08 | As metas ficam iguais em dois aparelhos | A fazer |
 | C-11 | Sincronizar cartões, revisões e respostas | C-10 | A revisão continua de onde parou no outro aparelho | A fazer |

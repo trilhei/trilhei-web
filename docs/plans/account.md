@@ -27,7 +27,7 @@
 | 6 | Trocar a senha | Só pelo link gerado por comando, também para a pessoa responsável | A especificação não pede tela para isso, e o link já resolve |
 | 7 | Conta da pessoa responsável | Um comando a cria sem senha e mostra o link para escolher uma | A senha nunca passa pelo terminal |
 | 8 | Ligar o autenticador | A chave aparece em texto, com um link que abre o aplicativo no celular, sem QR code | O QR code pede uma biblioteca a mais. No computador, a pessoa digita 32 caracteres uma vez |
-| 9 | Limite de 10 | Conta os convidados e os convites ainda válidos. Um convite perdido libera a vaga em 7 dias | Sem isso, 10 convites abertos passariam do limite |
+| 9 | Limite de 10 | Conta os convidados e os convites ainda válidos. Um convite perdido libera a vaga em 7 dias. Ele também deixa de valer depois de 5 tentativas com um e-mail que já tem conta | Sem isso, 10 convites abertos passariam do limite, e um convidado poderia descobrir quem tem conta |
 | 10 | Senha | De 15 a 128 caracteres. É recusada se for o e-mail ou tiver menos de 5 caracteres diferentes | Com 15 caracteres, uma lista pública de senhas comuns quase não teria o que barrar |
 | 11 | Limite geral de pedidos | Vai para a C-05. Aqui há a espera por e-mail e no máximo 4 conferências de senha ao mesmo tempo | Antes da sincronização não há volume. **O preço:** muitos e-mails inventados ainda deixam o login lento |
 | 12 | E-mail | Só se confere o formato. Nenhuma mensagem é enviada | O convite foi entregue pela pessoa responsável, que sabe para quem mandou |
@@ -80,7 +80,7 @@ O link leva o código depois do `#`, como em `/invite#...`. O navegador não env
 
 | Nome | Para quê |
 | ---- | -------- |
-| `ACCOUNTS_ENABLED` | Desligada por padrão. Sem ela, os endereços da conta não existem, e a `main` pode ser publicada pela S-02 sem publicar a conta. Sai na C-02f |
+| `ACCOUNTS_ENABLED` | Desligada por padrão. Sem ela, os endereços da conta não existem, e a `main` pode ser publicada sem a conta. A C-02f a liga só no ambiente de teste. Em produção, ela é ligada depois da C-08 |
 | `APP_URL` | Montar os links e conferir o `Origin` |
 | `APP_SECRET` | Cifrar a chave do autenticador e calcular o código do e-mail. No mínimo 32 caracteres. O valor de exemplo só é aceito no computador e nos testes |
 
@@ -88,7 +88,7 @@ Com a conta ligada e uma das outras faltando, o servidor não inicia e diz qual 
 
 ### Pastas e comandos
 
-- `src/auth/` tem uma pasta por assunto: `links/`, `accounts/`, `sessions/` e `authenticator/`, cada uma com o próprio `service.py`. O teste de camadas já confere essa divisão, e nenhum arquivo passa de 250 linhas
+- `src/auth/` tem uma pasta por assunto: `links/`, `accounts/`, `sessions/` e `authenticator/`, cada uma com o próprio `service.py`. As quatro tabelas ficam em um só `src/auth/models.py`, onde a migração e o teste de camadas já as procuram. Outro módulo usa a conta só por `src/auth/service.py`. Nenhum arquivo passa de 250 linhas
 - Os comandos ficam em `src/auth/commands.py`, porque `scripts/` não entra na imagem. No computador, há um atalho em `poe`. Eles usam o usuário que só lê e grava
 
 ## Tarefas
@@ -99,9 +99,10 @@ flowchart LR
   B --> C["C-02c Senha por link"] --> D["C-02d Autenticador"] --> E["C-02e Dados e conferência"]
   E --> F(["C-02f Publicar"]) --> T["C-03 Telas"]
   S(["S-05"]) --> F
+  L10["L-10"] --> T
 ```
 
-As tarefas C-02a a C-02e são no `trilhei-api`, uma por vez, cada uma com uma branch e um PR. Se as contas da P-03 ficarem prontas no meio, a tarefa aberta termina, e a S-01 passa na frente das seguintes.
+As tarefas C-02a a C-02e são no `trilhei-api`, uma por vez, cada uma com uma branch e um PR. Se as contas da P-03 ficarem prontas no meio, a S-01 pode ser escrita entre duas delas, porque um plano não conta como entrega aberta. A S-02 começa depois da C-02e, para o servidor ter uma entrega aberta só (decisão 80).
 
 **Em todas:** o teste vem antes do código, e o nome leva o número do critério. O `openapi.json`, o `README.md` e os documentos do servidor acompanham. Os testes de contagem, de link e de pedidos juntos usam conexões de verdade, porque a sessão comum dos testes esconde o que seria desfeito. Um teste automático lê os registros de cada teste da conta e falha se achar e-mail, senha, código, link ou cookie.
 
@@ -171,14 +172,14 @@ As tarefas C-02a a C-02e são no `trilhei-api`, uma por vez, cada uma com uma br
 - [ ] Um teste lê o `openapi.json`. Todo endereço fora da lista dos públicos responde 401 sem cookie, e todo endereço com um id responde 404 a outra conta. Um endereço novo fora das listas falha
 - [ ] `poe check` inteiro, e o caminho completo com o contêiner de verdade: convite, conta, entrar, exportar e excluir
 
-### C-02f: publicar
+### C-02f: publicar no ambiente de teste
 
 - **Quem:** a pessoa, com um agente guiando
 - **Pré-requisitos:** C-02e e S-05
 
-- [ ] Cadastrar `APP_URL` e um `APP_SECRET` novo em cada ambiente, e guardar o de produção fora da hospedagem. Se ele se perder, os autenticadores precisam ser ligados de novo
-- [ ] Rodar a migração, tirar `ACCOUNTS_ENABLED` do código e criar a conta da pessoa responsável no ambiente de teste
-- [ ] Entrar pelo endereço de teste e conferir o cookie, a espera e o tempo da resposta
+- [ ] No ambiente de teste, cadastrar `APP_URL` e um `APP_SECRET` novo, ligar `ACCOUNTS_ENABLED` e rodar a migração
+- [ ] Com uma conta inventada, conferir por script o cookie, a espera depois de 5 erros e o tempo da resposta
+- [ ] No endereço de produção, conferir que os endereços da conta respondem 404
 
 ### C-03: telas
 
@@ -189,16 +190,21 @@ A ficha dela é escrita quando a C-02f estiver perto, porque depende do que a S-
 | Convite | Aviso de privacidade, e-mail, senha, confirmação de 18 anos e botão de criar |
 | Entrar | E-mail, senha e código opcional. Um texto só para qualquer erro |
 | Senha nova | Senha e botão. Depois, volta para a de entrar |
+| Autenticador | Chave, link para o aplicativo e código |
 | Conta, no menu da engrenagem | E-mail, autenticador, aparelhos conectados, sair, sair de todos, exportar e excluir, com o aviso de que não há volta |
 
-O aviso de privacidade usa o contato da P-06. Enquanto ele não existe, a tela de convite fica só no site de teste, sem convidado nenhum.
+A conta da pessoa responsável é criada no fim da C-03, quando há tela para escolher a senha e ligar o autenticador. O aviso de privacidade usa o contato da P-06. Enquanto ele não existe, a tela de convite fica só no site de teste, sem convidado nenhum.
 
 ## Quando for aprovado
 
-- Uma decisão nova registra os doze pontos e ajusta a 64 e a 65
+- Uma decisão nova registra os doze pontos e ajusta a 64 e a 65. Ela cita a ordem entre a C-02 e a S-02, pela 80
 - O roadmap dos dois repositórios muda a ordem
 - O glossário da especificação 14 recebe os nomes: `account`, `session`, `invitation`, `link`, `authenticator`, `owner` e `guest`
 - A tabela de dados pessoais da especificação 8 recebe o código do e-mail na contagem de erros, guardado por um dia
+
+## Ligar em produção
+
+Vem depois da C-08, com a revisão de segurança sem falha alta ou crítica: cadastrar um `APP_SECRET` próprio, guardá-lo também fora da hospedagem, ligar a conta e, em um PR, tirar `ACCOUNTS_ENABLED` do código. Se o segredo se perder, cada autenticador precisa ser ligado de novo.
 
 ## O que espera a hospedagem
 
