@@ -1,9 +1,10 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { useOtherTab } from '../hooks/useOtherTab'
-import { applyTheme, loadTheme, normalizeTheme, saveTheme } from './theme'
+import { applyTheme, loadTheme, saveTheme } from './theme'
+import { normalizeTheme } from './colorThemes'
 import { ThemeContext } from './themeContext'
 import type { ProviderProps } from '../tasks/TasksContext'
-import type { ThemeId } from './theme'
+import type { ThemeId } from './colorThemes'
 
 export function ThemeProvider({ storage = window.localStorage, children }: ProviderProps) {
   const [theme, setTheme] = useState(() => loadTheme(storage))

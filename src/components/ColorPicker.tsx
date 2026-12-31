@@ -1,6 +1,6 @@
-import { COLOR_THEMES } from '../theme/theme'
+import { COLOR_THEMES } from '../theme/colorThemes'
 import { useTheme } from '../theme/themeContext'
-import type { ThemeId } from '../theme/theme'
+import type { ThemeId } from '../theme/colorThemes'
 
 type SwatchProps = { theme: ThemeId }
 

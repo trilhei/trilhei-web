@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Trash2Icon } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import { ICON_BUTTON, SHEET } from '../components/sheet'
@@ -6,8 +5,7 @@ import ImportCards from '../components/review/ImportCards'
 import TextWithCode from '../components/review/TextWithCode'
 import { countCards } from '../components/review/labels'
 import { loadReadyCards, topicName } from '../cards/catalog'
-import { mergeCards } from '../cards/model'
-import { loadCards, saveCards } from '../cards/storage'
+import { useOwnCards } from '../cards/useOwnCards'
 import { useActionsWithUndo } from '../tasks/undoContext'
 import type { Card } from '../cards/model'
 
@@ -20,25 +18,12 @@ function DeleteButton({ name, onClick }: { name: string; onClick: () => void }) 
 }
 
 export default function CardsPage({ storage = window.localStorage }: { storage?: Storage }) {
-  const [cards, setCards] = useState(() => loadCards(storage))
+  const { cards, readCards, removeCards, importFile } = useOwnCards(storage)
   const { offerUndo } = useActionsWithUndo()
-  const update = () => setCards(loadCards(storage))
 
   function remove(text: string, leaves: (card: Card) => boolean) {
-    const before = loadCards(storage)
-    if (
-      !saveCards(
-        storage,
-        before.filter((card) => !leaves(card)),
-      )
-    )
-      return
-    update()
-    offerUndo(text, () => {
-      // Joins what arrived after the deletion, instead of replacing the whole list
-      saveCards(storage, mergeCards(before, loadCards(storage)))
-      update()
-    })
+    const undo = removeCards(leaves)
+    if (undo) offerUndo(text, undo)
   }
 
   const topics = [...new Set(cards.map(({ topic }) => topic))]
@@ -47,7 +32,7 @@ export default function CardsPage({ storage = window.localStorage }: { storage?:
     <div className="min-h-screen px-4 py-5 sm:px-6">
       <div className="mx-auto w-full max-w-[500px] space-y-4">
         <PageHeader backTo="/review">Your cards</PageHeader>
-        <ImportCards storage={storage} loadReadyCards={loadReadyCards} onImport={update} />
+        <ImportCards readCards={readCards} loadReadyCards={loadReadyCards} onImport={importFile} />
         {topics.map((topic) => {
           const ofTopic = cards.filter((card) => card.topic === topic)
           return (

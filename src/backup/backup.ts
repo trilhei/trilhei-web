@@ -1,5 +1,6 @@
 import { normalizeAnswers } from '../cards/answers'
-import { normalizeCards, normalizePreferences, normalizeReviews } from '../cards/storage'
+import { normalizeCards, normalizePreferences } from '../cards/model'
+import { normalizeReviews } from '../cards/schedule'
 import { normalizeFocuses } from '../focuses/focuses'
 import { normalizeGoals } from '../goals/model'
 import { normalizeTasks } from '../tasks/model'

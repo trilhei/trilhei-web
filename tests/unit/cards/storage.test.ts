@@ -1,24 +1,21 @@
 import { like } from '../../helpers/like'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_PREFERENCES, mergePreferences, normalizePreferences } from '@/cards/model'
 import {
-  DEFAULT_PREFERENCES,
   addAnswers,
   addReviews,
   loadCards,
   loadPreferences,
   loadAnswers,
   loadReviews,
-  mergePreferences,
-  normalizePreferences,
-  normalizeReviews,
   recordAnswer,
   recordTimeOut,
   saveCards,
   savePreferences,
 } from '@/cards/storage'
+import { normalizeReviews } from '@/cards/schedule'
 import { readSaved } from '../../helpers/readSaved'
-import type { AnswerRecord } from '@/cards/answers'
-import type { Answer } from '@/cards/answers'
+import type { AnswerRecord, Answer } from '@/cards/answers'
 
 const TODAY = '2026-12-29'
 const record = (extra?: object) => ({

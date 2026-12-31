@@ -5,14 +5,13 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/AppProviders'
 import { loadReadyCards } from '@/cards/catalog'
-import { DEFAULT_PREFERENCES } from '@/cards/storage'
+import { DEFAULT_PREFERENCES } from '@/cards/model'
 import { localDay } from '@/lib/dates'
 import ReviewPage from '@/pages/ReviewPage'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
-import type { Card } from '@/cards/model'
+import type { Card, ReviewPreferences } from '@/cards/model'
 import type { ComponentProps } from 'react'
-import type { ReviewPreferences } from '@/cards/model'
 
 let cards: Card[]
 beforeAll(async () => {

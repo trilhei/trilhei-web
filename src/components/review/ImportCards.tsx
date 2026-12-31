@@ -4,11 +4,10 @@ import Button from '../Button'
 import { SHEET } from '../sheet'
 import { MAX_BYTES } from '../../backup/backup'
 import { compare, readCardsFile } from '../../cards/import'
-import { mergeCards } from '../../cards/model'
-import { addReviews, loadCards, saveCards } from '../../cards/storage'
 import { countCards } from './labels'
 import type { Card } from '../../cards/model'
 import type { CardsFile } from '../../cards/import'
+import type { ImportResult } from '../../cards/useOwnCards'
 import type { ChangeEvent } from 'react'
 
 type FilePreview = CardsFile & { total: ReturnType<typeof compare> }
@@ -38,9 +37,19 @@ function Preview({ preview: { total, cardReviews, incomplete, withoutReason } }:
   )
 }
 
-type ImportCardsProps = { storage: Storage; loadReadyCards: () => Promise<Card[]>; onImport: () => void }
+const RESULTS: Record<ImportResult, string> = {
+  saved: 'Cards imported.',
+  'dates-not-saved': 'Cards imported, but there was no space for the review dates.',
+  'nothing-saved': 'There is not enough space in this browser. Nothing was changed.',
+}
 
-export default function ImportCards({ storage, loadReadyCards, onImport }: ImportCardsProps) {
+type ImportCardsProps = {
+  readCards: () => Card[]
+  loadReadyCards: () => Promise<Card[]>
+  onImport: (file: CardsFile) => ImportResult
+}
+
+export default function ImportCards({ readCards, loadReadyCards, onImport }: ImportCardsProps) {
   const [preview, setPreview] = useState<FilePreview | null>(null)
   const [message, setMessage] = useState('')
 
@@ -58,7 +67,7 @@ export default function ImportCards({ storage, loadReadyCards, onImport }: Impor
     const readyIds = new Set(readyCards.map(({ id }) => id))
     return {
       ...cardsFile,
-      total: compare({ currentItems: loadCards(storage), newItems: cardsFile.cards, readyCards }),
+      total: compare({ currentItems: readCards(), newItems: cardsFile.cards, readyCards }),
       cards: cardsFile.cards.filter(({ id }) => !readyIds.has(id)),
     }
   }
@@ -75,16 +84,6 @@ export default function ImportCards({ storage, loadReadyCards, onImport }: Impor
     }
     // Without this, choosing the same file again does not notify the screen
     field.value = ''
-  }
-
-  function importBackup(preview: FilePreview) {
-    if (!saveCards(storage, mergeCards(loadCards(storage), preview.cards))) {
-      clear('There is not enough space in this browser. Nothing was changed.')
-      return
-    }
-    const withDates = addReviews(storage, preview.cardReviews)
-    clear(withDates ? 'Cards imported.' : 'Cards imported, but there was no space for the review dates.')
-    onImport()
   }
 
   return (
@@ -110,7 +109,7 @@ export default function ImportCards({ storage, loadReadyCards, onImport }: Impor
       </div>
       {preview && (
         <div className="flex gap-2">
-          <Button variant="primary" onClick={() => importBackup(preview)}>
+          <Button variant="primary" onClick={() => clear(RESULTS[onImport(preview)])}>
             Import
           </Button>
           <Button variant="subtle" onClick={() => clear()}>

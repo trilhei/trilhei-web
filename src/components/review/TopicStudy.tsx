@@ -3,7 +3,7 @@ import PageHeader from '../PageHeader'
 import { topicName } from '../../cards/catalog'
 import { priorityByLevel } from '../../cards/level'
 import { buildSession } from '../../cards/session'
-import { loadReviews } from '../../cards/storage'
+import { useReviews } from '../../cards/useReviews'
 import { missingBasics } from '../../cards/paths'
 import { localDay } from '../../lib/dates'
 import MissingBasics from './MissingBasics'
@@ -11,9 +11,8 @@ import ReviewFocus from './ReviewFocus'
 import ReviewStart from './ReviewStart'
 import CardSession from './CardSession'
 import type { SessionCards } from './ReviewStart'
-import type { Card, ReviewPreferences } from '../../cards/model'
+import type { Card, ReviewPreferences, CardFormat } from '../../cards/model'
 import type { Concept } from '../../cards/paths'
-import type { CardFormat } from '../../cards/model'
 import type { CardReviews } from '../../cards/schedule'
 import type { SessionItem } from '../../cards/session'
 
@@ -42,11 +41,12 @@ export default function TopicStudy({
   onPreferencesChange,
   onHide,
 }: Props) {
+  const { readReviews } = useReviews(storage)
   const [theme, setTheme] = useState(initialTheme)
   const [session, setSession] = useState<{ items: SessionItem[]; format: CardFormat } | null>(null)
 
   function begin(choice: SessionCards) {
-    const cardReviews = loadReviews(storage)
+    const cardReviews = readReviews()
     const { items } = buildSession({
       ...choice,
       count: preferences.count,
@@ -66,7 +66,7 @@ export default function TopicStudy({
   )
 
   function start() {
-    const cardReviews = loadReviews(storage)
+    const cardReviews = readReviews()
     return (
       <ReviewStart
         cards={cards}

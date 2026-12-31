@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { advance, start, answerItem } from '../../cards/sessionProgress'
 import { levelOf, secondsPerCard } from '../../cards/session'
-import { loadReviews, recordAnswer, recordTimeOut } from '../../cards/storage'
+import { useReviews } from '../../cards/useReviews'
 import { localDay } from '../../lib/dates'
 import SessionCard from './SessionCard'
 import SessionEnd from './SessionEnd'
@@ -31,6 +31,7 @@ export default function CardSession({
   onNew,
   onEnd,
 }: Props) {
+  const { readReviews, answerCard, runOutOfTime } = useReviews(storage)
   const [session, setSession] = useState(() => start(items))
   const [didNotSave, setDidNotSave] = useState(false)
   const item = session.queue[0]
@@ -50,10 +51,10 @@ export default function CardSession({
   }
 
   const answer = (correct: boolean, ms: number) =>
-    complete(correct, (id, now) => recordAnswer(storage, id, { correct, format, today: localDay(now), now, ms }))
+    complete(correct, (id, now) => answerCard(id, { correct, format, today: localDay(now), now, ms }))
 
   // For the session, the card still has to be answered right. For the review, it is not a mistake
-  const runOut = () => complete(false, (id, now) => recordTimeOut(storage, id, localDay(now)))
+  const runOut = () => complete(false, (id, now) => runOutOfTime(id, localDay(now)))
 
   const struggled = item === undefined && (session.total - session.missed.length) * 2 < session.total
 
@@ -65,7 +66,7 @@ export default function CardSession({
         </p>
       )}
       {item === undefined ? (
-        <SessionEnd session={session} basics={struggled && renderBasics?.(loadReviews(storage))} onNew={onNew} />
+        <SessionEnd session={session} basics={struggled && renderBasics?.(readReviews())} onNew={onNew} />
       ) : (
         <SessionCard
           key={session.turn}

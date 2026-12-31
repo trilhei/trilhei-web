@@ -1,7 +1,7 @@
 import { convertLegacyCards } from '../backup/legacy'
 import { TOPICS } from './catalog'
 import { mergeCards, normalizeCard } from './model'
-import { normalizeReviews } from './storage'
+import { normalizeReviews } from './schedule'
 import type { Card } from './model'
 import type { CardReviews } from './schedule'
 

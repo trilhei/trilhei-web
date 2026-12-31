@@ -36,6 +36,15 @@ export type ReviewPreferences = {
   levels: CardLevels
 }
 
+export const DEFAULT_PREFERENCES: ReviewPreferences = {
+  level: null,
+  format: 'flashcards',
+  count: 10,
+  timed: false,
+  hidden: [],
+  levels: {},
+}
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -90,4 +99,33 @@ export function mergeCards(currentItems: Card[], newItems: Card[]) {
   const byId = new Map(currentItems.map((card) => [card.id, card]))
   for (const card of newItems) byId.set(card.id, card)
   return [...byId.values()]
+}
+
+export const normalizeCards = (raw: unknown) =>
+  Array.isArray(raw) ? raw.map(normalizeCard).filter((card) => card !== null) : []
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value !== ''
+
+export function normalizePreferences(raw: unknown): ReviewPreferences {
+  if (!isObject(raw)) return DEFAULT_PREFERENCES
+  return {
+    level: isOneOf(LEVELS, raw.level) ? raw.level : null,
+    format: isOneOf(FORMATS, raw.format) ? raw.format : DEFAULT_PREFERENCES.format,
+    count: isOneOf(COUNTS, raw.count) ? raw.count : DEFAULT_PREFERENCES.count,
+    timed: raw.timed === true,
+    hidden: Array.isArray(raw.hidden) ? raw.hidden.filter(isText) : [],
+    levels: isObject(raw.levels)
+      ? Object.fromEntries(
+          Object.entries(raw.levels).filter((entry): entry is [string, CardLevel] => isOneOf(LEVELS, entry[1])),
+        )
+      : {},
+  }
+}
+
+export function mergePreferences(currentItems: ReviewPreferences, newItems: ReviewPreferences): ReviewPreferences {
+  return {
+    ...currentItems,
+    hidden: [...new Set([...currentItems.hidden, ...newItems.hidden])],
+    levels: { ...newItems.levels, ...currentItems.levels },
+  }
 }

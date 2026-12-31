@@ -1,4 +1,4 @@
-const IMPORTED = 'copia-importada'
+const IMPORTED = 'backup-imported'
 
 export const announceImport = () => window.dispatchEvent(new Event(IMPORTED))
 

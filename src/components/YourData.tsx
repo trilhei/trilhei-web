@@ -1,34 +1,18 @@
 import { useState } from 'react'
 import { DownloadIcon, UploadIcon } from 'lucide-react'
 import Button from './Button'
-import { announceImport } from '../backup/importEvent'
-import { MAX_BYTES, createBackup, readBackup, fileName } from '../backup/backup'
-import { mergeCards } from '../cards/model'
-import {
-  addAnswers,
-  addReviews,
-  loadCards,
-  loadPreferences,
-  loadAnswers,
-  loadReviews,
-  mergePreferences,
-  saveCards,
-  savePreferences,
-} from '../cards/storage'
-import { addFocuses, loadFocuses } from '../focuses/storage'
-import { useGoals } from '../goals/goalsContext'
-import { saveGoalsBackup } from '../goals/storage'
-import { saveBackup } from '../tasks/storage'
+import { MAX_BYTES, readBackup, fileName } from '../backup/backup'
+import { useBackup } from '../backup/useBackup'
 import { MENU_ITEM } from './menuItem'
 import { useTasks } from '../tasks/TasksContext'
 import type { ReadBackup } from '../backup/backup'
-import type { ImportMode } from '../tasks/tasksReducer'
+import type { ImportResult } from '../backup/useBackup'
 import type { Card } from '../cards/model'
 import type { CardReviews } from '../cards/schedule'
 import type { ChangeEvent } from 'react'
 import type { Goal } from '../goals/model'
 
-function baixar(text: string, name: string) {
+function download(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
@@ -52,31 +36,17 @@ function countCards({ length }: Card[] = []) {
   return length === 0 ? '' : ` It also has ${length} of your own cards.`
 }
 
-// No card is deleted. For the same id, Merge keeps the text on the device and Replace uses the one in the backup
-function importCards(storage: Storage, cards: Card[], mode: ImportMode) {
-  const currentItems = loadCards(storage)
-  const merged = mergeCards(currentItems, cards)
-  return saveCards(storage, mode === 'replace' ? merged : mergeCards(merged, currentItems))
-}
-
-function importReview(
-  storage: Storage,
-  { cards, cardReviews, reviewAnswers, reviewPreferences }: ReadBackup,
-  mode: ImportMode,
-) {
-  const withCards = cards === undefined || importCards(storage, cards, mode)
-  const withReviews = cardReviews === undefined || addReviews(storage, cardReviews)
-  const withAnswers = reviewAnswers === undefined || addAnswers(storage, reviewAnswers, Date.now())
-  const saved = withCards && withReviews && withAnswers
-  if (reviewPreferences === undefined) return saved
-  return savePreferences(storage, mergePreferences(loadPreferences(storage), reviewPreferences)) && saved
+const RESULTS: Record<ImportResult, string> = {
+  imported: 'Backup imported.',
+  'without-reviews': 'Tasks imported, but there was no space for the card reviews.',
+  'nothing-changed': 'Not enough space to back up your current list. Nothing was changed.',
 }
 
 type YourDataProps = { storage?: Storage }
 
 export default function YourData({ storage = window.localStorage }: YourDataProps) {
-  const { tasks, getTask, importTasks } = useTasks()
-  const { goals, importGoals } = useGoals()
+  const { tasks, getTask } = useTasks()
+  const { exportText, importBackup } = useBackup(storage)
   const [copy, setCopy] = useState<ReadBackup | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [message, setMessage] = useState('')
@@ -89,17 +59,7 @@ export default function YourData({ storage = window.localStorage }: YourDataProp
 
   function exportBackup() {
     const now = new Date()
-    const currentCopy = createBackup({
-      tasks,
-      focusSessions: loadFocuses(storage),
-      goals,
-      cards: loadCards(storage),
-      cardReviews: loadReviews(storage),
-      reviewAnswers: loadAnswers(storage),
-      reviewPreferences: loadPreferences(storage),
-      nowIso: now.toISOString(),
-    })
-    baixar(currentCopy, fileName(now))
+    download(exportText(now), fileName(now))
     clear('Backup downloaded.')
   }
 
@@ -117,23 +77,6 @@ export default function YourData({ storage = window.localStorage }: YourDataProp
       }
     }
     event.target.value = ''
-  }
-
-  function keepCurrent(copy: ReadBackup) {
-    return saveBackup(storage, tasks) && (copy.goals === undefined || saveGoalsBackup(storage, goals))
-  }
-
-  function importBackup(copy: ReadBackup, mode: ImportMode) {
-    if (mode === 'replace' && !keepCurrent(copy)) {
-      clear('Not enough space to back up your current list. Nothing was changed.')
-      return
-    }
-    addFocuses(storage, copy.focusSessions)
-    importTasks(copy.tasks, mode)
-    if (copy.goals !== undefined) importGoals(copy.goals, mode)
-    const withReview = importReview(storage, copy, mode)
-    announceImport()
-    clear(withReview ? 'Backup imported.' : 'Tasks imported, but there was no space for the card reviews.')
   }
 
   const newItems = copy?.tasks.filter((task) => !getTask(task.id)).length
@@ -165,12 +108,12 @@ export default function YourData({ storage = window.localStorage }: YourDataProp
           )}
           <div className="flex flex-wrap gap-2">
             {confirming ? (
-              <Button variant="focus" onClick={() => importBackup(copy, 'replace')}>
+              <Button variant="focus" onClick={() => clear(RESULTS[importBackup(copy, 'replace')])}>
                 Yes, replace all
               </Button>
             ) : (
               <>
-                <Button variant="primary" onClick={() => importBackup(copy, 'merge')}>
+                <Button variant="primary" onClick={() => clear(RESULTS[importBackup(copy, 'merge')])}>
                   Merge
                 </Button>
                 <Button className="bg-cartao" onClick={() => setConfirming(true)}>

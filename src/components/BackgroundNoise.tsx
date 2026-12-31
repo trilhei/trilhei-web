@@ -1,9 +1,9 @@
 import { Volume2Icon } from 'lucide-react'
-import { hasSound } from '../sounds/preference'
+import { hasSound } from '../sounds/focusSound'
 import { useSound } from '../sounds/soundContext'
 import InlineOptions from './InlineOptions'
 import type { InlineOption } from './InlineOptions'
-import type { FocusSound } from '../sounds/preference'
+import type { FocusSound } from '../sounds/focusSound'
 
 const OPTIONS: InlineOption<FocusSound['type']>[] = [
   { value: 'none', label: 'Off' },

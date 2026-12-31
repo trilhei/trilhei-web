@@ -6,9 +6,9 @@ import CardsLoading from '../components/review/CardsLoading'
 import PathConcepts from '../components/review/PathConcepts'
 import FollowPath from '../components/review/FollowPath'
 import { loadReadyCards } from '../cards/catalog'
-import { loadReviews } from '../cards/storage'
 import { pathById } from '../cards/paths'
 import { useCards } from '../cards/useCards'
+import { useReviews } from '../cards/useReviews'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
 import { goalOfPath } from '../goals/taskLink'
@@ -59,6 +59,7 @@ type Props = { storage?: Storage; load?: () => Promise<Card[]> }
 export default function PathPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
   const { pathId } = useParams()
   const { cards, failed, retry } = useCards(load, storage)
+  const { readReviews } = useReviews(storage)
   const path = pathById(pathId)
 
   if (path === undefined) return <Navigate to="/review" replace />
@@ -70,7 +71,7 @@ export default function PathPage({ storage = window.localStorage, load = loadRea
         {cards === null ? (
           <CardsLoading failed={failed} onRetry={retry} />
         ) : (
-          <Content path={path} cards={cards} cardReviews={loadReviews(storage)} />
+          <Content path={path} cards={cards} cardReviews={readReviews()} />
         )}
       </div>
     </div>

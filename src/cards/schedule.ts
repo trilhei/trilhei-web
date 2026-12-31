@@ -1,4 +1,4 @@
-import { addDays } from '../lib/dates'
+import { addDays, isValidDay } from '../lib/dates'
 import type { CardFormat } from './model'
 
 export const STAGES = [1, 3, 7, 15, 30, 60] as const
@@ -47,4 +47,32 @@ export function answer(
 export function runOutOfTime(record: CardReview | undefined, today: string) {
   if (record === undefined || status(record, today) !== 'due') return record
   return { ...record, dueDate: addDays(today, 1), lastDate: today }
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const isCount = (value: unknown, minimum: number): value is number =>
+  Number.isInteger(value) && Number(value) >= minimum
+
+function isRecord(raw: unknown): raw is CardReview {
+  return (
+    isObject(raw) &&
+    isCount(raw.stage, 0) &&
+    raw.stage < STAGES.length &&
+    isValidDay(raw.dueDate) &&
+    isValidDay(raw.lastDate) &&
+    isCount(raw.reviews, 1) &&
+    isCount(raw.misses, 0)
+  )
+}
+
+export function normalizeReviews(raw: unknown): CardReviews {
+  if (!isObject(raw)) return {}
+  return Object.fromEntries(
+    Object.entries(raw).flatMap(([id, record]) => {
+      if (!isRecord(record)) return []
+      const { stage, dueDate, lastDate, reviews, misses } = record
+      return [[id, { stage, dueDate, lastDate, reviews, misses }] as const]
+    }),
+  )
 }

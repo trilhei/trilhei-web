@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AppBar from '../components/AppBar'
 import Title from '../components/Title'
@@ -8,12 +7,13 @@ import TopicStudy from '../components/review/TopicStudy'
 import DailyReview from '../components/review/DailyReview'
 import { DAILY_REVIEW, ALL_TOPICS } from '../components/review/labels'
 import { loadReadyCards } from '../cards/catalog'
-import { loadPreferences, loadReviews, savePreferences } from '../cards/storage'
 import { conceptById, pathAddress, conceptAddress, pathOfConcept, pathById } from '../cards/paths'
 import { useCards } from '../cards/useCards'
+import { usePreferences } from '../cards/usePreferences'
+import { useReviews } from '../cards/useReviews'
 import { useNow } from '../hooks/useNow'
 import { localDay } from '../lib/dates'
-import type { Card, ReviewPreferences } from '../cards/model'
+import type { Card } from '../cards/model'
 import type { Concept } from '../cards/paths'
 
 const CATALOG = '/review'
@@ -27,14 +27,9 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
   const navigate = useNavigate()
   const today = localDay(useNow())
   const { cards, failed, retry } = useCards(load, storage)
-  const [preferences, setPreferences] = useState(() => loadPreferences(storage))
+  const { preferences, changePreferences } = usePreferences(storage)
+  const { readReviews } = useReviews(storage)
   const { hidden } = preferences
-
-  function changePreferences(change: Partial<ReviewPreferences>) {
-    const newItems = { ...preferences, ...change }
-    setPreferences(newItems)
-    savePreferences(storage, newItems)
-  }
 
   function study(topic: string, cards: Card[]) {
     if (topic === DAILY_REVIEW) {
@@ -90,7 +85,7 @@ export default function ReviewPage({ storage = window.localStorage, load = loadR
         ) : (
           <Catalog
             cards={cards}
-            cardReviews={loadReviews(storage)}
+            cardReviews={readReviews()}
             hidden={hidden}
             today={today}
             onShow={(id) => changePreferences({ hidden: hidden.filter((other) => other !== id) })}

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { FocusSound } from './preference'
+import type { FocusSound } from './focusSound'
 
 export type SoundValue = { sound: FocusSound; changeSound: (part: Partial<FocusSound>) => void }
 

@@ -1,11 +1,10 @@
-import { discardOld, isValidDay } from '../lib/dates'
-import { FORMATS, LEVELS, COUNTS, normalizeCard } from './model'
+import { discardOld } from '../lib/dates'
 import { createAnswer, mergeAnswers, normalizeAnswers } from './answers'
-import { STAGES, runOutOfTime, answer } from './schedule'
-import { isOneOf } from '../lib/isOneOf'
+import { normalizeCards, normalizePreferences } from './model'
+import { answer, normalizeReviews, runOutOfTime } from './schedule'
 import type { TextStorage } from '../lib/textStorage'
-import type { Card, CardLevel, ReviewPreferences } from './model'
 import type { Answer, AnswerRecord } from './answers'
+import type { Card, ReviewPreferences } from './model'
 import type { CardReview, CardReviews } from './schedule'
 
 const REVIEWS = 'cardReviews'
@@ -15,21 +14,8 @@ const PREFERENCES = 'reviewPreferences'
 const CARDS = 'cards'
 const CARDS_BACKUP = 'cards_backup'
 
-export const DEFAULT_PREFERENCES: ReviewPreferences = {
-  level: null,
-  format: 'flashcards',
-  count: 10,
-  timed: false,
-  hidden: [],
-  levels: {},
-}
-
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-const isCount = (value: unknown, minimum: number): value is number =>
-  Number.isInteger(value) && Number(value) >= minimum
-const isText = (value: unknown): value is string => typeof value === 'string' && value !== ''
-
 function parseJson(text: string | null): unknown {
   try {
     return JSON.parse(text ?? 'null')
@@ -46,29 +32,6 @@ function write(storage: TextStorage, key: string, value: unknown) {
     console.error('Could not save the review.', error)
     return false
   }
-}
-
-function isRecord(raw: unknown): raw is CardReview {
-  return (
-    isObject(raw) &&
-    isCount(raw.stage, 0) &&
-    raw.stage < STAGES.length &&
-    isValidDay(raw.dueDate) &&
-    isValidDay(raw.lastDate) &&
-    isCount(raw.reviews, 1) &&
-    isCount(raw.misses, 0)
-  )
-}
-
-export function normalizeReviews(raw: unknown): CardReviews {
-  if (!isObject(raw)) return {}
-  return Object.fromEntries(
-    Object.entries(raw).flatMap(([id, record]) => {
-      if (!isRecord(record)) return []
-      const { stage, dueDate, lastDate, reviews, misses } = record
-      return [[id, { stage, dueDate, lastDate, reviews, misses }] as const]
-    }),
-  )
 }
 
 function keepCorrupted(storage: TextStorage, key: string, text: string) {
@@ -135,22 +98,6 @@ export function addReviews(storage: TextStorage, newItems: CardReviews) {
   return newer.length === 0 || write(storage, REVIEWS, { ...currentItems, ...Object.fromEntries(newer) })
 }
 
-export function normalizePreferences(raw: unknown): ReviewPreferences {
-  if (!isObject(raw)) return DEFAULT_PREFERENCES
-  return {
-    level: isOneOf(LEVELS, raw.level) ? raw.level : null,
-    format: isOneOf(FORMATS, raw.format) ? raw.format : DEFAULT_PREFERENCES.format,
-    count: isOneOf(COUNTS, raw.count) ? raw.count : DEFAULT_PREFERENCES.count,
-    timed: raw.timed === true,
-    hidden: Array.isArray(raw.hidden) ? raw.hidden.filter(isText) : [],
-    levels: isObject(raw.levels)
-      ? Object.fromEntries(
-          Object.entries(raw.levels).filter((entry): entry is [string, CardLevel] => isOneOf(LEVELS, entry[1])),
-        )
-      : {},
-  }
-}
-
 export function loadPreferences(storage: TextStorage) {
   return normalizePreferences(parseJson(storage.getItem(PREFERENCES)))
 }
@@ -158,17 +105,6 @@ export function loadPreferences(storage: TextStorage) {
 export function savePreferences(storage: TextStorage, preferences: ReviewPreferences) {
   return write(storage, PREFERENCES, preferences)
 }
-
-export function mergePreferences(currentItems: ReviewPreferences, newItems: ReviewPreferences): ReviewPreferences {
-  return {
-    ...currentItems,
-    hidden: [...new Set([...currentItems.hidden, ...newItems.hidden])],
-    levels: { ...newItems.levels, ...currentItems.levels },
-  }
-}
-
-export const normalizeCards = (raw: unknown) =>
-  Array.isArray(raw) ? raw.map(normalizeCard).filter((card) => card !== null) : []
 
 // Only the person's cards. The ready ones come with the app and are never saved here
 export function loadCards(storage: TextStorage) {

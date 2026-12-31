@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ThemeId } from './theme'
+import type { ThemeId } from './colorThemes'
 
 export type ThemeValue = { theme: ThemeId; changeTheme: (theme: ThemeId) => void }
 
