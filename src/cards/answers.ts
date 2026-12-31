@@ -1,16 +1,16 @@
 import { daysBetween } from '../lib/dates'
 import { isOneOf } from '../lib/isOneOf'
-import { FORMATS } from './model'
-import type { CardFormat } from './model'
+import { ANSWER_FORMATS } from './model'
+import type { AnswerFormat } from './model'
 import type { CardReview } from './schedule'
 
-export type Answer = { correct: boolean; format: CardFormat; today: string; now: number; ms: number }
+export type Answer = { correct: boolean; format: AnswerFormat; today: string; now: number; ms: number }
 
 export type AnswerRecord = {
   cardId: string
   at: string
   correct: boolean
-  format: CardFormat
+  format: AnswerFormat
   days: number | null
   ms: number
 }
@@ -43,7 +43,7 @@ function isAnswer(raw: unknown): raw is AnswerRecord {
     typeof raw.at === 'string' &&
     !Number.isNaN(Date.parse(raw.at)) &&
     typeof raw.correct === 'boolean' &&
-    isOneOf(FORMATS, raw.format) &&
+    isOneOf(ANSWER_FORMATS, raw.format) &&
     (raw.days === null || isWholeNumber(raw.days)) &&
     isWholeNumber(raw.ms)
   )

@@ -1,5 +1,5 @@
 import { addDays, isValidDay } from '../lib/dates'
-import type { CardFormat } from './model'
+import type { AnswerFormat } from './model'
 
 export const STAGES = [1, 3, 7, 15, 30, 60] as const
 
@@ -21,7 +21,7 @@ export function status(record: CardReview | undefined, today: string): ReviewSta
   return record.dueDate <= today ? 'due' : 'practice'
 }
 
-function nextStage(stage: number, correct: boolean, format: CardFormat) {
+function nextStage(stage: number, correct: boolean, format: AnswerFormat) {
   if (!correct) return 0
   const limit = format === 'true-false' ? Math.max(TRUE_FALSE_LIMIT, stage) : LAST_STAGE
   return Math.min(stage + 1, limit)
@@ -29,7 +29,7 @@ function nextStage(stage: number, correct: boolean, format: CardFormat) {
 
 export function answer(
   record: CardReview | undefined,
-  { correct, format, today }: { correct: boolean; format: CardFormat; today: string },
+  { correct, format, today }: { correct: boolean; format: AnswerFormat; today: string },
 ) {
   if (status(record, today) === 'practice') return record
   const { stage: current, reviews, misses } = record ?? { stage: 0, reviews: 0, misses: 0 }

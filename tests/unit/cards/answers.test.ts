@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createAnswer, mergeAnswers, normalizeAnswers } from '@/cards/answers'
+import { normalizePreferences } from '@/cards/model'
 import type { AnswerRecord } from '@/cards/answers'
 import type { CardReview } from '@/cards/schedule'
 
@@ -51,5 +52,20 @@ describe('reviewAnswers', () => {
     ]
     expect(normalizeAnswers([answer({ extra: 1 }), ...invalid, added])).toEqual([answer(), added])
     expect(normalizeAnswers({})).toEqual([])
+  })
+})
+
+describe('LACUNA-03: respostas de um exercício', () => {
+  it('o formato fill-blank é guardado, mas não vira o formato preferido dos cartões', () => {
+    const record = {
+      cardId: 'fill-git-amend',
+      at: '2026-12-30T12:00:00.000Z',
+      correct: true,
+      format: 'fill-blank',
+      days: null,
+      ms: 900,
+    }
+    expect(normalizeAnswers([record])).toEqual([record])
+    expect(normalizePreferences({ format: 'fill-blank' }).format).toBe('flashcards')
   })
 })

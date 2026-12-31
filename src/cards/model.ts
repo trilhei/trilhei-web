@@ -3,8 +3,12 @@ import { isOneOf } from '../lib/isOneOf'
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
 export const FORMATS = ['flashcards', 'multiple-choice', 'true-false'] as const
 
+// Um exercício guarda a resposta junto das dos cartões, mas não é um jeito de ver um cartão
+export const ANSWER_FORMATS = [...FORMATS, 'fill-blank'] as const
+
 export type CardLevel = (typeof LEVELS)[number]
 export type CardFormat = (typeof FORMATS)[number]
+export type AnswerFormat = (typeof ANSWER_FORMATS)[number]
 
 export type CardOption = { text: string; correct: boolean; reason: string; statement: string }
 
