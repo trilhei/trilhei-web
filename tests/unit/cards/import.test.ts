@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compare, readCardsFile } from '@/cards/import'
 import { mergeCards } from '@/cards/model'
+import { FileError } from '@/lib/fileError'
 
 const read = (value: unknown) => readCardsFile(JSON.stringify(value))
 const options = [
@@ -28,6 +29,11 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
     ['Docker', 'docker'],
     [' DOCKER ', 'docker'],
     ['Networks', 'redes'],
+    ['Databases', 'banco'],
+    ['Bancos de dados', 'banco'],
+    [' bancos de DADOS ', 'banco'],
+    ['banco', 'banco'],
+    ['Segurança', 'seguranca'],
     ['inglês', 'Inglês'],
     ['all', 'All'],
   ])('o assunto "%s" vira "%s"', (topic, expected) => {
@@ -54,6 +60,23 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
     expect(other.id).toBe(one.id)
   })
 
+  // Antes de o app ler os nomes em português, estes cartões entravam em um assunto da pessoa
+  it('sem id e já importado com um assunto em português, o mesmo arquivo não repete nada', () => {
+    const file = { cards: [card({ id: undefined, topic: 'bancos de dados' })] }
+    const { cards } = read(file)
+    const imported = [{ ...cards[0], id: 'Bancos de dados: Qual é a rede padrão?', topic: 'Bancos de dados' }]
+    expect(compare({ currentItems: imported, newItems: cards, readyCards: [] })).toMatchObject({ newItems: 0 })
+    const merged = mergeCards(imported, cards)
+    expect(merged.map(({ id, topic }) => [id, topic])).toEqual([[imported[0].id, 'banco']])
+    expect(compare({ currentItems: merged, newItems: read(file).cards, readyCards: [] })).toMatchObject({ same: 1 })
+  })
+
+  it('sem id e já importado com um assunto em inglês, o id continua o de antes', () => {
+    expect(read({ cards: [card({ id: undefined, topic: 'Databases' })] }).cards[0].id).toBe(
+      'banco: Qual é a rede padrão?',
+    )
+  })
+
   it('o id repetido no arquivo conta uma vez, e vale o último', () => {
     const { cards } = read({ cards: [card(), card({ question: 'Outra?' })] })
     expect(cards.map(({ question }) => question)).toEqual(['Outra?'])
@@ -67,6 +90,8 @@ describe('lerArquivoDeCartoes, no formato do app', () => {
     ['só com cartões incompletos', '{"cards":[{"id":"a"}]}'],
   ])('recusa um arquivo %s', (_, text) => {
     expect(() => readCardsFile(text)).toThrow('This file has no cards the app can read.')
+    expect(() => readCardsFile(text)).toThrow(FileError)
+    expect(() => readCardsFile(text)).toThrow(expect.objectContaining({ code: 'no-cards' }))
   })
 })
 

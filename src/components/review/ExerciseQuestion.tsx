@@ -5,6 +5,7 @@ import { SHEET } from '../sheet'
 import { topicName } from '../../cards/catalog'
 import { useDuration } from '../../cards/useDuration'
 import { answerText, isRight } from '../../exercises/model'
+import { useLanguage } from '../../language/languageContext'
 import AnswerComparison from './AnswerComparison'
 import ExerciseLine from './ExerciseLine'
 import ExerciseSpaces from './ExerciseSpaces'
@@ -29,6 +30,7 @@ export default function ExerciseQuestion({
   onAnswer,
   onAdvance,
 }: Props) {
+  const { t, language } = useLanguage()
   const [chosen, setChosen] = useState<number[]>([])
   const [typed, setTyped] = useState('')
   const [unfinished, setUnfinished] = useState(false)
@@ -86,14 +88,13 @@ export default function ExerciseQuestion({
   const decide = (correct: boolean) => onAnswer({ correct, ms: comparingMs ?? duration(), alreadyRead: true })
 
   function unfinishedMessage() {
-    if (!withPieces) return 'Type the missing part first'
-    return exercise.pieces.length === 1 ? 'Fill the space first' : 'Fill every space first'
+    return withPieces ? t.sessions.fillFirst(exercise.pieces.length) : t.sessions.typeFirst
   }
 
   return (
     <form onSubmit={check} className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       <div className="space-y-2">
-        <p className="text-sm text-tinta-fraca">{topicName(exercise.topic)}, Fill in the blank</p>
+        <p className="text-sm text-tinta-fraca">{t.sessions.fillInTheBlank(topicName(exercise.topic, language))}</p>
         <h2
           ref={situation}
           id={situationId}
@@ -103,15 +104,15 @@ export default function ExerciseQuestion({
         >
           <TextWithCode text={exercise.situation} />
         </h2>
-        {practice && <p className="text-sm text-tinta-fraca">Practice: the review date stays the same.</p>}
+        {practice && <p className="text-sm text-tinta-fraca">{t.sessions.practice}</p>}
       </div>
 
-      <div role="status" aria-label="Result" className="empty:hidden">
+      <div role="status" aria-label={t.sessions.result} className="empty:hidden">
         {answered &&
           (shown ? (
-            <p className="font-semibold">Answer</p>
+            <p className="font-semibold">{t.sessions.answer}</p>
           ) : (
-            <Result correct={answer}>{answer ? 'Correct' : 'Not quite'}</Result>
+            <Result correct={answer}>{answer ? t.sessions.correct : t.sessions.notQuite}</Result>
           ))}
       </div>
 
@@ -125,7 +126,7 @@ export default function ExerciseQuestion({
           {!withPieces && (
             <Input
               ref={field}
-              aria-label="Missing part"
+              aria-label={t.sessions.missingPart}
               aria-describedby={situationId}
               autoCapitalize="none"
               autoComplete="off"
@@ -161,7 +162,7 @@ export default function ExerciseQuestion({
       )}
 
       {asking && withPieces && (
-        <ul aria-label="Pieces" className="flex flex-wrap gap-2">
+        <ul aria-label={t.sessions.pieces} className="flex flex-wrap gap-2">
           {options.map((option, index) => (
             <li key={index} className="max-w-full">
               <Button
@@ -179,31 +180,31 @@ export default function ExerciseQuestion({
       {asking && (
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="primary" className="min-h-12 flex-1">
-            Check
+            {t.sessions.check}
           </Button>
           {withPieces && (
             <Button className="min-h-12" onClick={clear}>
-              Clear
+              {t.sessions.clear}
             </Button>
           )}
           <Button className="min-h-12" onClick={showAnswer}>
-            Show answer
+            {t.sessions.showAnswer}
           </Button>
         </div>
       )}
       {comparing && !answered && (
         <div className="grid grid-cols-2 gap-2">
           <Button className="min-h-12" onClick={() => decide(false)}>
-            I missed it
+            {t.sessions.missedIt}
           </Button>
           <Button className="min-h-12" onClick={() => decide(true)}>
-            Just a typo
+            {t.sessions.justATypo}
           </Button>
         </div>
       )}
       {answered && (
         <Button ref={next} variant="primary" className="min-h-12 w-full" onClick={onAdvance}>
-          Next
+          {t.sessions.next}
         </Button>
       )}
     </form>

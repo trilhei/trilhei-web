@@ -1,31 +1,36 @@
 import { convertLegacyCards } from '../backup/legacy'
+import { FileError } from '../lib/fileError'
 import { TOPICS } from './catalog'
 import { mergeCards, normalizeCard } from './model'
 import { normalizeReviews } from './schedule'
+import type { Topic } from './catalog'
 import type { Card } from './model'
 import type { CardReviews } from './schedule'
 
 // O que o arquivo traz, antes das conferências de `normalizeCard`
 type RawCard = Record<string, unknown>
 
-const NO_CARDS = 'This file has no cards the app can read.'
+const noCards = () => new FileError('no-cards', 'This file has no cards the app can read.')
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 // Um assunto que existe no app recebe o cartão. Um novo usa o próprio nome, com a primeira letra maiúscula
-function topicOf(name: unknown) {
-  const clean = text(name)
-  const wanted = clean.toLowerCase()
-  const fromApp = TOPICS.find(({ id, name: official }) => id === wanted || official.toLowerCase() === wanted)
-  return fromApp?.id ?? clean.charAt(0).toUpperCase() + clean.slice(1)
+function topicOf(written: string, namesOf: (topic: Topic) => string[]) {
+  const wanted = written.toLowerCase()
+  const fromApp = TOPICS.find((topic) => namesOf(topic).some((name) => name.toLowerCase() === wanted))
+  return fromApp?.id ?? written.charAt(0).toUpperCase() + written.slice(1)
 }
 
 function withTopicAndId(raw: unknown): RawCard | null {
   if (!isObject(raw)) return null
-  const topic = topicOf(raw.topic)
-  return { ...raw, topic, id: text(raw.id) || `${topic}: ${text(raw.question)}` }
+  const written = text(raw.topic)
+  const topic = topicOf(written, ({ id, name, namePt }) => [id, name, namePt])
+  // O id sai só do nome em inglês, como antes de o app ler os nomes em português. Com outro id, um cartão já importado
+  // se repetiria e perderia as datas de revisão
+  const topicInId = topicOf(written, ({ id, name }) => [id, name])
+  return { ...raw, topic, id: text(raw.id) || `${topicInId}: ${text(raw.question)}` }
 }
 
 function parseJson(content: string): unknown {
@@ -42,10 +47,10 @@ export type CardsFile = { cards: Card[]; cardReviews: CardReviews; incomplete: n
 
 export function readCardsFile(content: string): CardsFile {
   const raw = convertLegacyCards(parseJson(content))
-  if (!isObject(raw) || !Array.isArray(raw.cards)) throw new Error(NO_CARDS)
+  if (!isObject(raw) || !Array.isArray(raw.cards)) throw noCards()
   const rawItems: unknown[] = raw.cards
   const valid = rawItems.map((rawItem) => normalizeCard(withTopicAndId(rawItem))).filter((card) => card !== null)
-  if (valid.length === 0) throw new Error(NO_CARDS)
+  if (valid.length === 0) throw noCards()
   const cards = mergeCards([], valid)
   return {
     cards,

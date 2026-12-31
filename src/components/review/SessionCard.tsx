@@ -5,13 +5,14 @@ import { inOrder } from '../../cards/session'
 import { topicName } from '../../cards/catalog'
 import { useDuration } from '../../cards/useDuration'
 import { useCountdown } from '../../cards/useCountdown'
+import { useLanguage } from '../../language/languageContext'
 import Result from './Result'
 import SessionProgressBar from './SessionProgressBar'
 import SourceLink from './SourceLink'
 import TimeBar from './TimeBar'
 import Explanations from './Explanations'
 import TextWithCode from './TextWithCode'
-import { FIELD, LEVEL_NAMES } from './labels'
+import { FIELD } from './labels'
 import type { Card, CardFormat, CardLevel } from '../../cards/model'
 import type { SessionProgress } from '../../cards/sessionProgress'
 import type { CardOption } from '../../cards/model'
@@ -23,18 +24,19 @@ const OPTION =
 type AnswerFooterProps = { card: Card; level: CardLevel | null; onLevelChange: (level: CardLevel) => void }
 
 function AnswerFooter({ card, level, onLevelChange }: AnswerFooterProps) {
+  const { t } = useLanguage()
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-fraca">
       {card.source && <SourceLink source={card.source} />}
       <label className="flex items-center gap-2">
-        <span className="shrink-0">Card level</span>
+        <span className="shrink-0">{t.sessions.cardLevel}</span>
         <select
           value={level ?? ''}
           onChange={(event) => onLevelChange(event.target.value as CardLevel)}
           className={`${FIELD} text-tinta`}
         >
-          {level === null && <option value="">No level</option>}
-          {Object.entries(LEVEL_NAMES).map(([value, label]) => (
+          {level === null && <option value="">{t.sessions.noLevel}</option>}
+          {Object.entries(t.common.levels).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
@@ -70,6 +72,7 @@ export default function SessionCard({
   onLevelChange,
   onEnd,
 }: SessionCardProps) {
+  const { t, language } = useLanguage()
   const answered = session.answer !== null
   const [flipped, setFlipped] = useState(false)
   const [chosen, setChosen] = useState<number | null>(null)
@@ -99,6 +102,7 @@ export default function SessionCard({
     onFinish: () => (flashcard ? flip() : onTimeOut()),
   })
   const finished = withTime && remaining === 0
+  const result = finished ? t.sessions.timeIsUp : session.answer ? t.sessions.correct : t.sessions.notQuite
 
   // Depois de virar, a pessoa lê a resposta, e esse tempo não conta
   function flip() {
@@ -120,7 +124,7 @@ export default function SessionCard({
         {withTime && <TimeBar remaining={remaining} seconds={seconds} />}
         <div className="space-y-2">
           <p className="text-sm text-tinta-fraca">
-            {topicName(card.topic)}, <span lang="pt-BR">{card.theme}</span>
+            {topicName(card.topic, language)}, <span lang="pt-BR">{card.theme}</span>
           </p>
           <h2
             ref={question}
@@ -135,17 +139,16 @@ export default function SessionCard({
               {card.hint}
             </p>
           )}
-          {practice && <p className="text-sm text-tinta-fraca">Practice: the review date stays the same.</p>}
+          {practice && <p className="text-sm text-tinta-fraca">{t.sessions.practice}</p>}
         </div>
 
-        <div role="status" aria-label="Result" className="empty:hidden">
+        <div role="status" aria-label={t.sessions.result} className="empty:hidden">
           {session.answer !== null && (
             <Result correct={session.answer}>
-              {finished ? 'Time is up' : session.answer ? 'Correct' : 'Not quite'}
-              {statement && `. The answer is ${statement.correct}`}
+              {statement ? t.sessions.statementResult(result, statement.correct) : result}
             </Result>
           )}
-          {flashcard && flipped && finished && <p className="font-semibold">Time is up</p>}
+          {flashcard && flipped && finished && <p className="font-semibold">{t.sessions.timeIsUp}</p>}
         </div>
 
         {revealed && (
@@ -174,36 +177,36 @@ export default function SessionCard({
         {statement && !answered && (
           <div className="grid grid-cols-2 gap-2">
             <Button className="min-h-12" onClick={() => answer(statement.correct)}>
-              True
+              {t.sessions.true}
             </Button>
             <Button className="min-h-12" onClick={() => answer(!statement.correct)}>
-              False
+              {t.sessions.false}
             </Button>
           </div>
         )}
         {flashcard && !flipped && (
           <Button variant="primary" className="min-h-12 w-full" onClick={flip}>
-            Show answer
+            {t.sessions.showAnswer}
           </Button>
         )}
         {flashcard && flipped && (
           <div className="grid grid-cols-2 gap-2">
             <Button className="min-h-12" onClick={() => answer(false)}>
-              I forgot
+              {t.sessions.forgot}
             </Button>
             <Button variant="primary" className="min-h-12" onClick={() => answer(true)}>
-              I knew it
+              {t.sessions.knewIt}
             </Button>
           </div>
         )}
         {answered && (
           <Button ref={next} variant="primary" className="min-h-12 w-full" onClick={onAdvance}>
-            Next
+            {t.sessions.next}
           </Button>
         )}
       </div>
       <Button variant="subtle" className="w-full text-sm" onClick={onEnd}>
-        End session
+        {t.sessions.endSession}
       </Button>
     </>
   )
