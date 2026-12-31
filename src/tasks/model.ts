@@ -91,7 +91,7 @@ function normalizeDueDate(raw: Record<string, unknown>) {
   }
 }
 
-function completar(raw: Record<string, unknown>, nowIso: string): Task {
+function fillTask(raw: Record<string, unknown>, nowIso: string): Task {
   const completed = Boolean(raw.completed)
 
   return {
@@ -118,7 +118,7 @@ function completar(raw: Record<string, unknown>, nowIso: string): Task {
   }
 }
 
-export const normalizeTask = (raw: unknown, nowIso: string) => (isObject(raw) ? completar(raw, nowIso) : null)
+export const normalizeTask = (raw: unknown, nowIso: string) => (isObject(raw) ? fillTask(raw, nowIso) : null)
 
 export function normalizeTasks(raw: unknown, nowIso: string) {
   if (!Array.isArray(raw)) return []
@@ -132,7 +132,7 @@ export function createTask(
   id = v4(),
   extra: Partial<Task> = {},
 ): Task {
-  return completar({ ...extra, id, title, description, completed: false, createdAt: nowIso }, nowIso)
+  return fillTask({ ...extra, id, title, description, completed: false, createdAt: nowIso }, nowIso)
 }
 
 export function createSubtask(title: string, id = v4()): Subtask {
