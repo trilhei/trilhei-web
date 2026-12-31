@@ -4,7 +4,7 @@
 
 **Especificação:** [12, parte 3](../specs/12-trilhei-web.md#dois-idiomas) (UC-06 e WEB-06) e decisão 69
 
-**Situação:** aprovado em 31/12/2026, em andamento
+**Situação:** aprovado e concluído em 31/12/2026. A leitura dos textos no endereço de teste é a P-05
 
 **Divisão:** dez tarefas, com seis que podem ser feitas por agentes ao mesmo tempo. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
 

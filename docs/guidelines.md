@@ -56,6 +56,7 @@ Como escrever código neste projeto. Os limites do que um assistente de IA pode 
 - Teste não é apagado, pulado nem afrouxado para passar. Se o comportamento mudou de propósito, o commit explica.
 - Teste intermitente é investigado até a causa. Repetir até passar não vale como correção.
 - Para checar se um teste protege mesmo, quebre a regra de propósito em uma cópia e veja o teste falhar.
+- Texto novo na tela aparece também no `portuguese.spec.ts`, que abre as telas em português em 320 px e acusa inglês, texto cortado e palavra quebrada.
 
 ## Pronto quando
 

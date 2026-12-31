@@ -65,6 +65,7 @@ Pedido ambíguo que mude o resultado: pergunte. Se o código e os documentos dis
 ## Estado do plano
 - Especificação 12, parte 1 (o mesmo app neste repositório): na `main`, falta o endereço de teste.
 - Especificação 12, parte 2 (TypeScript e nomes em inglês): concluída em 30/12/2026 ([plano](docs/plans/typescript-and-english-names.md)).
+- Especificação 12, parte 3 (dois idiomas): concluída em 31/12/2026 ([plano](docs/plans/two-languages.md)). Falta a pessoa ler os textos no endereço de teste.
 - A ordem completa está em `docs/roadmap.md`, e as tarefas com os pré-requisitos, em `docs/tasks.md`. Uma entrega aberta no app e uma no servidor (decisão 80). Atualize esta seção depois de cada uma.
 - O app anterior e o site dele continuam no ar até o fim da convivência (decisão 64). Eles não são alterados daqui.
 
