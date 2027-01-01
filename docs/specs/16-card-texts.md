@@ -67,7 +67,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** "O resultado é desconhecido" não diz de qual comparação fala, e o fim repete a frase.
 - **Hoje:** NULL quer dizer sem valor, e o resultado é desconhecido. O certo é `telefone IS NULL`.
-- **Trocar por:** Comparar com NULL dá desconhecido, e o WHERE só traz o que é verdadeiro. Para achar os vazios existe o `IS NULL`.
+- **Trocar por:** Comparar com NULL dá desconhecido, e o WHERE só traz o que é verdadeiro. Para achar linhas sem valor, use `IS NULL`.
 
 **4. `banco-paginacao`**, em `banco.json`, alternativa certa, campo `reason`
 
@@ -91,7 +91,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** É um conselho. Falta dizer por que quem consome renderiza de novo.
 - **Hoje:** Por isso não junte tudo num Context só.
-- **Trocar por:** O React renderiza cada componente que lê o valor. Por isso, não junte tudo em um Context só.
+- **Trocar por:** O React renderiza de novo cada componente que lê o valor. Por isso, não junte tudo em um Context só.
 
 **8. `fs04-q2`**, em `typescript.json`, alternativa certa, campo `reason`
 
