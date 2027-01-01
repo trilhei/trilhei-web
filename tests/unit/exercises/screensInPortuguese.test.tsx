@@ -187,7 +187,9 @@ describe('WEB-06.5: com o app em inglês, o conteúdo de estudo continua em port
     await openCard('true-false', 'en')
     expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('lang', 'pt-BR')
     press('True')
-    expect(marked('O índice acelera a busca.')).not.toBeNull()
+    const changed = screen.getByRole('strong')
+    expect(changed).toHaveTextContent('busca')
+    expect(changed.closest('[lang="pt-BR"]')).toHaveTextContent('O índice acelera a busca.')
     for (const text of ['What is true', 'No explanation yet']) expect(marked(text)).toBeNull()
   })
 
