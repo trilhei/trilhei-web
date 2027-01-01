@@ -42,4 +42,19 @@ describe('o que muda da frase falsa para a verdadeira', () => {
   ])('não destaca %s', (_, falseOne, trueOne) =>
     expect(compareStatements(falseOne, trueOne)).toEqual([{ text: trueOne, changed: false }]),
   )
+
+  it('não destaca quando a falsa perde três palavras, mesmo que a verdadeira ganhe só uma', () => {
+    const trueOne = 'O gato corre hoje.'
+    expect(marked('O gato preto muito velho dorme hoje.', trueOne)).toBe(trueOne)
+  })
+
+  it('uma frase importada enorme aparece inteira, sem travar a tela', () => {
+    const long = 'palavra '.repeat(6000)
+    expect(marked(`${long}falsa`, `${long}certa`)).toBe(`${long}certa`)
+  })
+
+  it('o acento separado da letra não corta a palavra', () => {
+    const [falseOne, trueOne] = ['A conexão é lenta.', 'A conexão é rápida.'].map((text) => text.normalize('NFD'))
+    expect(marked(falseOne!, trueOne!).normalize('NFC')).toBe('A conexão é [rápida].')
+  })
 })

@@ -1,6 +1,8 @@
 // Um trecho de código conta como uma palavra. O split com grupo devolve separadores e palavras alternados
-const WORD = /(`[^`]*`|[\p{L}\p{N}]+(?:[.,:-][\p{L}\p{N}]+)*)/u
+const WORD = /(`[^`]*`|[\p{L}\p{M}\p{N}]+(?:[.,:-][\p{L}\p{M}\p{N}]+)*)/u
 const MOST_CHANGES = 2
+// A conta cresce com o quadrado do tamanho, e um cartão importado pode ter um texto enorme
+const MOST_WORDS = 100
 
 type Part = { text: string; changed: boolean }
 
@@ -33,11 +35,12 @@ export function compareStatements(falseOne: string, trueOne: string): Part[] {
   const pieces = trueOne.split(WORD)
   const words = pieces.filter((_, i) => i % 2 === 1)
   const falseWords = falseOne.split(WORD).filter((_, i) => i % 2 === 1)
+  const whole = [{ text: trueOne, changed: false }]
+  if (words.length > MOST_WORDS || falseWords.length > MOST_WORDS) return whole
+
   const shared = sharedWords(falseWords, words)
   const added = words.length - shared.size
-  if (added === 0 || added > MOST_CHANGES || falseWords.length - shared.size > MOST_CHANGES) {
-    return [{ text: trueOne, changed: false }]
-  }
+  if (added === 0 || added > MOST_CHANGES || falseWords.length - shared.size > MOST_CHANGES) return whole
 
   const isNew = (word: number) => word >= 0 && word < words.length && !shared.has(word)
   const parts: Part[] = []
