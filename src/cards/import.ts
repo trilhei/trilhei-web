@@ -1,6 +1,6 @@
 import { convertLegacyCards } from '../backup/legacy'
 import { FileError } from '../lib/fileError'
-import { TOPICS } from './catalog'
+import { appTopicId } from './catalog'
 import { mergeCards, normalizeCard } from './model'
 import { normalizeReviews } from './schedule'
 import type { Topic } from './catalog'
@@ -17,16 +17,13 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 // Um assunto que existe no app recebe o cartão. Um novo usa o próprio nome, com a primeira letra maiúscula
-function topicOf(written: string, namesOf: (topic: Topic) => string[]) {
-  const wanted = written.toLowerCase()
-  const fromApp = TOPICS.find((topic) => namesOf(topic).some((name) => name.toLowerCase() === wanted))
-  return fromApp?.id ?? written.charAt(0).toUpperCase() + written.slice(1)
-}
+const topicOf = (written: string, namesOf?: (topic: Topic) => string[]) =>
+  appTopicId(written, namesOf) ?? written.charAt(0).toUpperCase() + written.slice(1)
 
 function withTopicAndId(raw: unknown): RawCard | null {
   if (!isObject(raw)) return null
   const written = text(raw.topic)
-  const topic = topicOf(written, ({ id, name, namePt }) => [id, name, namePt])
+  const topic = topicOf(written)
   // O id sai só do nome em inglês, como antes de o app ler os nomes em português. Com outro id, um cartão já importado
   // se repetiria e perderia as datas de revisão
   const topicInId = topicOf(written, ({ id, name }) => [id, name])

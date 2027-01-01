@@ -1,4 +1,5 @@
 import { discardOld } from '../lib/dates'
+import { withAppTopic } from './catalog'
 import { createAnswer, mergeAnswers, normalizeAnswers } from './answers'
 import { normalizeCards, normalizePreferences } from './model'
 import { answer, normalizeReviews, runOutOfTime } from './schedule'
@@ -102,6 +103,8 @@ export function loadPreferences(storage: TextStorage) {
   return normalizePreferences(parseJson(storage.getItem(PREFERENCES)))
 }
 
+export const hasPreferences = (storage: TextStorage) => storage.getItem(PREFERENCES) !== null
+
 export function savePreferences(storage: TextStorage, preferences: ReviewPreferences) {
   return write(storage, PREFERENCES, preferences)
 }
@@ -123,5 +126,10 @@ export function saveCards(storage: TextStorage, cards: Card[]) {
 // Os prontos vêm primeiro e nunca são trocados por um cartão da pessoa com o mesmo id
 export function withOwnCards(readyCards: Card[], storage: TextStorage) {
   const ids = new Set(readyCards.map(({ id }) => id))
-  return [...readyCards, ...loadCards(storage).filter(({ id }) => !ids.has(id))]
+  const { hidden } = loadPreferences(storage)
+  const ownCards = loadCards(storage)
+    .filter(({ id }) => !ids.has(id))
+    // Um assunto que a pessoa escondeu fica com o nome gravado, para continuar escondido
+    .map((card) => (hidden.includes(card.topic) ? card : withAppTopic(card)))
+  return [...readyCards, ...ownCards]
 }

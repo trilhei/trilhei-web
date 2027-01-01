@@ -179,7 +179,7 @@ export default function ExerciseQuestion({
 
       {asking && (
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="primary" className="min-h-12 flex-1">
+          <Button type="submit" variant="primary" className="min-h-12 flex-auto">
             {t.sessions.check}
           </Button>
           {withPieces && (

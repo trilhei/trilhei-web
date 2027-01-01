@@ -7,7 +7,7 @@ import TopicStudy from '../components/review/TopicStudy'
 import DailyReview from '../components/review/DailyReview'
 import DailyBlanks from '../components/review/DailyBlanks'
 import { DAILY_BLANKS, DAILY_REVIEW, ALL_TOPICS } from '../components/review/labels'
-import { loadReadyCards } from '../cards/catalog'
+import { appTopicId, loadReadyCards } from '../cards/catalog'
 import { conceptById, pathAddress, conceptAddress, pathOfConcept, pathById } from '../cards/paths'
 import { useCards } from '../cards/useCards'
 import { usePreferences } from '../cards/usePreferences'
@@ -24,7 +24,8 @@ type Props = { storage?: Storage; load?: () => Promise<Card[]> }
 
 export default function ReviewPage({ storage = window.localStorage, load = loadReadyCards }: Props) {
   const { t } = useLanguage()
-  const { topic } = useParams()
+  const { topic: inAddress } = useParams()
+  const topic = inAddress && (appTopicId(inAddress) ?? inAddress)
   const [choice] = useSearchParams()
   const { key: visit } = useLocation()
   const navigate = useNavigate()

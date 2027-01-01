@@ -4,7 +4,7 @@ O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página r
 
 ## O projeto
 
-**O Trilhei organiza tarefas e estudos em quatro partes: tarefas, metas divididas pelos dias, foco e revisão com exercícios.** As quatro já funcionam. O que falta é o app nos dois idiomas, o endereço novo, o login e a sincronização.
+**O Trilhei organiza tarefas e estudos em quatro partes: tarefas, metas divididas pelos dias, foco e revisão com exercícios.** As quatro já funcionam. O que falta é o endereço novo, o login e a sincronização.
 
 **Nenhum agente propõe ou constrói algo além disso.** O que ficou de fora, com o motivo, está nos [limites do app](product.md#limites-do-app), e só a pessoa muda um limite. Fora a correção de um erro, o que não está nesta página não é feito.
 
@@ -94,7 +94,7 @@ Repositório `trilhei-web`, [especificação 12, parte 3](specs/12-trilhei-web.m
 | L-07 | Textos das sessões, dos exercícios e da importação de cartões | L-02 | `feat/language-sessions` | Feita, PR 34 |
 | L-08 | Textos do menu, da cópia, dos avisos e de "About" | L-01 | `feat/language-settings` | Feita, PR 35 |
 | L-09 | A escolha do idioma no menu | L-03 a L-08 | `feat/language-menu` | Feita, PR 36 |
-| L-10 | Testes de navegador em português e a conferência final | L-09 | `test/language-browser` | A fazer |
+| L-10 | Testes de navegador em português e a conferência final | L-09 | `test/language-browser` | Feita, PR 38 |
 
 Com três agentes: L-02, L-03 e L-04 primeiro, depois L-05, L-06 e L-07, e a L-08 na primeira vaga.
 
@@ -105,9 +105,9 @@ Repositório `trilhei-web`, [especificação 12, partes 4 e 5](specs/12-trilhei-
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
 | N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | Feita, PR 26 |
-| N-02 | A versão nova entra na abertura seguinte, sem aviso | N-01 e L-10 | WEB-07 | A fazer |
+| N-02 | A versão nova entra na abertura seguinte, sem aviso | N-01 e L-10 | WEB-07 | Feita, PR 39 |
 | N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o cabeçalho `noindex` no endereço novo | N-02, N-04 e P-05 | WEB-03, critério 1 | A fazer |
-| N-04 | O app vazio mostra como trazer os dados do anterior, e a importação diz o que entrou | N-01 e L-10 | WEB-03, critérios 2 a 4 e 6 a 9 | A fazer |
+| N-04 | O app vazio mostra como trazer os dados do anterior, e a importação diz o que entrou | N-01 e L-10 | WEB-03, critérios 2 a 4 e 6 a 9 | Feita, PR 40 |
 | N-05 | No app anterior, o caminho para o novo. Depois, o repositório dele arquivado. A pessoa autoriza a mudança lá | P-07 e 30 dias de uso sem problema | WEB-04 | A fazer |
 
 ## Servidor: publicação e contrato

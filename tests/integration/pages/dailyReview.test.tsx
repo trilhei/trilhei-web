@@ -118,6 +118,20 @@ describe('linha da revisão em Today', () => {
     expect(await row('Review 2 cards')).toBeInTheDocument()
   })
 
+  it('aparece logo depois de trazer os dados pelo app vazio', async () => {
+    open()
+    const copy = backupOf({
+      tasks: [],
+      focusSessions: [],
+      cards: [ownCard('a')],
+      cardReviews: { a: record() },
+      nowIso: new Date().toISOString(),
+    })
+    fireEvent.change(screen.getByLabelText('Choose file'), { target: { files: [new File([copy], 'copia.json')] } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Import' }))
+    expect(await row('Review 1 card')).toBeInTheDocument()
+  })
+
   it('ao importar, soma os cartões novos da cópia e tira os do assunto que ela esconde', async () => {
     save({ cards: [ownCard('a'), ownCard('b', { topic: 'Outro' })], cardReviews: { a: record(), b: record() } })
     open()

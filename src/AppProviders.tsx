@@ -1,5 +1,4 @@
 import NotSavedNotice from './components/NotSavedNotice'
-import NewVersionNotice from './components/NewVersionNotice'
 import TestSiteNotice from './components/TestSiteNotice'
 import { GoalsProvider } from './goals/GoalsProvider'
 import { PomodoroProvider } from './pomodoro/PomodoroProvider'
@@ -23,7 +22,6 @@ export function AppProviders({ storage, alerts, player, children }: Props) {
             <SoundProvider storage={storage} player={player}>
               <TestSiteNotice />
               <NotSavedNotice />
-              <NewVersionNotice />
               <UndoProvider>{children}</UndoProvider>
             </SoundProvider>
           </PomodoroProvider>

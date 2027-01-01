@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { appReady, card, withSavedTasks } from './helpers'
+import { card, withSavedTasks } from './helpers'
+import { check } from './screen'
 import type { Page } from '@playwright/test'
 
 const SAVED_TASKS = [
@@ -19,68 +20,6 @@ const SAVED_TASKS = [
   { id: 'd', title: 'Buy bread', createdAt: '2026-12-20T12:00:00.000Z' },
   { id: 'e', title: 'Walk', completed: true, completedAt: '2026-12-21T12:00:00.000Z' },
 ]
-
-type Color = { r: number; g: number; b: number; a: number }
-
-const measure = (page: Page) =>
-  page.evaluate(() => {
-    const color = (text: string) => {
-      const [r, g, b, a = 1] = text.match(/[\d.]+/g)!.map(Number)
-      return { r, g, b, a }
-    }
-    const blend = (above: Color, below: Color) => ({
-      r: above.r * above.a + below.r * (1 - above.a),
-      g: above.g * above.a + below.g * (1 - above.a),
-      b: above.b * above.a + below.b * (1 - above.a),
-      a: 1,
-    })
-    const backgroundOf = (el: Element | null): Color => {
-      if (el === null) return { r: 255, g: 255, b: 255, a: 1 }
-      const background = color(getComputedStyle(el).backgroundColor)
-      return background.a === 1 ? background : blend(background, backgroundOf(el.parentElement))
-    }
-    const luminance = ({ r, g, b }: Color) => {
-      const [x, y, z] = [r, g, b].map((v) =>
-        v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
-      )
-      return 0.2126 * x + 0.7152 * y + 0.0722 * z
-    }
-    const visible = (el: Element) => el.checkVisibility() && el.getBoundingClientRect().width > 1
-    const isDisabled = (el: Element) => el.closest(':disabled') !== null
-
-    const texts = [...document.querySelectorAll('body *')].filter(
-      (el) =>
-        visible(el) &&
-        !isDisabled(el) &&
-        [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent!.trim() !== ''),
-    )
-    const lowContrast = texts.flatMap((el) => {
-      const background = backgroundOf(el)
-      const [light, dark] = [
-        luminance(blend(color(getComputedStyle(el).color), background)),
-        luminance(background),
-      ].sort((x, y) => y - x)
-      const ratio = (light + 0.05) / (dark + 0.05)
-      return ratio < 4.5 ? [`${el.textContent!.trim().slice(0, 30)}: ${ratio.toFixed(2)}`] : []
-    })
-    const smallButtons = [...document.querySelectorAll('button')].filter(visible).flatMap((el) => {
-      const { width, height } = el.getBoundingClientRect()
-      return width < 40 || height < 40 ? [`${el.ariaLabel ?? el.textContent}: ${width}x${height}`] : []
-    })
-    return {
-      texts: texts.length,
-      overflowWidth: document.documentElement.scrollWidth - window.innerWidth,
-      lowContrast,
-      smallButtons,
-    }
-  })
-
-async function check(page: Page) {
-  await appReady(page)
-  const { texts, ...problems } = await measure(page)
-  expect(texts).toBeGreaterThan(1)
-  expect(problems).toEqual({ overflowWidth: 0, lowContrast: [], smallButtons: [] })
-}
 
 async function checkReview(page: Page) {
   await page.goto('/review/path/concorrencia')
