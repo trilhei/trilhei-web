@@ -1,6 +1,6 @@
 # Textos dos cartões que ainda confundem
 
-**Número:** 16. **Situação:** pronta para executar. **Tarefa:** [R-01](../tasks.md#app-textos-dos-cartões). Pedida pela pessoa em 31/12/2026.
+**Número:** 16. **Tarefa:** [R-01](../tasks.md#app-textos-dos-cartões), que mostra a situação. Pedida pela pessoa em 31/12/2026. É uma correção de conteúdo, então segue uma forma curta, sem histórias e sem linha no roadmap.
 
 ## Problema
 
@@ -19,7 +19,7 @@ Os motivos foram escritos para o primeiro caso. Lidos só com a frase, alguns fa
 
 A pergunta era sobre o `unknown`, e a pessoa continua sem saber por que ele exige a verificação.
 
-Os 15 foram achados na leitura das 938 frases, na revisão do [PR 42](https://github.com/trilhei/trilhei-web/pull/42). Os 12 casos mais graves já foram corrigidos nele.
+Eles foram achados na leitura das 938 frases, na revisão do [PR 42](https://github.com/trilhei/trilhei-web/pull/42). Outros 12 cartões, com problemas maiores, foram corrigidos nele. Os 15 desta página são os que sobraram.
 
 ## O que muda
 
@@ -34,12 +34,14 @@ Os 15 foram achados na leitura das 938 frases, na revisão do [PR 42](https://gi
 
 ## Critérios de aceite
 
-**CARTAO-01**
+**TEXTO-01**
 
 1. O sistema DEVE ter, nos 15 cartões, os textos de "Trocar por", sem outra diferença nos arquivos
 2. QUANDO a pessoa responde em "True or false", o sistema DEVE mostrar um motivo que explica a frase sem a ajuda da pergunta e das alternativas
 3. QUANDO a pessoa responde o mesmo cartão em "Multiple choice", o sistema DEVE mostrar um motivo que também explica a alternativa
 4. ENQUANTO um cartão tem revisões gravadas, o sistema DEVE manter a data e o passo delas depois da troca
+
+Não há teste novo. O PR diz como cada critério foi conferido: o 1 pelo `git diff`, o 2 e o 3 pela leitura e pela tela, e o 4 porque nenhum `id` mudou.
 
 ## Os 15 textos
 
@@ -65,7 +67,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** "O resultado é desconhecido" não diz de qual comparação fala, e o fim repete a frase.
 - **Hoje:** NULL quer dizer sem valor, e o resultado é desconhecido. O certo é `telefone IS NULL`.
-- **Trocar por:** Comparar com NULL dá desconhecido, e o WHERE só traz o que é verdadeiro. Para isso existe o `IS NULL`.
+- **Trocar por:** Comparar com NULL dá desconhecido, e o WHERE só traz o que é verdadeiro. Para achar os vazios existe o `IS NULL`.
 
 **4. `banco-paginacao`**, em `banco.json`, alternativa certa, campo `reason`
 
@@ -83,13 +85,13 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** A frase é sobre o `updateTag`, e o motivo explica só o `revalidateTag`.
 - **Hoje:** O `revalidateTag(tag, "max")` ainda entrega o dado velho enquanto atualiza.
-- **Trocar por:** O `updateTag` expira o dado guardado, e a próxima leitura espera o novo. O `revalidateTag(tag, "max")` ainda entrega o velho.
+- **Trocar por:** O `updateTag` expira o dado guardado, e a próxima leitura espera o novo. O `revalidateTag(tag, "max")` ainda entrega o velho enquanto atualiza.
 
 **7. `fs10-q3`**, em `react.json`, alternativa certa, campo `reason`
 
 - **Problema:** É um conselho. Falta dizer por que quem consome renderiza de novo.
 - **Hoje:** Por isso não junte tudo num Context só.
-- **Trocar por:** O Context avisa cada componente que lê o valor. Por isso, não junte tudo em um Context só.
+- **Trocar por:** O React renderiza cada componente que lê o valor. Por isso, não junte tudo em um Context só.
 
 **8. `fs04-q2`**, em `typescript.json`, alternativa certa, campo `reason`
 
@@ -101,7 +103,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** O motivo fala de uma configuração e não diz por que o `import type` some.
 - **Hoje:** Com `verbatimModuleSyntax`, é obrigatório para imports só de tipo.
-- **Trocar por:** Um tipo só existe durante a checagem, e o TypeScript o remove ao gerar o JavaScript.
+- **Trocar por:** Um tipo só existe durante a checagem. Por isso, o `import type` é apagado quando o JavaScript é gerado.
 
 ### Motivos que só repetem a frase
 
@@ -109,7 +111,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** O motivo repete a frase, que já diz "uma unidade só" e "bem dividido por dentro".
 - **Hoje:** Mudar uma parte exige publicar o conjunto, mesmo que ele esteja bem dividido por dentro.
-- **Trocar por:** As partes formam um programa só. Mudar uma delas exige publicar o conjunto.
+- **Trocar por:** Os módulos organizam o código, mas rodam juntos no mesmo programa. Mudar um exige publicar todos.
 
 **11. `fs17-q5`**, em `ferramentas.json`, alternativa certa, campo `reason`
 
@@ -121,7 +123,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 
 - **Problema:** O motivo repete a definição que está na frase.
 - **Hoje:** Entradas diferentes dão saídas diferentes. Um hash curto não garante isso, e a colisão precisa de tratamento.
-- **Trocar por:** Dobrar um número é injetora: só o 3 leva ao 6. Um hash curto não é, e duas entradas podem dar o mesmo código.
+- **Trocar por:** A função que dobra um número é injetora: só o 3 leva ao 6. Um hash curto não é, e a colisão entre duas entradas precisa de tratamento.
 
 ### Textos que dão margem a discussão
 
@@ -149,11 +151,13 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 2. Trocar os 15 textos. Cada cartão ocupa uma linha do arquivo, e o `id` o localiza
 3. Conferir com `git diff --stat`: 11 arquivos, com 15 linhas trocadas
 4. Rodar `npx prettier --check src/cards/ready` e `npx vitest run tests/unit/cards tests/integration/pages/review.test.tsx`
-5. Rodar a verificação inteira, como em toda entrega
-6. Abrir no navegador um cartão de motivo e um de frase, em "True or false" e em "Multiple choice"
-7. Pedir a revisão do segundo agente e abrir o PR
+5. Rodar a verificação inteira, com os comandos do `CLAUDE.md`
+6. Com `npm run dev`, abrir estes dois cartões em "True or false" e em "Multiple choice". A sessão sorteia a ordem, então pode ser preciso passar por outros do tema. O PR não precisa de imagem, porque só o texto muda
+   - `fs04-q2`: `/review/typescript`, tema "TypeScript tipos"
+   - `so-executar`: `/review/sistemas`, tema "Arquivos e permissões"
+7. Abrir o PR e pedir a revisão do segundo agente
 
-**Se um texto de "Hoje" não estiver no arquivo,** outra pessoa já mexeu nele. O agente para nesse cartão, faz os outros e avisa no PR.
+**Se um texto de "Hoje" não estiver no arquivo,** outra pessoa já mexeu nele. O agente pula esse cartão, faz os outros e avisa no PR. A tarefa continua "A fazer" até a pessoa decidir o que fazer com ele.
 
 **Se um teste falhar,** o teste não é afrouxado. O agente para e mostra qual regra o texto quebrou.
 

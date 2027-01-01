@@ -81,7 +81,7 @@ Repositório `trilhei-web`, [especificação 16](specs/16-card-texts.md). É a c
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| R-01 | 15 textos de cartões trocados pelos que explicam a resposta: 13 motivos e 2 frases | Nenhum | CARTAO-01 | A fazer |
+| R-01 | 15 textos de cartões trocados pelos que explicam a resposta: 13 motivos e 2 frases | Nenhum | TEXTO-01 | A fazer |
 
 **O problema:** em "True or false", a pessoa lê só a frase e o motivo. Em 13 cartões, o motivo fala de outra coisa, repete a frase ou é discutível. Em outros 2, quem sabe o assunto pode responder dos dois jeitos.
 
