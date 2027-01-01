@@ -8,6 +8,7 @@ import StartFailure from './components/StartFailure'
 import { LanguageProvider } from './language/LanguageProvider'
 import { optionOf } from './language/languages'
 import { loadLanguage, loadTexts } from './language/storage'
+import { registerServiceWorker } from './pwa/update'
 import type { Texts } from './language/en'
 
 const language = loadLanguage(window.localStorage, navigator.language)
@@ -25,6 +26,9 @@ const showApp = (t: Texts) =>
       </LanguageProvider>
     </StrictMode>,
   )
+
+// Não espera os textos: se eles falharem, a versão que corrige ainda chega ao aparelho
+if (import.meta.env.PROD && navigator.serviceWorker) registerServiceWorker(navigator.serviceWorker)
 
 // Na primeira visita ainda não há nada guardado no aparelho, e a internet pode cair entre um arquivo e outro
 loadTexts(language).then(showApp, (error) => {

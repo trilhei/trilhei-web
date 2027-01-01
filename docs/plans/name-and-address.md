@@ -79,17 +79,17 @@ A N-02 e a N-04 podem ser feitas ao mesmo tempo. O único arquivo em comum é `d
 - **Objetivo:** atualizar o app sem aviso e sem mexer em uma tela aberta
 - **Pré-requisitos:** N-01 e L-10
 - **Branch:** `feat/update-on-next-open`
-- **Arquivos:** `src/pwa/`, `src/main.tsx`, `src/AppProviders.tsx`, `src/components/NewVersionNotice.tsx`, `pwa/sw.js`, `tests/unit/pwa/`, `tests/e2e/installable.spec.ts` e, em `docs/`, `constitution.md`, `architecture.md` (só a linha de `src/pwa/`) e `product.md` (só a linha "A versão nova só entra")
+- **Arquivos:** `src/pwa/`, `src/main.tsx`, `src/AppProviders.tsx`, `src/components/NewVersionNotice.tsx`, `pwa/sw.js`, `tests/unit/pwa/`, `tests/e2e/installable.spec.ts`, o caso do aviso em `tests/unit/backup/screensInPortuguese.test.tsx` (a L-08 o criou depois deste plano) e, em `docs/`, `constitution.md`, `architecture.md` (só a linha de `src/pwa/`) e `product.md` (só a linha "A versão nova só entra")
 - **Como funciona:** o navegador já faz o que a decisão 72 pede. A versão baixada espera e entra quando nenhuma aba usa mais a anterior. O trabalho é tirar o que hoje pula essa espera
 
-- [ ] WEB-07.1. *Dado* o app aberto com um foco rodando, *quando* uma versão nova termina de baixar, *então* a tela não muda, nenhum aviso aparece e o foco continua
-- [ ] WEB-07.2. *Dado* uma versão baixada, *quando* todas as abas são fechadas e o app é aberto, *então* a versão é a nova, as tarefas estão lá e só há um cache
-- [ ] WEB-07.3. *Dado* duas abas abertas e uma versão baixada, *quando* uma é recarregada ou fechada e aberta de novo, *então* as duas continuam na versão em uso
-- [ ] WEB-07.4. *Dado* um arquivo da versão nova que responde 404, *quando* o app é aberto, *então* ele continua na versão atual. *Quando* o arquivo volta e o app é aberto de novo, *então* a versão nova baixa e entra na abertura depois dessa
-- [ ] UC-03. *Dado* a versão nova em uso, *quando* a hospedagem volta para a anterior, *então* ela entra na abertura seguinte, com as tarefas
-- [ ] *Dado* o app que volta para a frente, *quando* a tela fica visível, *então* ele procura uma versão nova, como hoje
-- [ ] Apagar `NewVersionNotice.tsx`, `useNewVersion.ts`, `applyVersion` e a mensagem `update` do `sw.js`. O registro passa para `main.tsx`, que já pode usar a camada de armazenamento, e não espera o arquivo de textos. Assim, uma falha nele não impede a correção de chegar
-- [ ] Trocar a primeira frase do princípio 4 da constituição pelo [texto aceito](../specs/12-trilhei-web.md#princípios-que-mudam), manter a do merge na `main` e tirar o 4 do parágrafo que lista as mudanças pendentes
+- [x] WEB-07.1. *Dado* o app aberto com um foco rodando, *quando* uma versão nova termina de baixar, *então* a tela não muda, nenhum aviso aparece e o foco continua
+- [x] WEB-07.2. *Dado* uma versão baixada, *quando* todas as abas são fechadas e o app é aberto, *então* a versão é a nova, as tarefas estão lá e só há um cache
+- [x] WEB-07.3. *Dado* duas abas abertas e uma versão baixada, *quando* uma é recarregada ou fechada e aberta de novo, *então* as duas continuam na versão em uso
+- [x] WEB-07.4. *Dado* um arquivo da versão nova que responde 404, *quando* o app é aberto, *então* ele continua na versão atual. *Quando* o arquivo volta e o app é aberto de novo, *então* a versão nova baixa e entra na abertura depois dessa
+- [x] UC-03. *Dado* a versão nova em uso, *quando* a hospedagem volta para a anterior, *então* ela entra na abertura seguinte, com as tarefas
+- [x] *Dado* o app que volta para a frente, *quando* a tela fica visível, *então* ele procura uma versão nova, como hoje
+- [x] Apagar `NewVersionNotice.tsx`, `useNewVersion.ts`, `applyVersion` e a mensagem `update` do `sw.js`. O registro passa para `main.tsx`, que já pode usar a camada de armazenamento, e não espera o arquivo de textos. Assim, uma falha nele não impede a correção de chegar
+- [x] Trocar a primeira frase do princípio 4 da constituição pelo [texto aceito](../specs/12-trilhei-web.md#princípios-que-mudam), manter a do merge na `main` e tirar o 4 do parágrafo que lista as mudanças pendentes
 
 **Testes que saem, com o motivo no commit:** o de "avisa, espera a pessoa e só então troca", os dois de `update.test.ts` e o de `message.test.ts`. Eles conferem o aviso que a decisão 72 tirou. Os cinco testes novos acima ficam no lugar.
 

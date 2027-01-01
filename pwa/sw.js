@@ -19,10 +19,6 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(clear())
 })
 
-self.addEventListener('message', (event) => {
-  if (event.data === 'update') self.skipWaiting()
-})
-
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const open = async () => {
