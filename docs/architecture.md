@@ -18,7 +18,7 @@ Os textos usam as palavras em português do [glossário](specs/14-engineering-ru
 | `src/exercises/` | Completar o que falta: `ready/` (um JSON por assunto, com o id do assunto no nome), `catalog.ts` (carga), `model.ts` (formato, comparação da resposta, peças ou digitação, e sessão), `useExercises.ts` e `useDailyExercises.ts` (conta da linha em Today). Datas, respostas e fila são as de `src/cards/` |
 | `src/goals/` | Metas: `model.ts` (formato), `stepList.ts` (lê a lista colada), `goalsReducer.ts` (todas as mudanças), `pace.ts` (etapas do dia e previsão), `taskLink.ts` (etapa e tarefa), `calendar.ts` (dias do mês), `storage.ts`, `GoalsProvider.tsx` e `goalsContext.ts` (`useGoals`) |
 | `src/backup/` | Monta e lê o arquivo de cópia, `useBackup.ts` (exporta e importa na tela), converte os arquivos do app anterior (`legacy.ts`) e avisa a tela quando uma cópia é importada (`importEvent.ts`) |
-| `src/pwa/` e `pwa/` | `update.ts` e `useNewVersion.ts` (aviso de versão nova no app), e geração do `sw.js` no build |
+| `src/pwa/` e `pwa/` | `update.ts` (registra o service worker e procura versão nova quando o app volta para a frente), e geração do `sw.js` no build |
 | `src/lib/` | Datas nos dois idiomas, `arrayMove`, `isOneOf`, `FileError` (erro de arquivo com um código, para a tela escolher a frase) e o tipo do armazenamento (`textStorage.ts`) |
 | `src/hooks/` | `useNow` (relógio da tela), `useOtherTab` (evento `storage`) e `useLoad` (baixa um pedaço do conteúdo, com nova tentativa) |
 | `src/components/`, `src/pages/` | Interface. As cores estão em `tailwind.config.ts`, e os estilos repetidos, em `sheet.ts`, `menuItem.ts` e `Button.tsx` (`variant`). As rotas estão em `src/router.tsx` |

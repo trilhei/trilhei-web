@@ -202,4 +202,4 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 ### App instalado
 
 - Pode ser instalado e abre sem internet depois da primeira visita.
-- A versão nova só entra quando a pessoa toca em "Update".
+- A versão nova baixa em segundo plano, sem aviso, e entra na abertura seguinte, depois de fechar todas as abas do app. Se o download falha, o app continua na versão atual e tenta de novo na próxima abertura.
