@@ -4,6 +4,7 @@ import { DEFAULT_PREFERENCES, mergePreferences, normalizePreferences } from '@/c
 import {
   addAnswers,
   addReviews,
+  hasPreferences,
   loadCards,
   loadPreferences,
   loadAnswers,
@@ -210,6 +211,12 @@ describe('preferências', () => {
     }
     expect(savePreferences(localStorage, like(choice))).toBe(true)
     expect(loadPreferences(localStorage)).toEqual(choice)
+  })
+
+  it('diz se já há alguma gravada', () => {
+    expect(hasPreferences(localStorage)).toBe(false)
+    savePreferences(localStorage, DEFAULT_PREFERENCES)
+    expect(hasPreferences(localStorage)).toBe(true)
   })
 
   it('valor inválido volta ao padrão', () => {

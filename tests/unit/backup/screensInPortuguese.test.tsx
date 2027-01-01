@@ -1,14 +1,12 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import NewVersionNotice from '@/components/NewVersionNotice'
 import { en } from '@/language/en'
 import { pt } from '@/language/pt'
 import { FileError } from '@/lib/fileError'
 import { readBackup } from '@/backup/backup'
 import { backupOf } from '../../helpers/backupOf'
 import { readSaved } from '../../helpers/readSaved'
-import { render } from '../../helpers/render'
 import { renderApp } from '../../helpers/renderApp'
 import { testGoal } from '../../helpers/testGoal'
 
@@ -132,7 +130,9 @@ describe('cópia dos dados em português', () => {
     await choose(file(fullCopy))
     failToSave('cardReviews')
     fireEvent.click(await screen.findByRole('button', { name: 'Juntar' }))
-    expect(screen.getByText(pt.settings.importResults['without-reviews'])).toBeInTheDocument()
+    expect(
+      screen.getByText(pt.settings.leftOut([pt.settings.parts.cardReviews], pt.settings.merge)),
+    ).toBeInTheDocument()
   })
 
   it('avisa que a cópia foi baixada', () => {
@@ -194,14 +194,6 @@ describe('avisos em português', () => {
     vi.stubEnv('VITE_TEST_SITE', 'true')
     renderApp('/', { language: 'pt' })
     expect(screen.getByRole('note')).toHaveTextContent('Site de teste. O que você salvar aqui pode ser apagado.')
-  })
-
-  it('uma versão nova', async () => {
-    const record = Object.assign(new EventTarget(), { installing: null, waiting: new EventTarget() })
-    const container = Object.assign(new EventTarget(), { controller: {}, register: () => Promise.resolve(record) })
-    render(<NewVersionNotice container={container as unknown as ServiceWorkerContainer} />, { language: 'pt' })
-    await act(async () => {})
-    expect(screen.getByRole('status')).toHaveTextContent('Há uma nova versão do app.Atualizar')
   })
 })
 

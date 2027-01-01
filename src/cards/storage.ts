@@ -103,6 +103,8 @@ export function loadPreferences(storage: TextStorage) {
   return normalizePreferences(parseJson(storage.getItem(PREFERENCES)))
 }
 
+export const hasPreferences = (storage: TextStorage) => storage.getItem(PREFERENCES) !== null
+
 export function savePreferences(storage: TextStorage, preferences: ReviewPreferences) {
   return write(storage, PREFERENCES, preferences)
 }

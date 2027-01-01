@@ -1,5 +1,6 @@
 import Tasks from '../components/Tasks'
 import AddTask from '../components/AddTask'
+import BringData from '../components/BringData'
 import InProgress from '../components/InProgress'
 import AppBar from '../components/AppBar'
 import Title from '../components/Title'
@@ -42,15 +43,17 @@ function HomePage() {
         <AppBar />
         <Title>{capitalized(weekdayAndDate(today, locale))}</Title>
         <AddTask today={today} onTaskSubmit={addTask} />
-        <Tasks
-          tasks={tasks}
-          dueCount={dueCount}
-          dueBlanks={dueBlanks}
-          progressOf={progressOf}
-          goalOf={({ stepId }) => goalOfStep(goals, stepId)?.name ?? null}
-          onTaskClick={toggleTask}
-          onPlan={plan}
-        />
+        <BringData>
+          <Tasks
+            tasks={tasks}
+            dueCount={dueCount}
+            dueBlanks={dueBlanks}
+            progressOf={progressOf}
+            goalOf={({ stepId }) => goalOfStep(goals, stepId)?.name ?? null}
+            onTaskClick={toggleTask}
+            onPlan={plan}
+          />
+        </BringData>
       </div>
       {inProgress && <InProgress task={inProgress} />}
     </div>

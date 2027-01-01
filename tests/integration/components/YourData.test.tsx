@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_PREFERENCES } from '@/cards/model'
 import { createFocus } from '@/focuses/focuses'
 import { testGoal } from '../../helpers/testGoal'
 import { renderApp } from '../../helpers/renderApp'
@@ -81,7 +82,7 @@ describe('Seus dados', () => {
     })
     await userEvent.click(buttonOf('Yes, replace all'))
     expect(titles()).toEqual(['Minha'])
-    expect(screen.getByText('Not enough space to back up your current list. Nothing was changed.')).toBeInTheDocument()
+    expect(screen.getByText('Not enough space on this device. Nothing was changed.')).toBeInTheDocument()
   })
 
   it('Cancelar não muda nada', async () => {
@@ -176,6 +177,39 @@ describe('Seus dados', () => {
     })
   })
 
+  describe('preferências da revisão', () => {
+    const chosen = (extra: object) => ({ ...DEFAULT_PREFERENCES, ...extra })
+    const mine = chosen({ level: 'advanced', count: 30, hidden: ['git'], levels: { a: 'advanced' } })
+    const theirs = chosen({ format: 'true-false', hidden: ['docker'], levels: { a: 'beginner', b: 'beginner' } })
+    const withPreferences = () =>
+      file(backupOf({ tasks: fromFile, focusSessions: [], reviewPreferences: theirs, nowIso: NOW }))
+
+    it('Merge mantém as do aparelho e soma os assuntos escondidos e os níveis', async () => {
+      localStorage.setItem('reviewPreferences', JSON.stringify(mine))
+      await choose(withPreferences())
+      await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
+      expect(readSaved('reviewPreferences')).toEqual({
+        ...mine,
+        hidden: ['git', 'docker'],
+        levels: { a: 'advanced', b: 'beginner' },
+      })
+    })
+
+    it('Merge em um aparelho sem nenhuma usa as do arquivo', async () => {
+      await choose(withPreferences())
+      await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
+      expect(readSaved('reviewPreferences')).toEqual(theirs)
+    })
+
+    it('Replace usa as do arquivo', async () => {
+      localStorage.setItem('reviewPreferences', JSON.stringify(mine))
+      await choose(withPreferences())
+      await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
+      await userEvent.click(buttonOf('Yes, replace all'))
+      expect(readSaved('reviewPreferences')).toEqual(theirs)
+    })
+  })
+
   describe('revisão de cartões', () => {
     const record = (lastDate: string, stage: number) => ({
       stage,
@@ -252,7 +286,122 @@ describe('Seus dados', () => {
         return original.call(this, key, value)
       })
       await userEvent.click(await screen.findByRole('button', { name: 'Merge' }))
-      expect(screen.getByText('Tasks imported, but there was no space for the card reviews.')).toBeInTheDocument()
+      expect(screen.getByText(/^There was no space for: card reviews\. The rest was imported\./)).toBeInTheDocument()
     })
+  })
+
+  describe('quando falta espaço', () => {
+    const goal = (id: string) => testGoal({ id, name: id, pace: null })
+    const card = (id: string, answer: string) => ({ id, topic: 'git', question: `${id}?`, answer })
+    const review = (lastDate: string) => ({ stage: 1, dueDate: '2027-01-10', lastDate, reviews: 1, misses: 0 })
+    const preferences = (level: string) => ({ ...DEFAULT_PREFERENCES, level })
+    const mine = {
+      goals: [goal('minha')],
+      cards: [card('x', 'minha')],
+      cardReviews: { x: review('2026-12-20') },
+      reviewPreferences: preferences('advanced'),
+    }
+    const theirs = {
+      goals: [goal('do-arquivo')],
+      cards: [card('x', 'do arquivo')],
+      cardReviews: { x: review('2026-12-25') },
+      reviewPreferences: preferences('beginner'),
+    }
+    const dated = fromFile.map((task) => ({ ...task, createdAt: NOW }))
+    const complete = () => file(backupOf({ tasks: dated, focusSessions: [], ...theirs, nowIso: NOW }))
+    const PARTS = ['goals', 'cards', 'cardReviews', 'reviewPreferences'] as const
+
+    function noSpaceFor(failing: string) {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const original = Storage.prototype.setItem
+      return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+        if (key === failing) throw new Error('QuotaExceeded')
+        return original.call(this, key, value)
+      })
+    }
+    async function press(mode: string) {
+      await userEvent.click(await screen.findByRole('button', { name: mode }))
+      if (mode === 'Replace') await userEvent.click(buttonOf('Yes, replace all'))
+    }
+    beforeEach(() => {
+      for (const [key, value] of Object.entries(mine)) localStorage.setItem(key, JSON.stringify(value))
+    })
+
+    it.each(['tasks', 'goals_backup'])('em um Replace sem espaço para %s, as cópias guardadas voltam', async (key) => {
+      localStorage.setItem('tasks_backup', '{quebrado')
+      await choose(complete())
+      const before = { ...localStorage }
+      noSpaceFor(key)
+      await press('Replace')
+      expect(screen.getByText('Not enough space on this device. Nothing was changed.')).toBeInTheDocument()
+      expect({ ...localStorage }).toEqual(before)
+    })
+
+    it.each(PARTS.flatMap((part) => ['Merge', 'Replace'].map((mode) => [part, mode] as const)))(
+      'sem espaço para %s em um %s, o que já existia nela continua',
+      async (part, mode) => {
+        await choose(complete())
+        noSpaceFor(part)
+        await press(mode)
+        expect(screen.getByText(new RegExp(`with ${mode}\\.$`))).toBeInTheDocument()
+        expect(JSON.parse(localStorage.getItem(part)!)).toMatchObject(mine[part])
+      },
+    )
+
+    it.each(PARTS)(
+      'sem espaço para %s, repetir o Replace completa e mantém a lista de antes guardada',
+      async (part) => {
+        await choose(complete())
+        const spy = noSpaceFor(part)
+        await press('Replace')
+        spy.mockRestore()
+        await userEvent.upload(screen.getByLabelText('Import'), complete())
+        await press('Replace')
+        expect(screen.getByText('Backup imported.')).toBeInTheDocument()
+        expect(titles()).toEqual(['Do arquivo', 'Nova'])
+        expect(readSaved('goals').map(({ name }) => name)).toEqual(['do-arquivo'])
+        expect(readSaved('cards')).toMatchObject(theirs.cards)
+        expect(readSaved('cardReviews')).toEqual(theirs.cardReviews)
+        expect(readSaved('reviewPreferences')).toEqual(theirs.reviewPreferences)
+        expect(readSaved('tasks_backup').map((t) => t.title)).toEqual(['Minha'])
+        expect(readSaved('goals_backup').map(({ name }) => name)).toEqual(['minha'])
+      },
+    )
+  })
+
+  it('um Replace guarda também a etapa de uma meta que não está no arquivo', async () => {
+    const step = { id: 'step-e', title: 'Etapa', stepId: 'e', description: 'Anotada', createdAt: NOW }
+    const dated = fromFile.map((task) => ({ ...task, createdAt: NOW }))
+    localStorage.setItem('tasks', JSON.stringify([...dated, step]))
+    await choose(file(backupOf({ tasks: dated, focusSessions: [], nowIso: NOW })))
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
+    await userEvent.click(buttonOf('Yes, replace all'))
+    expect(titles()).toEqual(['Do arquivo', 'Nova'])
+    expect(readSaved('tasks_backup').map((t) => t.title)).toEqual(['Do arquivo', 'Nova', 'Etapa'])
+  })
+
+  it('um Replace em uma lista vazia não apaga a lista corrompida que está guardada', async () => {
+    localStorage.setItem('tasks', '{quebrado')
+    localStorage.setItem('goals', '{quebrada')
+    await choose(file(backupOf({ tasks: fromFile, focusSessions: [], goals: [], nowIso: NOW })))
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
+    await userEvent.click(buttonOf('Yes, replace all'))
+    expect(titles()).toEqual(['Do arquivo', 'Nova'])
+    expect(localStorage.getItem('tasks_backup')).toBe('{quebrado')
+    expect(localStorage.getItem('goals_backup')).toBe('{quebrada')
+  })
+
+  it('com a Revisão aberta, um toque depois do Replace mantém as preferências do arquivo', async () => {
+    const theirs = { ...DEFAULT_PREFERENCES, format: 'true-false', hidden: ['nextjs'], levels: { git: 'advanced' } }
+    localStorage.setItem('reviewPreferences', JSON.stringify({ ...DEFAULT_PREFERENCES, level: 'advanced' }))
+    renderApp('/review')
+    fireEvent.click(buttonOf('Settings'))
+    const text = backupOf({ tasks: fromFile, focusSessions: [], reviewPreferences: theirs, nowIso: NOW })
+    await userEvent.upload(screen.getByLabelText('Import'), file(text))
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace' }))
+    await userEvent.click(buttonOf('Yes, replace all'))
+    fireEvent.click(await screen.findByRole('link', { name: /^Docker/ }))
+    fireEvent.click(await screen.findByRole('radio', { name: '20 cards' }))
+    expect(readSaved('reviewPreferences')).toEqual({ ...theirs, count: 20 })
   })
 })
