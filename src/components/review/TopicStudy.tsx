@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import PageHeader from '../PageHeader'
 import { topicName } from '../../cards/catalog'
 import { priorityByLevel } from '../../cards/level'
 import { buildSession } from '../../cards/session'
@@ -8,7 +7,7 @@ import { missingBasics } from '../../cards/paths'
 import { useLanguage } from '../../language/languageContext'
 import { localDay } from '../../lib/dates'
 import MissingBasics from './MissingBasics'
-import ReviewFocus from './ReviewFocus'
+import ReviewHeader from './ReviewHeader'
 import ReviewStart from './ReviewStart'
 import CardSession from './CardSession'
 import ExerciseStudy from './ExerciseStudy'
@@ -45,6 +44,7 @@ export default function TopicStudy({
 }: Props) {
   const { language, t } = useLanguage()
   const { readReviews } = useReviews(storage)
+  const heading = { title: topic === null ? t.review.allTopics : topicName(topic, language), backTo }
   const [theme, setTheme] = useState(initialTheme)
   const [filling, setFilling] = useState(false)
   const [practicing, setPracticing] = useState(false)
@@ -73,49 +73,43 @@ export default function TopicStudy({
   function start() {
     const cardReviews = readReviews()
     return (
-      <ReviewStart
-        cards={cards}
-        cardReviews={cardReviews}
-        basics={renderBasics(cardReviews)}
-        topic={topic}
-        theme={theme}
-        preferences={preferences}
-        today={today}
-        onPreferencesChange={onPreferencesChange}
-        onThemeChange={setTheme}
-        filling={filling}
-        onFillingChange={setFilling}
-        onHide={onHide}
-        onStart={begin}
-        onStartExercises={() => setPracticing(true)}
-      />
+      <>
+        <ReviewHeader {...heading} />
+        <ReviewStart
+          cards={cards}
+          cardReviews={cardReviews}
+          basics={renderBasics(cardReviews)}
+          topic={topic}
+          theme={theme}
+          preferences={preferences}
+          today={today}
+          onPreferencesChange={onPreferencesChange}
+          onThemeChange={setTheme}
+          filling={filling}
+          onFillingChange={setFilling}
+          onHide={onHide}
+          onStart={begin}
+          onStartExercises={() => setPracticing(true)}
+        />
+      </>
     )
   }
 
-  function study() {
-    if (practicing && topic !== null) {
-      const leave = () => setPracticing(false)
-      return <ExerciseStudy storage={storage} topic={topic} onNew={leave} onEnd={leave} />
-    }
-    if (session === null) return start()
-    return (
-      <CardSession
-        {...session}
-        storage={storage}
-        preferences={preferences}
-        renderBasics={renderBasics}
-        onPreferencesChange={onPreferencesChange}
-        onNew={() => setSession(null)}
-        onEnd={() => setSession(null)}
-      />
-    )
+  if (practicing && topic !== null) {
+    const leave = () => setPracticing(false)
+    return <ExerciseStudy heading={heading} storage={storage} topic={topic} onNew={leave} onEnd={leave} />
   }
-
+  if (session === null) return start()
   return (
-    <>
-      <PageHeader backTo={backTo}>{topic === null ? t.review.allTopics : topicName(topic, language)}</PageHeader>
-      <ReviewFocus />
-      {study()}
-    </>
+    <CardSession
+      {...session}
+      heading={heading}
+      storage={storage}
+      preferences={preferences}
+      renderBasics={renderBasics}
+      onPreferencesChange={onPreferencesChange}
+      onNew={() => setSession(null)}
+      onEnd={() => setSession(null)}
+    />
   )
 }

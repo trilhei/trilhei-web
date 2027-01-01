@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import PageHeader from '../PageHeader'
 import { dailyCards, buildSession, fitsFormat } from '../../cards/session'
 import { useReviews } from '../../cards/useReviews'
 import { useLanguage } from '../../language/languageContext'
 import { localDay } from '../../lib/dates'
-import ReviewFocus from './ReviewFocus'
 import CardSession from './CardSession'
 import type { Card, ReviewPreferences } from '../../cards/model'
 import type { CardReviews } from '../../cards/schedule'
@@ -43,19 +41,16 @@ export default function DailyReview({ storage, cards, preferences, onPreferences
 
   if (items.length === 0) return <Navigate to="/review" replace />
   return (
-    <>
-      <PageHeader>{t.review.dailyReview}</PageHeader>
-      <ReviewFocus />
-      <CardSession
-        key={number}
-        storage={storage}
-        items={items}
-        format={format}
-        preferences={preferences}
-        onPreferencesChange={onPreferencesChange}
-        onNew={follow}
-        onEnd={() => navigate('/')}
-      />
-    </>
+    <CardSession
+      key={number}
+      heading={{ title: t.review.dailyReview }}
+      storage={storage}
+      items={items}
+      format={format}
+      preferences={preferences}
+      onPreferencesChange={onPreferencesChange}
+      onNew={follow}
+      onEnd={() => navigate('/')}
+    />
   )
 }

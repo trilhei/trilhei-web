@@ -4,9 +4,11 @@ import { levelOf, secondsPerCard } from '../../cards/session'
 import { useReviews } from '../../cards/useReviews'
 import { localDay } from '../../lib/dates'
 import NotSaved from './NotSaved'
+import ReviewHeader from './ReviewHeader'
 import SessionCard from './SessionCard'
 import SessionEnd from './SessionEnd'
 import type { Card, CardFormat, ReviewPreferences } from '../../cards/model'
+import type { ReviewHeading } from './ReviewHeader'
 import type { ReadAgain } from './SessionEnd'
 import type { ReactNode } from 'react'
 import type { SessionItem } from '../../cards/session'
@@ -21,6 +23,7 @@ function readAgain({ id, question, type, options, answer }: Card, format: CardFo
 }
 
 type Props = {
+  heading: ReviewHeading
   storage: Storage
   items: SessionItem[]
   format: CardFormat
@@ -32,6 +35,7 @@ type Props = {
 }
 
 export default function CardSession({
+  heading,
   storage,
   items,
   format,
@@ -70,6 +74,7 @@ export default function CardSession({
 
   return (
     <>
+      <ReviewHeader {...heading} onEnd={item && onEnd} />
       {didNotSave && <NotSaved />}
       {item === undefined ? (
         <SessionEnd
@@ -90,7 +95,6 @@ export default function CardSession({
           onTimeOut={runOut}
           onAdvance={() => setSession(advance(session))}
           onLevelChange={(level) => onPreferencesChange({ levels: { ...preferences.levels, [item.card.id]: level } })}
-          onEnd={onEnd}
         />
       )}
     </>

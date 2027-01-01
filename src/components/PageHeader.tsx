@@ -4,14 +4,14 @@ import Title from './Title'
 import { useLanguage } from '../language/languageContext'
 import type { ReactNode } from 'react'
 
-type Props = { children: ReactNode; action?: ReactNode; backTo?: string }
+type Props = { children: ReactNode; action?: ReactNode; backTo?: string | undefined; compact?: boolean }
 
-export default function PageHeader({ children, action = null, backTo = '/' }: Props) {
+export default function PageHeader({ children, action = null, backTo = '/', compact = false }: Props) {
   const navigate = useNavigate()
   const { t } = useLanguage()
 
   return (
-    <header className="flex items-start gap-1">
+    <header className={`flex gap-1 ${compact ? 'items-center' : 'items-start'}`}>
       <button
         type="button"
         aria-label={t.settings.back}
@@ -21,7 +21,7 @@ export default function PageHeader({ children, action = null, backTo = '/' }: Pr
         <ChevronLeftIcon aria-hidden="true" />
       </button>
       <div className="min-w-0 flex-1 py-1">
-        <Title>{children}</Title>
+        <Title compact={compact}>{children}</Title>
       </div>
       {action}
     </header>

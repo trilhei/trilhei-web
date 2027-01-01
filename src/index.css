@@ -124,6 +124,16 @@
     @apply bg-fundo text-tinta antialiased;
   }
 
+  /* A barra da sessão fica presa no topo. Quem recebe o foco para abaixo dela */
+  html:has([data-session-bar]) {
+    scroll-padding-top: 5rem;
+  }
+
+  /* Durante a sessão, o aviso fica no começo da página, para não cobrir o botão de sair */
+  html:has([data-session-bar]) [data-not-saved] {
+    position: static;
+  }
+
   /* O navegador pinta os campos com um cinza próprio nos temas escuros */
   input,
   textarea {

@@ -4,6 +4,7 @@ const VARIANTS = {
   focus: 'bg-tomate text-sobre hover:bg-tomate-escuro',
   primary: 'bg-destaque text-sobre hover:bg-destaque-forte',
   secondary: 'bg-fundo text-tinta hover:bg-apagado',
+  outline: 'border border-tinta text-tinta hover:bg-apagado',
   subtle: 'text-tinta-fraca hover:bg-fundo hover:text-tinta',
   danger: 'text-tomate-escuro hover:bg-tomate-fundo',
 }

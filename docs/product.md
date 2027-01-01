@@ -166,7 +166,8 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 - **Your cards** (`/cards`) importa um arquivo com os cartões da pessoa. Antes de gravar, o app mostra quantos são novos, alterados e repetidos. Há um arquivo de exemplo para baixar.
 - Um cartão importado entra no assunto que já existe, como Docker, e um assunto novo ganha o próprio bloco. Ele nunca troca um cartão que vem com o app.
 - Importar de novo atualiza o texto e mantém a data de revisão. Excluir um cartão ou um assunto importado tem "Undo" por 8 segundos.
-- Sair no meio mantém as respostas dadas. O fim mostra os acertos de primeira e o que vale reler.
+- Durante a sessão, "End session" fica no canto superior direito e continua à vista quando a tela rola. Ele sai na hora, sem perguntar, e mantém as respostas dadas. Leva às escolhas do assunto ou, na sessão aberta por Today, às tarefas.
+- O fim mostra os acertos de primeira e o que vale reler.
 
 ### Prazo e repetição
 

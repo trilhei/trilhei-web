@@ -12,8 +12,8 @@ O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página r
 
 1. **Uma tarefa, um agente, uma branch e um PR.** Cada agente trabalha na própria pasta, criada com `git worktree add`.
 2. **Uma tarefa começa quando todos os pré-requisitos dela estão como "Feita".** Plano é aprovado só pela pessoa.
-3. **Cada agente edita só os arquivos da tarefa.** Nas tarefas L e na R-01, os da ficha. Nas que escrevem um plano e na A-01, só `docs/`. Nas outras, os que o plano aprovado disser. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
-4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, a R-01 e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
+3. **Cada agente edita só os arquivos da tarefa.** Nas tarefas L e R, os da ficha. Nas que escrevem um plano e na A-01, só `docs/`. Nas outras, os que o plano aprovado disser. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
+4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, as tarefas R e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
 5. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
 6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR só dessa linha.
 
@@ -92,6 +92,20 @@ Repositório `trilhei-web`, [especificação 16](specs/16-card-texts.md). É a c
 - **Textos:** a [lista](specs/16-card-texts.md#os-15-textos) traz, para cada cartão, o arquivo, o campo, o texto de hoje e o novo. O novo é copiado como está
 - **Não muda:** `id`, pergunta, alternativas, resposta certa, código e testes
 - **Conferência:** o [passo a passo](specs/16-card-texts.md#passo-a-passo) diz os comandos e o que fazer se algo não bater
+
+## App: tela da revisão
+
+Repositório `trilhei-web`, [especificação 17](specs/17-session-exit.md). É um ajuste de tela, e por isso pode correr ao lado da entrega aberta.
+
+| Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
+| ------ | ------------- | -------------- | ------------- | -------- |
+| R-02 | "End session" no canto superior direito, sempre à vista durante a sessão | Nenhum | SAIR-01 | Feita, PR 45 |
+
+**Ficha da R-02:**
+
+- **Branch:** `feat/session-exit`
+- **Arquivos:** em `src/components/`, `PageHeader`, `Title`, `Button`, `NotSavedNotice` e, em `review/`, as telas de sessão e um cabeçalho novo, `ReviewHeader`; `src/index.css`; os testes de sessão; `product.md` e `guidelines.md`
+- **Não muda:** textos, dados salvos, a seta "Back" e o fim da sessão
 
 ## App: inglês e português
 

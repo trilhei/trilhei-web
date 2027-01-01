@@ -36,6 +36,7 @@ Como escrever código neste projeto. Os limites do que um assistente de IA pode 
 - Tudo o que se faz com o mouse também se faz com o teclado, com o foco visível.
 - Cores vêm dos nomes de `tailwind.config.ts`, com os valores de cada tema em `src/index.css`: `tinta` nos textos, `cartao` nos blocos, `destaque` no que está escolhido, `sobre` no texto em cima de uma cor, `tomate` para foco e atraso, `folha` para concluído, `ambar` e `ceu` para prioridade média e baixa, e `painel` para o foco em andamento. `white` e cor fixa são proibidas, porque quebram nos temas escuros. Os nomes das cores ficam em português. Texto tem contraste de 4,5 para 1, e botão tem pelo menos 40 px. O teste `visual.spec.ts` confere os dois.
 - Quem pede menos movimento no aparelho não vê animação nem transição. Uma regra única no `src/index.css` cuida disso, e o teste `visual.spec.ts` confere.
+- A saída de uma atividade que ocupa a tela, como uma sessão de revisão, fica no canto superior direito, com contorno e sempre à vista.
 - Cor nunca é a única informação: o ponto de prioridade também tem texto.
 - Elemento novo, em qualquer tela, segue a seção ["Simples na tela"](constitution.md#simples-na-tela) da constituição. Na tela principal, ele também precisa ajudar a escolher ou a manter o foco. Uma parte nova do app entra em `AppBar.tsx`, e configuração, no menu da engrenagem.
 
