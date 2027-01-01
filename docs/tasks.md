@@ -99,12 +99,12 @@ Repositório `trilhei-web`, [especificação 17](specs/17-session-exit.md). É u
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| R-02 | "End session" no canto superior direito, sempre à vista durante a sessão | Nenhum | SAIR-01 | A fazer |
+| R-02 | "End session" no canto superior direito, sempre à vista durante a sessão | Nenhum | SAIR-01 | Feita, PR 45 |
 
 **Ficha da R-02:**
 
 - **Branch:** `feat/session-exit`
-- **Arquivos:** em `src/components/`, `PageHeader`, `Title`, `Button` e, em `review/`, as telas de sessão e um cabeçalho novo, `ReviewHeader`; `src/index.css`; os testes de sessão; `product.md` e `guidelines.md`
+- **Arquivos:** em `src/components/`, `PageHeader`, `Title`, `Button`, `NotSavedNotice` e, em `review/`, as telas de sessão e um cabeçalho novo, `ReviewHeader`; `src/index.css`; os testes de sessão; `product.md` e `guidelines.md`
 - **Não muda:** textos, dados salvos, a seta "Back" e o fim da sessão
 
 ## App: inglês e português
