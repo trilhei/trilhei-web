@@ -58,7 +58,6 @@ type SessionCardProps = {
   onTimeOut: () => void
   onAdvance: () => void
   onLevelChange: (level: CardLevel) => void
-  onEnd: () => void
 }
 
 export default function SessionCard({
@@ -71,7 +70,6 @@ export default function SessionCard({
   onTimeOut,
   onAdvance,
   onLevelChange,
-  onEnd,
 }: SessionCardProps) {
   const { t, language } = useLanguage()
   const answered = session.answer !== null
@@ -203,9 +201,6 @@ export default function SessionCard({
           </Button>
         )}
       </div>
-      <Button variant="subtle" className="w-full text-sm" onClick={onEnd}>
-        {t.sessions.endSession}
-      </Button>
     </>
   )
 }

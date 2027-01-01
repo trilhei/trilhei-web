@@ -124,6 +124,11 @@
     @apply bg-fundo text-tinta antialiased;
   }
 
+  /* A barra da sessão fica presa no topo. Quem recebe o foco para abaixo dela */
+  html:has([data-session-bar]) {
+    scroll-padding-top: 5rem;
+  }
+
   /* O navegador pinta os campos com um cinza próprio nos temas escuros */
   input,
   textarea {

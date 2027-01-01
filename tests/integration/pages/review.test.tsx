@@ -609,7 +609,23 @@ describe('responder', () => {
     expect(readSaved('reviewPreferences').levels).toEqual({ [id]: 'advanced' })
   })
 
-  it('encerrar no meio mantém as respostas dadas', async () => {
+  it('SAIR-01.1 e 4: "End session" fica no cabeçalho, e só durante a sessão', async () => {
+    const exits = () => screen.queryAllByRole('button', { name: 'End session' })
+    savePreference({ count: 10 })
+    await open('redes')
+    expect(exits()).toHaveLength(0)
+    await userEvent.click(buttonOf('Start'))
+    expect(exits()).toHaveLength(1)
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'End session' })).toBeInTheDocument()
+    for (let i = 0; i < 10; i++) {
+      await userEvent.click(buttonOf('Show answer'))
+      await userEvent.click(buttonOf('I knew it'))
+    }
+    expect(screen.getByText('Session complete')).toBeInTheDocument()
+    expect(exits()).toHaveLength(0)
+  })
+
+  it('SAIR-01.3: encerrar no meio mantém as respostas dadas', async () => {
     await begin({ topic: 'redes' })
     const { id } = cardOnScreen()
     await userEvent.click(buttonOf('Show answer'))

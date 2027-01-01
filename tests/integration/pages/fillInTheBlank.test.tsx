@@ -223,6 +223,7 @@ describe('começar por um assunto', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(saved<{ format: string } | null>('reviewPreferences')?.format).not.toBe('fill-blank')
     press('End session')
+    expect(screen.queryByRole('button', { name: 'End session' })).toBeNull()
     expect(await screen.findByRole('radio', { name: 'Fill in the blank' })).toBeChecked()
   })
 

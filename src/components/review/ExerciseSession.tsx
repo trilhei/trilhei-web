@@ -1,23 +1,28 @@
 import { useRef, useState } from 'react'
-import Button from '../Button'
 import { advance, answerItem, start } from '../../cards/sessionProgress'
 import { useReviews } from '../../cards/useReviews'
 import { fullLine } from '../../exercises/model'
-import { useLanguage } from '../../language/languageContext'
 import { localDay } from '../../lib/dates'
 import ExerciseQuestion from './ExerciseQuestion'
 import NotSaved from './NotSaved'
+import ReviewHeader from './ReviewHeader'
 import SessionEnd from './SessionEnd'
 import SessionProgressBar from './SessionProgressBar'
 import type { ComponentProps } from 'react'
 import type { ExerciseItem } from '../../exercises/model'
+import type { ReviewHeading } from './ReviewHeader'
 
 type Given = Parameters<ComponentProps<typeof ExerciseQuestion>['onAnswer']>[0]
 
-type Props = { storage: Storage; items: ExerciseItem[]; onNew: () => void; onEnd: () => void }
+type Props = {
+  heading: ReviewHeading
+  storage: Storage
+  items: ExerciseItem[]
+  onNew: () => void
+  onEnd: () => void
+}
 
-export default function ExerciseSession({ storage, items, onNew, onEnd }: Props) {
-  const { t } = useLanguage()
+export default function ExerciseSession({ heading, storage, items, onNew, onEnd }: Props) {
   const { answerCard } = useReviews(storage)
   const [session, setSession] = useState(() => start(items))
   const [didNotSave, setDidNotSave] = useState(false)
@@ -48,6 +53,7 @@ export default function ExerciseSession({ storage, items, onNew, onEnd }: Props)
     }))
     return (
       <>
+        <ReviewHeader {...heading} />
         {didNotSave && <NotSaved />}
         <SessionEnd total={session.total} missed={missed} onNew={onNew} />
       </>
@@ -58,6 +64,7 @@ export default function ExerciseSession({ storage, items, onNew, onEnd }: Props)
   const repeating = Object.hasOwn(session.firstOnes, item.card.id)
   return (
     <>
+      <ReviewHeader {...heading} onEnd={onEnd} />
       {didNotSave && <NotSaved />}
       <SessionProgressBar doneCount={session.doneCount} total={session.total} />
       <ExerciseQuestion
@@ -67,9 +74,6 @@ export default function ExerciseSession({ storage, items, onNew, onEnd }: Props)
         onAnswer={complete}
         onAdvance={() => setSession(advance(session))}
       />
-      <Button variant="subtle" className="w-full text-sm" onClick={onEnd}>
-        {t.sessions.endSession}
-      </Button>
     </>
   )
 }

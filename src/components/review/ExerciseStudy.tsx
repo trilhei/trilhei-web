@@ -7,9 +7,11 @@ import { useExercises } from '../../exercises/useExercises'
 import { localDay } from '../../lib/dates'
 import CardsLoading from './CardsLoading'
 import ExerciseSession from './ExerciseSession'
+import ReviewHeader from './ReviewHeader'
 import type { Exercise } from '../../exercises/model'
+import type { ReviewHeading } from './ReviewHeader'
 
-type SessionProps = { storage: Storage; onNew: () => void; onEnd: () => void }
+type SessionProps = { heading: ReviewHeading; storage: Storage; onNew: () => void; onEnd: () => void }
 type LoadedProps = SessionProps & { exercises: Exercise[]; daily: { hidden: string[] } | null }
 
 function Loaded({ exercises, daily, storage, ...actions }: LoadedProps) {
@@ -31,6 +33,13 @@ type DailyProps = SessionProps & { topic: null; hidden: string[] }
 // Com um assunto, traz tudo dele. Sem assunto, só o que venceu
 export default function ExerciseStudy({ topic, hidden = [], ...session }: Props | DailyProps) {
   const { exercises, failed, retry } = useExercises(topic)
-  if (exercises === null) return <CardsLoading failed={failed} onRetry={retry} what="exercises" />
+  if (exercises === null) {
+    return (
+      <>
+        <ReviewHeader {...session.heading} />
+        <CardsLoading failed={failed} onRetry={retry} what="exercises" />
+      </>
+    )
+  }
   return <Loaded {...session} exercises={exercises} daily={topic === null ? { hidden } : null} />
 }
