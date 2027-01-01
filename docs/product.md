@@ -146,10 +146,10 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 - Os cartões têm três exercícios diferentes, e a sessão inteira usa um só:
   - **Flashcards** mostra só a pergunta. A pessoa tenta lembrar, vira o cartão e diz se sabia. Serve para todos os cartões, inclusive os de pergunta aberta.
   - **Multiple choice** mostra a pergunta e quatro alternativas, em ordem sorteada. A pessoa escolhe uma.
-  - **True or false** mostra só uma frase completa, escrita para ele, e a pessoa diz se ela é verdadeira. A pergunta e as alternativas aparecem depois da resposta.
+  - **True or false** mostra uma frase completa, escrita para ele, em forma de pergunta: "Verdadeiro ou falso: o comando `ping` usa o protocolo ICMP?". A pergunta e as alternativas do cartão ficam só em "Multiple choice".
 - Um cartão sem o conteúdo de um exercício fica fora só dele, e o app diz quantos ficaram de fora.
 - Entram primeiro os cartões vencidos, depois os novos e, se sobrar espaço, os de treino.
-- Toda resposta mostra o motivo de cada alternativa, no acerto e no erro, com a fonte.
+- Cada exercício explica só o que perguntou, no acerto e no erro, com a fonte. "Flashcards" mostra a resposta certa e o motivo dela. "Multiple choice" mostra o motivo de cada alternativa. "True or false" mostra o motivo da frase e, se ela for falsa, a versão correta, em "What is true".
 - Acertar leva o cartão para 3, 7, 15, 30 e 60 dias. Errar traz de volta no dia seguinte e também no fim da sessão.
 - Só a primeira resposta da sessão muda a data. Em "True or false", o acerto leva até 7 dias, porque metade dos chutes acerta.
 - O treino é avisado na tela e não muda a data.
