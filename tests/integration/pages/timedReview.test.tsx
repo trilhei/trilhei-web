@@ -81,6 +81,14 @@ describe('tempo por questão', () => {
       pass(1)
       expect(view()).toHaveTextContent('Time is up')
       expect(screen.queryAllByRole('listitem')).toHaveLength(reasons)
+      const { textContent: title } = screen.getByRole('heading', { level: 2 })
+      const shown = cards
+        .flatMap(({ question, options }) => options.map((option) => ({ question, ...option })))
+        .filter(({ question, statement }) =>
+          [question, questionAbout(statement)].some((text) => text.replaceAll('`', '') === title),
+        )
+      expect(shown.length).toBeGreaterThan(0)
+      for (const { reason } of shown) expect(document.body).toHaveTextContent(reason.replaceAll('`', ''))
       expect(screen.getByRole('link', { name: /^Source/ })).toBeInTheDocument()
       expect(screen.queryByText('Your answer')).toBeNull()
       expect(readSaved('cardReviews')).toBeNull()

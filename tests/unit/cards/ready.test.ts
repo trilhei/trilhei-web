@@ -147,7 +147,7 @@ describe('cartões prontos', () => {
 
     it('o motivo explica a frase sozinho, sem depender das outras alternativas', () => {
       const depends =
-        /^(E|Isso é|Isso são|Isso só|Isso fica|Isso esconde|Isso acontece|Esse é|Essa é|Seria|Nela|Nele|Para isso|Aqui)(?!\p{L})/u
+        /^(E|Essa condição|Isso é|Isso são|Isso só|Isso fica|Isso esconde|Isso acontece|Esse é|Essa é|Seria|Nela|Nele|Para isso|Aqui)(?!\p{L})/u
       const fails = (c: Card) =>
         c.type === 'options' && written(c).some(({ reason, statement }) => depends.test(reason) || reason === statement)
       expect(problems(fails)).toEqual([])
