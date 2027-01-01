@@ -91,6 +91,10 @@ test.describe('dados protegidos', () => {
 })
 
 test.describe('trazer os dados pelo app vazio', () => {
+  // O dia em que o arquivo foi exportado. Em outro dia, uma meta dele também põe a etapa do dia na lista
+  const EXPORTED_AT = new Date('2026-12-30T12:00:00.000Z')
+  test.beforeEach(({ page }) => page.clock.setFixedTime(EXPORTED_AT))
+
   const fits = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
 
@@ -116,6 +120,7 @@ test.describe('trazer os dados pelo app vazio', () => {
   test('WEB-03.7: em português e 320 px, traz a cópia completa sem rolagem lateral', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, locale: 'pt-BR', viewport: { width: 320, height: 700 } })
     const page = await context.newPage()
+    await page.clock.setFixedTime(EXPORTED_AT)
     await page.goto('/')
     await expect(page.getByText('Já usa o app em outro endereço ou aparelho?')).toBeVisible()
     expect(await fits(page)).toBe(true)
