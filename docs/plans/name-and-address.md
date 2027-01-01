@@ -56,6 +56,8 @@ A prévia mostra um item por linha, sem os que estão em zero. O resultado apare
 | Nada entrou | Not enough space on this device. Nothing was changed. | Falta espaço neste aparelho. Nada foi alterado. |
 | Arquivo de outro app | This file is not a Trilhei backup. | Este arquivo não é uma cópia do Trilhei. |
 
+Depois de um Replace, a frase da parte que faltou pede "Replace" ("Substituir"), porque um Merge manteria as metas e os cartões antigos.
+
 Se a L-08 já tiver escolhido outra palavra em português para "Merge" ou outra frase para "Backup imported.", vale a dela.
 
 ## Tarefas
@@ -102,18 +104,18 @@ A N-02 e a N-04 podem ser feitas ao mesmo tempo. O único arquivo em comum é `d
 - **Branch:** `feat/bring-your-data`
 - **Arquivos:** `src/backup/useBackup.ts`, `src/cards/storage.ts`, `src/components/YourData.tsx`, `src/components/BringData.tsx` (novo), `src/pages/HomePage.tsx`, `settings.ts` nos dois idiomas, `tests/unit/cards/storage.test.ts`, `tests/integration/components/YourData.test.tsx` e `BringData.test.tsx` (novo), `tests/integration/pages/dailyReview.test.tsx`, `tests/e2e/your-data.spec.ts`, `tests/fixtures/backup-v2-full.json` (novo), o `README.md` dessa pasta e, em `docs/`, `product.md`, `decisions.md` e a especificação 12
 
-- [ ] WEB-03.7. *Dado* um aparelho sem dados, *quando* o app abre, *então* o bloco com "Choose file" aparece embaixo do convite para a primeira tarefa
-- [ ] WEB-03.9. *Dado* o bloco na tela, *quando* a pessoa cria uma tarefa ou importa, *então* ele some. *Dado* só uma meta, um foco, um cartão ou uma revisão, *quando* o app abre, *então* ele não aparece
-- [ ] WEB-03.2 e 3. *Dado* o app vazio e `backup-v1-full.json`, no dia em que foi exportado, *quando* a pessoa importa, *então* tarefas, focos, metas, cartões, revisões, respostas e preferências ficam iguais aos do arquivo convertido, e exportar de novo dá o mesmo conteúdo, fora a data
-- [ ] *Dado* um aparelho com preferências, *quando* a pessoa escolhe "Merge", *então* as dele continuam, e os assuntos escondidos e os níveis se somam, como hoje. *Quando* escolhe "Replace", *então* valem as do arquivo
-- [ ] *Dado* um app vazio com preferências gravadas, porque a pessoa só abriu a Revisão, *quando* importa pelo bloco, *então* valem as do arquivo
-- [ ] *Dado* uma lista de tarefas corrompida, *quando* a pessoa importa pelo bloco, *então* o texto original continua em `tasks_backup`
-- [ ] WEB-03.4. *Dado* um arquivo recusado, de outro app ou com mais de 5 MB, *quando* ele é escolhido no bloco, *então* o motivo aparece e nada é gravado
-- [ ] WEB-03.8. Uma vez para cada parte, fora as tarefas: *dado* um aparelho sem espaço para ela, *quando* a pessoa importa, *então* a mensagem diz o nome dela, o resto entra e a parte antiga continua como estava. *Quando* há espaço e o mesmo arquivo é importado com "Merge", *então* tudo fica igual ao do arquivo, sem nada repetido
-- [ ] *Dado* um aparelho sem espaço para as tarefas, *quando* a pessoa importa, *então* nada entra, e a mensagem diz isso
-- [ ] WEB-03.6. *Dado* `backup-v2-full.json`, *quando* ele é importado e exportado, *então* o texto é igual, fora a data. Um campo novo quebra este teste, e o comentário dele aponta para o UC-03: primeiro uma versão que lê, depois a que grava
-- [ ] Teste de navegador: importar pelo bloco em 320 e 375 px, sem rolagem lateral, e pelo teclado
-- [ ] Corrigir na especificação 12 o passo 5 do UC-02 e registrar os pontos aprovados na decisão de próximo número livre
+- [x] WEB-03.7. *Dado* um aparelho sem dados, *quando* o app abre, *então* o bloco com "Choose file" aparece embaixo do convite para a primeira tarefa
+- [x] WEB-03.9. *Dado* o bloco na tela, *quando* a pessoa cria uma tarefa ou importa, *então* ele some. *Dado* só uma meta, um foco, um cartão ou uma revisão, *quando* o app abre, *então* ele não aparece
+- [x] WEB-03.2 e 3. *Dado* o app vazio e `backup-v1-full.json`, no dia em que foi exportado, *quando* a pessoa importa, *então* tarefas, focos, metas, cartões, revisões, respostas e preferências ficam iguais aos do arquivo convertido, e exportar de novo dá o mesmo conteúdo, fora a data
+- [x] *Dado* um aparelho com preferências, *quando* a pessoa escolhe "Merge", *então* as dele continuam, e os assuntos escondidos e os níveis se somam, como hoje. *Quando* escolhe "Replace", *então* valem as do arquivo
+- [x] *Dado* um app vazio com preferências gravadas, porque a pessoa só abriu a Revisão, *quando* importa pelo bloco, *então* valem as do arquivo
+- [x] *Dado* uma lista de tarefas corrompida, *quando* a pessoa importa pelo bloco, *então* o texto original continua em `tasks_backup`
+- [x] WEB-03.4. *Dado* um arquivo recusado, de outro app ou com mais de 5 MB, *quando* ele é escolhido no bloco, *então* o motivo aparece e nada é gravado
+- [x] WEB-03.8. Uma vez para cada parte, fora as tarefas: *dado* um aparelho sem espaço para ela, *quando* a pessoa importa, *então* a mensagem diz o nome dela, o resto entra e a parte antiga continua como estava. *Quando* há espaço e o mesmo arquivo é importado de novo, com o botão que a mensagem diz, *então* tudo fica igual ao do arquivo, sem nada repetido
+- [x] *Dado* um aparelho sem espaço para as tarefas, *quando* a pessoa importa, *então* nada entra, e a mensagem diz isso
+- [x] WEB-03.6. *Dado* `backup-v2-full.json`, *quando* ele é importado e exportado, *então* o texto é igual, fora a data. Um campo novo quebra este teste, e o comentário dele aponta para o UC-03: primeiro uma versão que lê, depois a que grava
+- [x] Teste de navegador: importar pelo bloco em 320 e 375 px, sem rolagem lateral, e pelo teclado
+- [x] Corrigir na especificação 12 o passo 5 do UC-02 e registrar os pontos aprovados na decisão de próximo número livre
 
 **Como gravar:** `importBackup` calcula a lista nova com os mesmos reducers, grava e só então atualiza a tela. Hoje a tela muda antes, e por isso ele não sabe se coube. O bloco usa o modo "merge", com as preferências do arquivo. O "replace" gravaria a lista vazia por cima de `tasks_backup`.
 

@@ -3,7 +3,7 @@ import type { TextStorage } from '../lib/textStorage'
 import type { Goal } from './model'
 
 const KEY = 'goals'
-const BACKUP_KEY = 'goals_backup'
+export const GOALS_BACKUP = 'goals_backup'
 
 function write(storage: TextStorage, key: string, text: string) {
   try {
@@ -24,11 +24,11 @@ export function loadGoals(storage: TextStorage): { goals: Goal[]; corrupted: boo
   } catch {
     // Um texto que não é JSON segue o mesmo caminho de um valor que não é lista
   }
-  write(storage, BACKUP_KEY, text)
+  write(storage, GOALS_BACKUP, text)
   return { goals: [], corrupted: true }
 }
 
 export const saveGoals = (storage: TextStorage, goals: Goal[]) => write(storage, KEY, JSON.stringify(goals))
 
 export const saveGoalsBackup = (storage: TextStorage, goals: Goal[]) =>
-  write(storage, BACKUP_KEY, JSON.stringify(goals))
+  write(storage, GOALS_BACKUP, JSON.stringify(goals))

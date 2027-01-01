@@ -70,6 +70,7 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 - O título da tela é o dia de hoje. O formulário pede só o título da tarefa, e a descrição é escrita nos detalhes.
 - A tarefa nova vem com prazo hoje e repetição diária, e os dois podem mudar antes de adicionar. Tarefas que já existiam não mudam.
 - Cada tarefa tem o círculo, o título, uma linha de informações, o botão de planejar e a alça. O círculo conclui, e o título abre os detalhes.
+- Sem nenhuma tarefa, meta, foco, cartão da pessoa ou revisão, um bloco embaixo do convite para a primeira tarefa explica como trazer os dados de outro endereço ou aparelho. "Choose file" mostra o que o arquivo tem, e "Import" traz tudo, com as preferências da revisão. O bloco some no primeiro uso e volta se a pessoa apagar tudo (decisão 82).
 - **Today** mostra as tarefas escolhidas pela pessoa e, sem ação da pessoa, as que vencem no dia ou estão atrasadas.
 - Today mostra o progresso ("2 of 5 done"), contando só as tarefas do dia, e "All done for today" no fim. Não há limite de tarefas.
 - O que ficou aberto continua em Today no dia seguinte, com o selo "From yesterday" ou "From N days ago".
@@ -193,10 +194,12 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
 - **Language** troca o idioma da tela, na hora e em todas as abas. A escolha fica no aparelho e vale mais que o idioma dele. Se os textos não chegarem, a tela continua como está, e o menu avisa. Na segunda falha, com o servidor respondendo, o app grava a escolha e recarrega.
 - **Colors** troca as cores do app, com uma amostra de cada tema: "Gray" (o padrão), "Light", "Dark" e "Dracula". Vale na hora, em todas as abas, e fica guardado no aparelho.
 - **Export** baixa uma cópia em JSON. **Import** mostra uma prévia e oferece Merge ou Replace.
-- Merge nunca altera uma tarefa que já existe. Replace pede confirmação e guarda uma cópia da lista anterior.
+- Merge nunca altera uma tarefa que já existe. Replace pede confirmação e guarda uma cópia da lista anterior. Uma lista vazia não ocupa o lugar da cópia que já existe.
 - A cópia leva também as metas. Merge acrescenta só as novas, e Replace troca todas e guarda uma cópia das anteriores. Uma cópia antiga, sem metas, não mexe nas atuais.
 - A cópia leva os cartões da pessoa, e nenhum é apagado. No mesmo cartão, Merge mantém o texto do aparelho, e Replace usa o da cópia.
 - A cópia leva também o progresso da revisão e o histórico de respostas. Nos dois modos, vale a revisão mais recente de cada cartão, as respostas se somam sem repetir, e nada é apagado.
+- As preferências da revisão são as do arquivo em um Replace, e também em um Merge quando o app está vazio ou ainda não tem nenhuma. Nos outros casos, Merge mantém as do aparelho e soma os assuntos escondidos e os níveis.
+- As tarefas são gravadas primeiro. Se elas não couberem no aparelho, nada entra. Se outra parte não couber, a mensagem diz o nome dela e o botão para repetir com o mesmo arquivo: Merge depois de um Merge ou do app vazio, e Replace depois de um Replace. Se nada mudou entre os dois, repetir o Replace mantém guardada a lista de antes do primeiro.
 - **About** (`/about`): como usar.
 
 ### App instalado

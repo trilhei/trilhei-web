@@ -3,7 +3,7 @@ import type { TextStorage } from '../lib/textStorage'
 import type { Task } from './model'
 
 const KEY = 'tasks'
-const BACKUP_KEY = 'tasks_backup'
+export const TASKS_BACKUP = 'tasks_backup'
 
 function parseJson(text: string): unknown {
   try {
@@ -20,7 +20,7 @@ export function loadTasks(storage: TextStorage, nowIso: string) {
   const value = parseJson(text)
   if (Array.isArray(value)) return normalizeTasks(value, nowIso)
 
-  storage.setItem(BACKUP_KEY, text)
+  storage.setItem(TASKS_BACKUP, text)
   return []
 }
 
@@ -39,5 +39,5 @@ export function saveTasks(storage: TextStorage, tasks: Task[]) {
 }
 
 export function saveBackup(storage: TextStorage, tasks: Task[]) {
-  return write(storage, BACKUP_KEY, tasks)
+  return write(storage, TASKS_BACKUP, tasks)
 }
