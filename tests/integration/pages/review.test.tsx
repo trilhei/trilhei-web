@@ -429,13 +429,16 @@ describe('responder', () => {
   function showsOnly(card: Card, shown: CardOption[]) {
     expect(screen.queryByRole('list', { name: 'Why' })).toBeNull()
     for (const { text, reason } of card.options.filter((o) => !shown.includes(o))) {
-      expect(screen.queryByText(withoutBackticks(reason))).toBeNull()
-      expect(screen.queryByText(withoutBackticks(text))).toBeNull()
+      for (const absent of [reason, text]) expect(withText(absent)).toEqual([])
     }
   }
 
-  async function beginTrueOrFalse(trueOne: boolean) {
-    const card = cards.find(({ id }) => id === 'redes-cookie')!
+  // Um texto com código fica dividido em vários elementos, e a busca comum não o encontra
+  const withText = (text: string) =>
+    screen.queryAllByText((_, element) => element?.textContent === withoutBackticks(text))
+
+  async function beginTrueOrFalse(trueOne: boolean, cardId = 'redes-cookie') {
+    const card = cards.find(({ id }) => id === cardId)!
     savePreference({ format: 'true-false' })
     vi.spyOn(Math, 'random').mockReturnValue(trueOne ? 0 : 0.99)
     renderPage(async () => [card])
@@ -489,6 +492,37 @@ describe('responder', () => {
       expect(screen.queryAllByText(withoutBackticks(rightOptionOf(card).statement))).toHaveLength(trueOne ? 0 : 1)
     },
   )
+
+  it.each([
+    ['fs02-q4', ['0']],
+    ['redes-cookie', []],
+  ])('em %s, "What is true" destaca só o que mudou quando as frases são quase iguais', async (id, highlights) => {
+    const card = await beginTrueOrFalse(false, id)
+    const highlighted = () => screen.queryAllByRole('strong').map(({ textContent }) => textContent)
+    expect(highlighted()).toEqual([])
+    await userEvent.click(buttonOf('False'))
+    const trueOne = screen.getByText('What is true').nextElementSibling
+    expect(trueOne?.textContent).toBe(withoutBackticks(rightOptionOf(card).statement))
+    expect(highlighted()).toEqual(highlights)
+  })
+
+  it.each([
+    [
+      'com alternativas',
+      () => cards.find(({ id }) => id === 'redes-cookie')!,
+      'O navegador envia um cookie a cada pedidoO servidor cria o cookie no login e o reconhece nos pedidos seguintes.',
+    ],
+    ['aberto', () => cards.find(({ type }) => type === 'open')!, null],
+  ])('no fim dos flashcards, um cartão %s mostra de novo a resposta', async (_, find, expected) => {
+    const card = find()
+    savePreference({ format: 'flashcards' })
+    renderPage(async () => [card])
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    for (const answer of ['Show answer', 'I forgot', 'Show answer', 'I knew it'])
+      await userEvent.click(buttonOf(answer))
+    const list = screen.getByRole('list', { name: 'Worth reading again' })
+    expect(list.textContent).toBe(`${withoutBackticks(card.question)}${expected ?? withoutBackticks(card.answer)}`)
+  })
 
   it('no fim do verdadeiro ou falso, o que foi errado aparece na versão certa da frase, sem a múltipla escolha', async () => {
     const card = await beginTrueOrFalse(false)
@@ -545,7 +579,8 @@ describe('responder', () => {
     const list = screen.getByRole('list', { name: 'Worth reading again' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(1)
     expect(list).toHaveTextContent(withoutBackticks(wrong!.question))
-    expect(list).toHaveTextContent(withoutBackticks(rightOptionOf(wrong!).reason))
+    const { text, reason } = rightOptionOf(wrong!)
+    expect(list).toHaveTextContent(`${withoutBackticks(text)}${withoutBackticks(reason)}`)
     expect(readSaved('cardReviews')[wrong!.id]).toMatchObject({ stage: 0, reviews: 1, misses: 1 })
     await userEvent.click(buttonOf('New session'))
     expect(buttonOf('Start')).toBeInTheDocument()

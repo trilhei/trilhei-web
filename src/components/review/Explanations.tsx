@@ -1,5 +1,6 @@
 import { CheckIcon, XIcon } from 'lucide-react'
 import TextWithCode from './TextWithCode'
+import { compareStatements } from '../../cards/difference'
 import { inOrder } from '../../cards/session'
 import { useLanguage } from '../../language/languageContext'
 import type { Card, CardOption } from '../../cards/model'
@@ -59,7 +60,10 @@ export function StatementExplanation({ card, shown }: { card: Card; shown: CardO
         <div className="border-t border-apagado pt-3">
           <p className="text-sm text-tinta-fraca">{t.sessions.whatIsTrue}</p>
           <p lang="pt-BR" className="break-words">
-            <TextWithCode text={trueOne.statement} />
+            {compareStatements(shown.statement, trueOne.statement).map(({ text, changed }, position) => {
+              const part = <TextWithCode key={position} text={text} />
+              return changed ? <strong key={position}>{part}</strong> : part
+            })}
           </p>
         </div>
       )}

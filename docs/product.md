@@ -150,7 +150,7 @@ O app fala inglês e português, com uma escolha no menu da engrenagem. Sem esco
   - **True or false** mostra uma frase completa, escrita para ele, em forma de pergunta: "Verdadeiro ou falso: o comando `ping` usa o protocolo ICMP?". A pergunta e as alternativas do cartão ficam só em "Multiple choice".
 - Um cartão sem o conteúdo de um exercício fica fora só dele, e o app diz quantos ficaram de fora.
 - Entram primeiro os cartões vencidos, depois os novos e, se sobrar espaço, os de treino.
-- Cada exercício explica só o que perguntou, no acerto e no erro, com a fonte. "Flashcards" mostra a resposta certa e o motivo dela. "Multiple choice" mostra o motivo de cada alternativa. "True or false" mostra o motivo da frase e, se ela for falsa, a versão correta, em "What is true".
+- Cada exercício explica só o que perguntou, no acerto e no erro, com a fonte. "Flashcards" mostra a resposta certa e o motivo dela. "Multiple choice" mostra o motivo de cada alternativa. "True or false" mostra o motivo da frase e, se ela for falsa, a versão correta, em "What is true". Quando só uma ou duas palavras mudam entre as duas frases, elas ficam em negrito.
 - Acertar leva o cartão para 3, 7, 15, 30 e 60 dias. Errar traz de volta no dia seguinte e também no fim da sessão.
 - Só a primeira resposta da sessão muda a data. Em "True or false", o acerto leva até 7 dias, porque metade dos chutes acerta.
 - O treino é avisado na tela e não muda a data.
