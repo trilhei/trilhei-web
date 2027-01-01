@@ -16,6 +16,8 @@ Só mudar o botão para o topo não basta. Em 80 cartões de "Multiple choice", 
 | Aparência | Texto cinza | Botão com contorno |
 | Ao rolar a tela | Some | A barra com a seta, o nome e o botão continua no topo |
 | Nome do assunto, em telas com menos de 640 px | 24 px | 16 px, para caber ao lado do botão sem quebrar palavra |
+| Nome de um assunto importado muito longo | Inteiro | Até duas linhas durante a sessão. Nas escolhas ele continua inteiro |
+| Aviso de que as mudanças não foram salvas | Preso no topo | No começo da página durante a sessão, para não cobrir o botão. Fora dela, continua preso |
 
 Vale para toda sessão: a de um assunto, a de todos os assuntos, a dos cartões do dia e as de "Fill in the blank".
 

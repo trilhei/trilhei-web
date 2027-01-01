@@ -148,6 +148,8 @@ describe('LACUNA-02: digitar o que já foi treinado', () => {
     press('Check')
     press('Next')
     expect(screen.getByText('0 of 1 right the first time')).toBeInTheDocument()
+    // SAIR-01.4: no fim, o botão de sair não aparece mais
+    expect(screen.queryByRole('button', { name: 'End session' })).toBeNull()
     expect(screen.getByText('docker run -d -p 8080:80 nginx')).toBeInTheDocument()
     expect(reviewOf(PORT)).toMatchObject({ stage: 0, dueDate: '2026-12-30', reviews: 2, misses: 1 })
     expect(answers()).toHaveLength(1)

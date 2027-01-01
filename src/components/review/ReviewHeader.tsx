@@ -17,6 +17,7 @@ export default function ReviewHeader({ title, backTo, onEnd }: Props) {
       ) : (
         <div data-session-bar className="sticky top-0 z-10 -mx-4 bg-fundo px-4 py-2 sm:-mx-6 sm:px-6">
           <PageHeader
+            compact
             backTo={backTo}
             action={
               <Button variant="outline" className="shrink-0 whitespace-nowrap px-3 text-sm" onClick={onEnd}>

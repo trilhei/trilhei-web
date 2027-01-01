@@ -9,7 +9,11 @@ export default function NotSavedNotice() {
   if (!tasks.notSaved && !goals.notSaved) return null
 
   return (
-    <p role="alert" className="sticky top-0 z-40 bg-tomate-escuro px-4 py-2 text-center text-sm font-medium text-sobre">
+    <p
+      data-not-saved
+      role="alert"
+      className="sticky top-0 z-40 bg-tomate-escuro px-4 py-2 text-center text-sm font-medium text-sobre"
+    >
       {t.settings.notSaved}
     </p>
   )
