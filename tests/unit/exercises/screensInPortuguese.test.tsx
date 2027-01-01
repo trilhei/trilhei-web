@@ -65,9 +65,8 @@ describe('sessão de cartões em português', () => {
     expect(screen.getByText('Consultas').parentElement).toHaveTextContent('Bancos de dados, Consultas')
     expect(buttonOf('Encerrar sessão')).toBeInTheDocument()
     press('Mostrar resposta')
-    const reasons = screen.getByRole('list', { name: 'Por quê' })
-    expect(reasons).toHaveTextContent('CertaA buscaEle evita ler tudo.')
-    expect(reasons).toHaveTextContent('ErradaA gravaçãoAinda sem explicação')
+    expect(screen.getByTestId('resposta')).toHaveTextContent('A buscaEle evita ler tudo.')
+    expect(screen.queryByText('A gravação')).toBeNull()
     expect(screen.getByRole('combobox', { name: 'Nível do cartão' })).toHaveTextContent(
       'Sem nívelInicianteIntermediárioAvançado',
     )
@@ -85,7 +84,9 @@ describe('sessão de cartões em português', () => {
     await openCard('multiple-choice')
     press('A gravação')
     expect(result()).toHaveTextContent('Não é bem isso')
-    expect(screen.getByText('Sua resposta')).toBeInTheDocument()
+    const reasons = screen.getByRole('list', { name: 'Por quê' })
+    expect(reasons).toHaveTextContent('CertaA buscaEle evita ler tudo.')
+    expect(reasons).toHaveTextContent('ErradaA gravaçãoAinda sem explicaçãoSua resposta')
     press('Próximo')
     press('A busca')
     expect(result()).toHaveTextContent('Certo')
@@ -96,8 +97,8 @@ describe('sessão de cartões em português', () => {
 
   // O sorteio fica fixo, para cada execução conferir as duas frases
   it.each([
-    [0.1, card.options[0].statement, 'Certo. A afirmação é verdadeira'],
-    [0.9, card.options[1].statement, 'Não é bem isso. A afirmação é falsa'],
+    [0.1, 'Verdadeiro ou falso: o índice acelera a busca?', 'Certo. A afirmação é verdadeira'],
+    [0.9, 'Verdadeiro ou falso: o índice acelera a gravação?', 'Não é bem isso. A afirmação é falsa'],
   ])('verdadeiro ou falso, com o sorteio em %f: "%s" mostra "%s"', async (drawn, statement, expected) => {
     vi.spyOn(Math, 'random').mockReturnValue(drawn)
     await openCard('true-false')
@@ -105,6 +106,7 @@ describe('sessão de cartões em português', () => {
     expect(buttonOf('Falso')).toBeInTheDocument()
     press('Verdadeiro')
     expect(result()).toHaveTextContent(expected)
+    expect(screen.queryAllByText('O que é verdade')).toHaveLength(drawn === 0.9 ? 1 : 0)
   })
 
   it('o tempo avisa quando está acabando e quando acabou', async () => {
@@ -172,12 +174,23 @@ describe('WEB-06.5: com o app em inglês, o conteúdo de estudo continua em port
     for (const text of ['Consultas', card.question, card.hint]) expect(marked(text)).not.toBeNull()
     press('Show answer')
     for (const text of ['A busca', 'Ele evita ler tudo.', 'Manual do banco']) expect(marked(text)).not.toBeNull()
-    for (const text of ['No explanation yet', 'Card level', 'I forgot']) expect(marked(text)).toBeNull()
+    for (const text of ['Card level', 'I forgot']) expect(marked(text)).toBeNull()
     press('I forgot')
     press('Show answer')
     press('I knew it')
     expect(marked(card.question)).not.toBeNull()
     expect(marked('Worth reading again')).toBeNull()
+  })
+
+  it('em verdadeiro ou falso', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.9)
+    await openCard('true-false', 'en')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('lang', 'pt-BR')
+    press('True')
+    const changed = screen.getByRole('strong')
+    expect(changed).toHaveTextContent('busca')
+    expect(changed.closest('[lang="pt-BR"]')).toHaveTextContent('O índice acelera a busca.')
+    for (const text of ['What is true', 'No explanation yet']) expect(marked(text)).toBeNull()
   })
 
   it('em uma sessão de exercícios', async () => {
