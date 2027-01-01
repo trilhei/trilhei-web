@@ -42,7 +42,7 @@ export default function ExerciseSession({ storage, items, onNew, onEnd }: Props)
   if (item === undefined) {
     const missed = session.missed.map((exercise) => ({
       id: exercise.id,
-      question: exercise.situation,
+      title: exercise.situation,
       answer: `\`${fullLine(exercise)}\``,
       reason: exercise.explanation,
     }))

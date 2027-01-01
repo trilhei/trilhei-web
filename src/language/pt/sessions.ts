@@ -32,6 +32,7 @@ export const sessions: Texts['sessions'] = {
   right: 'Certa',
   wrong: 'Errada',
   noExplanation: 'Ainda sem explicação',
+  whatIsTrue: 'O que é verdade',
 
   // O exercício
   fillInTheBlank: (topic) => `${topic}, Complete o que falta`,

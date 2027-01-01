@@ -6,11 +6,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { AppProviders } from '@/AppProviders'
 import { loadReadyCards } from '@/cards/catalog'
 import { DEFAULT_PREFERENCES } from '@/cards/model'
+import { questionAbout } from '@/cards/question'
 import { localDay } from '@/lib/dates'
 import ReviewPage from '@/pages/ReviewPage'
 import { renderApp } from '../../helpers/renderApp'
 import { readSaved } from '../../helpers/readSaved'
-import type { Card, ReviewPreferences } from '@/cards/model'
+import type { Card, CardOption, ReviewPreferences } from '@/cards/model'
 import type { ComponentProps } from 'react'
 import { render } from '../../helpers/render'
 
@@ -27,12 +28,13 @@ const savePreference = (extra?: object) =>
   localStorage.setItem('reviewPreferences', JSON.stringify({ ...DEFAULT_PREFERENCES, ...extra }))
 const question = () => screen.getByRole('heading', { level: 2 })
 const withoutBackticks = (text: string) => text.replaceAll('`', '')
-const onScreen = (text: string) => withoutBackticks(text) === question().textContent
 // O título é lido uma vez só: buscá-lo na tela a cada cartão deixava os testes no limite do tempo
 function cardOnScreen() {
   const title = question().textContent
   const sameText = (text: string) => withoutBackticks(text) === title
-  return cards.find((c) => sameText(c.question) || c.options.some(({ statement }) => sameText(statement)))!
+  return cards.find(
+    (c) => sameText(c.question) || c.options.some(({ statement }) => sameText(questionAbout(statement))),
+  )!
 }
 const rightOptionOf = (card: Card) => card.options.find(({ correct }) => correct)!
 
@@ -424,6 +426,23 @@ describe('responder', () => {
     expect(within(reasonTexts()).getAllByText('Wrong')).toHaveLength(3)
   }
 
+  function showsOnly(card: Card, shown: CardOption[]) {
+    expect(screen.queryByRole('list', { name: 'Why' })).toBeNull()
+    for (const { text, reason } of card.options.filter((o) => !shown.includes(o))) {
+      expect(screen.queryByText(withoutBackticks(reason))).toBeNull()
+      expect(screen.queryByText(withoutBackticks(text))).toBeNull()
+    }
+  }
+
+  async function beginTrueOrFalse(trueOne: boolean) {
+    const card = cards.find(({ id }) => id === 'redes-cookie')!
+    savePreference({ format: 'true-false' })
+    vi.spyOn(Math, 'random').mockReturnValue(trueOne ? 0 : 0.99)
+    renderPage(async () => [card])
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    return card
+  }
+
   it.each([[true], [false]])('múltipla escolha mostra o motivo de todas (acerto: %s)', async (answerRight) => {
     await begin({ topic: 'redes', format: 'multiple-choice' })
     const card = cardOnScreen()
@@ -440,18 +459,45 @@ describe('responder', () => {
     })
   })
 
-  it.each([[true], [false]])('verdadeiro ou falso mostra o motivo de todas (acerto: %s)', async (answerRight) => {
-    await begin({ topic: 'redes', format: 'true-false' })
-    const card = cardOnScreen()
-    const trueOne = onScreen(rightOptionOf(card!).statement)
-    // Antes da resposta aparece só a frase para julgar, sem a pergunta e sem alternativa solta
-    expect(screen.queryByText(withoutBackticks(card!.question))).toBeNull()
-    for (const { text } of card!.options) expect(screen.queryByText(withoutBackticks(text))).toBeNull()
-    await userEvent.click(buttonOf(trueOne === answerRight ? 'True' : 'False'))
-    expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(answerRight ? 'Correct' : 'Not quite')
-    expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(`The answer is ${trueOne}`)
-    expect(screen.getByText(withoutBackticks(card!.question))).toBeInTheDocument()
-    checkReasons(card!)
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    'verdadeiro ou falso explica só a frase, sem a múltipla escolha (frase: %s, acerto: %s)',
+    async (trueOne, answerRight) => {
+      const card = await beginTrueOrFalse(trueOne)
+      const shown = card.options.find((o) => o.statement !== '' && o.correct === trueOne)!
+      // A frase inteira é a pergunta a responder, e continua na tela depois da resposta
+      const title = trueOne
+        ? 'Verdadeiro ou falso: um site costuma saber que você já entrou por um cookie enviado a cada pedido?'
+        : 'Verdadeiro ou falso: o login em um site dura enquanto a conexão TCP fica aberta?'
+      expect(question().textContent).toBe(title)
+      // Antes da resposta aparece só a pergunta sobre a frase, sem a pergunta do cartão e sem alternativa solta
+      expect(screen.queryByText(withoutBackticks(card.question))).toBeNull()
+      for (const { text } of card.options) expect(screen.queryByText(withoutBackticks(text))).toBeNull()
+      await userEvent.click(buttonOf(trueOne === answerRight ? 'True' : 'False'))
+      expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(answerRight ? 'Correct' : 'Not quite')
+      expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent(`The answer is ${trueOne}`)
+      expect(question().textContent).toBe(title)
+      expect(screen.getByText(withoutBackticks(shown.reason))).toBeInTheDocument()
+      expect(screen.queryByText(withoutBackticks(card.question))).toBeNull()
+      showsOnly(card, [shown])
+      // A versão correta só aparece quando a frase é falsa
+      expect(screen.queryAllByText('What is true')).toHaveLength(trueOne ? 0 : 1)
+      expect(screen.queryAllByText(withoutBackticks(rightOptionOf(card).statement))).toHaveLength(trueOne ? 0 : 1)
+    },
+  )
+
+  it('no fim do verdadeiro ou falso, o que foi errado aparece na versão certa da frase, sem a múltipla escolha', async () => {
+    const card = await beginTrueOrFalse(false)
+    for (const answer of ['True', 'Next', 'False', 'Next']) await userEvent.click(buttonOf(answer))
+    const { text, statement, reason } = rightOptionOf(card)
+    const list = screen.getByRole('list', { name: 'Worth reading again' })
+    expect(list).toHaveTextContent(`${withoutBackticks(statement)}${withoutBackticks(reason)}`)
+    expect(list).not.toHaveTextContent(withoutBackticks(card.question))
+    expect(screen.queryByText(withoutBackticks(text))).toBeNull()
   })
 
   it('flashcard esconde a resposta até a pessoa pedir, e segue depois de "I knew it"', async () => {
@@ -460,7 +506,11 @@ describe('responder', () => {
     expect(screen.queryByText(withoutBackticks(rightOptionOf(card!).reason))).toBeNull()
     expect(screen.queryByRole('button', { name: 'I knew it' })).toBeNull()
     await userEvent.click(buttonOf('Show answer'))
-    checkReasons(card!)
+    const right = rightOptionOf(card)
+    expect(screen.getByTestId('resposta')).toHaveTextContent(
+      `${withoutBackticks(right.text)}${withoutBackticks(right.reason)}`,
+    )
+    showsOnly(card, [right])
     expect(readSaved('cardReviews')).toBeNull()
     await userEvent.click(buttonOf('I knew it'))
     expect(readSaved('cardReviews')[card!.id].stage).toBe(1)

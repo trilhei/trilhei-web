@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect } from '@playwright/test'
+import { questionAbout } from '@/cards/question'
 import type { Locator, Page } from '@playwright/test'
 import type { Card, CardFormat } from '@/cards/model'
 import type { Saved } from '../helpers/readSaved'
@@ -138,7 +139,8 @@ export async function cardOnScreen(page: Page) {
   const onScreen = await page.getByRole('heading', { level: 2 }).textContent()
   const sameText = (text?: string) => text !== undefined && withoutBackticks(text) === onScreen
   return NETWORK_CARDS.find(
-    ({ question, options }) => sameText(question) || options.some(({ statement }) => sameText(statement)),
+    ({ question, options }) =>
+      sameText(question) || options.some(({ statement }) => statement && sameText(questionAbout(statement))),
   )!
 }
 
@@ -146,7 +148,8 @@ export async function rightAnswer(page: Page, format: CardFormat) {
   if (format === 'flashcards') return page.getByRole('button', { name: 'I knew it' })
   const { text, statement } = (await cardOnScreen(page))!.options.find(({ correct }: { correct: boolean }) => correct)!
   if (format === 'multiple-choice') return page.getByRole('button', { name: withoutBackticks(text), exact: true })
-  const trueOne = (await page.getByRole('heading', { level: 2 }).textContent()) === withoutBackticks(statement)
+  const trueOne =
+    (await page.getByRole('heading', { level: 2 }).textContent()) === withoutBackticks(questionAbout(statement))
   return page.getByRole('button', { name: trueOne ? 'True' : 'False', exact: true })
 }
 

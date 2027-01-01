@@ -12,10 +12,12 @@ import type { ReactNode } from 'react'
 import type { SessionItem } from '../../cards/session'
 import type { CardReviews } from '../../cards/schedule'
 
-function readAgain({ id, question, type, options, answer }: Card): ReadAgain {
-  if (type === 'open') return { id, question, answer, reason: '' }
+// No verdadeiro ou falso, a pessoa relê a versão certa da frase, sem a pergunta e as alternativas do cartão
+function readAgain({ id, question, type, options, answer }: Card, format: CardFormat): ReadAgain {
   const right = options.find(({ correct }) => correct)
-  return { id, question, answer: right?.text ?? '', reason: right?.reason ?? '' }
+  if (type === 'open' || right === undefined) return { id, title: question, answer, reason: '' }
+  if (format === 'true-false') return { id, title: right.statement, answer: '', reason: right.reason }
+  return { id, title: question, answer: right.text, reason: right.reason }
 }
 
 type Props = {
@@ -72,7 +74,7 @@ export default function CardSession({
       {item === undefined ? (
         <SessionEnd
           total={session.total}
-          missed={session.missed.map(readAgain)}
+          missed={session.missed.map((card) => readAgain(card, format))}
           basics={struggled && renderBasics?.(readReviews())}
           onNew={onNew}
         />
