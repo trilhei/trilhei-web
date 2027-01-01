@@ -57,8 +57,11 @@ test.describe('ruído durante o foco', () => {
     page,
     context,
   }) => {
-    await open(page)
+    // Trocar de página enquanto o service worker assume a primeira visita às vezes deixa a nova sem ele
+    await page.goto('/')
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+    await open(page)
+    expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
     await context.setOffline(true)
     await choose(page, 'Pink')
     await buttonOf(page, 'Start').click()
