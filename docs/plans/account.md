@@ -4,7 +4,7 @@
 
 **Especificação:** [8, parte 3](../specs/08-account-and-sync.md#entregas) (CONTA-03, CONTA-04 e CONTA-06)
 
-**Situação:** aprovado em 31/12/2026 (decisão 83). A C-02a é a primeira entrega
+**Situação:** aprovado em 31/12/2026 (decisão 84). A C-02a é a primeira entrega
 
 ## O que muda para a pessoa
 

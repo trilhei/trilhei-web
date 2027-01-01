@@ -1,6 +1,6 @@
 # Conta e sincronização
 
-**Situação:** aprovada. A parte 3 começa pelo servidor, desligado, antes da troca de endereço ([plano](../plans/account.md), decisão 83)
+**Situação:** aprovada. A parte 3 começa pelo servidor, desligado, antes da troca de endereço ([plano](../plans/account.md), decisão 84)
 **Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md)
 
 ## Problema
