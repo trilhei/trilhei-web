@@ -34,6 +34,8 @@ export const sessions = {
   right: 'Right',
   wrong: 'Wrong',
   noExplanation: 'No explanation yet',
+  // A versão certa de uma frase falsa
+  whatIsTrue: 'What is true',
 
   // O exercício
   fillInTheBlank: (topic: string) => `${topic}, Fill in the blank`,

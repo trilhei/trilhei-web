@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { AppProviders } from '@/AppProviders'
 import { loadReadyCards } from '@/cards/catalog'
 import { DEFAULT_PREFERENCES } from '@/cards/model'
+import { questionAbout } from '@/cards/question'
 import ReviewPage from '@/pages/ReviewPage'
 import { readSaved } from '../../helpers/readSaved'
 import type { Card, ReviewPreferences } from '@/cards/model'
@@ -68,18 +69,27 @@ describe('tempo por questão', () => {
   })
 
   it.each([
-    ['true-false', 15],
-    ['multiple-choice', 30],
+    ['true-false', 15, 0],
+    ['multiple-choice', 30, 4],
   ] as const)(
     'em %s, %i segundos sem resposta mostram a explicação, e o cartão novo continua novo',
-    async (format, seconds) => {
+    async (format, seconds, reasons) => {
       await begin({ format })
       expect(screen.getByText(`${seconds} s`)).toBeInTheDocument()
       pass(seconds - 1)
       expect(readSaved('cardReviews')).toBeNull()
       pass(1)
       expect(view()).toHaveTextContent('Time is up')
-      expect(within(screen.getByRole('list', { name: 'Why' })).getAllByRole('listitem')).toHaveLength(4)
+      expect(screen.queryAllByRole('listitem')).toHaveLength(reasons)
+      const { textContent: title } = screen.getByRole('heading', { level: 2 })
+      const shown = cards
+        .flatMap(({ question, options }) => options.map((option) => ({ question, ...option })))
+        .filter(({ question, statement }) =>
+          [question, questionAbout(statement)].some((text) => text.replaceAll('`', '') === title),
+        )
+      expect(shown.length).toBeGreaterThan(0)
+      for (const { reason } of shown) expect(document.body).toHaveTextContent(reason.replaceAll('`', ''))
+      expect(screen.getByRole('link', { name: /^Source/ })).toBeInTheDocument()
       expect(screen.queryByText('Your answer')).toBeNull()
       expect(readSaved('cardReviews')).toBeNull()
       pass(60)
@@ -106,7 +116,7 @@ describe('tempo por questão', () => {
     const correct = options.find((option) => option.correct)!.text.replaceAll('`', '')
     if (format === 'multiple-choice') clickOn(correct)
     else {
-      const trueOne = options.find((option) => option.correct)!.statement.replaceAll('`', '')
+      const trueOne = questionAbout(options.find((option) => option.correct)!.statement).replaceAll('`', '')
       clickOn(screen.getByRole('heading', { level: 2 }).textContent === trueOne ? 'True' : 'False')
     }
     expect(view()).toHaveTextContent('Correct')

@@ -27,7 +27,7 @@ O nome na tela ainda é "Task Manager". Ele muda junto com o endereço definitiv
 **Lembrar do que estudou**
 
 - `/review` tem 665 cartões prontos, em português, sobre redes, Docker, Git, engenharia de software, banco de dados, nuvem, segurança, linguagens e mais, em três níveis.
-- Responde como flashcard, múltipla escolha ou verdadeiro ou falso, sempre com o motivo de cada alternativa.
+- Responde como flashcard, múltipla escolha ou verdadeiro ou falso, sempre com o motivo da resposta.
 - Cada cartão volta em 1, 3, 7, 15, 30 e 60 dias, conforme a resposta.
 
 **Proteger os dados**

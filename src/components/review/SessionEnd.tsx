@@ -6,21 +6,21 @@ import { useLanguage } from '../../language/languageContext'
 import TextWithCode from './TextWithCode'
 import type { ReactNode } from 'react'
 
-export type ReadAgain = { id: string; question: string; answer: string; reason: string }
+export type ReadAgain = { id: string; title: string; answer: string; reason: string }
 
 type SessionEndProps = { total: number; missed: ReadAgain[]; basics?: ReactNode; onNew: () => void }
 
 export default function SessionEnd({ total, missed, basics, onNew }: SessionEndProps) {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const title = useRef<HTMLHeadingElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
 
-  useEffect(() => title.current?.focus(), [])
+  useEffect(() => heading.current?.focus(), [])
 
   return (
     <div className={`${SHEET} space-y-4 p-4 sm:p-5`}>
       <div>
-        <h2 ref={title} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
           {t.sessions.complete}
         </h2>
         <p className="text-tinta-fraca">{t.sessions.rightFirstTime(total - missed.length, total)}</p>
@@ -35,14 +35,16 @@ export default function SessionEnd({ total, missed, basics, onNew }: SessionEndP
             {t.sessions.readAgain}
           </h3>
           <ul aria-labelledby="read-again" lang="pt-BR" className="divide-y divide-apagado text-sm">
-            {missed.map(({ id, question, answer, reason }) => (
+            {missed.map(({ id, title, answer, reason }) => (
               <li key={id} className="space-y-1 break-words py-3">
                 <p className="font-medium">
-                  <TextWithCode text={question} />
+                  <TextWithCode text={title} />
                 </p>
-                <p>
-                  <TextWithCode text={answer} />
-                </p>
+                {answer !== '' && (
+                  <p>
+                    <TextWithCode text={answer} />
+                  </p>
+                )}
                 {reason !== '' && (
                   <p className="text-tinta-fraca">
                     <TextWithCode text={reason} />

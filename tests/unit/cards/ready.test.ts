@@ -128,6 +128,30 @@ describe('cartões prontos', () => {
       }
       expect(Math.abs(medium(true) - medium(false))).toBeLessThan(8)
     })
+
+    it.each([
+      ['cautela', /(?<!\p{L})(pode|podem|costuma|costumam)(?!\p{L})/iu],
+      ['certeza', /(?<!\p{L})(sempre|nunca|basta|bastam|garante|garantem|qualquer|obrigatório|obrigatória)(?!\p{L})/iu],
+    ])('palavras de %s não entregam a resposta', (_, words) => {
+      const withWord = allStatements().filter(({ statement }) => words.test(statement))
+      const trueOnes = withWord.filter(({ correct }) => correct).length / withWord.length
+      expect(trueOnes).toBeGreaterThan(0.35)
+      expect(trueOnes).toBeLessThan(0.65)
+    })
+
+    it('a falsa não junta um fato certo com um motivo errado', () => {
+      expect(
+        allStatements().filter(({ correct, statement }) => !correct && /porque|o motivo/i.test(statement)),
+      ).toEqual([])
+    })
+
+    it('o motivo explica a frase sozinho, sem depender das outras alternativas', () => {
+      const depends =
+        /^(E|Essa condição|Isso é|Isso são|Isso só|Isso fica|Isso esconde|Isso acontece|Esse é|Essa é|Seria|Nela|Nele|Para isso|Aqui)(?!\p{L})/u
+      const fails = (c: Card) =>
+        c.type === 'options' && written(c).some(({ reason, statement }) => depends.test(reason) || reason === statement)
+      expect(problems(fails)).toEqual([])
+    })
   })
 
   it('nenhum depende de outro material nem traz e-mail', () => {

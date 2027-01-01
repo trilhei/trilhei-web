@@ -3,6 +3,7 @@ import Button from '../Button'
 import { SHEET } from '../sheet'
 import { inOrder } from '../../cards/session'
 import { topicName } from '../../cards/catalog'
+import { questionAbout } from '../../cards/question'
 import { useDuration } from '../../cards/useDuration'
 import { useCountdown } from '../../cards/useCountdown'
 import { useLanguage } from '../../language/languageContext'
@@ -10,7 +11,7 @@ import Result from './Result'
 import SessionProgressBar from './SessionProgressBar'
 import SourceLink from './SourceLink'
 import TimeBar from './TimeBar'
-import Explanations from './Explanations'
+import { FlashcardAnswer, OptionReasons, StatementExplanation } from './Explanations'
 import TextWithCode from './TextWithCode'
 import { FIELD } from './labels'
 import type { Card, CardFormat, CardLevel } from '../../cards/model'
@@ -132,7 +133,7 @@ export default function SessionCard({
             lang="pt-BR"
             className="break-words text-lg font-semibold leading-snug outline-none"
           >
-            <TextWithCode text={statement ? statement.statement : card.question} />
+            <TextWithCode text={statement ? questionAbout(statement.statement) : card.question} />
           </h2>
           {flashcard && card.hint !== '' && (
             <p lang="pt-BR" className="break-words text-tinta-fraca">
@@ -153,12 +154,9 @@ export default function SessionCard({
 
         {revealed && (
           <div ref={answerArea} tabIndex={-1} className="space-y-4 outline-none">
-            {statement && (
-              <p lang="pt-BR" className="break-words font-medium">
-                <TextWithCode text={card.question} />
-              </p>
-            )}
-            <Explanations card={card} order={format === 'multiple-choice' ? order : undefined} chosen={chosen} />
+            {flashcard && <FlashcardAnswer card={card} />}
+            {statement && <StatementExplanation card={card} shown={statement} />}
+            {format === 'multiple-choice' && <OptionReasons card={card} order={order} chosen={chosen} />}
             <AnswerFooter card={card} level={level} onLevelChange={onLevelChange} />
           </div>
         )}
