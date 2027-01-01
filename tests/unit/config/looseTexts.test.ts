@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { looseTexts } from '../../helpers/looseTexts'
 
 // Os textos ficam em `src/language/`. Os nomes dos assuntos ficam ao lado do id deles, nos dois idiomas
-const HAS_TEXTS = /^src\/(language\/|cards\/catalog\.ts$)/
+// `question.ts` monta a pergunta do verdadeiro ou falso, que é conteúdo de estudo: fica em português nos dois idiomas
+const HAS_TEXTS = /^src\/(language\/|cards\/(catalog|question)\.ts$)/
 
 // Valores gravados nos dados, que não mudam com o idioma. "Geral" é o tema de um cartão sem tema, e mudá-lo separaria os
 // cartões antigos. "Review" é o título dos focos feitos na revisão, e a tela mostra o nome da área no lugar dele
