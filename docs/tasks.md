@@ -12,8 +12,8 @@ O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página r
 
 1. **Uma tarefa, um agente, uma branch e um PR.** Cada agente trabalha na própria pasta, criada com `git worktree add`.
 2. **Uma tarefa começa quando todos os pré-requisitos dela estão como "Feita".** Plano é aprovado só pela pessoa.
-3. **Cada agente edita só os arquivos da tarefa.** Nas tarefas L, os da ficha. Nas que escrevem um plano e na A-01, só `docs/`. Nas outras, os que o plano aprovado disser. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
-4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01 e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
+3. **Cada agente edita só os arquivos da tarefa.** Nas tarefas L e na R-01, os da ficha. Nas que escrevem um plano e na A-01, só `docs/`. Nas outras, os que o plano aprovado disser. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
+4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, a R-01 e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
 5. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
 6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR só dessa linha.
 
@@ -74,6 +74,24 @@ Repositório `trilhei-web`, [especificação 12, parte 1](specs/12-trilhei-web.m
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
 | A-01 | O endereço de teste conferido: cabeçalhos, uso sem internet, instalação, aviso de teste e pedido para não ser listado | P-02 | Os critérios 7 e 8 de WEB-01 foram vistos no endereço, e o roadmap diz que a parte 1 terminou | A fazer |
+
+## App: textos dos cartões
+
+Repositório `trilhei-web`, [especificação 16](specs/16-card-texts.md). É a correção de um erro de conteúdo, não uma função nova, e por isso pode correr ao lado da entrega aberta.
+
+| Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
+| ------ | ------------- | -------------- | ------------- | -------- |
+| R-01 | 15 textos de cartões trocados pelos que explicam a resposta: 13 motivos e 2 frases | Nenhum | CARTAO-01 | A fazer |
+
+**O problema:** em "True or false", a pessoa lê só a frase e o motivo. Em 13 cartões, o motivo fala de outra coisa, repete a frase ou é discutível. Em outros 2, quem sabe o assunto pode responder dos dois jeitos.
+
+**Ficha da R-01:**
+
+- **Branch:** `fix/card-texts`
+- **Arquivos:** só estes 11, em `src/cards/ready/`: `arquitetura`, `banco`, `engenharia`, `estruturas`, `ferramentas`, `matematica`, `nextjs`, `react`, `seguranca`, `sistemas` e `typescript`, todos `.json`. Também a linha da R-01 nesta página
+- **Textos:** a [lista](specs/16-card-texts.md#os-15-textos) traz, para cada cartão, o arquivo, o campo, o texto de hoje e o novo. O novo é copiado como está
+- **Não muda:** `id`, pergunta, alternativas, resposta certa, código e testes
+- **Conferência:** o [passo a passo](specs/16-card-texts.md#passo-a-passo) diz os comandos e o que fazer se algo não bater
 
 ## App: inglês e português
 
