@@ -116,6 +116,13 @@ O mesmo conceito tem um nome só, igual no app, no arquivo exportado, no contrat
 | Assunto | Do que o cartão trata, como Docker | Topic | Assunto | `assunto` | `topic` |
 | Tema | Parte de um assunto | Theme | Tema | `tema` | `theme` |
 | Tema de cores | Cores da tela | Colors | Cores | `tema` | `colorTheme` no código, `theme` na área e na chave |
+| Conta | Quem entra, com e-mail e senha | A definir na C-03 | A definir na C-03 | Não existia | `account` |
+| Pessoa responsável | Quem administra e convida | A definir na C-03 | A definir na C-03 | Não existia | `owner` |
+| Convidado | Quem entrou por convite | A definir na C-03 | A definir na C-03 | Não existia | `guest` |
+| Link | Endereço de uso único, de convite ou de senha | A definir na C-03 | A definir na C-03 | Não existia | `link` |
+| Convite | Link que cria uma conta | A definir na C-03 | A definir na C-03 | Não existia | `invitation` |
+| Sessão | Um navegador em que a pessoa entrou | A definir na C-03 | A definir na C-03 | Não existia | `session` |
+| Autenticador | Aplicativo que gera o código para entrar | A definir na C-03 | A definir na C-03 | Não existia | `authenticator` |
 
 Os documentos usam a primeira coluna, e o código usa a última. Os campos e os valores gravados estão no [plano da parte 2](../plans/typescript-and-english-names.md#formato-gravado).
 

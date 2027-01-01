@@ -128,7 +128,7 @@ Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| C-01 | O [plano da conta](plans/account.md) | P-01 | A pessoa aprovou o plano | A fazer |
+| C-01 | O [plano da conta](plans/account.md) | P-01 | A pessoa aprovou o plano | Feita, PR 37 |
 | C-02a | No servidor: convite, criação da conta e recusa de quem vem de outro site | C-01 | CONTA-06, critérios 1 a 4 e 6, na API | A fazer |
 | C-02b | No servidor: entrar, sair, sessões e espera depois de erros | C-02a | CONTA-03, critérios 1 a 7 e 11, na API | A fazer |
 | C-02c | No servidor: senha por link e a conta da pessoa responsável | C-02b | CONTA-03, critério 8, e CONTA-06, critério 5, na API | A fazer |

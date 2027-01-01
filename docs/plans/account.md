@@ -4,7 +4,7 @@
 
 **Especificação:** [8, parte 3](../specs/08-account-and-sync.md#entregas) (CONTA-03, CONTA-04 e CONTA-06)
 
-**Situação:** aguardando a aprovação da pessoa. Nenhum código começa antes dela
+**Situação:** aprovado em 31/12/2026 (decisão 83). A C-02a é a primeira entrega
 
 ## O que muda para a pessoa
 
@@ -15,9 +15,9 @@
 | Custo | Zero |
 | Bibliotecas no servidor | `pwdlib` com Argon2, `pyotp` e `cryptography`, já na especificação 8, e `time-machine`, só nos testes |
 
-## Pontos a aprovar
+## Pontos aprovados
 
-| Nº | Ponto | Recomendação | Por quê |
+| Nº | Ponto | O que foi aprovado | Por quê |
 | -- | ----- | ------------ | ------- |
 | 1 | Ordem. Ajusta as decisões 64 e 65, que deixam a conta para depois da troca de endereço | O servidor da conta é construído agora, desligado. Dados reais continuam esperando a P-07 | Nenhuma regra de conta depende da Vercel nem do Neon |
 | 2 | Onde a conta aparece no app | Só no site de teste, até a C-06 | Uma conta que ainda não sincroniza pareceria quebrada |
@@ -194,13 +194,6 @@ A ficha dela é escrita quando a C-02f estiver perto, porque depende do que a S-
 | Conta, no menu da engrenagem | E-mail, autenticador, aparelhos conectados, sair, sair de todos, exportar e excluir, com o aviso de que não há volta |
 
 A conta da pessoa responsável é criada no fim da C-03, quando há tela para escolher a senha e ligar o autenticador. O aviso de privacidade usa o contato da P-06. Enquanto ele não existe, a tela de convite fica só no site de teste, sem convidado nenhum.
-
-## Quando for aprovado
-
-- Uma decisão nova registra os doze pontos e ajusta a 64 e a 65. Ela cita a ordem entre a C-02 e a S-02, pela 80
-- O roadmap dos dois repositórios muda a ordem
-- O glossário da especificação 14 recebe os nomes: `account`, `session`, `invitation`, `link`, `authenticator`, `owner` e `guest`
-- A tabela de dados pessoais da especificação 8 recebe o código do e-mail na contagem de erros, guardado por um dia
 
 ## Ligar em produção
 
