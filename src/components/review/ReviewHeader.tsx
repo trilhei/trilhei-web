@@ -20,7 +20,7 @@ export default function ReviewHeader({ title, backTo, onEnd }: Props) {
             compact
             backTo={backTo}
             action={
-              <Button variant="outline" className="shrink-0 whitespace-nowrap px-3 text-sm" onClick={onEnd}>
+              <Button variant="outline" className="shrink-0 whitespace-nowrap text-sm max-[359px]:px-2" onClick={onEnd}>
                 {t.sessions.endSession}
               </Button>
             }

@@ -131,6 +131,10 @@ for (const language of ['en', 'pt'] as const) {
       for (const topic of [...TOPICS, 'all']) {
         await page.goto(`/review/${topic}`)
         await start(page)
+        // Cada aparelho usa a própria letra, e algumas são mais largas que a deste computador
+        await page.evaluate(() =>
+          document.querySelectorAll<HTMLElement>('header *').forEach((item) => (item.style.letterSpacing = '0.05em')),
+        )
         await expect(exit(page)).toBeInViewport({ ratio: 1 })
         expect(await layoutProblems(page), topic).toEqual([])
       }

@@ -15,7 +15,7 @@ Só mudar o botão para o topo não basta. Em 80 cartões de "Multiple choice", 
 | Lugar | No fim da página | No canto superior direito, ao lado do nome do assunto |
 | Aparência | Texto cinza | Botão com contorno |
 | Ao rolar a tela | Some | A barra com a seta, o nome e o botão continua no topo |
-| Nome do assunto, em telas com menos de 640 px | 24 px | 16 px, para caber ao lado do botão sem quebrar palavra |
+| Nome do assunto, em telas com menos de 640 px | 24 px | 16 px, e 14 px em telas com menos de 360 px, para caber ao lado do botão sem quebrar palavra, mesmo com uma letra mais larga |
 | Nome de um assunto importado muito longo | Inteiro | Até duas linhas durante a sessão. Nas escolhas ele continua inteiro |
 | Aviso de que as mudanças não foram salvas | Preso no topo | No começo da página durante a sessão, para não cobrir o botão. Fora dela, continua preso |
 
