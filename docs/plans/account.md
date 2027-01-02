@@ -4,7 +4,7 @@
 
 **Especificação:** [8, parte 3](../specs/08-account-and-sync.md#entregas) (CONTA-03, CONTA-04 e CONTA-06)
 
-**Situação:** aprovado em 31/12/2026 (decisão 84). A C-02a é a primeira entrega
+**Situação:** aprovado em 31/12/2026 (decisão 84). A C-02a à C-02e estão na `main` do `trilhei-api` desde 01/01/2027, em [um PR só](https://github.com/trilhei/trilhei-api/pull/11), porque as correções da revisão ficaram na última parte. A próxima é a C-02f
 
 ## O que muda para a pessoa
 
@@ -67,7 +67,7 @@ O link leva o código depois do `#`, como em `/invite#...`. O navegador não env
 ### Regras que evitam erro
 
 - **A tentativa é contada antes de conferir a senha.** Uma única instrução soma e diz se há espera. Assim, vários pedidos juntos não passam de 5 conferências. O acerto apaga a conta de erros. Durante a espera, nada é somado nem conferido
-- **As contagens são gravadas antes da resposta.** Hoje um erro desfaz tudo o que o pedido gravou, e elas voltariam a zero. São duas: os erros de login e as recusas de um convite. São as únicas exceções a "grava tudo ou nada", e ficam escritas em `architecture.md`, no servidor
+- **As contagens são gravadas antes da resposta.** Hoje um erro desfaz tudo o que o pedido gravou, e elas voltariam a zero. São duas: os erros de login e as recusas de um convite. Na construção surgiu uma terceira, a hora do último uso da sessão: sem ela, dois aparelhos que encerrassem todas as sessões juntos travariam um ao outro. São as únicas exceções a "grava tudo ou nada", e estão em [`architecture.md`](https://github.com/trilhei/trilhei-api/blob/main/docs/architecture.md#o-que-é-gravado-mesmo-quando-o-pedido-falha), no servidor
 - **Um link só vale uma vez, mesmo com dois pedidos juntos.** Uma única instrução marca o uso e só acha um link ainda livre
 - **O código do autenticador só serve para a frente.** Vale o intervalo atual, o anterior ou o seguinte, desde que seja maior que o último aceito
 - **A sessão só nasce se a senha ainda for a mesma.** A conta fica travada nesse instante, para um login em andamento não sobreviver à troca da senha
@@ -113,64 +113,64 @@ As tarefas C-02a a C-02e são no `trilhei-api`, uma por vez, cada uma com uma br
 - **Branch:** `feat/invitations`
 - **Outros arquivos:** `src/config.py`, `src/api.py`, `src/main.py`, `src/exceptions.py`, `scripts/export_openapi.py`, `compose.yaml`, `.env.example`, `tests/conftest.py` e `tests/test_config.py`
 
-- [ ] CONTA-06.1 e 6. *Quando* `create-invitation` roda, *então* o link vale 7 dias, e o banco só tem o hash
-- [ ] CONTA-06.2. *Dado* um convite vencido, um usado e um inventado, *quando* cada um é aberto, *então* as três respostas são iguais, fora o código do pedido
-- [ ] CONTA-06.3. *Dado* 10 entre convidados e convites válidos, *quando* outro é pedido, *então* o comando recusa. Dois comandos juntos não passam de 10
-- [ ] CONTA-06.4. *Dado* um pedido sem o aceite ou sem a confirmação de idade, *quando* ele chega, *então* a resposta é 422, e o convite continua valendo
-- [ ] *Dado* dois pedidos juntos com o mesmo convite, *quando* chegam, *então* só uma conta nasce
-- [ ] *Dado* um e-mail que já tem conta, *quando* um convite é usado, *então* a resposta é 409. Depois de 5 recusas, o convite deixa de valer, para ninguém o usar para descobrir contas
-- [ ] *Dado* dois convites com o mesmo e-mail ao mesmo tempo, *quando* são usados, *então* um cria a conta e o outro recebe 409
-- [ ] *Dado* uma senha fora da regra do ponto 10, *quando* ela chega, *então* a resposta é 422, com o motivo
-- [ ] *Dado* um pedido vindo de outro site, ou sem dizer de onde vem, *quando* ele tenta gravar, *então* a resposta é 403
-- [ ] *Dado* a conta desligada, *quando* um endereço dela é chamado, *então* a resposta é 404. *Dado* ela ligada sem `APP_URL` ou `APP_SECRET`, *então* o servidor não inicia. O segredo de exemplo é recusado na pré-visualização e em produção
+- [x] CONTA-06.1 e 6. *Quando* `create-invitation` roda, *então* o link vale 7 dias, e o banco só tem o hash
+- [x] CONTA-06.2. *Dado* um convite vencido, um usado e um inventado, *quando* cada um é aberto, *então* as três respostas são iguais, fora o código do pedido
+- [x] CONTA-06.3. *Dado* 10 entre convidados e convites válidos, *quando* outro é pedido, *então* o comando recusa. Dois comandos juntos não passam de 10
+- [x] CONTA-06.4. *Dado* um pedido sem o aceite ou sem a confirmação de idade, *quando* ele chega, *então* a resposta é 422, e o convite continua valendo
+- [x] *Dado* dois pedidos juntos com o mesmo convite, *quando* chegam, *então* só uma conta nasce
+- [x] *Dado* um e-mail que já tem conta, *quando* um convite é usado, *então* a resposta é 409. Depois de 5 recusas, o convite deixa de valer, para ninguém o usar para descobrir contas
+- [x] *Dado* dois convites com o mesmo e-mail ao mesmo tempo, *quando* são usados, *então* um cria a conta e o outro recebe 409
+- [x] *Dado* uma senha fora da regra do ponto 10, *quando* ela chega, *então* a resposta é 422, com o motivo
+- [x] *Dado* um pedido vindo de outro site, ou sem dizer de onde vem, *quando* ele tenta gravar, *então* a resposta é 403
+- [x] *Dado* a conta desligada, *quando* um endereço dela é chamado, *então* a resposta é 404. *Dado* ela ligada sem `APP_URL` ou `APP_SECRET`, *então* o servidor não inicia. O segredo de exemplo é recusado na pré-visualização e em produção
 
 ### C-02b: entrar e sair
 
 - **Branch:** `feat/sessions`
 - **Outros arquivos:** `src/exceptions.py`, que passa a levar o tempo de espera, e `tests/conftest.py`, porque o cliente de teste só devolve um cookie `Secure` em `https`
 
-- [ ] CONTA-03.1. *Dado* e-mail e senha certos, *quando* a pessoa entra, *então* recebe o cookie `__Host-session`, com `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/` e 30 dias de validade
-- [ ] CONTA-03.2. *Dado* e-mail sem conta, conta sem senha ou senha errada, *quando* a pessoa tenta, *então* as respostas são o mesmo 401, e a conferência da senha acontece nos três casos
-- [ ] CONTA-03.3. *Dado* 5 erros seguidos, *quando* vem outra tentativa, *então* a resposta é 429 com o tempo de espera, mesmo com a senha certa. A espera dobra de 1 até 15 minutos, e o login certo a zera. Vale para e-mail com e sem conta
-- [ ] *Dado* 20 tentativas juntas com a senha errada, *quando* chegam, *então* no máximo 5 conferem a senha
-- [ ] CONTA-03.4. *Dado* uma conta em espera, *quando* uma sessão já aberta faz um pedido, *então* ela funciona
-- [ ] CONTA-03.5. *Dado* uma conta com sessão, *quando* as tabelas são lidas, *então* só há hashes
-- [ ] CONTA-03.6. *Dado* um cookie copiado, *quando* a pessoa sai e ele é usado, *então* a resposta é 401
-- [ ] CONTA-03.7. *Quando* ela encerra todas, *então* nenhum cookie anterior funciona
-- [ ] CONTA-03.11. *Dado* 7 dias sem uso, ou 30 dias de vida, *quando* o cookie é usado, *então* a resposta é 401. A linha sai no próximo login de qualquer conta
-- [ ] *Dado* dois pedidos na mesma hora, *quando* chegam, *então* o último uso é gravado uma vez
-- [ ] *Dado* a sessão de outra conta, *quando* a pessoa tenta encerrá-la, *então* a resposta é 404
+- [x] CONTA-03.1. *Dado* e-mail e senha certos, *quando* a pessoa entra, *então* recebe o cookie `__Host-session`, com `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/` e 30 dias de validade
+- [x] CONTA-03.2. *Dado* e-mail sem conta, conta sem senha ou senha errada, *quando* a pessoa tenta, *então* as respostas são o mesmo 401, e a conferência da senha acontece nos três casos
+- [x] CONTA-03.3. *Dado* 5 erros seguidos, *quando* vem outra tentativa, *então* a resposta é 429 com o tempo de espera, mesmo com a senha certa. A espera dobra de 1 até 15 minutos, e o login certo a zera. Vale para e-mail com e sem conta
+- [x] *Dado* 20 tentativas juntas com a senha errada, *quando* chegam, *então* no máximo 5 conferem a senha
+- [x] CONTA-03.4. *Dado* uma conta em espera, *quando* uma sessão já aberta faz um pedido, *então* ela funciona
+- [x] CONTA-03.5. *Dado* uma conta com sessão, *quando* as tabelas são lidas, *então* só há hashes
+- [x] CONTA-03.6. *Dado* um cookie copiado, *quando* a pessoa sai e ele é usado, *então* a resposta é 401
+- [x] CONTA-03.7. *Quando* ela encerra todas, *então* nenhum cookie anterior funciona
+- [x] CONTA-03.11. *Dado* 7 dias sem uso, ou 30 dias de vida, *quando* o cookie é usado, *então* a resposta é 401. A linha sai no próximo login de qualquer conta
+- [x] *Dado* dois pedidos na mesma hora, *quando* chegam, *então* o último uso é gravado uma vez
+- [x] *Dado* a sessão de outra conta, *quando* a pessoa tenta encerrá-la, *então* a resposta é 404
 
 ### C-02c: senha por link
 
 - **Branch:** `feat/password-link`
 
-- [ ] *Dado* um banco vazio, *quando* `create-owner` roda, *então* a conta existe sem senha, e o link aparece uma vez. *Quando* roda de novo, *então* ele recusa
-- [ ] CONTA-06.5. *Quando* `create-password-link` roda, *então* o link vale 1 hora e uma vez, e um link anterior da mesma conta deixa de valer
-- [ ] CONTA-03.8. *Quando* a senha muda, *então* todas as sessões terminam, a espera acaba, e a senha antiga não entra. Um login que já tinha conferido a senha antiga também não abre sessão
-- [ ] *Dado* um convite, *quando* ele é usado para trocar a senha, *então* a resposta é a de um link inválido, e o contrário também
+- [x] *Dado* um banco vazio, *quando* `create-owner` roda, *então* a conta existe sem senha, e o link aparece uma vez. *Quando* roda de novo, *então* ele recusa
+- [x] CONTA-06.5. *Quando* `create-password-link` roda, *então* o link vale 1 hora e uma vez, e um link anterior da mesma conta deixa de valer
+- [x] CONTA-03.8. *Quando* a senha muda, *então* todas as sessões terminam, a espera acaba, e a senha antiga não entra. Um login que já tinha conferido a senha antiga também não abre sessão
+- [x] *Dado* um convite, *quando* ele é usado para trocar a senha, *então* a resposta é a de um link inválido, e o contrário também
 
 ### C-02d: autenticador
 
 - **Branch:** `feat/authenticator`
 
-- [ ] *Dado* a senha certa, *quando* a pessoa pede uma chave e manda o código certo, *então* o autenticador liga. *Dado* a senha ou o código errado, *então* ele continua desligado, e o erro conta para a espera
-- [ ] *Dado* um autenticador ligado, *quando* outra chave é pedida, *então* a resposta é 409
-- [ ] CONTA-03.2. *Dado* a senha certa e o código errado ou vazio, *quando* a pessoa entra, *então* a resposta é o mesmo 401
-- [ ] CONTA-03.9. *Dado* um código já usado, *quando* ele chega de novo, *então* é recusado, também com dois pedidos juntos e depois de um código mais novo
-- [ ] CONTA-03.10. *Dado* a pessoa responsável sem autenticador, *quando* ela entra, *então* a sessão só serve para ligá-lo, por 10 minutos, e os outros endereços respondem 403. *Quando* ela o liga, *então* recebe uma sessão nova, e a limitada termina
-- [ ] *Dado* a tabela lida direto, *quando* se procura a chave, *então* ela está cifrada
-- [ ] *Quando* `disable-authenticator` roda, *então* ele desliga e todas as sessões da conta terminam
+- [x] *Dado* a senha certa, *quando* a pessoa pede uma chave e manda o código certo, *então* o autenticador liga. *Dado* a senha ou o código errado, *então* ele continua desligado, e o erro conta para a espera
+- [x] *Dado* um autenticador ligado, *quando* outra chave é pedida, *então* a resposta é 409
+- [x] CONTA-03.2. *Dado* a senha certa e o código errado ou vazio, *quando* a pessoa entra, *então* a resposta é o mesmo 401
+- [x] CONTA-03.9. *Dado* um código já usado, *quando* ele chega de novo, *então* é recusado, também com dois pedidos juntos e depois de um código mais novo
+- [x] CONTA-03.10. *Dado* a pessoa responsável sem autenticador, *quando* ela entra, *então* a sessão só serve para ligá-lo, por 10 minutos, e os outros endereços respondem 403. *Quando* ela o liga, *então* recebe uma sessão nova, e a limitada termina
+- [x] *Dado* a tabela lida direto, *quando* se procura a chave, *então* ela está cifrada
+- [x] *Quando* `disable-authenticator` roda, *então* ele desliga e todas as sessões da conta terminam
 
 ### C-02e: dados e conferência
 
 - **Branch:** `feat/account-data`
 
-- [ ] CONTA-04.1. *Quando* a pessoa exporta, *então* recebe e-mail, papel, criação, aceite, idade confirmada e se o autenticador está ligado
-- [ ] CONTA-04.2 e 3. *Dado* a senha errada, *quando* ela pede para excluir, *então* a conta continua, e o erro conta para a espera. *Dado* a certa, *então* nenhuma tabela tem linha da conta, nem a de erros de login
-- [ ] Um teste lê as tabelas do banco e falha se uma tabela ligada à conta sobrar depois da exclusão. Cada uma também precisa estar na exportação ou em uma lista curta, com o motivo de ficar fora
-- [ ] Um teste lê o `openapi.json`. Todo endereço fora da lista dos públicos responde 401 sem cookie, e todo endereço com um id responde 404 a outra conta. Um endereço novo fora das listas falha
-- [ ] `poe check` inteiro, e o caminho completo com o contêiner de verdade: convite, conta, entrar, exportar e excluir
+- [x] CONTA-04.1. *Quando* a pessoa exporta, *então* recebe e-mail, papel, criação, aceite, idade confirmada e se o autenticador está ligado
+- [x] CONTA-04.2 e 3. *Dado* a senha errada, *quando* ela pede para excluir, *então* a conta continua, e o erro conta para a espera. *Dado* a certa, *então* nenhuma tabela tem linha da conta, nem a de erros de login
+- [x] Um teste lê as tabelas do banco e falha se uma tabela ligada à conta sobrar depois da exclusão. Cada uma também precisa estar na exportação ou em uma lista curta, com o motivo de ficar fora
+- [x] Um teste lê o `openapi.json`. Todo endereço fora da lista dos públicos responde 401 sem cookie, e todo endereço com um id responde 404 a outra conta. Um endereço novo fora das listas falha
+- [x] `poe check` inteiro, e o caminho completo com o contêiner de verdade: convite, conta, entrar, exportar e excluir
 
 ### C-02f: publicar no ambiente de teste
 

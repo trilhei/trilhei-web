@@ -346,10 +346,10 @@ O plano gratuito do banco volta no tempo [só até 6 horas](https://neon.com/faq
 | --------- | -------- | ----- | -------- |
 | CONTA-01 | P1: Repositório protegido | 1 | Pendente |
 | CONTA-02 | Virou API-01 a API-03, na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | 2 | Movido |
-| CONTA-03 | P1: Entrar e sair | 3 | Pendente |
-| CONTA-04 | P1: Meus dados | 3 | Pendente |
+| CONTA-03 | P1: Entrar e sair | 3 | Pronta na API, faltam as telas |
+| CONTA-04 | P1: Meus dados | 3 | Pronta na API, faltam as telas |
 | CONTA-05 | P1: Sincronizar | 4 | Pendente |
-| CONTA-06 | P1: Convidar | 3 e 5 | Pendente |
+| CONTA-06 | P1: Convidar | 3 e 5 | Pronta na API, faltam as telas |
 
 ## Critérios de sucesso
 

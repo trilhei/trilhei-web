@@ -161,11 +161,11 @@ Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
 | C-01 | O [plano da conta](plans/account.md) | P-01 | A pessoa aprovou o plano | Feita, PR 37 |
-| C-02a | No servidor: convite, criação da conta e recusa de quem vem de outro site | C-01 | CONTA-06, critérios 1 a 4 e 6, na API | A fazer |
-| C-02b | No servidor: entrar, sair, sessões e espera depois de erros | C-02a | CONTA-03, critérios 1 a 7 e 11, na API | A fazer |
-| C-02c | No servidor: senha por link e a conta da pessoa responsável | C-02b | CONTA-03, critério 8, e CONTA-06, critério 5, na API | A fazer |
-| C-02d | No servidor: autenticador | C-02c | CONTA-03, critérios 2, 9 e 10, na API | A fazer |
-| C-02e | No servidor: exportar, excluir e a conferência da conta | C-02d | CONTA-04, critérios 1 a 3, na API | A fazer |
+| C-02a | No servidor: convite, criação da conta e recusa de quem vem de outro site | C-01 | CONTA-06, critérios 1 a 4 e 6, na API | Feita, PR 11 do `trilhei-api` |
+| C-02b | No servidor: entrar, sair, sessões e espera depois de erros | C-02a | CONTA-03, critérios 1 a 7 e 11, na API | Feita, PR 11 do `trilhei-api` |
+| C-02c | No servidor: senha por link e a conta da pessoa responsável | C-02b | CONTA-03, critério 8, e CONTA-06, critério 5, na API | Feita, PR 11 do `trilhei-api` |
+| C-02d | No servidor: autenticador | C-02c | CONTA-03, critérios 2, 9 e 10, na API | Feita, PR 11 do `trilhei-api` |
+| C-02e | No servidor: exportar, excluir e a conferência da conta | C-02d | CONTA-04, critérios 1 a 3, na API | Feita, PR 11 do `trilhei-api` |
 | C-02f | A conta publicada no ambiente de teste. A pessoa faz, com um agente guiando | C-02e e S-05 | Uma conta inventada entra pelo endereço de teste, e em produção a conta continua desligada | A fazer |
 | C-03 | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02f e L-10 | CONTA-03, critérios 1 a 11, CONTA-04 e CONTA-06, na tela | A fazer |
 | C-04 | O plano da sincronização e da cópia diária | C-02e | A pessoa aprovou o plano | A fazer |
