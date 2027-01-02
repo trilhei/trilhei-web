@@ -380,11 +380,11 @@ Tudo o que está nesta tabela foi aceito em 30/12/2026 (decisão 76).
 | --------- | -------- | ----- | -------- |
 | WEB-01 | P1: O mesmo app, em um repositório novo | 1 | Na `main`. Falta conferir o endereço de teste |
 | WEB-02 | P1: Tipos nas regras e nos dados | 2 | Na `main` |
-| WEB-03 | P1: Nome, endereço e dados | 4 | Pendente |
+| WEB-03 | P1: Nome, endereço e dados | 4 | Critérios 2 a 4 e 6 a 9 na `main`. Faltam o nome e a troca |
 | WEB-04 | P2: Encerrar o repositório anterior | 5 | Pendente |
 | WEB-05 | P1: Camadas limpas | 2 | Na `main` |
-| WEB-06 | P1: O app no meu idioma | 3 | Pendente |
-| WEB-07 | P1: Versão nova sem interromper | 4 | Pendente |
+| WEB-06 | P1: O app no meu idioma | 3 | Na `main` |
+| WEB-07 | P1: Versão nova sem interromper | 4 | Na `main`. Falta ver em um Android de verdade (P-04) |
 
 ## Critérios de sucesso
 

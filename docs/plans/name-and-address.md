@@ -4,7 +4,7 @@
 
 **Especificação:** [12, partes 4 e 5](../specs/12-trilhei-web.md#entregas) (UC-02, UC-03, WEB-03, WEB-04 e WEB-07) e decisões 57, 64, 71 e 72
 
-**Situação:** aprovado em 31/12/2026. As tarefas esperam a L-10
+**Situação:** aprovado em 31/12/2026. A N-02 e a N-04 estão na `main`. Faltam a N-03, a P-07 e a N-05
 
 **Divisão:** quatro tarefas de agente e o dia da troca, que é da pessoa. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
 
@@ -128,7 +128,7 @@ A N-02 e a N-04 podem ser feitas ao mesmo tempo. O único arquivo em comum é `d
 - **Objetivo:** deixar o app pronto para o endereço definitivo
 - **Pré-requisitos:** N-02, N-04 e P-05
 - **Branch:** `feat/trilhei-name`
-- **Arquivos:** `index.html`, `public/manifest.webmanifest`, `vercel.json`, `src/backup/backup.ts`, `src/language/`, `src/cards/catalog.ts` e `src/cards/paths.json` (só os textos em português da P-05), `README.md`, `CLAUDE.md`, os testes que citam o nome antigo ou o do arquivo (`installable.spec.ts`, `language.spec.ts`, `PomodoroTimer.test.tsx`, `YourData.test.tsx`, `backup.test.ts` e `plugin.test.ts`) ou um texto corrigido, `tests/unit/config/` e, em `docs/`, `architecture.md`, `product.md`, `roadmap.md`, `plans/` e o rastreio da especificação 12
+- **Arquivos:** `index.html`, `public/manifest.webmanifest`, `vercel.json`, `src/backup/backup.ts`, `src/language/`, `src/cards/catalog.ts` e `src/cards/paths.json` (só os textos em português da P-05), `README.md`, `AGENTS.md`, os testes que citam o nome antigo ou o do arquivo (`installable.spec.ts`, `language.spec.ts`, `PomodoroTimer.test.tsx`, `YourData.test.tsx`, `backup.test.ts` e `plugin.test.ts`) ou um texto corrigido, `tests/unit/config/` e, em `docs/`, `architecture.md`, `product.md`, `roadmap.md`, `plans/` e o rastreio da especificação 12
 
 - [ ] WEB-03.1. *Dado* o código de `src/`, `public/` e `index.html`, *quando* o teste procura "Task Manager", *então* não acha nenhum
 - [ ] *Dado* o app instalado, *quando* o manifesto é lido, *então* `name` e `short_name` são "Trilhei", e `id`, ícones e cores são os de hoje
@@ -152,6 +152,13 @@ A [documentação](https://vercel.com/docs/project-configuration/vercel-json) ac
 O aviso de teste não muda no código. Ele depende da variável `VITE_TEST_SITE`, que a pessoa tira da produção na P-07. O README passa a explicar isso.
 
 **Confere:** `npm test`, `npm run build` e `npm run test:e2e`
+
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| A descrição do app instalado é uma só e hoje está em inglês: "Choose where to focus now and work on one task at a time." Com o nome novo, ela continua assim? | Trocar pela frase do [objetivo](../product.md#objetivo), que inclui estudos, e manter em inglês. O manifesto só aceita um idioma |
+| No celular, o nome curto de hoje é "Tasks". Ele vira "Trilhei" também? | Sim, como o plano já prevê, para os dois apps não se confundirem no dia da troca |
 
 ### P-07: o dia da troca
 
