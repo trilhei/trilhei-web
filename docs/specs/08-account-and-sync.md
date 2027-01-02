@@ -1,6 +1,6 @@
 # Conta e sincronização
 
-**Situação:** aprovada, ainda não construída. Vem depois do [app novo](12-trilhei-web.md) (decisão 65)
+**Situação:** aprovada. A parte 3 começa pelo servidor, desligado, antes da troca de endereço ([plano](../plans/account.md), decisão 84)
 **Aprovação:** em 30/12/2026 (decisão 76). Já foram escolhidos Python com FastAPI (decisão 29), os dois repositórios (58), o padrão do servidor (59) e as regras de conta e de sincronização (65 a 68 e 73). A base do servidor está na [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md)
 
 ## Problema
@@ -273,6 +273,7 @@ A lei [não se aplica ao uso por uma pessoa para fins particulares e não econô
 | Senha e chave do autenticador, protegidas | Entrar | Até trocar ou excluir a conta |
 | Aceite do aviso de privacidade e confirmação de idade, com data | Mostrar que a pessoa foi avisada | Até excluir a conta |
 | Data da última sincronização | Saber se a conta está em uso | Até excluir a conta |
+| Código calculado do e-mail, erros seguidos e fim da espera | Frear quem tenta adivinhar a senha | Até 1 dia, ou até entrar |
 | Sessões: criação, último uso e nome do navegador | Reconhecer e encerrar acessos | Até 30 dias |
 | Tarefas | Sincronizar | Até a pessoa excluir |
 | Focos | Resumo da semana | 12 meses, como hoje |

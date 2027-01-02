@@ -27,7 +27,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 11 | Base do servidor, em `trilhei-api` | [13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md) | Parte 1 na `main` desde 30/12/2026. Faltam a publicação e o contrato |
 | 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | Na `main` desde 31/12/2026 ([plano](plans/two-languages.md), decisão 69). Falta a leitura dos textos no endereço de teste, a P-05 |
 | 31 | Nome, endereço gratuito e passagem dos dados | [12, parte 4](specs/12-trilhei-web.md) | Depois da 33 |
-| 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | Depois da 11 e da 31 (decisão 65) |
+| 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | [Plano](plans/account.md) aprovado em 31/12/2026. O servidor da conta é feito agora, desligado (decisão 84). As telas esperam a 11 |
 | 13 | Sincronizar tarefas e focos, com cópia diária | [8, parte 4](specs/08-account-and-sync.md) | Depois da 12 |
 | 34 | Abrir para os convidados | [8, parte 5](specs/08-account-and-sync.md#antes-do-primeiro-convidado) | Depois da 13 e da conferência jurídica |
 | 35 | Sincronizar metas, e depois cartões e revisões | [8, partes 6 e 7](specs/08-account-and-sync.md) | Depois da 13 |
@@ -45,7 +45,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 
 **Falta testar do que está no ar:** o ruído do foco com a tela do celular apagada.
 
-**Ordem do que vem agora:** 29, 33 e 31, no app, com a 11 ao lado, no servidor. Depois, 12, 13, 34 e 35.
+**Ordem do que vem agora:** 29 e 31, no app, com a 12 e depois a 11 ao lado, no servidor. Em seguida, as telas da 12, a 13, a 34 e a 35.
 
 ## O que decide se uma ideia entra
 
