@@ -4,7 +4,7 @@
 
 **Especificação:** [12, partes 4 e 5](../specs/12-trilhei-web.md#entregas) (UC-02, UC-03, WEB-03, WEB-04 e WEB-07) e decisões 57, 64, 71 e 72
 
-**Situação:** aprovado em 31/12/2026. As tarefas esperam a L-10
+**Situação:** aprovado em 31/12/2026. A N-02 e a N-04 estão na `main`. Faltam a N-03, a P-07 e a N-05
 
 **Divisão:** quatro tarefas de agente e o dia da troca, que é da pessoa. O lugar delas no projeto está em [`docs/tasks.md`](../tasks.md)
 

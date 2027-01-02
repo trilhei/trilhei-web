@@ -17,7 +17,7 @@ As duas páginas, com os planos e as especificações que elas citam, são a ún
 3. **Cada agente edita só os arquivos da tarefa.** Eles estão na ficha ou no plano aprovado. Uma tarefa que escreve um plano só mexe em `docs/`. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
 4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, as tarefas R e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
 5. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
-6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR só dessa linha.
+6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR que muda só a linha dela e a de "O que pode começar agora".
 
 As outras regras, como testes, commits e revisão, são as da [especificação 14](specs/14-engineering-rules.md#o-que-o-agente-pode-fazer).
 
@@ -41,8 +41,8 @@ flowchart LR
   L09 --> L10["L-10 Testes em português"]
   P01 --> N01["N-01 Plano do endereço"]
   L10 & N01 --> N02["N-02 Atualização"] & N04["N-04 Trazer os dados"]
-  L10 --> P05(["P-05 Ler os textos"])
-  N02 & N04 --> P04(["P-04 Android"])
+  L10 & A01 --> P05(["P-05 Ler os textos"])
+  A01 & N02 & N04 --> P04(["P-04 Android"])
   N02 & N04 & P05 --> N03["N-03 Nome"]
   N03 & P04 --> P07(["P-07 Dia da troca"])
   P01 & P03(["P-03 Contas"]) --> S01["S-01 Plano da publicação"]
@@ -53,8 +53,12 @@ flowchart LR
   C02 --> C04["C-04 Plano da sincronização"]
   C02 & S --> C2F(["C-02f Publicar"]) --> C03["C-03 Telas da conta"]
   L10 --> C03
-  C03 & C04 & P07 --> C["C-05 a C-08 Sincronização"]
-  C --> G["C-09 Convidados"] & M["C-10 e C-11 Metas e cartões"]
+  C04 --> C05["C-05 Juntar, no servidor"]
+  C04 & S02 --> C07["C-07 Cópia diária"]
+  C03 & C05 & P07 --> C06["C-06 Enviar e buscar, no app"]
+  C06 & C07 --> C08["C-08 Revisão de segurança"]
+  C08 & P06(["P-06 Privacidade"]) --> C09["C-09 Convidados"]
+  C08 --> C10["C-10a a C-10c Metas"] --> C11["C-11a a C-11c Cartões e revisões"]
 ```
 
 Os nós arredondados dependem da pessoa.
@@ -158,7 +162,7 @@ Repositório `trilhei-api`, [especificação 13](https://github.com/trilhei/tril
 
 ## Conta e sincronização
 
-Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas). As divisões a partir da C-05 são prévias, e a C-04 as confirma.
+Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas). As divisões da C-05 à C-07 são prévias, e a C-04 as confirma.
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
@@ -169,20 +173,24 @@ Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas
 | C-02d | No servidor: autenticador | C-02c | CONTA-03, critérios 2, 9 e 10, na API | Feita, PR 11 do `trilhei-api` |
 | C-02e | No servidor: exportar, excluir e a conferência da conta | C-02d | CONTA-04, critérios 1 a 3, na API | Feita, PR 11 do `trilhei-api` |
 | [C-02f](plans/account.md#c-02f-publicar-no-ambiente-de-teste) | A conta publicada no ambiente de teste. A pessoa faz, com um agente guiando | C-02e e S-05 | Uma conta inventada entra pelo endereço de teste, e em produção a conta continua desligada | A fazer |
-| [C-03](task-details.md#c-03-telas-da-conta) | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02f e L-10 | CONTA-03, critérios 1 a 11, CONTA-04 e CONTA-06, na tela | A fazer |
+| [C-03](task-details.md#c-03-telas-da-conta) | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02f e L-10 | CONTA-03, critérios 1 a 4 e 6 a 11, CONTA-04, e CONTA-06, critérios 2, 4 e 5, na tela | A fazer |
 | [C-04](task-details.md#c-04-plano-da-sincronização-e-da-cópia-diária) | O plano da sincronização e da cópia diária | C-02e | A pessoa aprovou o plano | A fazer |
-| [C-05](task-details.md#c-05-juntar-mudanças-no-servidor) | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, na API | A fazer |
+| [C-05](task-details.md#c-05-juntar-mudanças-no-servidor) | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, critérios 4 a 6, 8 e 11 a 14, na API | A fazer |
 | [C-06](task-details.md#c-06-enviar-e-buscar-no-app) | No app: enviar e buscar, com e sem internet | C-03, C-05 e P-07 | CONTA-05 e CONTA-03, critérios 12 a 15, na tela | A fazer |
-| [C-07](task-details.md#c-07-cópia-diária) | A cópia diária cifrada e a execução que confere o servidor e apaga o que venceu | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
+| [C-07](task-details.md#c-07-cópia-diária) | A cópia diária cifrada e a execução que confere o servidor e apaga o que venceu | C-04 e S-02 | Uma cópia recuperada em um banco vazio | A fazer |
 | [C-08](task-details.md#c-08-revisão-de-segurança) | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta. Só então a conta é [ligada em produção](plans/account.md#ligar-em-produção) | A fazer |
 | [C-09](task-details.md#c-09-abrir-os-convites) | Abrir os convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
-| [C-10](task-details.md#c-10-sincronizar-metas) | Sincronizar metas | C-08 | As metas ficam iguais em dois aparelhos | A fazer |
-| [C-11](task-details.md#c-11-sincronizar-cartões-revisões-e-respostas) | Sincronizar cartões, revisões e respostas | C-10 | A revisão continua de onde parou no outro aparelho | A fazer |
+| [C-10a](task-details.md#c-10-sincronizar-metas) | O plano da sincronização das metas | C-08 | A pessoa aprovou o plano | A fazer |
+| [C-10b](task-details.md#c-10-sincronizar-metas) | No servidor: juntar mudanças das metas | C-10a | Os critérios do plano, na API | A fazer |
+| [C-10c](task-details.md#c-10-sincronizar-metas) | No app: enviar e buscar as metas | C-10b | As metas ficam iguais em dois aparelhos | A fazer |
+| [C-11a](task-details.md#c-11-sincronizar-cartões-revisões-e-respostas) | O plano da sincronização de cartões, revisões e respostas | C-10c | A pessoa aprovou o plano | A fazer |
+| [C-11b](task-details.md#c-11-sincronizar-cartões-revisões-e-respostas) | No servidor: juntar cartões, revisões e respostas | C-11a | Os critérios do plano, na API | A fazer |
+| [C-11c](task-details.md#c-11-sincronizar-cartões-revisões-e-respostas) | No app: enviar e buscar cartões, revisões e respostas | C-11b | A revisão continua de onde parou no outro aparelho | A fazer |
 
 ## O que nenhum agente começa
 
 - **Mais exercícios de completar** (item 42 do [roadmap](roadmap.md)): esperam quatro semanas de uso dos de Git e Docker, até 27/01/2027.
 - **Servidor na AWS** (item 21): espera 30 dias de sincronização sem problema.
-- **MCP, IA, Outlook e Teams** (itens 37 a 40 e 43): esperam a C-11. Depois dela, cada um começa por perguntas à pessoa.
+- **MCP, IA, Outlook e Teams** (itens 37 a 40 e 43): esperam a C-11c. Depois dela, cada um começa por perguntas à pessoa.
 - **Itens 22, 36 e 41:** esperam uma decisão da pessoa.
 - **O que os [limites do app](product.md#o-que-não-entra) deixam de fora:** não começa.

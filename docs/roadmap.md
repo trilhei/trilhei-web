@@ -28,7 +28,7 @@ Os números seguem a lista original, e aqui só fica o que não terminou. O que 
 | 33 | Inglês e português na tela | [12, parte 3](specs/12-trilhei-web.md#dois-idiomas) | Na `main` desde 31/12/2026 ([plano](plans/two-languages.md), decisão 69). Falta a leitura dos textos no endereço de teste, a P-05 |
 | 31 | Nome, endereço gratuito e passagem dos dados | [12, parte 4](specs/12-trilhei-web.md) | A atualização e a passagem dos dados estão na `main`. Faltam o nome e o dia da troca ([plano](plans/name-and-address.md)) |
 | 12 | Entrar na conta por convite | [8, parte 3](specs/08-account-and-sync.md) | [Plano](plans/account.md) aprovado em 31/12/2026. O servidor da conta está pronto, na `main` do `trilhei-api` e desligado (decisão 84). As telas esperam a 11 |
-| 13 | Sincronizar tarefas e focos, com cópia diária | [8, parte 4](specs/08-account-and-sync.md) | Depois da 12 |
+| 13 | Sincronizar tarefas e focos, com cópia diária | [8, parte 4](specs/08-account-and-sync.md) | Depois da 12. O plano (C-04) pode começar já, e o servidor dela (C-05) só espera o plano |
 | 34 | Abrir para os convidados | [8, parte 5](specs/08-account-and-sync.md#antes-do-primeiro-convidado) | Depois da 13 e da conferência jurídica |
 | 35 | Sincronizar metas, e depois cartões e revisões | [8, partes 6 e 7](specs/08-account-and-sync.md) | Depois da 13 |
 | 32 | Encerrar o repositório anterior | [12, parte 5](specs/12-trilhei-web.md) | Depois da convivência (decisão 64) |

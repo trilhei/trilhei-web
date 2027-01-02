@@ -4,7 +4,7 @@
 
 **Especificação:** [8, parte 3](../specs/08-account-and-sync.md#entregas) (CONTA-03, CONTA-04 e CONTA-06)
 
-**Situação:** aprovado em 31/12/2026 (decisão 84). A C-02a à C-02e estão na `main` do `trilhei-api` desde 01/01/2027, em [um PR só](https://github.com/trilhei/trilhei-api/pull/11), porque as correções da revisão ficaram na última parte. A próxima é a C-02f
+**Situação:** aprovado em 31/12/2026 (decisão 84). A C-02a à C-02e estão na `main` do `trilhei-api` desde 01/01/2027, em [um PR só](https://github.com/trilhei/trilhei-api/pull/11), porque as correções da revisão ficaram na última parte. Faltam a C-02f, que espera a S-05, e a C-03
 
 ## O que muda para a pessoa
 

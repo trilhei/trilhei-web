@@ -1,6 +1,6 @@
 # Fichas das tarefas
 
-O [quadro](tasks.md) diz o que falta, a ordem e a situação. Esta página diz como fazer cada tarefa que ainda não terminou. Leia a seção "Antes de começar" e a ficha da sua tarefa.
+O [quadro](tasks.md) diz o que falta, a ordem e a situação. Esta página diz como fazer cada tarefa que faltava em 01/01/2027. A ficha de uma tarefa feita continua aqui, como registro. Leia a seção "Antes de começar" e a ficha da sua tarefa.
 
 Tudo o que um agente precisa está nos dois repositórios, sem depender de uma ferramenta, de uma conversa anterior ou de uma página de fora. Se faltar uma informação, ela é perguntada à pessoa, e a resposta entra aqui.
 
@@ -17,12 +17,12 @@ Tudo o que um agente precisa está nos dois repositórios, sem depender de uma f
 1. Rode a verificação completa. No app: `npm test`, `npm run types`, `npm run lint`, `npm run format:check`, `npm run build` e, se a tela mudou, `npm run test:e2e`. No servidor: `uv run poe check`. Uma tarefa que só escreve em `docs/` confere os links e o texto.
 2. Abra o PR, com o que foi testado e o que não foi.
 3. Peça a revisão a um segundo agente, em uma sessão nova e sem esta conversa. Ele pode ser de outra ferramenta. Entregue só a especificação, o plano, a ficha e o PR, com as [regras da revisão](specs/14-engineering-rules.md#revisão-do-segundo-agente).
-4. Corrija o que ele achar. O último commit troca a situação no quadro, como diz a [regra 6](tasks.md#como-trabalhar), e apaga daqui a ficha da tarefa.
+4. Corrija o que ele achar. O último commit troca a situação no quadro, como diz a [regra 6](tasks.md#como-trabalhar).
 5. Peça o merge à pessoa. Só ela autoriza.
 
 ### Dois tipos de tarefa
 
-- **De plano** (S-01, S-03 e C-04): só escreve em `docs/`. Testes pequenos ficam em uma cópia descartável, fora da `main`. Ela termina com a aprovação da pessoa, e as [partes de um plano](plans/README.md#o-que-um-plano-tem) são sempre as mesmas. O plano traz a ficha das tarefas seguintes, com arquivos, testes e branch.
+- **De plano** (S-01, S-03, C-04, C-10a e C-11a): só escreve em `docs/`. Testes pequenos ficam em uma cópia descartável, fora da `main`. Ela termina com a aprovação da pessoa, e as [partes de um plano](plans/README.md#o-que-um-plano-tem) são sempre as mesmas. O plano traz a ficha das tarefas seguintes, com arquivos, testes e branch.
 - **De construção** (as outras): começa com o plano aprovado. Se a realidade não couber nele, o agente para, explica e propõe a mudança no texto.
 
 ## Onde está cada ficha
@@ -36,7 +36,7 @@ Tudo o que um agente precisa está nos dois repositórios, sem depender de uma f
 | S-01 a S-05 | [Nesta página](#s-01-plano-da-publicação) |
 | C-02f | [Plano da conta](plans/account.md#c-02f-publicar-no-ambiente-de-teste) |
 | C-03 | [Plano da conta](plans/account.md#c-03-telas), com o [primeiro passo](#c-03-telas-da-conta) aqui |
-| C-04 a C-11 | [Nesta página](#c-04-plano-da-sincronização-e-da-cópia-diária) |
+| C-04 a C-11c | [Nesta página](#c-04-plano-da-sincronização-e-da-cópia-diária) |
 
 ## Tarefas da pessoa
 
@@ -87,10 +87,10 @@ O agente guia, um passo por vez, e confere o que dá para ver de fora. Ele não 
 - [ ] WEB-01.7. `curl -sI <endereço>` mostra `X-Robots-Tag: noindex`, e os outros cabeçalhos são os do `vercel.json`, inclusive a CSP
 - [ ] `curl -sI <endereço>/sw.js` mostra `max-age=0, must-revalidate`
 - [ ] `curl -sI https://trilhei.vercel.app` redireciona para o endereço de teste, se a P-02 pôde criar o redirecionamento
-- [ ] WEB-01.8. O aviso de teste aparece em `/`, `/goals`, `/goals/calendar`, `/cards`, `/review`, `/summary` e `/about`, e cada endereço abre direto, sem 404
+- [ ] WEB-01.8. O aviso de teste aparece em todas as telas de `src/router.tsx`, e cada endereço abre direto, sem 404. Inclua os que levam um id, como `/task/:id`, `/goals/:id`, `/review/:topic` e `/review/path/:pathId`, com os dados importados no item do UC-01
 - [ ] Depois da primeira visita, o app abre sem internet, com as tarefas
-- [ ] O navegador do computador oferece a instalação, e o app instalado abre
-- [ ] UC-01. Em uma janela anônima, importar `tests/fixtures/backup-v1-full.json`, exportar e comparar com o arquivo já convertido. Só a data da exportação muda
+- [ ] O navegador do computador oferece a instalação, e o app instalado abre. Um agente sem navegador com janela pede essa conferência à pessoa e diz isso no PR
+- [ ] UC-01. Em uma janela anônima, com o relógio do navegador fixado em `2026-12-30T12:00:00.000Z`, importar `tests/fixtures/backup-v1-full.json`, exportar e comparar com `tests/fixtures/backup-v2-full.json`, que é o mesmo arquivo convertido. Eles são iguais, fora `exportedAt`. Em outro dia, o ritmo das metas muda `lastDate`, e a diferença não é um erro
 - [ ] Escrever o endereço no `README.md` e dizer no [roadmap](roadmap.md) que a parte 1 terminou. A prova de cada item vai para o PR
 
 **Não dá para testar aqui:** Android de verdade, que é a P-04, e iPhone, que ninguém tem para testar.
@@ -107,7 +107,7 @@ As cinco seguem a [especificação 13](https://github.com/trilhei/trilhei-api/bl
 - **Arquivos:** `docs/plans/hosting.md` (novo), `docs/plans/README.md` e `docs/roadmap.md`
 - **Leia:** na especificação 13, "A investigar no plano", "Configuração e ambientes", "Requisitos de qualidade" e API-02; `Dockerfile`, `src/config.py`, `src/database.py`, `docker/init.sql` e a seção "Banco" de `docs/architecture.md`
 
-O teste usa o projeto vazio da P-03 e um banco sem dado nenhum. Publicar nele pede o aceite da pessoa, que também cadastra os segredos.
+O teste usa o projeto vazio da P-03 e um banco sem dado nenhum. A pessoa autoriza a Vercel a ler também o `trilhei-api`, liga o projeto a ele e cadastra os segredos. O teste é a prévia de uma branch descartável, que nunca vai para a `main`, e a pessoa aceita antes do primeiro push.
 
 | O plano responde | Ponto de partida |
 | ---------------- | ---------------- |
@@ -137,7 +137,8 @@ O teste usa o projeto vazio da P-03 e um banco sem dado nenhum. Publicar nele pe
 - [ ] API-02.2. Pré-visualização e produção usam bancos diferentes, e uma linha criada em um não aparece no outro
 - [ ] API-02.3. A migração roda do zero no Neon, com o usuário dono. Com o usuário da API, criar uma tabela é recusado
 - [ ] API-02.4. Sem `DATABASE_URL`, a publicação falha e diz o nome do que falta, sem mostrar valores
-- [ ] API-02.5 e 6. O `X-Request-Id` da resposta é achado no registro da hospedagem, sem corpo, cookie ou endereço de internet na nossa linha
+- [ ] API-02.5. O `X-Request-Id` da resposta é achado no registro da hospedagem, sem corpo, cookie ou endereço de internet na nossa linha
+- [ ] API-02.6. O teste que já existe passa, e um erro 500, se aparecer, não mostra detalhe interno. Nenhum erro é provocado de propósito em produção
 - [ ] API-02.7. `/docs`, `/redoc` e `/openapi.json` não abrem em produção
 - [ ] Os endereços da conta respondem 404
 - [ ] `/api/health` responde em até 300 ms em 95% das vezes, com tudo acordado. O número e o tempo do primeiro pedido ficam escritos em `docs/architecture.md`
@@ -190,7 +191,7 @@ O teste usa o projeto vazio da P-03 e um banco sem dado nenhum. Publicar nele pe
 
 ## Conta e sincronização
 
-Todas seguem a [especificação 8](specs/08-account-and-sync.md). Os testes usam contas inventadas. Dados reais só entram depois da C-08.
+Todas seguem a [especificação 8](specs/08-account-and-sync.md). Os testes usam contas inventadas. Dados reais só entram depois da C-08. A única exceção é o e-mail e a senha da pessoa responsável, que cria a própria conta [no fim da C-03](plans/account.md#c-03-telas).
 
 ### C-03: telas da conta
 
@@ -212,7 +213,7 @@ O [plano da conta](plans/account.md#c-03-telas) já diz quais são as telas. Ant
 - **Objetivo:** decidir como tarefas e focos ficam iguais em todos os aparelhos, e como recuperar o banco
 - **Pré-requisito:** C-02e
 - **Repositório e branch:** `trilhei-web`, `docs/sync-plan`
-- **Arquivos:** `docs/plans/sync.md` (novo), `docs/plans/README.md`, `docs/roadmap.md`, as fichas da C-05 à C-08 nesta página e, se as divisões mudarem, as linhas delas no quadro
+- **Arquivos:** `docs/plans/sync.md` (novo), `docs/plans/README.md`, `docs/roadmap.md`, as fichas da C-05 à C-07 nesta página e, se as divisões mudarem, as linhas delas no quadro
 - **Leia:** na especificação 8, os casos de uso UC-02 e UC-03, CONTA-05, os critérios 12 a 15 de "Entrar e sair", "Versão antiga do app", "Desempenho", "Casos de borda", "Cópia de segurança" e "Aviso de erro no servidor"; as decisões 65 a 68, 73 e 84; [Dados no localStorage](architecture.md#dados-no-localstorage), `src/tasks/`, `src/focuses/` e `src/backup/`, no app; `docs/architecture.md`, no servidor
 
 O que já se sabe do código de hoje:
@@ -234,14 +235,20 @@ O que já se sabe do código de hoje:
 | Como cada conta tem o próprio espaço no aparelho? | Nada é apagado ao sair, e quem usa sem conta tem um espaço separado |
 | Como a passagem dos dados de hoje para esse espaço não perde nada? | Toda leitura passa por `normalizeTask()`, e uma cópia é guardada antes |
 | Como o servidor devolve um campo que o aparelho antigo não conhece? | Ele volta sem ser apagado, e a versão anterior vale por 30 dias |
+| Por quanto tempo fica o rastro de uma tarefa excluída? | O id e a data, sem o texto, por 12 meses |
+| O que acontece com um aparelho parado há mais de 12 meses? | Ele é tratado como novo, e pede confirmação antes de juntar |
+| O que acontece se a sessão vence durante a escrita ou durante um foco? | O que está sendo escrito é guardado antes, e o fim do foco é esperado |
+| O que um aparelho mostra de uma tarefa com `stepId`, se a meta dela ainda não sincroniza? | As metas só chegam na C-10c. A tarefa não pode quebrar a tela nem perder a ligação |
+| Como outro módulo sabe quem é a conta do pedido? | A rota recebe `CurrentSession`, e `tests/test_layers.py` só aceita importar o `service.py` de outro módulo |
 | Quais são os endereços, as tabelas, os índices e o tamanho de cada envio? | 1.000 tarefas sem mudança em até 300 ms, em 95% das vezes, e o mesmo envio gravado uma vez só |
 | Qual é o limite de pedidos por conta? | Ele ficou para a C-05 no [plano da conta](plans/account.md#pontos-aprovados) |
 | Onde fica a cópia cifrada, com qual ferramenta, e quem guarda a chave? | 30 dias, fora do banco, em armazenamento privado, e nunca como artefato do GitHub. A execução só sabe cifrar |
 | Como a execução diária continua depois de 60 dias sem atividade no repositório? | Sem ela não há cópia nem aviso |
+| Como a execução chama a limpeza? | `src/auth/commands.py` não tem esse comando, e recusa rodar com a conta desligada, como ela fica em produção até a C-08 |
 | Como uma conta excluída não volta com uma cópia recuperada? | O número dela fica guardado por 30 dias |
 
 - [ ] Cada linha da tabela tem uma resposta, com o que se ganha e o que se perde
-- [ ] Cada critério de CONTA-05, e os critérios 12 a 15 de CONTA-03, tem pelo menos um teste no plano, como [Dado, Quando, Então](specs/README.md#critérios-e-testes)
+- [ ] Cada critério de CONTA-05, os critérios 12 a 15 de CONTA-03 e cada [caso de borda](specs/08-account-and-sync.md#casos-de-borda) têm pelo menos um teste no plano, como [Dado, Quando, Então](specs/README.md#critérios-e-testes)
 - [ ] As telas novas aparecem com conteúdo real nos dois idiomas: juntar ou usar só as da conta, sair com mudanças por enviar, a hora da última sincronização e o aviso depois de um dia sem conseguir
 - [ ] Um ensaio descartável junta duas listas mudadas em dois aparelhos, e nenhuma tarefa some
 - [ ] O plano diz o custo e explica cada biblioteca ou serviço novo, que dependem de aceite
@@ -275,7 +282,7 @@ O que já se sabe do código de hoje:
 ### C-07: cópia diária
 
 - **Objetivo:** recuperar o banco de qualquer um dos últimos 30 dias, e saber quando o servidor parou
-- **Pré-requisito:** C-04, com o plano aprovado
+- **Pré-requisitos:** C-04, com o plano aprovado, e S-02, porque ela copia o banco publicado
 - **Repositório:** `trilhei-api`
 
 - [ ] A cópia sai cifrada da execução, e quem tem acesso ao GitHub não consegue abri-la
@@ -290,7 +297,9 @@ O que já se sabe do código de hoje:
 
 - **Objetivo:** achar falhas antes de existir um dado real no servidor
 - **Pré-requisitos:** C-06 e C-07
-- **Onde:** os dois repositórios, só contra o ambiente de teste do projeto. A varredura nunca aponta para a produção nem para endereço de terceiros
+- **Repositório e branch:** `trilhei-api`, `test/account-security`
+- **Arquivos:** `docs/security-review.md` (novo) e os testes que faltarem. Uma correção, no servidor ou no app, é um PR próprio, com um teste que falha antes
+- **Onde testa:** o app e o servidor, só no ambiente de teste do projeto. A varredura nunca aponta para a produção nem para endereço de terceiros
 
 - [ ] Cada linha da [tabela de ameaças](specs/08-account-and-sync.md#segurança) tem um teste que passa
 - [ ] A lista do OWASP ASVS 5.0, nível 2, foi percorrida, com a resposta de cada item que se aplica
@@ -303,6 +312,8 @@ O que já se sabe do código de hoje:
 
 - **Objetivo:** receber o primeiro convidado com tudo o que a lei e a especificação pedem
 - **Pré-requisitos:** C-08 e P-06
+- **Repositório e branch:** `trilhei-web`, `feat/privacy-notice`
+- **Arquivos:** os textos do aviso em `src/language/`, a tela do convite feita na C-03, `docs/incident-plan.md` (novo) e a lista da especificação 8
 
 - [ ] Cada item de [Antes do primeiro convidado](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está marcado, com o link da prova
 - [ ] O aviso de privacidade está nos dois idiomas e diz o que a [especificação](specs/08-account-and-sync.md#dados-pessoais-e-lgpd) pede. A pessoa aprovou o texto
@@ -313,9 +324,9 @@ O que já se sabe do código de hoje:
 
 - **Objetivo:** as metas ficam iguais em todos os aparelhos
 - **Pré-requisito:** C-08
-- **Onde:** primeiro o servidor e depois o app, em dois PRs
+- **Três tarefas, cada uma com um PR:** C-10a, o plano, em `docs/plans/sync-goals.md` do `trilhei-web`, na branch `docs/sync-goals-plan`; C-10b, no `trilhei-api`; e C-10c, no `trilhei-web`
 
-Começa por um plano curto, `docs/plans/sync-goals.md`, que a pessoa aprova. Ele reaproveita as regras da C-04 e responde o que é próprio das metas: etapa concluída em dois aparelhos, módulo que muda de ordem, `lastDate` quando dois aparelhos colocam etapas em Today no mesmo dia, e a ligação entre etapa e tarefa por `stepId`.
+O plano reaproveita as regras da C-04 e responde o que é próprio das metas: etapa concluída em dois aparelhos, módulo que muda de ordem, `lastDate` quando dois aparelhos colocam etapas em Today no mesmo dia, e a ligação entre etapa e tarefa por `stepId`.
 
 - [ ] *Dado* dois aparelhos que concluem etapas diferentes da mesma meta, *quando* sincronizam, *então* as duas ficam concluídas
 - [ ] *Dado* o mesmo dia em dois aparelhos, *quando* o ritmo coloca etapas em Today, *então* nenhuma entra duas vezes
@@ -323,10 +334,10 @@ Começa por um plano curto, `docs/plans/sync-goals.md`, que a pessoa aprova. Ele
 ### C-11: sincronizar cartões, revisões e respostas
 
 - **Objetivo:** a revisão continua de onde parou no outro aparelho
-- **Pré-requisito:** C-10
-- **Onde:** primeiro o servidor e depois o app, em dois PRs
+- **Pré-requisito:** C-10c
+- **Três tarefas, cada uma com um PR:** C-11a, o plano, em `docs/plans/sync-review.md` do `trilhei-web`, na branch `docs/sync-review-plan`; C-11b, no `trilhei-api`; e C-11c, no `trilhei-web`
 
-Começa por um plano curto, `docs/plans/sync-review.md`, que a pessoa aprova. Ele responde o que é próprio da revisão: o mesmo cartão respondido em dois aparelhos, quais preferências valem em todos, e o tamanho do histórico de 12 meses. Os cartões prontos não são enviados, porque já vêm com o app. Vão só os importados pela pessoa.
+O plano responde o que é próprio da revisão: o mesmo cartão respondido em dois aparelhos, quais preferências valem em todos, e o tamanho do histórico de 12 meses. Os cartões prontos não são enviados, porque já vêm com o app. Vão só os importados pela pessoa.
 
 - [ ] *Dado* um cartão respondido no celular, *quando* o computador sincroniza, *então* a próxima data é a mesma
 - [ ] *Dado* a mesma resposta enviada duas vezes, *quando* ela chega, *então* conta uma vez
