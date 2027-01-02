@@ -9,7 +9,8 @@ Leia o que a tarefa pedir, antes de mudar o código:
 | ------- | --------------- |
 | `docs/constitution.md` | Começar qualquer tarefa: princípios e qual documento vale quando dois discordam |
 | `docs/product.md` | Criar ou mudar uma funcionalidade: problema, limites do app e regras de cada tela |
-| `docs/tasks.md` | Começar uma tarefa: o que fazer, o que precisa estar pronto antes e em que arquivos mexer |
+| `docs/tasks.md` | Escolher uma tarefa: o que falta, a ordem e o que precisa estar pronto antes |
+| `docs/task-details.md` | Fazer uma tarefa: o que ler, em que arquivos mexer, o que provar e como terminar |
 | `docs/roadmap.md` | Entender a ordem das entregas: direção, ordem e o que decide se uma ideia entra |
 | `docs/architecture.md` | Mexer no código: mapa das pastas, formato dos dados e armadilhas conhecidas |
 | `docs/guidelines.md` | Escrever código, tela ou teste: padrões obrigatórios e a lista "Pronto quando" |

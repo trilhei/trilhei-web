@@ -1,6 +1,8 @@
 # Tarefas
 
-O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página responde três perguntas: o que fazer, o que precisa estar pronto antes e o que já terminou.
+O que falta para o Trilhei, em tarefas que um agente faz sozinho, com qualquer ferramenta. Esta página diz o que fazer, o que precisa estar pronto antes e o que já terminou. As [fichas](task-details.md) dizem como fazer cada tarefa: o que ler, onde mexer, o que provar e quem decide.
+
+As duas páginas, com os planos e as especificações que elas citam, são a única fonte. Um resumo feito fora do repositório só repete o que está aqui, e nenhum agente precisa dele.
 
 ## O projeto
 
@@ -12,7 +14,7 @@ O que falta para o Trilhei, em tarefas que um agente faz sozinho. Esta página r
 
 1. **Uma tarefa, um agente, uma branch e um PR.** Cada agente trabalha na própria pasta, criada com `git worktree add`.
 2. **Uma tarefa começa quando todos os pré-requisitos dela estão como "Feita".** Plano é aprovado só pela pessoa.
-3. **Cada agente edita só os arquivos da tarefa.** Nas tarefas L e R, os da ficha. Nas que escrevem um plano e na A-01, só `docs/`. Nas outras, os que o plano aprovado disser. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
+3. **Cada agente edita só os arquivos da tarefa.** Eles estão na ficha ou no plano aprovado. Uma tarefa que escreve um plano só mexe em `docs/`. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
 4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, as tarefas R e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
 5. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
 6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR só dessa linha.
@@ -25,7 +27,7 @@ As outras regras, como testes, commits e revisão, são as da [especificação 1
 
 Troque só o número da tarefa:
 
-> Faça a tarefa **L-04** de `docs/tasks.md`, no `trilhei-web`. Antes, leia o `CLAUDE.md`, os limites do app e a ficha da tarefa. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
+> Faça a tarefa **C-04** de `docs/tasks.md`, no repositório `trilhei/trilhei-web`. Antes, leia o `CLAUDE.md`, os limites do app, em `docs/product.md`, e "Antes de começar" e a ficha da tarefa, em `docs/task-details.md`. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
 
 ## Mapa
 
@@ -57,19 +59,19 @@ flowchart LR
 
 Os nós arredondados dependem da pessoa.
 
-**O que pode começar junto, logo depois da P-01:** L-01, no app; N-01, que só escreve um plano; S-01, no servidor, se as contas da P-03 existirem; e C-01, que só escreve um plano.
+**O que pode começar agora:** P-02, P-03 e P-06, com a pessoa, e a C-04, com um agente. As outras esperam uma delas. Quem muda a situação de uma tarefa atualiza esta linha no mesmo commit.
 
 ## O que só a pessoa faz
 
 | Tarefa | O que é | Pré-requisitos | O que libera | Situação |
 | ------ | ------- | -------------- | ------------ | -------- |
 | P-01 | Aprovar esta divisão, a decisão 80 e o [plano dos dois idiomas](plans/two-languages.md) | Nenhum | L-01, N-01, S-01 e C-01 | Feita, PR 24 |
-| P-02 | Criar na Vercel o projeto de teste do app, com `VITE_TEST_SITE=true`, e [reservar `trilhei.vercel.app`](plans/name-and-address.md#o-que-depende-da-pessoa) | Nenhum | A-01 | A fazer |
-| P-03 | Criar a conta no Neon e um projeto vazio para o servidor na Vercel, nos planos gratuitos | Nenhum | S-01 | A fazer |
-| P-04 | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes, e ver uma versão nova entrar | A-01, N-02 e N-04 | P-07 | A fazer |
-| P-05 | Ler os textos em português no endereço de teste | L-10 e A-01 | N-03 | A fazer |
-| P-06 | Pedir a conferência jurídica e escolher o contato de privacidade | Nenhum | C-09 | A fazer |
-| P-07 | Pôr o app em `trilhei.vercel.app` e passar os dados, com o [passo a passo](plans/name-and-address.md#p-07-o-dia-da-troca) | N-03 e P-04 | N-05 e C-06 | A fazer |
+| [P-02](task-details.md#p-02-endereço-de-teste-na-vercel) | Criar na Vercel o projeto de teste do app, com `VITE_TEST_SITE=true`, e [reservar `trilhei.vercel.app`](plans/name-and-address.md#o-que-depende-da-pessoa) | Nenhum | A-01 | A fazer |
+| [P-03](task-details.md#p-03-contas-do-servidor) | Criar a conta no Neon e um projeto vazio para o servidor na Vercel, nos planos gratuitos | Nenhum | S-01 | A fazer |
+| [P-04](task-details.md#p-04-android-de-verdade) | Usar o app em um Android de verdade, com o leitor de tela ligado em uma das vezes, e ver uma versão nova entrar | A-01, N-02 e N-04 | P-07 | A fazer |
+| [P-05](task-details.md#p-05-textos-em-português) | Ler os textos em português no endereço de teste | L-10 e A-01 | N-03 | A fazer |
+| [P-06](task-details.md#p-06-privacidade) | Pedir a conferência jurídica e escolher o contato de privacidade | Nenhum | C-09 | A fazer |
+| [P-07](plans/name-and-address.md#p-07-o-dia-da-troca) | Pôr o app em `trilhei.vercel.app` e passar os dados, com o [passo a passo](plans/name-and-address.md#p-07-o-dia-da-troca) | N-03 e P-04 | N-05 e C-06 | A fazer |
 
 ## App: endereço de teste
 
@@ -77,7 +79,7 @@ Repositório `trilhei-web`, [especificação 12, parte 1](specs/12-trilhei-web.m
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| A-01 | O endereço de teste conferido: cabeçalhos, uso sem internet, instalação, aviso de teste e pedido para não ser listado | P-02 | Os critérios 7 e 8 de WEB-01 foram vistos no endereço, e o roadmap diz que a parte 1 terminou | A fazer |
+| [A-01](task-details.md#a-01-conferir-o-endereço-de-teste) | O endereço de teste conferido: cabeçalhos, uso sem internet, instalação, aviso de teste e pedido para não ser listado | P-02 | Os critérios 7 e 8 de WEB-01 foram vistos no endereço, e o roadmap diz que a parte 1 terminou | A fazer |
 
 ## App: textos dos cartões
 
@@ -138,9 +140,9 @@ Repositório `trilhei-web`, [especificação 12, partes 4 e 5](specs/12-trilhei-
 | ------ | ------------- | -------------- | ------------- | -------- |
 | N-01 | O plano da parte 4. Ela só escreve em `docs/plans/` | P-01 | A pessoa aprovou o plano | Feita, PR 26 |
 | N-02 | A versão nova entra na abertura seguinte, sem aviso | N-01 e L-10 | WEB-07 | Feita, PR 39 |
-| N-03 | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o cabeçalho `noindex` no endereço novo | N-02, N-04 e P-05 | WEB-03, critério 1 | A fazer |
+| [N-03](plans/name-and-address.md#n-03-o-nome-trilhei) | O nome "Trilhei" na tela, no app instalado e no arquivo exportado, sem o cabeçalho `noindex` no endereço novo | N-02, N-04 e P-05 | WEB-03, critério 1 | A fazer |
 | N-04 | O app vazio mostra como trazer os dados do anterior, e a importação diz o que entrou | N-01 e L-10 | WEB-03, critérios 2 a 4 e 6 a 9 | Feita, PR 40 |
-| N-05 | No app anterior, o caminho para o novo. Depois, o repositório dele arquivado. A pessoa autoriza a mudança lá | P-07 e 30 dias de uso sem problema | WEB-04 | A fazer |
+| [N-05](plans/name-and-address.md#n-05-encerrar-o-app-anterior) | No app anterior, o caminho para o novo. Depois, o repositório dele arquivado. A pessoa autoriza a mudança lá | P-07 e 30 dias de uso sem problema | WEB-04 | A fazer |
 
 ## Servidor: publicação e contrato
 
@@ -148,11 +150,11 @@ Repositório `trilhei-api`, [especificação 13](https://github.com/trilhei/tril
 
 | Tarefa | O que entrega | Pré-requisitos | Pronto quando | Situação |
 | ------ | ------------- | -------------- | ------------- | -------- |
-| S-01 | Um teste pequeno do contêiner na Vercel e da conexão com o Neon, e o plano da parte 2 | P-01 e P-03 | A pessoa aprovou o plano | A fazer |
-| S-02 | O servidor publicado, com um banco para cada ambiente | S-01 | API-02 conferido no endereço, e os tempos medidos | A fazer |
-| S-03 | Um teste do cookie passando pelo app, e o plano da parte 3 | S-02 e A-01 | A pessoa aprovou o plano | A fazer |
-| S-04 | No servidor: aviso de quebra do contrato no PR e recusa de quem não vem pelo app | S-03 | API-03, critérios 3 e 6 | A fazer |
-| S-05 | No `trilhei-web`: tipos gerados do contrato e repasse de `/api` | S-04 | API-03, critérios 4 e 5 | A fazer |
+| [S-01](task-details.md#s-01-plano-da-publicação) | Um teste pequeno do contêiner na Vercel e da conexão com o Neon, e o plano da parte 2 | P-01 e P-03 | A pessoa aprovou o plano | A fazer |
+| [S-02](task-details.md#s-02-publicar-o-servidor) | O servidor publicado, com um banco para cada ambiente | S-01 | API-02 conferido no endereço, e os tempos medidos | A fazer |
+| [S-03](task-details.md#s-03-plano-do-contrato) | Um teste do cookie passando pelo app, e o plano da parte 3 | S-02 e A-01 | A pessoa aprovou o plano | A fazer |
+| [S-04](task-details.md#s-04-contrato-no-servidor) | No servidor: aviso de quebra do contrato no PR e recusa de quem não vem pelo app | S-03 | API-03, critérios 3 e 6 | A fazer |
+| [S-05](task-details.md#s-05-contrato-no-app) | No `trilhei-web`: tipos gerados do contrato e repasse de `/api` | S-04 | API-03, critérios 4 e 5 | A fazer |
 
 ## Conta e sincronização
 
@@ -166,16 +168,16 @@ Os dois repositórios, [especificação 8](specs/08-account-and-sync.md#entregas
 | C-02c | No servidor: senha por link e a conta da pessoa responsável | C-02b | CONTA-03, critério 8, e CONTA-06, critério 5, na API | Feita, PR 11 do `trilhei-api` |
 | C-02d | No servidor: autenticador | C-02c | CONTA-03, critérios 2, 9 e 10, na API | Feita, PR 11 do `trilhei-api` |
 | C-02e | No servidor: exportar, excluir e a conferência da conta | C-02d | CONTA-04, critérios 1 a 3, na API | Feita, PR 11 do `trilhei-api` |
-| C-02f | A conta publicada no ambiente de teste. A pessoa faz, com um agente guiando | C-02e e S-05 | Uma conta inventada entra pelo endereço de teste, e em produção a conta continua desligada | A fazer |
-| C-03 | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02f e L-10 | CONTA-03, critérios 1 a 11, CONTA-04 e CONTA-06, na tela | A fazer |
-| C-04 | O plano da sincronização e da cópia diária | C-02e | A pessoa aprovou o plano | A fazer |
-| C-05 | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, na API | A fazer |
-| C-06 | No app: enviar e buscar, com e sem internet | C-03, C-05 e P-07 | CONTA-05 e CONTA-03, critérios 12 a 15, na tela | A fazer |
-| C-07 | A cópia diária cifrada e a execução que confere o servidor e apaga o que venceu | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
-| C-08 | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta. Só então a conta é [ligada em produção](plans/account.md#ligar-em-produção) | A fazer |
-| C-09 | Abrir os convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
-| C-10 | Sincronizar metas | C-08 | As metas ficam iguais em dois aparelhos | A fazer |
-| C-11 | Sincronizar cartões, revisões e respostas | C-10 | A revisão continua de onde parou no outro aparelho | A fazer |
+| [C-02f](plans/account.md#c-02f-publicar-no-ambiente-de-teste) | A conta publicada no ambiente de teste. A pessoa faz, com um agente guiando | C-02e e S-05 | Uma conta inventada entra pelo endereço de teste, e em produção a conta continua desligada | A fazer |
+| [C-03](task-details.md#c-03-telas-da-conta) | No app: as telas da conta, com a de criar a conta por convite, só no site de teste | C-02f e L-10 | CONTA-03, critérios 1 a 11, CONTA-04 e CONTA-06, na tela | A fazer |
+| [C-04](task-details.md#c-04-plano-da-sincronização-e-da-cópia-diária) | O plano da sincronização e da cópia diária | C-02e | A pessoa aprovou o plano | A fazer |
+| [C-05](task-details.md#c-05-juntar-mudanças-no-servidor) | No servidor: juntar mudanças de tarefas e focos | C-04 | CONTA-05, na API | A fazer |
+| [C-06](task-details.md#c-06-enviar-e-buscar-no-app) | No app: enviar e buscar, com e sem internet | C-03, C-05 e P-07 | CONTA-05 e CONTA-03, critérios 12 a 15, na tela | A fazer |
+| [C-07](task-details.md#c-07-cópia-diária) | A cópia diária cifrada e a execução que confere o servidor e apaga o que venceu | C-04 | Uma cópia recuperada em um banco vazio | A fazer |
+| [C-08](task-details.md#c-08-revisão-de-segurança) | A [revisão de segurança](specs/08-account-and-sync.md#segurança), antes dos dados reais | C-06 e C-07 | Nenhuma falha alta ou crítica aberta. Só então a conta é [ligada em produção](plans/account.md#ligar-em-produção) | A fazer |
+| [C-09](task-details.md#c-09-abrir-os-convites) | Abrir os convites, com o aviso de privacidade nos dois idiomas | C-08 e P-06 | A [lista](specs/08-account-and-sync.md#antes-do-primeiro-convidado) está completa | A fazer |
+| [C-10](task-details.md#c-10-sincronizar-metas) | Sincronizar metas | C-08 | As metas ficam iguais em dois aparelhos | A fazer |
+| [C-11](task-details.md#c-11-sincronizar-cartões-revisões-e-respostas) | Sincronizar cartões, revisões e respostas | C-10 | A revisão continua de onde parou no outro aparelho | A fazer |
 
 ## O que nenhum agente começa
 

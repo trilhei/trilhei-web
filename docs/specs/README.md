@@ -8,8 +8,8 @@ O que foi aprovado antes de cada entrega. Para saber como o app funciona hoje, l
 | 12 | [Trilhei Web: o app no repositório novo](12-trilhei-web.md) | 7 | Parte 2 concluída. Na parte 1, falta o endereço de teste |
 | 14 | [Regras comuns aos dois repositórios](14-engineering-rules.md) | 3 | Aprovada, em uso |
 | 15 | [Completar o que falta](15-fill-in-the-blank.md) | 4 | Aprovada em 30/12/2026. Parte 1 na `main` |
-| 16 | [Textos dos cartões que ainda confundem](16-card-texts.md) | 1 | Na tarefa [R-01](../tasks.md#app-textos-dos-cartões) |
-| 17 | [Sair da sessão de revisão](17-session-exit.md) | 1 | Na tarefa [R-02](../tasks.md#app-tela-da-revisão) |
+| 16 | [Textos dos cartões que ainda confundem](16-card-texts.md) | 1 | Concluída em 31/12/2026, na [R-01](../tasks.md#app-textos-dos-cartões) |
+| 17 | [Sair da sessão de revisão](17-session-exit.md) | 1 | Concluída na [R-02](../tasks.md#app-tela-da-revisão) |
 
 A [especificação 13](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md), sobre o servidor, fica no `trilhei-api`.
 
