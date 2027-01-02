@@ -13,11 +13,12 @@ As duas páginas, com os planos e as especificações que elas citam, são a ún
 ## Como trabalhar
 
 1. **Uma tarefa, um agente, uma branch e um PR.** Cada agente trabalha na própria pasta, criada com `git worktree add`.
-2. **Uma tarefa começa quando todos os pré-requisitos dela estão como "Feita".** Plano é aprovado só pela pessoa.
-3. **Cada agente edita só os arquivos da tarefa.** Eles estão na ficha ou no plano aprovado. Uma tarefa que escreve um plano só mexe em `docs/`. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
-4. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, as tarefas R e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
-5. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
-6. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR que muda só a linha dela e a de "O que pode começar agora".
+2. **Toda tarefa começa pelas perguntas.** O agente resume as regras de negócio, pergunta o que não fechar e espera a pessoa confirmar, antes de escrever código ou plano ([como](specs/README.md#roteiro-das-perguntas)).
+3. **Uma tarefa começa quando todos os pré-requisitos dela estão como "Feita".** Plano é aprovado só pela pessoa.
+4. **Cada agente edita só os arquivos da tarefa.** Eles estão na ficha ou no plano aprovado. Uma tarefa que escreve um plano só mexe em `docs/`. A própria linha nesta página vale para todas. Se precisar de outro arquivo, ele para e avisa.
+5. **No app, até três tarefas ao mesmo tempo, todas da entrega aberta.** A A-01, as tarefas R e um plano não contam como outra entrega. No servidor, uma tarefa por vez.
+6. **Antes do merge, a branch recebe a `main` atual, e a verificação roda de novo.** Duas branches podem passar separadas e falhar juntas.
+7. **Depois disso, o último commit troca a situação da tarefa para "Feita", com o número do PR.** Um merge por vez, para duas branches não mudarem esta página juntas. Uma tarefa do servidor é marcada aqui em um PR que muda só a linha dela e a de "O que pode começar agora".
 
 As outras regras, como testes, commits e revisão, são as da [especificação 14](specs/14-engineering-rules.md#o-que-o-agente-pode-fazer).
 
@@ -27,7 +28,7 @@ As outras regras, como testes, commits e revisão, são as da [especificação 1
 
 Troque só o número da tarefa:
 
-> Faça a tarefa **C-04** de `docs/tasks.md`, no repositório `trilhei/trilhei-web`. Antes, leia o `AGENTS.md`, os limites do app, em `docs/product.md`, e "Antes de começar" e a ficha da tarefa, em `docs/task-details.md`. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
+> Faça a tarefa **C-04** de `docs/tasks.md`, no repositório `trilhei/trilhei-web`. Antes, leia o `AGENTS.md`, os limites do app, em `docs/product.md`, e "Antes de começar" e a ficha da tarefa, em `docs/task-details.md`. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Antes de escrever código ou plano, mostre "Entendi assim", com as regras de negócio e um exemplo de cada uma, e me questione, uma pergunta por vez, sobre tudo o que puder estar errado, faltando ou com duas leituras. Só comece depois que eu confirmar. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
 
 ## Mapa
 

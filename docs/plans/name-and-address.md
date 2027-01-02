@@ -153,6 +153,13 @@ O aviso de teste não muda no código. Ele depende da variável `VITE_TEST_SITE`
 
 **Confere:** `npm test`, `npm run build` e `npm run test:e2e`
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| A descrição do app instalado é uma só e hoje está em inglês: "Choose where to focus now and work on one task at a time." Com o nome novo, ela continua assim? | Trocar pela frase do [objetivo](../product.md#objetivo), que inclui estudos, e manter em inglês. O manifesto só aceita um idioma |
+| No celular, o nome curto de hoje é "Tasks". Ele vira "Trilhei" também? | Sim, como o plano já prevê, para os dois apps não se confundirem no dia da troca |
+
 ### P-07: o dia da troca
 
 Quem faz é a pessoa, com um agente guiando e conferindo. O [UC-02](../specs/12-trilhei-web.md#uc-02-passar-os-dados-para-o-trilhei) se repete em cada aparelho.

@@ -10,6 +10,7 @@
 | ---- | ------- | ------- |
 | 31/12/2026 | A primeira pergunta passa a ser se a ideia cabe nos [limites do app](../product.md#limites-do-app). Mudam a etapa 1 de "Do pedido ao código" e o critério 7 de COM-01, que é novo | 79 |
 | 01/01/2027 | As regras do agente passam do `CLAUDE.md` para o `AGENTS.md`, nos dois repositórios. Mudam a tabela de documentos e o critério 1 de COM-03 | 85 |
+| 01/01/2027 | Toda tarefa começa por um resumo das regras de negócio, com perguntas, que a pessoa confirma. Entra o critério 8 de COM-01 | 86 |
 
 ## Problema
 
@@ -69,6 +70,8 @@ Cada etapa produz um texto e para em um aceite. A etapa seguinte não começa se
 **Ajuste pequeno** dispensa as perguntas e as etapas 2 e 3. A conferência dos limites vale sempre. Ele cabe em um PR, não muda formato de dado, contrato nem regra escrita, e não acrescenta biblioteca.
 
 **Se o plano não couber na realidade,** o agente para na tarefa, explica a diferença e propõe a mudança no texto. O código não se afasta do plano em silêncio.
+
+**Antes de cada tarefa,** mesmo com o plano aprovado, o agente resume as regras de negócio, pergunta o que não fechar e espera a confirmação da pessoa ([roteiro](README.md#roteiro-das-perguntas), decisão 86).
 
 ## O que o agente pode fazer
 
@@ -217,6 +220,7 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 5. QUANDO um PR é aberto, um segundo agente DEVE revisá-lo antes de a pessoa ser chamada
 6. O agente DEVE esperar o pedido da pessoa para cada merge
 7. SE uma ideia passa dos limites do app, ENTÃO o agente DEVE avisar e deixar a especificação sem começar até uma decisão nova da pessoa mudar o limite
+8. ENQUANTO a pessoa não confirma o resumo das regras de negócio da tarefa, o agente DEVE deixar o código, o banco e o plano sem mudança
 
 **Teste independente**: pegar qualquer critério entregue e achar o teste dele com uma busca pelo número.
 

@@ -11,13 +11,14 @@ Tudo o que um agente precisa está nos dois repositórios, sem depender de uma f
 3. **Atualize a `main`** e confira no [quadro](tasks.md) se os pré-requisitos estão como "Feita". Se um não estiver, pare e diga qual.
 4. **Veja se alguém já começou:** procure a branch da ficha entre as remotas e nos PRs abertos. Se ela existir, pergunte à pessoa antes de continuar ou de criar outra.
 5. **Crie a sua pasta:** `git worktree add <pasta> -b <branch> origin/main`. Prepare-a com `npm install`, no app, ou com `cp .env.example .env` e `uv run poe up`, no servidor.
+6. **Questione as regras de negócio** antes de escrever código ou plano, com o [roteiro](specs/README.md#roteiro-das-perguntas). Mostre "Entendi assim", faça uma pergunta por vez e espere a confirmação da pessoa. Algumas fichas trazem perguntas já conhecidas. Elas são o começo da lista, e a recomendação ao lado não vale como resposta.
 
 ### Para terminar
 
 1. Rode a verificação completa. No app: `npm test`, `npm run types`, `npm run lint`, `npm run format:check`, `npm run build` e, se a tela mudou, `npm run test:e2e`. No servidor: `uv run poe check`. Uma tarefa que só escreve em `docs/` confere os links e o texto.
 2. Abra o PR, com o que foi testado e o que não foi.
 3. Peça a revisão a um segundo agente, em uma sessão nova e sem esta conversa. Ele pode ser de outra ferramenta. Entregue só a especificação, o plano, a ficha e o PR, com as [regras da revisão](specs/14-engineering-rules.md#revisão-do-segundo-agente).
-4. Corrija o que ele achar. O último commit troca a situação no quadro, como diz a [regra 6](tasks.md#como-trabalhar).
+4. Corrija o que ele achar. O último commit troca a situação no quadro, como diz a [regra 7](tasks.md#como-trabalhar).
 5. Peça o merge à pessoa. Só ela autoriza.
 
 ### Dois tipos de tarefa
@@ -126,6 +127,13 @@ O teste usa o projeto vazio da P-03 e um banco sem dado nenhum. A pessoa autoriz
 - [ ] O que foi criado para o teste está listado, e a pessoa decide o que apagar
 - [ ] O custo continua zero, e o plano diz o que aconteceria ao passar do limite gratuito
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| O plano gratuito chega ao limite no meio do mês, e o servidor para até o mês seguinte. Isso é aceitável? | Sim. O app continua nos aparelhos, e pagar pede uma decisão nova |
+| Um agente pode publicar na pré-visualização sem pedir a cada vez? | Sim, sem dado real. Produção continua pedindo |
+
 ### S-02: publicar o servidor
 
 - **Objetivo:** ter `/api/health` respondendo em um endereço, com um banco para cada ambiente
@@ -208,6 +216,15 @@ O [plano da conta](plans/account.md#c-03-telas) já diz quais são as telas. Ant
 
 **Não entra:** a tela de entrar que cobre as tarefas e o espaço separado de cada conta. Eles são da C-06.
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| Até a sincronização existir, a pessoa entra e a lista continua igual. O que a tela da conta diz? | "Your tasks are still only on this device.", para ela não achar que já há uma cópia |
+| A conta foi excluída, e as tarefas continuam no aparelho "até a pessoa decidir apagá-las". Onde ela as apaga? | A tela do fim diz que elas ficaram no aparelho e oferece apagar ali, com confirmação |
+| Alguém abre um convite com outra conta aberta no mesmo navegador. O que aparece? | Um aviso de que há uma conta aberta, com a opção de sair dela antes |
+| "Log out everywhere" encerra também o aparelho em uso? | Sim, porque o critério diz todas as sessões. O botão avisa antes |
+
 ### C-04: plano da sincronização e da cópia diária
 
 - **Objetivo:** decidir como tarefas e focos ficam iguais em todos os aparelhos, e como recuperar o banco
@@ -223,7 +240,7 @@ O que já se sabe do código de hoje:
 - A tarefa que se repete aponta para a próxima em `nextId`, criada com um UUID novo em cada aparelho
 - `focusSessions` guarda o título da tarefa, e os focos da revisão usam `taskId` igual a `review`
 - O servidor aceita até 1 MB por pedido, e nenhum módulo usa a conta ainda. `src/auth/service.py` nasce nesse primeiro uso
-- As regras da especificação já foram aceitas. O plano decide como cumpri-las, sem reabri-las
+- As regras da especificação foram aceitas antes de alguém testá-las contra o código. As perguntas no fim desta ficha mostram onde elas se chocam ou não preveem o caso. A resposta da pessoa muda a especificação antes de o plano ser escrito
 
 | O plano responde | O que a especificação já exige |
 | ---------------- | ------------------------------ |
@@ -254,6 +271,23 @@ O que já se sabe do código de hoje:
 - [ ] O plano diz o custo e explica cada biblioteca ou serviço novo, que dependem de aceite
 - [ ] As tarefas da C-05 à C-07 foram confirmadas ou divididas, cada uma com branch, arquivos e testes
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| A pessoa exclui uma tarefa no celular e toca em Undo. A exclusão já foi enviada, e a regra diz que excluída continua excluída. O que vale? | O Undo. A exclusão só é enviada depois dos 8 segundos |
+| Dois aparelhos sem internet fazem um foco cada na mesma tarefa. Ela mostra 1 ou 2? | 2, porque os dois aconteceram. "Vale o mais recente" não serve para contagem |
+| "Mais recente" é o que a pessoa mudou por último, ou o que chegou por último ao servidor? | O que ela mudou por último, com a hora limitada à do servidor |
+| Ao juntar, os dois lados têm uma tarefa "Estudar Docker", criadas separadas. Fica uma ou ficam duas? | Ficam as duas. Juntar por título uniria tarefas diferentes |
+| Os dois lados têm a mesma tarefa, vinda da mesma cópia importada, com prazos diferentes. Qual vale? | O mais recente, campo por campo. Sem a hora da mudança, o da conta |
+| A pessoa escolhe "usar só as da conta". Como ela recupera as que estavam no aparelho? | Elas continuam no espaço sem conta daquele aparelho |
+| A tarefa vai para Today no celular. Ela também vai no computador? | Sim. O dia é um só para a pessoa |
+| A tarefa diária foi concluída no celular e reaberta no computador. O que acontece com a próxima? | Vale a última ação. A próxima só sai se ninguém mexeu nela, como hoje |
+| A tarefa é excluída em um aparelho enquanto o foco dela corre no outro. O foco para? | Não. Ele termina e conta no resumo, e a tarefa continua excluída |
+| Os dois aparelhos rodam focos ao mesmo tempo, em tarefas diferentes. Os dois contam? | Sim. "Só uma tarefa roda por vez" vale em cada aparelho |
+| A tarefa de uma etapa é concluída no computador, que ainda não tem a meta. A etapa é marcada no celular? | Sim, quando a tarefa chegar lá |
+| O servidor perde o banco, e a última cópia é da noite anterior. Perder no servidor até um dia é aceitável? | Sim. Os aparelhos ainda têm os dados e os enviam de novo |
+
 ### C-05: juntar mudanças, no servidor
 
 - **Objetivo:** receber e devolver tarefas e focos, sem perder mudança de nenhum aparelho
@@ -279,6 +313,14 @@ O que já se sabe do código de hoje:
 - [ ] *Dado* o servidor fora do ar, *quando* a pessoa usa o app, *então* nenhuma tela espera por ele
 - [ ] O princípio 3 da constituição e a pergunta 7 do roadmap recebem o [texto já aceito](specs/08-account-and-sync.md#princípio-que-muda)
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| A pessoa sai da conta com um foco correndo. O que acontece com ele? | O app avisa e espera a escolha: terminar o foco ou sair e descartá-lo |
+| Quem usa o app sem conta cria uma agora, com 40 tarefas no aparelho. Elas sobem sozinhas? | Não. Aparece a mesma pergunta de juntar ou usar só as da conta |
+| Tema, idioma e ruído acompanham a conta? | Não. A especificação já deixa o ruído de fora, e os outros dois dependem do aparelho |
+
 ### C-07: cópia diária
 
 - **Objetivo:** recuperar o banco de qualquer um dos últimos 30 dias, e saber quando o servidor parou
@@ -292,6 +334,13 @@ O que já se sabe do código de hoje:
 - [ ] Nenhum dado de pessoa aparece nos registros da execução, que são públicos
 
 **Da pessoa:** guardar a chave que abre a cópia, fora do GitHub e da hospedagem, e cadastrar os segredos.
+
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| Uma falha na cópia avisa por e-mail. E se a pessoa não vir o aviso por uma semana? | Repetir o aviso a cada dia em que falhar |
+| Recuperar uma cópia é um comando que só a pessoa roda? | Sim, porque só ela tem a chave |
 
 ### C-08: revisão de segurança
 
@@ -308,6 +357,12 @@ O que já se sabe do código de hoje:
 - [ ] O resultado diz o que não foi coberto. Uma falha ainda aberta é contada à pessoa, e não descrita em repositório público
 - [ ] Sem falha alta ou crítica, a pessoa [liga a conta em produção](plans/account.md#ligar-em-produção)
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| Uma falha média fica aberta. Ela impede ligar a conta? | Não impede, mas ganha uma tarefa com prazo, que a pessoa aceita |
+
 ### C-09: abrir os convites
 
 - **Objetivo:** receber o primeiro convidado com tudo o que a lei e a especificação pedem
@@ -320,6 +375,14 @@ O que já se sabe do código de hoje:
 - [ ] O plano para um vazamento diz quem faz o quê, na ordem, e como avisar cada convidado
 - [ ] Um convite inventado percorre o [UC-01](specs/08-account-and-sync.md#uc-01-convidar-alguém) inteiro. O convite de verdade é criado e enviado só pela pessoa
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| Um convidado fica um ano sem entrar. A conta continua guardada? | Avisar por fora do app e excluir depois de um prazo escrito no aviso de privacidade. O prazo é escolha da pessoa |
+| O texto do aviso muda depois que alguém o aceitou. O que o convidado vê? | O texto novo na próxima entrada, com um novo aceite |
+| Um convidado quer sair do app de vez. Quem apaga os dados do aparelho dele? | Ele mesmo, com a instrução na tela |
+
 ### C-10: sincronizar metas
 
 - **Objetivo:** as metas ficam iguais em todos os aparelhos
@@ -331,6 +394,14 @@ O plano reaproveita as regras da C-04 e responde o que é próprio das metas: et
 - [ ] *Dado* dois aparelhos que concluem etapas diferentes da mesma meta, *quando* sincronizam, *então* as duas ficam concluídas
 - [ ] *Dado* o mesmo dia em dois aparelhos, *quando* o ritmo coloca etapas em Today, *então* nenhuma entra duas vezes
 
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| Uma etapa é marcada no celular e desmarcada no computador. Qual vale? | A última ação, como nas tarefas |
+| Uma meta é excluída em um aparelho, e uma etapa dela é concluída no outro. A meta volta? | Não. Vale a regra das tarefas, e a versão alterada fica guardada por 30 dias |
+| O ritmo é de 1 etapa por dia, e cada aparelho colocou uma diferente em Today, sem internet. Ficam as duas? | Ficam, porque tirar uma apagaria uma escolha já vista. No dia seguinte, o ritmo volta ao normal |
+
 ### C-11: sincronizar cartões, revisões e respostas
 
 - **Objetivo:** a revisão continua de onde parou no outro aparelho
@@ -341,3 +412,11 @@ O plano responde o que é próprio da revisão: o mesmo cartão respondido em do
 
 - [ ] *Dado* um cartão respondido no celular, *quando* o computador sincroniza, *então* a próxima data é a mesma
 - [ ] *Dado* a mesma resposta enviada duas vezes, *quando* ela chega, *então* conta uma vez
+
+**Perguntas de negócio já conhecidas:**
+
+| Situação | Recomendação |
+| -------- | ------------ |
+| O mesmo cartão é acertado no celular e errado no computador, no mesmo dia. Quando ele volta? | No dia seguinte, porque o erro mostra que ele ainda não está firme. Hoje, ao importar uma cópia, vale a revisão mais recente, e a pessoa decide se isso muda |
+| Um assunto é escondido no celular. Ele some também no computador? | Sim. O nível e os assuntos escondidos dizem respeito à pessoa. Formato e quantidade ficam em cada aparelho |
+| Um cartão importado é excluído em um aparelho. As respostas dele somem? | Não. O cartão sai de todos, e o histórico continua por 12 meses, como hoje |

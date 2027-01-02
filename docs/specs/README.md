@@ -88,3 +88,24 @@ Uma ideia só chega aqui se couber nos [limites do app](../product.md#limites-do
 4. Não escreva nome, contato nem detalhe da vida de ninguém: o repositório é público.
 5. Depois da aprovação, escreva o [plano](../plans/README.md) e comece o código só com o aceite dele.
 6. Quando uma decisão mudar algo já entregue, acrescente uma linha em "O que mudou depois", uma tabela no começo da especificação, sem reescrever o texto antigo. A exceção é um texto ambíguo: corrija o trecho e diga isso na linha. Para as que ficaram no repositório anterior, registre a decisão e atualize o `docs/product.md`.
+
+## Roteiro das perguntas
+
+Vale antes de cada tarefa, também com a especificação aprovada (decisão 86). O agente passa cada regra de negócio por estas linhas e leva à pessoa o que não fechar.
+
+| O que procurar | Pergunta que o agente se faz | Exemplo |
+| -------------- | ---------------------------- | ------- |
+| Duas leituras | Dois agentes escreveriam o mesmo teste a partir desta frase? | "Vale o mais recente": o que mudou por último no aparelho, ou o que chegou por último ao servidor? |
+| Choque entre regras | Outra regra do app diz o contrário? | "Excluída continua excluída" e o Undo de 8 segundos |
+| Caso que a regra não previu | O que acontece com nenhum, um, muitos, repetido, antigo ou ao mesmo tempo? | Dois aparelhos contam um foco cada na mesma tarefa |
+| Dado da pessoa | Alguma leitura da regra perde, repete ou mostra um dado a quem não devia? | Entrar na conta em um aparelho que já tem tarefas |
+| O que a pessoa vê | Em que tela aparece, com quais palavras, e o que ela faz em seguida? | A mensagem depois de excluir a conta |
+| Erro | O que a pessoa vê se falhar no meio, e o que ela pode fazer? | A internet cai durante o envio |
+| Ainda vale | O app mudou desde a aprovação? A regra ainda resolve o problema? | Uma regra escrita antes de existir a tarefa de estudo |
+
+A pergunta leva à pessoa uma situação, e não um termo técnico:
+
+- **Ruim:** "Qual a estratégia de resolução de conflito de `pomodorosDone`?"
+- **Boa:** "Você faz um foco no celular e outro no computador, os dois sem internet, na mesma tarefa. Quando voltarem, ela deve mostrar 2 focos? Eu recomendo que sim, porque os dois aconteceram. Se valesse só o último, um sumiria da conta."
+
+A resposta entra em "Premissas e dúvidas" da especificação, com `s` em "Confirmado?". Se ela muda um critério de aceite, o critério muda no mesmo PR, e a data entra em "O que mudou depois". Se contraria uma decisão, entra uma decisão nova.
