@@ -7,7 +7,7 @@ Tudo o que um agente precisa está nos dois repositórios, sem depender de uma f
 ## Antes de começar
 
 1. **Tenha os dois repositórios, lado a lado:** [`trilhei-web`](https://github.com/trilhei/trilhei-web), o app, e [`trilhei-api`](https://github.com/trilhei/trilhei-api), o servidor. O quadro, as fichas e a maior parte das especificações ficam no primeiro, também para as tarefas do servidor.
-2. **Leia o `CLAUDE.md` do repositório da tarefa.** Ele vale para qualquer assistente, e o `AGENTS.md` aponta para ele. Depois, leia o que a ficha pedir em "Leia".
+2. **Leia o `AGENTS.md` do repositório da tarefa.** Ele vale para qualquer assistente. Depois, leia o que a ficha pedir em "Leia".
 3. **Atualize a `main`** e confira no [quadro](tasks.md) se os pré-requisitos estão como "Feita". Se um não estiver, pare e diga qual.
 4. **Veja se alguém já começou:** procure a branch da ficha entre as remotas e nos PRs abertos. Se ela existir, pergunte à pessoa antes de continuar ou de criar outra.
 5. **Crie a sua pasta:** `git worktree add <pasta> -b <branch> origin/main`. Prepare-a com `npm install`, no app, ou com `cp .env.example .env` e `uv run poe up`, no servidor.
@@ -81,7 +81,7 @@ O agente guia, um passo por vez, e confere o que dá para ver de fora. Ele não 
 - **Objetivo:** provar que o app publicado se comporta como no computador, e fechar a parte 1
 - **Pré-requisito:** P-02, com o endereço informado pela pessoa
 - **Repositório e branch:** `trilhei-web`, `docs/test-site-checked`
-- **Arquivos:** só `docs/`, `README.md` e a linha do estado no `CLAUDE.md`. Um erro no código vira um PR próprio, com um teste que falha antes
+- **Arquivos:** só `docs/`, `README.md` e a linha do estado no `AGENTS.md`. Um erro no código vira um PR próprio, com um teste que falha antes
 - **Leia:** [WEB-01](specs/12-trilhei-web.md#p1-o-mesmo-app-em-um-repositório-novo), o [UC-01](specs/12-trilhei-web.md#uc-01-conferir-o-app-novo-contra-o-atual) e o `vercel.json`
 
 - [ ] WEB-01.7. `curl -sI <endereço>` mostra `X-Robots-Tag: noindex`, e os outros cabeçalhos são os do `vercel.json`, inclusive a CSP

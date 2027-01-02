@@ -45,7 +45,7 @@ Quando dois discordarem, vale o que está mais acima:
 | 5 | [`docs/specs/`](specs/README.md) | O que foi aprovado em cada entrega, como registro da época |
 | 6 | [`docs/roadmap.md`](roadmap.md) | Para onde o app vai e em que ordem |
 
-O [`CLAUDE.md`](../CLAUDE.md) diz como um assistente de IA trabalha aqui e segue esta mesma ordem. Se o código e os documentos discordarem, a diferença é avisada e corrigida, nunca escolhida em silêncio.
+O [`AGENTS.md`](../AGENTS.md) diz como um assistente de IA trabalha aqui e segue esta mesma ordem. Se o código e os documentos discordarem, a diferença é avisada e corrigida, nunca escolhida em silêncio.
 
 ## Do pedido à publicação
 

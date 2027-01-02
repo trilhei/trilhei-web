@@ -1,6 +1,6 @@
 # Boas práticas
 
-Como escrever código neste projeto. Os limites do que um assistente de IA pode fazer estão no [`CLAUDE.md`](../CLAUDE.md), e o mapa do código, em [`architecture.md`](architecture.md).
+Como escrever código neste projeto. Os limites do que um assistente de IA pode fazer estão no [`AGENTS.md`](../AGENTS.md), e o mapa do código, em [`architecture.md`](architecture.md).
 
 ## Onde colocar cada coisa
 

@@ -2,13 +2,14 @@
 
 **Situação:** aprovada, em uso no `trilhei-web`
 **Aprovação:** em 30/12/2026 (decisão 76).
-**Vale para:** [`trilhei-web`](12-trilhei-web.md) e [`trilhei-api`](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md). Este texto é a base de `CLAUDE.md`, `docs/constitution.md` e `docs/guidelines.md` de cada um
+**Vale para:** [`trilhei-web`](12-trilhei-web.md) e [`trilhei-api`](https://github.com/trilhei/trilhei-api/blob/main/docs/specs/13-trilhei-api.md). Este texto é a base de `AGENTS.md`, `docs/constitution.md` e `docs/guidelines.md` de cada um
 
 ## O que mudou depois
 
 | Data | Mudança | Decisão |
 | ---- | ------- | ------- |
 | 31/12/2026 | A primeira pergunta passa a ser se a ideia cabe nos [limites do app](../product.md#limites-do-app). Mudam a etapa 1 de "Do pedido ao código" e o critério 7 de COM-01, que é novo | 79 |
+| 01/01/2027 | As regras do agente passam do `CLAUDE.md` para o `AGENTS.md`, nos dois repositórios. Mudam a tabela de documentos e o critério 1 de COM-03 | 85 |
 
 ## Problema
 
@@ -186,13 +187,14 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 | Arquivo | Responde |
 | ------- | -------- |
 | `README.md` | Como rodar, testar e publicar |
-| `CLAUDE.md` | Como o agente trabalha, em até 150 linhas, apontando para os outros |
+| `AGENTS.md` | Como o agente trabalha, em até 150 linhas, apontando para os outros. O `CLAUDE.md` só o importa |
 | `docs/constitution.md` | O que nunca pode ser quebrado |
 | `docs/product.md` | Como funciona hoje e até onde o app vai |
 | `docs/architecture.md` | Mapa, camadas, formatos e armadilhas |
 | `docs/guidelines.md` | Como escrever código, tela e teste |
 | `docs/decisions.md` | O que foi decidido, por quê e o que custa |
 | `docs/roadmap.md` | O que vem e em que ordem |
+| `docs/tasks.md` e `docs/task-details.md` | As tarefas que faltam e como fazer cada uma. Só no `trilhei-web`, para os dois |
 | `docs/specs/` e `docs/plans/` | O que foi aprovado e como construir |
 
 - Uma regra que vale para os dois mora no `trilhei-api` quando é sobre o contrato, e no `trilhei-web` quando é sobre o produto. O outro repositório aponta para ela
@@ -238,7 +240,7 @@ Roda no GitHub Actions a cada PR, nos dois repositórios (decisão 63). Cada lin
 
 **Critérios de aceite**:
 
-1. O sistema DEVE ter no `CLAUDE.md` onde está cada documento e quando lê-lo
+1. O sistema DEVE ter no `AGENTS.md` onde está cada documento e quando lê-lo
 2. QUANDO uma entrega termina, o PR DEVE atualizar a situação dela em `docs/roadmap.md`
 3. SE dois documentos discordam, ENTÃO o agente DEVE avisar e seguir a ordem da [constituição](../constitution.md#qual-documento-vale)
 

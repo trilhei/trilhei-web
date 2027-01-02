@@ -27,7 +27,7 @@ As outras regras, como testes, commits e revisão, são as da [especificação 1
 
 Troque só o número da tarefa:
 
-> Faça a tarefa **C-04** de `docs/tasks.md`, no repositório `trilhei/trilhei-web`. Antes, leia o `CLAUDE.md`, os limites do app, em `docs/product.md`, e "Antes de começar" e a ficha da tarefa, em `docs/task-details.md`. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
+> Faça a tarefa **C-04** de `docs/tasks.md`, no repositório `trilhei/trilhei-web`. Antes, leia o `AGENTS.md`, os limites do app, em `docs/product.md`, e "Antes de começar" e a ficha da tarefa, em `docs/task-details.md`. Se algum pré-requisito não estiver como "Feita", pare e me diga qual. Edite só os arquivos da tarefa e não acrescente nada que ela não peça. No fim, abra o PR com o que foi testado e o que não foi.
 
 ## Mapa
 

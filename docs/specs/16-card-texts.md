@@ -151,7 +151,7 @@ Os 15 foram postos nos arquivos antes desta página ser escrita, e os testes de 
 2. Trocar os 15 textos. Cada cartão ocupa uma linha do arquivo, e o `id` o localiza
 3. Conferir com `git diff --stat`: 11 arquivos, com 15 linhas trocadas
 4. Rodar `npx prettier --check src/cards/ready` e `npx vitest run tests/unit/cards tests/integration/pages/review.test.tsx`
-5. Rodar a verificação inteira, com os comandos do `CLAUDE.md`
+5. Rodar a verificação inteira, com os comandos do `AGENTS.md`
 6. Com `npm run dev`, abrir estes dois cartões em "True or false" e em "Multiple choice". A sessão sorteia a ordem, então pode ser preciso passar por outros do tema. O PR não precisa de imagem, porque só o texto muda
    - `fs04-q2`: `/review/typescript`, tema "TypeScript tipos"
    - `so-executar`: `/review/sistemas`, tema "Arquivos e permissões"
